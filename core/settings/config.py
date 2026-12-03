@@ -105,7 +105,8 @@ class viewconfig:
     # the overview's and the main view's BPM and keys as heard: the tempo changed, the key shifted (the deck's)
     played_tempo_key: bool
     highlight_changes: bool  # where an edit, undo or reanalysis changed the marks blinks (views.change_flash)
-    waveform_style: Literal["rgb", "3band"]  # RGB: colored by the band mix; 3band: rekordbox-style layers
+    # RGB: colored by the band mix; rgb_phrase: those colours in each phrase's hue range; 3band: rekordbox-style layers
+    waveform_style: Literal["rgb", "rgb_phrase", "3band"]
     # low / mid / high ranges (Hz) of the waveforms' colours: the overview and the preview sum them from the stored
     # bands when drawn, the main view waveform filters its audio with them
     env_lo: Tuple[float, float]

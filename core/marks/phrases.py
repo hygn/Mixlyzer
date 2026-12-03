@@ -203,3 +203,10 @@ def assigned_phrases(phrases) -> List[Phrase]:
 def phrase_strip_segments(phrases) -> list[tuple[float, float, tuple[int, int, int]]]:
     """(start, end, colour) of each phrase, for a SegmentStrip."""
     return [(seg.start, seg.end, phrase_color(seg.label)) for seg in _sorted_phrases(phrases)]
+
+
+def phrase_tint_spans(phrases) -> tuple[tuple[float, float, tuple[int, int, int]], ...]:
+    """(start, end, colour) of each assigned phrase (UNASSIGNED left out), hashable: the RGB Phrase waveform's
+    hue ranges (views.render.wave.phrase_tinted)."""
+    return tuple((float(seg.start), float(seg.end), tuple(phrase_color(seg.label)))
+                 for seg in _sorted_phrases(phrases) if seg.label != UNASSIGNED)

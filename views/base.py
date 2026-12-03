@@ -84,3 +84,16 @@ class ViewPlugin(QtCore.QObject):
     def update_time(self, t: float): ...
     def update_window(self, w: float): ...
     def update_features(self, features: dict): ...
+
+
+class MovingScatter(pg.ScatterPlotItem):
+    """A ScatterPlotItem at its track times, moved each frame by setPos (left_edge). pyqtgraph culls its points
+    against the view's rect it cached in the item's coordinates (GraphicsItem.viewRect), cleared when the view's
+    range changes but not when the item moves: moved, points on screen were left undrawn (those outside where the
+    view was when it was cached). The cache is cleared at each move."""
+
+    def itemChange(self, change, value):
+        ret = super().itemChange(change, value)
+        if change == self.GraphicsItemChange.ItemPositionHasChanged:
+            pg.GraphicsObject.viewTransformChanged(self)   # the cached rect alone (the bounds are the item's own)
+        return ret

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 
 import numpy as np
@@ -9,6 +9,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from scipy.ndimage import gaussian_filter1d, uniform_filter1d
 from scipy.signal import butter, sosfiltfilt
 
+from core.marks.phrases import phrase_tint_spans
 from core.settings.store import current as current_settings
 from views.timeline import CLOSE_WINDOW_MAX_SEC, SHORT_WINDOW_MAX_SEC, WINDOW_STEPS_SEC
 from views.render.wave import (
@@ -23,6 +24,8 @@ from views.render.wave import (
     frame_minmax,
     loudness_scale,
     paint_layers,
+    phrase_colors_at,
+    phrase_tinted,
     render_wave_detail_preview,
     shape_by_envelope,
     three_band_detail_layers,
@@ -60,11 +63,14 @@ class _WaveStyle:
     bands: tuple[tuple[float, float], ...]  # low / mid / high band edges (Hz)
     filter_order: int
     frame_ms: float                         # drawing frame length
-    waveform_style: str                     # "rgb" / "3band" (viewconfig.waveform_style)
+    waveform_style: str                     # "rgb" / "rgb_phrase" / "3band" (viewconfig.waveform_style)
     # The detail waveform's scale (views.render.wave.detail_band_ref: the overview's band columns, the ranges as
     # set): 3band the loudest band's track maximum RMS (the layers' common scale), RGB the three bands' energy summed
     # (the heights' envelope).
     band_ref: float | None
+    # RGB Phrase: (start, end, colour) of the track's phrases (core.marks.phrases.phrase_tint_spans), the hue
+    # ranges; other styles none. Edited phrases are another style: a layer drawn anew.
+    phrases: tuple = ()
 
     @staticmethod
     def frame_ms_for(view, window_sec: float) -> float:
@@ -75,7 +81,8 @@ class _WaveStyle:
         return float(view.mainview_wave_frame_ms_short if short else view.mainview_wave_frame_ms_long)
 
     @classmethod
-    def from_config(cls, wave, window_sec: float) -> "_WaveStyle":
+    def from_config(cls, wave, window_sec: float, phrases=()) -> "_WaveStyle":
+        """The settings now, for a main view ``window_sec`` wide on a track of ``wave`` and ``phrases``."""
         cfg = current_settings()
         v = cfg.viewconfig
         bands = tuple((float(low), float(high)) for low, high in (v.env_lo, v.env_mid, v.env_hi))
@@ -85,6 +92,7 @@ class _WaveStyle:
             frame_ms=cls.frame_ms_for(v, window_sec),
             waveform_style=v.waveform_style,
             band_ref=detail_band_ref(wave, bands, total=v.waveform_style != "3band"),
+            phrases=phrase_tint_spans(phrases) if v.waveform_style == "rgb_phrase" else (),
         )
 
     def frame_hop(self, sample_rate: int) -> int:
@@ -177,6 +185,11 @@ def _render_waveform_chunk(
     return render_columns(pcm, sample_rate, c0, c1, loudness_lufs, peak, style, height=height), start_sec, end_sec
 
 
+def _phrases_within(phrases, start: float, end: float) -> tuple:
+    """The (start, end, colour) ``phrases`` over ``[start, end)``, cut to it: a stretch drawn alike under two."""
+    return tuple((max(a, start), min(b, end), color) for a, b, color in phrases if b > start and a < end)
+
+
 def column_hop(style: _WaveStyle, sample_rate: int) -> int:
     """Samples per image column (column ``c`` covers ``[c * hop, (c + 1) * hop)`` of the track)."""
     return FRAMES_PER_COLUMN * style.frame_hop(sample_rate)
@@ -224,6 +237,9 @@ def render_columns(pcm: np.ndarray, sample_rate: int, c0: int, c1: int, loudness
         sigma = RGB_DETAIL_COLOR_SMOOTH_SEC * sample_rate / frame_hop
         levels = (np.sqrt(np.sqrt(gaussian_filter1d(np.square(rms), sigma))) for rms in band_rms)
         colors = wave_colors(*levels, white_threshold=0.0, sat_floor=RGB_DETAIL_SAT_FLOOR).astype(np.float64)
+        if style.phrases:   # RGB Phrase: each frame's colour in its phrase's hue range, by the frame's middle
+            times = (p0 * column_hop + starts + 0.5 * counts) / float(sample_rate)
+            colors = phrase_tinted(colors, phrase_colors_at(times, style.phrases))
         min_env, max_env = frame_minmax(mono, frame_hop)
         if shaped:
             min_env, max_env = shape_by_envelope(min_env, max_env, detail_envelope(np.sqrt(energy) / style.band_ref),
@@ -480,6 +496,45 @@ class WaveformView(ViewPlugin):
         self.bus.sig_window_changed.connect(self.update_window)
         self.model.sig_loaded.connect(self.update_features)
         self.model.sig_audio_changed.connect(self._on_model_updated)
+        self.model.sig_phrases_changed.connect(self._on_phrases_changed)
+
+    def _current_style(self) -> _WaveStyle:
+        """The style the settings and the track's marks ask for now, at the view's width."""
+        return _WaveStyle.from_config(self.model.analysis.wave, self.tl.window_sec, self.model.phrases)
+
+    def _on_phrases_changed(self) -> None:
+        """RGB Phrase: the phrases are the colours' hue ranges. The preview is drawn anew and the layers of the
+        phrases before are dropped; a chunk whose stretch the change left as it was is moved to the new layer, the
+        others are rendered again."""
+        if self._layer is None or current_settings().viewconfig.waveform_style != "rgb_phrase":
+            return
+        self._update_preview_image()
+        new = self._current_style()
+        if new == self._layer.style:
+            return
+        self._show_layer(new)
+        layer = self._layers[new]
+        forgotten = []
+        for style in [s for s in self._layers if s.phrases != new.phrases]:
+            old = self._layers.pop(style)
+            same = self._layers.get(replace(style, phrases=new.phrases))   # the new phrases' layer of its frame
+            for i, item in enumerate(old.items):
+                span = old.spans[i]
+                if (item is not None and same is not None and same.items[i] is None and span is not None
+                        and _phrases_within(style.phrases, *span) == _phrases_within(new.phrases, *span)):
+                    same.items[i], same.spans[i], same.shown[i] = item, span, old.shown[i]
+                    same.submitted.add(i)
+                    continue
+                if item is not None and item.scene() is not None:
+                    item.setParentItem(None)
+                    item.scene().removeItem(item)
+            forgotten += [(style, i) for i in range(len(old.items))]
+        if forgotten:
+            self._sig_forget.emit(forgotten)
+        layer.in_scene.clear()
+        self._sync_scene_visibility()
+        self._update_preview_visibility()
+        self._evaluate_render_targets()
 
     # The shown layer
     @property
@@ -636,7 +691,7 @@ class WaveformView(ViewPlugin):
     def update_window(self, _w: float):
         if self._layer is not None:
             # crossing between the close, short and long views shows the other frame's layer
-            self._show_layer(_WaveStyle.from_config(self.model.analysis.wave, self.tl.window_sec))
+            self._show_layer(self._current_style())
         self._set_rect(force=True)
         self._evaluate_render_targets()  # a wider view shows chunks not rendered yet
 
@@ -711,13 +766,16 @@ class WaveformView(ViewPlugin):
         cfg = current_settings()
         ranges, style = band_ranges(cfg.viewconfig), cfg.viewconfig.waveform_style
         lufs = self.model.loudness_lufs
-        source = (id(wave), ranges, style, lufs)
+        phrases = phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ()
+        duration = float(self.model.duration_sec or 0.0)
+        source = (id(wave), ranges, style, lufs, phrases, duration)
         if self._preview_source != source:
             # Until chunks are rendered, the stored overview stands in, drawn like them.
             self._preview_item.setImage(
                 # with the chunks' centre line, so the two join without a seam
                 np.clip(add_center_line(render_wave_detail_preview(wave, ranges, style, RENDER_HEIGHT,
-                                                                   loudness_lufs=lufs))
+                                                                   loudness_lufs=lufs, duration_sec=duration,
+                                                                   phrases=phrases))
                         + 0.5, 0.0, 255.0).astype(np.uint8),
                 autoLevels=False,
                 levels=self._wave_levels,
@@ -757,7 +815,7 @@ class WaveformView(ViewPlugin):
             self._chunk_count = chunk_count
             self._generation += 1
             self._sig_cancel.emit(self._generation)
-            self._show_layer(_WaveStyle.from_config(self.model.analysis.wave, self.tl.window_sec))
+            self._show_layer(self._current_style())
         return self._chunk_count
 
     def _on_scrub_begin(self) -> None:

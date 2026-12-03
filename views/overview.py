@@ -6,6 +6,7 @@ from core.marks.colors import get_cue_point_color, jump_cue_colors
 from core.marks.phrases import (
     abbreviate_phrase_labels,
     phrase_strip_segments,
+    phrase_tint_spans,
 )
 from views.render.color import key_label_text_color
 from views.render.keystrip import (
@@ -399,9 +400,11 @@ class OverviewWidget(QtWidgets.QWidget):
             self.img_wave.clear()
             return
         cfg = current_settings()
-        image = render_wave_overview(analysis.wave, band_ranges(cfg.viewconfig), cfg.viewconfig.waveform_style,
+        style = cfg.viewconfig.waveform_style
+        image = render_wave_overview(analysis.wave, band_ranges(cfg.viewconfig), style,
                                      OVERVIEW_WAVE_HEIGHT, duration_sec=analysis.duration_sec,
-                                     columns=_screen_pixel_width())
+                                     columns=_screen_pixel_width(),
+                                     phrases=phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ())
         self.img_wave.setImage(image, autoLevels=False, levels=self._wave_levels)
         self.img_wave.setRect(QtCore.QRectF(0.0, self._wave_bottom, self.duration, self._wave_top - self._wave_bottom))
 
@@ -718,6 +721,8 @@ class OverviewWidget(QtWidgets.QWidget):
         self._render_phrases()
 
     def _on_phrases_updated(self) -> None:
+        if current_settings().viewconfig.waveform_style == "rgb_phrase":
+            self.refresh_waveform()   # the phrases are its colours' hue ranges
         self._render_phrases()
         self._render_cue_points()
 

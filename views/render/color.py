@@ -90,3 +90,9 @@ def oklab_to_srgb(lab):
                      @ np.asarray(_OKLAB_M1_INV).T, 0.0, 1.0)
     srgb = np.where(linear <= 0.0031308, 12.92 * linear, 1.055 * np.power(linear, 1 / 2.4) - 0.055)
     return np.clip(srgb * 255.0 + 0.5, 0, 255).astype(np.uint8)
+
+
+def oklab_in_srgb(lab) -> np.ndarray:
+    """Whether each OKLab colour of ``[..., 3]`` is inside sRGB."""
+    linear = ((np.asarray(lab, dtype=np.float64) @ np.asarray(_OKLAB_M2_INV).T) ** 3) @ np.asarray(_OKLAB_M1_INV).T
+    return np.all((linear >= -1e-6) & (linear <= 1.0 + 1e-6), axis=-1)

@@ -19,7 +19,7 @@ from core.settings.store import current as current_settings
 from core.track.changes import CUE, JUMPCUE, KEY, PHRASE
 
 from .JumpCUE import JumpCUEView, JumpCueMarker, marker_font
-from .base import KEY_LANE, PHRASE_LANE, WAVEFORM_LANE, ViewPlugin, register_view
+from .base import MovingScatter, KEY_LANE, PHRASE_LANE, WAVEFORM_LANE, ViewPlugin, register_view
 from .beatgrid import BeatgridView
 from .cue_points import _down_triangle_path
 from .segment_strip import SegmentStrip
@@ -170,7 +170,7 @@ class ChangeFlashView(ViewPlugin):
         self._phrase_strip.setVisible(False)
         self._beats = _line_items(BeatgridView.BEAT_PEN, 10.5)            # each over the lines it thickens
         self._downbeats = _line_items(BeatgridView.DOWNBEAT_PEN, 11.5)
-        self._marker = pg.ScatterPlotItem(size=MARKER_SIZE, pen=pg.mkPen((0, 0, 0), width=1),
+        self._marker = MovingScatter(size=MARKER_SIZE, pen=pg.mkPen((0, 0, 0), width=1),
                                           brush=pg.mkBrush(255, 255, 255), pxMode=True, symbol=_down_triangle_path())
         self._marker.setZValue(MARKER_Z)
         self._marker.setVisible(False)

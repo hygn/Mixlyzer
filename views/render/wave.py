@@ -1,7 +1,7 @@
 import numpy as np
 
 from analyzer.audio.wave_overview import WAVE_BAND_COUNT, WAVE_BAND_EDGES, WaveOverview
-from views.render.color import oklab_to_srgb, srgb_to_oklab
+from views.render.color import oklab_in_srgb, oklab_to_srgb, srgb_to_oklab
 
 
 # The overview waveform is measured by the analysis (analyzer.audio.wave_overview.WaveOverview: what it holds and
@@ -10,7 +10,15 @@ WAVE_OVERVIEW_RENDER_COLUMNS = 4096
 # The detail (scrolling) waveform is drawn from the audio, its three bands on one scale: the loudest band's track
 # maximum, read from the overview's band columns with the ranges as set now (detail_band_ref).
 
-WAVEFORM_STYLES = ("rgb", "3band")
+WAVEFORM_STYLES = ("rgb", "rgb_phrase", "3band")
+# RGB Phrase: the RGB colours, their hue moved into a range around the phrase's own colour (phrase_tinted). The band
+# balance the RGB hue shows (low red, mid green, high blue) is the offset in that range: the low band leading at its
+# one end, the high band at the other, the mids (or all three alike) at the phrase's hue; the lightness and chroma
+# the RGB colour's, the chroma times the phrase colour's own up to PHRASE_TINT_FULL_CHROMA (a grey phrase draws a
+# grey waveform), then reduced into sRGB at its hue (not clipped: a clipped channel moves the hue). Where no phrase
+# is (UNASSIGNED), the RGB colours as they are.
+PHRASE_TINT_HUE_SPAN = 30.0         # OKLab degrees to each side of the phrase's hue
+PHRASE_TINT_FULL_CHROMA = 0.10      # a phrase colour of this OKLab chroma or more tints at the RGB chroma
 # RGB overview colours (overview_colors), each column's own first: each band over the track's own usual level
 # (its median where the track is audible: the colour shows how a section differs from the track as a whole, so
 # its phrases come out in different colours), raised to the contrast power (the band clearly above its usual
@@ -193,6 +201,53 @@ def wave_colors(lo, mid, hi, white_threshold=0.05, sat_floor=0.7) -> np.ndarray:
     return (np.clip(rgb_norm, 0.0, 1.0) * 255.0 + 0.5).astype(np.uint8)
 
 
+def phrase_colors_at(times, phrases) -> np.ndarray:
+    """``[N, 3]`` the colour of the phrase each of ``times`` (seconds, any order) is in, NaN where none is;
+    ``phrases``: ``(start, end, (r, g, b))`` of the phrases (UNASSIGNED left out), in order."""
+    times = np.asarray(times, dtype=np.float64).reshape(-1)
+    out = np.full((times.size, 3), np.nan)
+    if not phrases or times.size == 0:
+        return out
+    starts = np.array([float(p[0]) for p in phrases])
+    ends = np.array([float(p[1]) for p in phrases])
+    colors = np.array([p[2] for p in phrases], dtype=np.float64)
+    k = np.searchsorted(starts, times, side="right") - 1
+    inside = (k >= 0) & (times < ends[np.clip(k, 0, None)])
+    out[inside] = colors[k[inside]]
+    return out
+
+
+def phrase_tinted(colors, phrase_rgb) -> np.ndarray:
+    """``[N, 3]`` the RGB waveform ``colors`` (sRGB 0..255) with their hue in the range of each one's phrase colour
+    ``phrase_rgb`` (``[N, 3]``, NaN rows: no phrase, the colour as it is; PHRASE_TINT_* above); float 0..255."""
+    colors = np.asarray(colors, dtype=np.float64)
+    out = colors.copy()
+    tinted = ~np.isnan(np.asarray(phrase_rgb, dtype=np.float64)).any(axis=1)
+    if not tinted.any():
+        return out
+    rgb = colors[tinted]
+    phrase_lab = srgb_to_oklab(np.asarray(phrase_rgb, dtype=np.float64)[tinted])
+    lab = srgb_to_oklab(rgb)
+    # the band balance: the high band's share over the low band's, of the strongest (-1 low .. +1 high)
+    top = np.maximum(rgb.max(axis=1), 1e-9)
+    balance = (rgb[:, 2] - rgb[:, 0]) / top
+    hue = np.arctan2(phrase_lab[:, 2], phrase_lab[:, 1]) + np.radians(PHRASE_TINT_HUE_SPAN) * balance
+    phrase_chroma = np.hypot(phrase_lab[:, 1], phrase_lab[:, 2])
+    chroma = np.hypot(lab[:, 1], lab[:, 2]) * np.minimum(1.0, phrase_chroma / PHRASE_TINT_FULL_CHROMA)
+    # the most chroma sRGB holds at this lightness and hue, by halving (no colour clipped off its hue)
+    low, high = np.zeros_like(chroma), chroma.copy()
+    fits = oklab_in_srgb(np.stack([lab[:, 0], chroma * np.cos(hue), chroma * np.sin(hue)], axis=1))
+    low[fits] = high[fits]
+    for _ in range(10):
+        mid = 0.5 * (low + high)
+        ok = oklab_in_srgb(np.stack([lab[:, 0], mid * np.cos(hue), mid * np.sin(hue)], axis=1))
+        low = np.where(ok, mid, low)
+        high = np.where(ok, high, mid)
+    lab[:, 1], lab[:, 2] = low * np.cos(hue), low * np.sin(hue)
+    out[tinted] = oklab_to_srgb(lab)
+    return out
+
+
 def band_ranges(viewconfig) -> tuple[tuple[float, float], ...]:
     """The configured low / mid / high ranges (Hz)."""
     return tuple((float(low), float(high)) for low, high in (viewconfig.env_lo, viewconfig.env_mid, viewconfig.env_hi))
@@ -336,11 +391,13 @@ def render_wave_overview(
     *,
     duration_sec: float = 0.0,
     columns: int = WAVE_OVERVIEW_RENDER_COLUMNS,
+    phrases=(),
 ) -> np.ndarray:
     """Overview image ``[columns, height, 3]`` of a track's overview (``duration_sec`` long), bars rising from the
-    first row. In both styles a bar's height is the bands' power: the low / mid / high ``ranges`` on one scale,
+    first row. In every style a bar's height is the bands' power: the low / mid / high ``ranges`` on one scale,
     stacked with the preview weights. ``style``: 'rgb', one bar coloured by the three levels against the track's
-    usual balance (overview_colors); '3band', the three stacked in their colors."""
+    usual balance (overview_colors); 'rgb_phrase', those colours in the hue range of each one's phrase
+    (``phrases``: (start, end, colour) of each, phrase_tinted); '3band', the three stacked in their colors."""
     rms = _band_rms(wave, ranges)
     values = _column_means(rms, columns) / (float(rms.max()) or 1.0)
     w_low, w_mid, w_high = THREE_BAND_PREVIEW_WEIGHTS
@@ -351,6 +408,9 @@ def render_wave_overview(
     if style != "3band":
         colors = overview_colors(values, _column_means(wave.band_power(), columns), stack_high / scale,
                                  float(duration_sec))
+        if style == "rgb_phrase" and phrases and duration_sec > 0:
+            times = (np.arange(colors.shape[0]) + 0.5) * float(duration_sec) / colors.shape[0]
+            colors = phrase_tinted(colors, phrase_colors_at(times, phrases))
         return paint_layers([(stack_high / scale, colors)], height)
     return paint_layers([(stack_high / scale, THREE_BAND_HIGH), (stack_mid / scale, THREE_BAND_MID),
                          (stack_low / scale, THREE_BAND_LOW)], height)
@@ -364,11 +424,14 @@ def render_wave_detail_preview(
     *,
     columns: int = WAVE_OVERVIEW_RENDER_COLUMNS,
     loudness_lufs=None,
+    duration_sec: float = 0.0,
+    phrases=(),
 ) -> np.ndarray:
     """Stand-in for the main view's detail waveform until its chunks are rendered, drawn like them from the
     overview (mirrored, sample units): RGB the min / max bars colored as the chunks are (the square roots of the
-    band RMS), sized by the track's loudness as they are (loudness_scale), 3band the layers of the scrolling
-    waveform (bands on one scale)."""
+    band RMS; RGB Phrase in their phrases' hue ranges, ``phrases`` over a track ``duration_sec`` long), sized by
+    the track's loudness as they are (loudness_scale), 3band the layers of the scrolling waveform (bands on one
+    scale)."""
     rms = _band_rms(wave, ranges)
     if style != "3band":
         minmax = np.clip(wave.samples(), -1.0, 1.0)
@@ -377,6 +440,8 @@ def render_wave_detail_preview(
         amp = np.sqrt(rms[band_col])
         colors = wave_colors(amp[:, 0], amp[:, 1], amp[:, 2], white_threshold=0.0,
                              sat_floor=RGB_DETAIL_SAT_FLOOR).astype(np.float64)
+        if style == "rgb_phrase" and phrases and duration_sec > 0:
+            colors = phrase_tinted(colors, phrase_colors_at((np.arange(n) + 0.5) * float(duration_sec) / n, phrases))
         # heights times the envelope as the chunks' (shape_by_envelope), on their scale (detail_band_ref); the peaks'
         # mean over a band column's min / max columns
         total = np.sqrt(np.sum(np.square(rms[band_col]), axis=1)) / PREVIEW_ENVELOPE_RATIO

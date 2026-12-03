@@ -1,7 +1,7 @@
 from PySide6 import QtGui
 import pyqtgraph as pg
 
-from .base import ViewPlugin, emphasis_opacity, emphasis_size, register_view
+from .base import MovingScatter, ViewPlugin, emphasis_opacity, emphasis_size, register_view
 from core.marks.colors import get_cue_point_color
 
 
@@ -27,7 +27,7 @@ class CUEPointView(ViewPlugin):
         self._times: list[float] = []
         self._brushes: list = []
         self._pens: list = []
-        self._markers = pg.ScatterPlotItem(
+        self._markers = MovingScatter(
             size=self.SIZE,
             pen=pg.mkPen((255, 40, 40), width=1.2),
             brush=pg.mkBrush(255, 40, 40, 240),

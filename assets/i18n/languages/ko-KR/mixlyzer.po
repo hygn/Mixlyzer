@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-23 16:39+0900\n"
+"POT-Creation-Date: 2026-12-04 02:19+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -1003,23 +1003,23 @@ msgstr "영어(일본식 표기)"
 msgid "English as Korean spells it"
 msgstr "영어(한국식 표기)"
 
-#: core/search/reading.py:732
+#: core/search/reading.py:736
 msgid "Japanese (SudachiDict)"
 msgstr "일본어 (SudachiDict)"
 
-#: core/search/reading.py:733
+#: core/search/reading.py:737
 msgid "Mandarin (pypinyin)"
 msgstr "표준 중국어 (pypinyin)"
 
-#: core/search/reading.py:734
+#: core/search/reading.py:738
 msgid "Cantonese (rime-cantonese, HKCanCor)"
 msgstr "광둥어 (rime-cantonese, HKCanCor)"
 
-#: core/search/reading.py:735
+#: core/search/reading.py:739
 msgid "Korean Hanja (Unihan)"
 msgstr "한국 한자음 (Unihan)"
 
-#: core/search/reading.py:736
+#: core/search/reading.py:740
 msgid "Sino-Vietnamese (Unihan)"
 msgstr "베트남 한자음 (Unihan)"
 
@@ -1243,7 +1243,7 @@ msgid "Processing Waveform"
 msgstr "파형 처리 중"
 
 #: core/workers/analysis_texts.py:15 ui/config/pipeline_map.py:32
-#: ui/config/view.py:162 ui/config/view.py:203
+#: ui/config/view.py:164 ui/config/view.py:205
 msgid "Waveform"
 msgstr "파형"
 
@@ -1679,7 +1679,7 @@ msgid "relative or absolute .json path"
 msgstr "상대 또는 절대 .json 경로"
 
 #: ui/config/analysis.py:32 ui/config/analysis.py:144 ui/config/library.py:265
-#: ui/config/view.py:201
+#: ui/config/view.py:203
 msgid "General"
 msgstr "일반"
 
@@ -1802,7 +1802,7 @@ msgstr "BPM 최소"
 
 #: ui/config/analysis.py:123 ui/config/analysis.py:153
 #: ui/config/analysis.py:167 ui/config/library.py:258 ui/config/library.py:275
-#: ui/config/playback.py:106 ui/config/view.py:196
+#: ui/config/playback.py:106 ui/config/view.py:198
 msgid "Advanced"
 msgstr "고급"
 
@@ -3416,7 +3416,7 @@ msgstr ""
 " 0 dBFS 아래는 그대로입니다. 출력이 {ms:g} ms 늦게 들립니다(앞을 내다보는 만큼).</p><p>Python 엔진은 "
 "마스터만 재생하며, 리미터 대신 소프트 클립을 씁니다.</p>"
 
-#: ui/config/pipeline_map.py:22 ui/config/view.py:207
+#: ui/config/pipeline_map.py:22 ui/config/view.py:209
 msgid "View"
 msgstr "보기"
 
@@ -4223,54 +4223,56 @@ msgstr ""
 "\n"
 "그래도 쓸까요?"
 
-#: ui/config/view.py:45
+#: ui/config/view.py:46
 #, python-brace-format
 msgid "System ({language})"
 msgstr "시스템 ({language})"
 
-#: ui/config/view.py:48
+#: ui/config/view.py:49
 msgid "The language of the app's texts. Applied at the next start."
 msgstr "앱 텍스트의 언어. 다음 실행부터 적용됩니다."
 
-#: ui/config/view.py:50
+#: ui/config/view.py:51
 msgid "Display waveform"
 msgstr "파형 표시"
 
-#: ui/config/view.py:51
+#: ui/config/view.py:52
 msgid "Display beatgrid"
 msgstr "비트그리드 표시"
 
-#: ui/config/view.py:52
+#: ui/config/view.py:53
 msgid "Display keystrip"
 msgstr "키 스트립 표시"
 
-#: ui/config/view.py:53
+#: ui/config/view.py:54
 msgid "Display JumpCUE"
 msgstr "JumpCUE 표시"
 
-#: ui/config/view.py:54
+#: ui/config/view.py:55
 msgid "Display phrase overlay"
 msgstr "프레이즈 오버레이 표시"
 
 # | msgid "Page {page} of {pages}"
 # | msgid "Show the {page} page"
-#: ui/config/view.py:55
+#: ui/config/view.py:56
 msgid "Show the tempo and key as played"
 msgstr "재생 중인 템포와 키로 표시"
 
-#: ui/config/view.py:56
+#: ui/config/view.py:57
 msgid "Highlight changed parts"
 msgstr "변경된 부분 강조"
 
-#: ui/config/view.py:71
+#: ui/config/view.py:72
 msgid ""
 "RGB: the waveform colored by its low / mid / high mix.\n"
+"RGB Phrase: the same mix in shades of each phrase's color.\n"
 "3Band: the low (blue), mid (amber) and high (white) bands drawn as layers."
 msgstr ""
 "RGB: 저역 / 중역 / 고역의 비율로 파형에 색을 입힙니다.\n"
+"RGB Phrase: 같은 비율을 각 프레이즈 색의 색조로 그립니다.\n"
 "3Band: 저역(파랑), 중역(호박색), 고역(흰색) 대역을 층으로 그립니다."
 
-#: ui/config/view.py:80
+#: ui/config/view.py:82
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is up to "
@@ -4282,7 +4284,7 @@ msgstr ""
 
 # | msgid "" "Time resolution of the main view waveform bars when the view is
 # | wider " "than {seconds} s.\n" "Smaller is more detailed."
-#: ui/config/view.py:83
+#: ui/config/view.py:85
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4292,7 +4294,7 @@ msgstr ""
 "뷰 폭이 {close}초보다 넓고 {seconds}초 이하일 때 메인 뷰 파형 막대의 시간 해상도.\n"
 "작을수록 자세합니다."
 
-#: ui/config/view.py:86
+#: ui/config/view.py:88
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4302,25 +4304,25 @@ msgstr ""
 "뷰 폭이 {seconds}초보다 넓을 때 메인 뷰 파형 막대의 시간 해상도.\n"
 "작을수록 자세합니다."
 
-#: ui/config/view.py:94
+#: ui/config/view.py:96
 msgid ""
 "Order of the main view waveform's band filters. Higher separates the "
 "bands more sharply."
 msgstr "메인 뷰 파형의 대역 필터 차수. 높을수록 대역을 더 날카롭게 나눕니다."
 
-#: ui/config/view.py:97
+#: ui/config/view.py:99
 msgid "Use output volume as peak meter input"
 msgstr "출력 볼륨을 피크 미터 입력으로 사용"
 
-#: ui/config/view.py:99
+#: ui/config/view.py:101
 msgid "Reduce FPS when occluded"
 msgstr "가려졌을 때 FPS 낮추기"
 
-#: ui/config/view.py:105
+#: ui/config/view.py:107
 msgid "Waiting for FPS..."
 msgstr "FPS 기다리는 중..."
 
-#: ui/config/view.py:107
+#: ui/config/view.py:109
 msgid ""
 "<p>Measured from the main view's repaint intervals. The view moves by "
 "whole pixels and is redrawn only when it moves, so a long view (fewer "
@@ -4329,27 +4331,27 @@ msgstr ""
 "<p>메인 뷰를 다시 그린 간격으로 잽니다. 뷰는 픽셀 단위로 움직이고 움직일 때만 다시 그려지므로, 긴 창(초당 움직이는 픽셀이 "
 "FPS보다 적을 때)에서는 프레임을 잃지 않아도 더 낮게 나옵니다.</p>"
 
-#: ui/config/view.py:110
+#: ui/config/view.py:112
 msgid "Show the detailed waveform view."
 msgstr "자세한 파형 뷰를 표시합니다."
 
-#: ui/config/view.py:111
+#: ui/config/view.py:113
 msgid "Show the beat grid view."
 msgstr "비트그리드 뷰를 표시합니다."
 
-#: ui/config/view.py:112
+#: ui/config/view.py:114
 msgid "Show the key strip (detected key over time)."
 msgstr "키 스트립(시간에 따른 검출된 키)을 표시합니다."
 
-#: ui/config/view.py:113
+#: ui/config/view.py:115
 msgid "Show the JumpCUE view (detected repeat jump points)."
 msgstr "JumpCUE 뷰(검출된 반복 점프 지점)를 표시합니다."
 
-#: ui/config/view.py:114
+#: ui/config/view.py:116
 msgid "Overlay the detected phrases on the views."
 msgstr "검출된 프레이즈를 뷰 위에 겹쳐 표시합니다."
 
-#: ui/config/view.py:116
+#: ui/config/view.py:118
 msgid ""
 "<p>The overview's and the main view's BPM and keys as heard: the tempo "
 "changed by the fader, the key moved by the key shift (and by the tempo "
@@ -4358,11 +4360,11 @@ msgstr ""
 "<p>오버뷰와 메인 뷰의 BPM과 키를 들리는 대로 보여 줍니다. 페이더로 바꾼 템포, 키 시프트(MT가 꺼져 있으면 템포)로 "
 "옮겨진 키입니다. 끄면 트랙의 원래 값을 보여 줍니다.</p>"
 
-#: ui/config/view.py:118
+#: ui/config/view.py:120
 msgid "<p>Where the marks changed blinks.</p>"
 msgstr "<p>마크가 바뀐 곳이 깜빡입니다.</p>"
 
-#: ui/config/view.py:120
+#: ui/config/view.py:122
 msgid ""
 "Checked: the peak meter follows the volume slider (what you hear).\n"
 "Unchecked: the peak meter shows the level after Trim only."
@@ -4370,7 +4372,7 @@ msgstr ""
 "켜짐: 피크 미터가 볼륨 슬라이더를 따릅니다(들리는 소리).\n"
 "꺼짐: 피크 미터가 트림만 거친 레벨을 보여 줍니다."
 
-#: ui/config/view.py:124
+#: ui/config/view.py:126
 msgid ""
 "Lower the redraw rate while the window is hidden behind other windows\n"
 "or minimized, to save CPU."
@@ -4378,148 +4380,148 @@ msgstr ""
 "창이 다른 창 뒤에 가려지거나 최소화되어 있는 동안\n"
 "다시 그리는 빈도를 낮춰 CPU를 아낍니다."
 
-#: ui/config/view.py:127
+#: ui/config/view.py:129
 msgid "Target redraw rate of the views."
 msgstr "뷰를 다시 그리는 목표 빈도."
 
-#: ui/config/view.py:129
+#: ui/config/view.py:131
 msgid "Image drawn as the spinning record when a track has no album art."
 msgstr "트랙에 앨범 아트가 없을 때 도는 레코드로 그릴 이미지."
 
-#: ui/config/view.py:132 ui/config/view.py:134
+#: ui/config/view.py:134 ui/config/view.py:136
 #: ui/library/tabs/tieup_editor.py:140 ui/library/tabs/tieup_editor.py:143
 #: ui/windows/tieup_works.py:77 ui/windows/tieup_works.py:80
 msgid "Language"
 msgstr "언어"
 
-#: ui/config/view.py:136 ui/config/view.py:202
+#: ui/config/view.py:138 ui/config/view.py:204
 msgid "Display"
 msgstr "표시"
 
-#: ui/config/view.py:156
+#: ui/config/view.py:158
 msgid "lo"
 msgstr "하한"
 
-#: ui/config/view.py:157
+#: ui/config/view.py:159
 msgid "hi"
 msgstr "상한"
 
-#: ui/config/view.py:164
+#: ui/config/view.py:166
 msgid "Low / mid / high bands of the waveforms' colors."
 msgstr "파형 색의 저역 / 중역 / 고역 대역."
 
-#: ui/config/view.py:167
+#: ui/config/view.py:169
 msgid "Waveform style"
 msgstr "파형 스타일"
 
-#: ui/config/view.py:169
+#: ui/config/view.py:171
 msgid ""
 "<p>The master output's spectrum as it plays. Drag a band's edges to set "
 "it.</p>"
 msgstr "<p>재생 중인 마스터 출력의 스펙트럼입니다. 대역의 양 끝을 끌어서 설정합니다.</p>"
 
 # | msgid "Frame, long view (ms)"
-#: ui/config/view.py:172
+#: ui/config/view.py:174
 msgid "Frame, close view (ms)"
 msgstr "프레임, 확대 뷰 (ms)"
 
-#: ui/config/view.py:173
+#: ui/config/view.py:175
 msgid "Frame, short view (ms)"
 msgstr "프레임, 짧은 뷰 (ms)"
 
-#: ui/config/view.py:174
+#: ui/config/view.py:176
 msgid "Frame, long view (ms)"
 msgstr "프레임, 긴 뷰 (ms)"
 
-#: ui/config/view.py:175
+#: ui/config/view.py:177
 msgid "Filter order"
 msgstr "필터 차수"
 
-#: ui/config/view.py:177
+#: ui/config/view.py:179
 msgid ""
 "<p>The loaded track at the playhead, drawn with these settings. What is "
 "already drawn keeps the settings it was drawn with.</p>"
 msgstr "<p>로드된 곡의 재생 위치를 이 설정으로 그립니다. 이미 그려진 부분은 그때의 설정을 유지합니다.</p>"
 
-#: ui/config/view.py:181
+#: ui/config/view.py:183
 msgid "Low"
 msgstr "저역"
 
-#: ui/config/view.py:181
+#: ui/config/view.py:183
 msgid "Frequency range (Hz) drawn as the low band of the waveform."
 msgstr "파형의 저역 대역으로 그릴 주파수 범위(Hz)."
 
-#: ui/config/view.py:182
+#: ui/config/view.py:184
 msgid "Lower edge of the low band (Hz)."
 msgstr "저역 대역의 하한 (Hz)."
 
-#: ui/config/view.py:182
+#: ui/config/view.py:184
 msgid "Upper edge of the low band (Hz)."
 msgstr "저역 대역의 상한 (Hz)."
 
-#: ui/config/view.py:184
+#: ui/config/view.py:186
 msgid "Mid"
 msgstr "중역"
 
-#: ui/config/view.py:184
+#: ui/config/view.py:186
 msgid "Frequency range (Hz) drawn as the mid band of the waveform."
 msgstr "파형의 중역 대역으로 그릴 주파수 범위(Hz)."
 
-#: ui/config/view.py:185
+#: ui/config/view.py:187
 msgid "Lower edge of the mid band (Hz)."
 msgstr "중역 대역의 하한 (Hz)."
 
-#: ui/config/view.py:185
+#: ui/config/view.py:187
 msgid "Upper edge of the mid band (Hz)."
 msgstr "중역 대역의 상한 (Hz)."
 
-#: ui/config/view.py:187
+#: ui/config/view.py:189
 msgid "High"
 msgstr "고역"
 
-#: ui/config/view.py:187
+#: ui/config/view.py:189
 msgid "Frequency range (Hz) drawn as the high band of the waveform."
 msgstr "파형의 고역 대역으로 그릴 주파수 범위(Hz)."
 
-#: ui/config/view.py:188
+#: ui/config/view.py:190
 msgid "Lower edge of the high band (Hz)."
 msgstr "고역 대역의 하한 (Hz)."
 
-#: ui/config/view.py:188
+#: ui/config/view.py:190
 msgid "Upper edge of the high band (Hz)."
 msgstr "고역 대역의 상한 (Hz)."
 
-#: ui/config/view.py:190
+#: ui/config/view.py:192
 msgid "Performance"
 msgstr "성능"
 
-#: ui/config/view.py:194
+#: ui/config/view.py:196
 msgid "Actual FPS"
 msgstr "실제 FPS"
 
-#: ui/config/view.py:198
+#: ui/config/view.py:200
 msgid "Record image path"
 msgstr "레코드 이미지 경로"
 
-#: ui/config/view.py:204 ui/config/view.py:232
+#: ui/config/view.py:206 ui/config/view.py:234
 msgid "Phrase labels"
 msgstr "프레이즈 라벨"
 
-#: ui/config/view.py:235 ui/library/tabs/tieup_editor.py:143
+#: ui/config/view.py:237 ui/library/tabs/tieup_editor.py:143
 #: ui/windows/tieup_works.py:80
 msgid "Alias"
 msgstr "별칭"
 
-#: ui/config/view.py:236
+#: ui/config/view.py:238
 msgid "Overview"
 msgstr "전체 파형"
 
-#: ui/config/view.py:242
+#: ui/config/view.py:244
 #, python-brace-format
 msgid "Shown in place of {label} (empty: {label})"
 msgstr "{label} 대신 표시 (비우면: {label})"
 
-#: ui/config/view.py:247
+#: ui/config/view.py:249
 #, python-brace-format
 msgid ""
 "{label} in the overview, numbered when it occurs more than once\n"
@@ -4529,7 +4531,7 @@ msgstr ""
 "(비우면: 이름의 첫 글자)"
 
 # | msgid "Available with the native audio engine only."
-#: ui/config/view.py:316
+#: ui/config/view.py:318
 msgid "The spectrum needs the native audio engine."
 msgstr "스펙트럼은 Native 오디오 엔진에서만 표시됩니다."
 

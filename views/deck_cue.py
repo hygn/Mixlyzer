@@ -3,7 +3,7 @@ import math
 from PySide6 import QtGui
 import pyqtgraph as pg
 
-from .base import PHRASE_LANE, ViewPlugin, register_view
+from .base import MovingScatter, PHRASE_LANE, ViewPlugin, register_view
 
 CUE_ORANGE = (255, 140, 0)
 
@@ -29,7 +29,7 @@ class DeckCueView(ViewPlugin):
         super().__init__(bus, model, tl)
         self.plot: pg.PlotItem | None = None
         self._cue = math.nan
-        self._marker = pg.ScatterPlotItem(
+        self._marker = MovingScatter(
             size=self.SIZE,
             pen=pg.mkPen((60, 30, 0), width=1.0),
             brush=pg.mkBrush(*CUE_ORANGE, 255),

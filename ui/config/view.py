@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from PySide6 import QtCore
 
+from core.marks.phrases import phrase_tint_spans
 from core.settings.config import phraselabelname, phraselabelnames
 from system.i18n import LANGUAGES, system_language, tr
 from views.timeline import CLOSE_WINDOW_MAX_SEC, SHORT_WINDOW_MAX_SEC
@@ -32,7 +33,7 @@ from ui.config.wave_bands import F_MAX, F_MIN, BandSpectrum, WavePreview
 
 # the preview spans the main view's width its frame is for: up to SHORT_WINDOW_MAX_SEC, or a wider one
 PREVIEW_LONG_SEC = 16.0
-WAVEFORM_STYLES = (("rgb", "RGB"), ("3band", "3Band"))   # viewconfig.waveform_style, as named
+WAVEFORM_STYLES = (("rgb", "RGB"), ("rgb_phrase", "RGB Phrase"), ("3band", "3Band"))   # viewconfig.waveform_style, as named
 SPECTRUM_POLL_MS = 33
 
 
@@ -69,6 +70,7 @@ def build_view_tab(dialog) -> None:
     dialog.rb_waveform_style["rgb"].setChecked(True)
     dialog.waveform_style_box.setToolTip(tr(
         "RGB: the waveform colored by its low / mid / high mix.\n"
+        "RGB Phrase: the same mix in shades of each phrase's color.\n"
         "3Band: the low (blue), mid (amber) and high (white) bands drawn as layers."
     ))
     dialog.sp_mainview_wave_frame_ms_close = QDoubleSpinBox()
@@ -350,6 +352,8 @@ class ViewSettingsMixin:
             frame_ms=float(spin.value()),
             waveform_style=self._get_waveform_style(),
             band_ref=detail_band_ref(wave, bands, total=self._get_waveform_style() != "3band"),
+            phrases=(phrase_tint_spans(model.phrases)
+                     if model is not None and self._get_waveform_style() == "rgb_phrase" else ()),
         )
         return style, seconds
 
