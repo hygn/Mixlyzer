@@ -174,6 +174,8 @@ ACTIONS: tuple[Action, ...] = (
            tip=tr_mark("The track panel's Sync tab with the selected track.")),
     Action("library.write_tags", LIBRARY, tr_mark("Write Tags to File"),
            tip=tr_mark("The selected track's stored values written into its audio file's tags.")),
+    Action("library.reload_tags", LIBRARY, tr_mark("Reload Tags"),
+           tip=tr_mark("The fields you choose read again from the selected tracks' files.")),
     Action("library.rekordbox_sync_track", LIBRARY, tr_mark("Sync Track to Rekordbox XML"),
            tip=tr_mark("The selected track written into the Rekordbox XML again, as saving an edit does.")),
     Action("library.export_tempo_map", LIBRARY, tr_mark("Export DAW Tempo Map"),

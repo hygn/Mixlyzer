@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from PySide6 import QtCore, QtGui, QtWidgets
 import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from system import os_support
 from core.library import jobs
-from core.library.records import FOLDER_NODE
+from core.library.records import FOLDER_NODE, TAG_FIELDS
 from core.settings import store as settings_store
+from core.tags.reader import read_file_tags
 from ui.windows.reanalyze_dialog import ReanalyzeDialog
+from ui.windows.reload_tags_dialog import ReloadTagsDialog
 from ui.edit_panel.flash import flash
 from ui.edit_panel.icons import folder_icon
 from system.i18n import tr, tr_n
@@ -49,6 +53,7 @@ class ActionsMixin:
         act_reanalyze = menu.addAction(
             tr("Reanalyze Track") if all_analyzed else tr("Analyze Track")
         )
+        act_reload_tags = menu.addAction(tr("Reload Tags"))
         act_export = menu.addAction(tr("Export Track"))
         act_remove_playlist = None
         if self._playlist_shown():
@@ -71,6 +76,7 @@ class ActionsMixin:
             add_menu.setEnabled(False)
         act_remove.setEnabled(all_analyzed)
         act_edit.setEnabled(all_analyzed)
+        act_reload_tags.setEnabled(all_analyzed)
         act_export.setEnabled(all_analyzed)
         act = menu.exec_(self.table.viewport().mapToGlobal(pos))
         if act == act_remove:
@@ -81,6 +87,8 @@ class ActionsMixin:
             self._reanalyze_selected()
         elif act == act_edit:
             self._edit_selected()
+        elif act == act_reload_tags:
+            self._reload_tags_selected()
         elif act == act_export:
             self._export_selected()
         elif act == act_remove_playlist:
@@ -190,6 +198,83 @@ class ActionsMixin:
             else:
                 self.bus.sig_request_analyze.emit(path)
 
+    # Reload Tags
+    RELOAD_TAGS_THREADS = 8   # files read at once (FFmpeg's reads are processes of their own)
+
+    def _reload_tags_selected(self) -> None:
+        """The selected analyzed tracks' files read again (on threads); what they hold that the library does not shown
+        (ReloadTagsDialog), the values checked there written over the library's; the files not read said."""
+        by_uid = {track.uid: track for track in self._all_tracks}
+        tracks = [by_uid[uid] for uid in self._selected_uids() if uid in by_uid]
+        if not tracks:
+            return
+
+        def read_one(track):
+            try:
+                return track.uid, read_file_tags(track.path)
+            except Exception:       # gone, or unreadable: left as it is
+                return track.uid, None
+
+        def read_all() -> None:
+            try:
+                with ThreadPoolExecutor(self.RELOAD_TAGS_THREADS) as pool:
+                    found = dict(pool.map(read_one, tracks))
+            except Exception:
+                found = {track.uid: None for track in tracks}
+            try:
+                self._sig_thread_done.emit(self._tags_read, found)
+            except RuntimeError:    # the widget gone meanwhile (the app quitting)
+                pass
+
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)   # until the files are read
+        threading.Thread(target=read_all, name="ReloadTags", daemon=True).start()
+
+    def _tags_read(self, found: dict) -> None:
+        """The files read: their changes shown, the ones checked written."""
+        QtWidgets.QApplication.restoreOverrideCursor()
+        read = {uid: tags for uid, tags in found.items() if tags is not None}
+        failed = len(found) - len(read)
+        changes = []
+        for uid, (values, _sources) in read.items():
+            row = self.library.snapshot.track(uid)
+            if row is None:
+                continue
+            fields = [(field, now, after) for field, now, after in
+                      ((f, _tag_shown(row, f), _tag_shown(values, f)) for f in TAG_FIELDS) if now != after]
+            if fields:
+                changes.append((uid, row.title or os.path.basename(row.path), fields))
+
+        def said() -> None:
+            if failed:
+                QtWidgets.QMessageBox.warning(self, tr("Reload Tags"), tr_n(
+                    "{count} file could not be read; its track is left as it was.",
+                    "{count} files could not be read; their tracks are left as they were.", failed).format(
+                        count=failed))
+
+        if not changes:
+            said()
+            if read:
+                QtWidgets.QMessageBox.information(self, tr("Reload Tags"),
+                                                  tr("The library already holds what the files' tags hold."))
+            return
+        dialog = ReloadTagsDialog(changes, self)
+        if dialog.exec() != QtWidgets.QDialog.Accepted or not dialog.chosen():
+            return
+        chosen = dialog.chosen()
+
+        def written(_count) -> None:
+            # the Rekordbox XML as the Edit tab's save (several: one sync of the library, its unchanged tracks kept);
+            # the panel shows the values read
+            if len(chosen) == 1:
+                self.bus.sig_rekordbox_sync_track_requested.emit(next(iter(chosen)))
+            else:
+                self.bus.sig_rekordbox_sync_requested.emit(False)
+            self._show_selection_in_panel(reload=True)
+            said()
+
+        self.library.write(jobs.reload_tags, read, chosen, done=written,
+                           failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Reload Tags"), str(exc)))
+
     def _rebuild_fingerprints_selected(self) -> None:
         """The Search Index tab with the selected track, its audio fingerprints rebuilt."""
         if self._selected_uids():
@@ -212,3 +297,14 @@ class ActionsMixin:
             from ui.windows.tieup_works import WorksWindow
             self._works_window = WorksWindow(self.bus, lambda: self.cfg, self.library, self.window())
         self._works_window.show_works()
+
+
+def _tag_shown(source, field: str) -> str:
+    """A Reload Tags field's value as shown, of a library row or a file's columns (read_file_tags): its columns' joined
+    (a number and its total: 3/12), "" none."""
+    get = source.get if isinstance(source, dict) else (lambda column: getattr(source, column, None))
+    parts = [get(column) for column in TAG_FIELDS[field]]
+    if field in ("disc", "track"):
+        number, total = parts
+        return "" if number is None else f"{number}/{total}" if total is not None else str(number)
+    return str(parts[0] or "")

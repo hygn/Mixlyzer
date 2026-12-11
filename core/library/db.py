@@ -623,6 +623,18 @@ class LibraryDB:
         row = cur.fetchone()
         return _track_row_from_db_row(row) if row else None
 
+    def set_tags(self, uid: str, values: Dict[str, Any]) -> None:
+        """The track's tag columns given set as they are (title, artist, album, comment, STANDARD_COLUMNS; None a
+        NULL, unlike ``upsert``, which keeps a column given None): Reload Tags. Its readings read again."""
+        allowed = {"title", "artist", "album", "comment", *STANDARD_COLUMNS}
+        columns = [c for c in values if c in allowed]
+        if not columns:
+            return
+        uid = _canonical_uuid4(uid)
+        self.conn.execute(f"UPDATE tracks SET {', '.join(f'{c} = ?' for c in columns)} WHERE uid = ?;",
+                          [values[c] for c in columns] + [uid])
+        self.refresh_readings(uid)
+
     def set_path(self, uid: str, path: str) -> None:
         """Give the track ``uid`` the file ``path`` (a moved or renamed file); the file's
         size and mtime follow. ValueError if another track already has that file."""

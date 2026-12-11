@@ -13,7 +13,7 @@ from ui.shortcuts import ACTIONS
 # it), no Ctrl changes none
 DESTRUCTIVE = {f"cue.delete.{c}" for c in "ABCDEFGH"} | {
     "cue.memory_delete", "library.reanalyze", "library.remove_from_library", "library.remove_from_playlist",
-    "library.write_tags"}
+    "library.write_tags", "library.reload_tags"}
 EDITS_PREFIXES = ("beatgrid.", "key.", "phrase.", "cue.set.", "cue.memory", "cue.color_", "editor.undo", "editor.redo",
                   "editor.save", "editor.start_", "editor.end_", "editor.split", "editor.merge_", "editor.reanalyze",
                   "library.new_playlist")

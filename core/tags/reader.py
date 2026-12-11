@@ -159,6 +159,18 @@ def read_tag_sources(path: str, tags: dict) -> dict:
         return {}
 
 
+def read_file_tags(path: str) -> tuple[dict, dict]:
+    """The file's tags as the library keeps them, as an analysis reads them: (title, artist, album, comment and the
+    standard columns -> value; where the file holds the four texts, ``read_tag_sources``). OSError: the file is not
+    there."""
+    if not os.path.isfile(path):
+        raise FileNotFoundError(path)
+    tags = extract_tags(path)
+    columns = {field: tags[field] for field in TEXT_FIELDS}
+    columns.update(standard_columns(tags))
+    return columns, read_tag_sources(path, tags)
+
+
 # the picture formats a cover is read in (by its first bytes): named to Qt, so no other image reader sees it
 _COVER_FORMATS = ((b"\xff\xd8\xff", "JPEG"), (b"\x89PNG\r\n\x1a\n", "PNG"), (b"GIF8", "GIF"), (b"BM", "BMP"))
 

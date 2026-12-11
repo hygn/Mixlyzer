@@ -166,19 +166,20 @@ QComboBox QAbstractItemView {
 /* ---------- check boxes, radio buttons ---------- */
 QCheckBox, QRadioButton { spacing: 6px; color: $text; background: transparent; }
 QCheckBox:disabled, QRadioButton:disabled { color: $text_disabled; }
-QCheckBox::indicator, QRadioButton::indicator, QGroupBox::indicator {
+QCheckBox::indicator, QRadioButton::indicator, QGroupBox::indicator, QAbstractItemView::indicator {
     width: 14px;
     height: 14px;
     background-color: $base;
     border: 1px solid $border_strong;
 }
-QCheckBox::indicator, QGroupBox::indicator { border-radius: ${radius_small}px; }
+QCheckBox::indicator, QGroupBox::indicator, QAbstractItemView::indicator { border-radius: ${radius_small}px; }
 QRadioButton::indicator { border-radius: 8px; }
-QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover { border-color: $accent; }
-QCheckBox::indicator:checked, QGroupBox::indicator:checked {
+QCheckBox::indicator:hover, QRadioButton::indicator:hover, QGroupBox::indicator:hover,
+QAbstractItemView::indicator:hover { border-color: $accent; }
+QCheckBox::indicator:checked, QGroupBox::indicator:checked, QAbstractItemView::indicator:checked {
     background-color: $accent; border-color: $accent; image: url("$check");
 }
-QCheckBox::indicator:indeterminate { background-color: $accent; border-color: $accent; image: url("$partial"); }
+QCheckBox::indicator:indeterminate, QAbstractItemView::indicator:indeterminate { background-color: $accent; border-color: $accent; image: url("$partial"); }
 QRadioButton::indicator:checked {
     background-color: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5,
         stop:0 $on_accent, stop:0.35 $on_accent, stop:0.45 $accent, stop:1 $accent);

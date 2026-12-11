@@ -39,8 +39,9 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
     # ones shown and their order the settings' (set_columns); shown as common.column_name says
     HEADERS = list(COLUMNS)
     AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
-    # a drop's folders walked on a thread: what to do with the files (PlaylistsMixin._with_audio_files), the files
-    _sig_dropped_files = QtCore.Signal(object, object)
+    # what a thread found, to the GUI: what to do with it, and what it found (a drop's folders walked:
+    # PlaylistsMixin._with_audio_files; the files' tags read: ActionsMixin._reload_tags_selected)
+    _sig_thread_done = QtCore.Signal(object, object)
     @classmethod
     def _header_name(cls, header: str) -> str:
         """A column's name as shown: translated, BPM and Key as they are; the art's none."""
@@ -102,7 +103,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._works_window: Optional[WorksWindow] = None     # made when first opened (open_works)
         # file identity -> the playlists (uids) it goes into once analyzed, once per drop
         self._pending_playlist_paths: dict[str, list[str]] = {}
-        self._sig_dropped_files.connect(lambda then, files: then(files))
+        self._sig_thread_done.connect(lambda then, found: then(found))
         self._columns: list[str] = shown_columns(cfg.viewconfig.library_columns)   # shown, in order (set_columns)
 
         self._build_sources()
@@ -450,6 +451,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
             "library.export_track": self._export_selected,
             "library.sync_track": lambda: self._open_tab_selected(self.SYNC_TAB),
             "library.write_tags": self._write_tags_selected,
+            "library.reload_tags": self._reload_tags_selected,
             "library.rekordbox_sync_track": self._rekordbox_sync_selected,
             "library.export_tempo_map": self._export_tempo_map_selected,
             "library.export_jams": self._export_jams_selected,

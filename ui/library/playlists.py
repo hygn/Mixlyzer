@@ -171,7 +171,7 @@ class PlaylistsMixin:
             except Exception:       # a folder gone while walked: the files found are lost, nothing half done
                 found = []
             try:
-                self._sig_dropped_files.emit(then, found)
+                self._sig_thread_done.emit(then, found)
             except RuntimeError:    # the widget gone meanwhile (the app quitting)
                 pass
 

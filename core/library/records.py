@@ -16,6 +16,12 @@ from system.ids import canonical_uuid4
 STANDARD_COLUMNS = ("album_artist", "track_no", "track_total", "disc_no", "disc_total", "date", "genre", "composer",
                     "grouping", "label", "remixer", "description", "isrc")
 _NUMBER_COLUMNS = frozenset({"track_no", "track_total", "disc_no", "disc_total"})
+# what Reload Tags reads again from a track's file (core.library.jobs.reload_tags), each field to its columns
+TAG_FIELDS = {"title": ("title",), "artist": ("artist",), "album": ("album",), "comment": ("comment",),
+              "album_artist": ("album_artist",), "disc": ("disc_no", "disc_total"),
+              "track": ("track_no", "track_total"), "date": ("date",), "genre": ("genre",),
+              "composer": ("composer",), "grouping": ("grouping",), "label": ("label",), "remixer": ("remixer",),
+              "description": ("description",), "isrc": ("isrc",)}
 
 
 @dataclass

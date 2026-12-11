@@ -23,7 +23,7 @@ from typing import Optional
 from PySide6 import QtCore, QtGui
 
 from core.library import music_index, package, thumbnails, tieups, variants
-from core.library.records import READING_FIELDS, STANDARD_COLUMNS, IndexTrack, PlaylistTree, TrackRow
+from core.library.records import READING_FIELDS, STANDARD_COLUMNS, TAG_FIELDS, IndexTrack, PlaylistTree, TrackRow
 from core.library.segments import track_index
 from core.library.service import PLAYLISTS, READINGS, TIEUPS, TRACKS, VARIANTS, changes
 from core.search import mixability as mix_search
@@ -48,6 +48,27 @@ def all_tracks(lib) -> list[TrackRow]:
 def set_track_path(lib, uid: str, path: str) -> None:
     """The track's file moved: its new path (one file, one track: ValueError when another track has it)."""
     lib.db.set_path(uid, path)
+
+
+@changes(TRACKS, READINGS)
+def reload_tags(lib, read: dict, chosen: dict) -> int:
+    """Reload Tags: each track's fields chosen (``chosen``: uid -> TAG_FIELDS' keys) set to what its file holds
+    (``read``: uid -> the file's columns and tag sources, core.tags.reader.read_file_tags), over the user's edits;
+    the four texts' tag sources too. The count of tracks written (one gone from the library meanwhile left out)."""
+    written = 0
+    with lib.db.tx():
+        for uid, fields in chosen.items():
+            if uid not in read or lib.db.get_by_uid(uid) is None:
+                continue
+            values, sources = read[uid]
+            columns = [c for f in fields for c in TAG_FIELDS.get(f, ())]
+            texts = [f for f in fields if f in ("title", "artist", "album", "comment")]
+            lib.db.set_tags(uid, {c: values.get(c) for c in columns})
+            kept = {f: sources[f] for f in texts if f in sources}
+            if kept:
+                lib.db.set_tag_sources(uid, kept)
+            written += 1
+    return written
 
 
 @changes(TRACKS, READINGS)

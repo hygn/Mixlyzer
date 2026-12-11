@@ -210,6 +210,9 @@
   "library.write_tags": [
     "Ctrl+Shift+T"
   ],
+  "library.reload_tags": [
+    "Ctrl+Alt+Shift+T"
+  ],
   "library.rekordbox_sync_track": [
     "Shift+Y"
   ],

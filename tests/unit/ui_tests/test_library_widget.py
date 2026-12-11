@@ -38,6 +38,7 @@ from ui.library.common import (LIBRARY_SOURCE, MUSIC_SOURCE, Source, SourceKind,
     _SOURCE_KIND_ROLE, _SOURCE_VALUE_ROLE)
 from ui.library.widget import LibraryWidget
 from ui.windows.reanalyze_dialog import ReanalyzeDialog
+from ui.windows.reload_tags_dialog import ReloadTagsDialog
 from ui.theme import current_theme
 
 _ISOLATION = None
@@ -900,6 +901,54 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._reanalyze_selected()
         self.assertEqual([os.path.basename(p) for p in analyzed], ["new.wav"])
         self.assertEqual(len(asked), 2)
+
+    def test_reload_tags_reads_the_fields_chosen_over_the_edits(self):
+        import soundfile as sf
+        from core.tags import writer as tag_writer
+        # the file's tags: an artist and an album; no track number
+        sf.write(self.paths[0], np.zeros((2205, 2), np.float32), 22050, format="WAV")
+        tag_writer.write_tags(self.paths[0], {"artist": "File Artist", "album": "File Album"})
+        os.remove(self.paths[2])                                    # a file gone: said, its track as it was
+        db = LibraryDB(os.path.join(self.lib, "library.db"))
+        db.connect()
+        db.upsert(replace(db.get_by_uid(self.uids[0]), artist="Edited", track_no=5))
+        db.conn.commit()
+        db.close()
+        self.library.refresh()
+        self.apply_update()
+        self.w.table.clearSelection()
+        for uid in (self.uids[0], self.uids[2]):
+            self.w.table.selectionModel().select(self.w.table.model().index(self.row_of(uid), 0),
+                                                 QtCore.QItemSelectionModel.Select | QtCore.QItemSelectionModel.Rows)
+        synced, warned = [], []
+        self.bus.sig_rekordbox_sync_track_requested.connect(synced.append)
+
+        shown = []
+
+        def accepted(dialog) -> int:
+            shown.extend((dialog.tree.topLevelItem(0).text(0),) + tuple(
+                dialog.tree.topLevelItem(0).child(j).text(c) for c in (0, 1, 3))
+                for j in range(dialog.tree.topLevelItem(0).childCount()))
+            dialog._check_field("album")                         # unchecked in every track: kept
+            return QDialog.Accepted
+
+        with mock.patch.object(ReloadTagsDialog, "exec", accepted), \
+                mock.patch.object(QMessageBox, "warning", side_effect=lambda *a: warned.append(a[2])):
+            self.w._reload_tags_selected()
+            deadline = QtCore.QDeadlineTimer(10000)
+            while not warned and not deadline.hasExpired():
+                APP.processEvents()
+                self.library.wait()
+        self.apply_update()
+        row = self.library.snapshot.track(self.uids[0])
+        self.assertEqual((row.artist, row.album, row.track_no), ("File Artist", "Album One", None))
+        self.assertEqual(row.title, "0")                               # no title in the file: its name, as analyzed
+        self.assertEqual(self.library.snapshot.track(self.uids[2]).artist, "Other")
+        self.assertEqual(shown, [("あのね", "Title", "あのね", "0"), ("あのね", "Artist", "Edited", "File Artist"),
+                                 ("あのね", "Album", "Album One", "File Album"), ("あのね", "Track", "5", "(empty)")])
+        self.assertEqual(len(warned), 1)
+        self.assertIn("1 file", warned[0])
+        self.assertEqual(synced, [self.uids[0]])                        # the track written, in the Rekordbox XML
 
     # ---- the track panel ----
     def test_track_panel_follows_the_selection_and_asks_about_changes(self):
