@@ -1,6 +1,7 @@
 import numpy as np
 
 from analyzer.audio.wave_overview import WAVE_BAND_COUNT, WAVE_BAND_EDGES, WaveOverview
+from core.marks.phrases import PHRASE_LABELS, phrase_color
 from views.render.color import oklab_in_srgb, oklab_to_srgb, srgb_to_oklab
 
 
@@ -17,8 +18,14 @@ WAVEFORM_STYLES = ("rgb", "rgb_phrase", "3band")
 # the RGB colour's, the chroma times the phrase colour's own up to PHRASE_TINT_FULL_CHROMA (a grey phrase draws a
 # grey waveform), then reduced into sRGB at its hue (not clipped: a clipped channel moves the hue). Where no phrase
 # is (UNASSIGNED), the RGB colours as they are.
-PHRASE_TINT_HUE_SPAN = 30.0         # OKLab degrees to each side of the phrase's hue
+PHRASE_TINT_HUE_SPAN = 30.0         # OKLab degrees to each side of the phrase's hue, at most (phrase_hue_spans)
 PHRASE_TINT_FULL_CHROMA = 0.10      # a phrase colour of this OKLab chroma or more tints at the RGB chroma
+# Phrases told apart: each one's range at most half the hue distance to the nearest other phrase colour (the
+# palette's, so CHORUS and BREAK_CHORUS, 18 degrees apart, never share a hue), a dull RGB colour raised to this chroma
+# (the phrase's hue shown where the bands are even), and the lightness moved this far towards the phrase colour's own
+PHRASE_TINT_GREY_CHROMA = 0.03      # a phrase colour under this OKLab chroma is grey: no hue of its own to keep apart
+PHRASE_TINT_MIN_CHROMA = 0.08
+PHRASE_TINT_LIGHTNESS_MIX = 0.3
 # RGB overview colours (overview_colors), each column's own first: each band over the track's own usual level
 # (its median where the track is audible: the colour shows how a section differs from the track as a whole, so
 # its phrases come out in different colours), raised to the contrast power (the band clearly above its usual
@@ -217,9 +224,34 @@ def phrase_colors_at(times, phrases) -> np.ndarray:
     return out
 
 
-def phrase_tinted(colors, phrase_rgb) -> np.ndarray:
+def phrase_hue_spans(phrase_lab, palette_lab) -> np.ndarray:
+    """Each of ``phrase_lab``'s rows (OKLab ``[N, 3]``) its hue span (degrees to each side): half the hue distance to
+    the nearest other colour of ``palette_lab`` that is not grey, PHRASE_TINT_HUE_SPAN at most; a grey one's whole."""
+    phrase_lab = np.asarray(phrase_lab, dtype=np.float64).reshape(-1, 3)
+    palette_lab = np.asarray(palette_lab, dtype=np.float64).reshape(-1, 3)
+    palette_lab = palette_lab[np.hypot(palette_lab[:, 1], palette_lab[:, 2]) >= PHRASE_TINT_GREY_CHROMA]
+    span = np.full(phrase_lab.shape[0], PHRASE_TINT_HUE_SPAN)
+    if palette_lab.shape[0] == 0:
+        return span
+    hue = np.degrees(np.arctan2(phrase_lab[:, 2], phrase_lab[:, 1]))
+    others = np.degrees(np.arctan2(palette_lab[:, 2], palette_lab[:, 1]))
+    diff = np.abs(hue[:, np.newaxis] - others[np.newaxis, :]) % 360.0
+    diff = np.minimum(diff, 360.0 - diff)
+    diff[diff < 1e-6] = np.inf  # itself
+    coloured = np.hypot(phrase_lab[:, 1], phrase_lab[:, 2]) >= PHRASE_TINT_GREY_CHROMA
+    span[coloured] = np.minimum(PHRASE_TINT_HUE_SPAN, 0.5 * diff.min(axis=1))[coloured]
+    return span
+
+
+def _phrase_palette() -> np.ndarray:
+    """The phrase labels' colours (sRGB rows), the hue ranges kept apart against them all on every track."""
+    return np.array([phrase_color(label) for label in PHRASE_LABELS], dtype=np.float64)
+
+
+def phrase_tinted(colors, phrase_rgb, palette=None) -> np.ndarray:
     """``[N, 3]`` the RGB waveform ``colors`` (sRGB 0..255) with their hue in the range of each one's phrase colour
-    ``phrase_rgb`` (``[N, 3]``, NaN rows: no phrase, the colour as it is; PHRASE_TINT_* above); float 0..255."""
+    ``phrase_rgb`` (``[N, 3]``, NaN rows: no phrase, the colour as it is; PHRASE_TINT_* above), the range narrowed so
+    the colours of ``palette`` (sRGB rows; the phrase labels' by default) never share a hue; float 0..255."""
     colors = np.asarray(colors, dtype=np.float64)
     out = colors.copy()
     tinted = ~np.isnan(np.asarray(phrase_rgb, dtype=np.float64)).any(axis=1)
@@ -231,9 +263,13 @@ def phrase_tinted(colors, phrase_rgb) -> np.ndarray:
     # the band balance: the high band's share over the low band's, of the strongest (-1 low .. +1 high)
     top = np.maximum(rgb.max(axis=1), 1e-9)
     balance = (rgb[:, 2] - rgb[:, 0]) / top
-    hue = np.arctan2(phrase_lab[:, 2], phrase_lab[:, 1]) + np.radians(PHRASE_TINT_HUE_SPAN) * balance
+    palette_lab = srgb_to_oklab(_phrase_palette() if palette is None else np.asarray(palette, np.float64).reshape(-1, 3))
+    span = phrase_hue_spans(phrase_lab, palette_lab)
+    hue = np.arctan2(phrase_lab[:, 2], phrase_lab[:, 1]) + np.radians(span) * balance
     phrase_chroma = np.hypot(phrase_lab[:, 1], phrase_lab[:, 2])
-    chroma = np.hypot(lab[:, 1], lab[:, 2]) * np.minimum(1.0, phrase_chroma / PHRASE_TINT_FULL_CHROMA)
+    share = np.minimum(1.0, phrase_chroma / PHRASE_TINT_FULL_CHROMA)
+    chroma = np.maximum(np.hypot(lab[:, 1], lab[:, 2]), PHRASE_TINT_MIN_CHROMA) * share
+    lab[:, 0] += PHRASE_TINT_LIGHTNESS_MIX * (phrase_lab[:, 0] - lab[:, 0])
     # the most chroma sRGB holds at this lightness and hue, by halving (no colour clipped off its hue)
     low, high = np.zeros_like(chroma), chroma.copy()
     fits = oklab_in_srgb(np.stack([lab[:, 0], chroma * np.cos(hue), chroma * np.sin(hue)], axis=1))
