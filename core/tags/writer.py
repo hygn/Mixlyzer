@@ -4,15 +4,17 @@ for ("" removes the tag). Everything else stays as it is: the audio bytes, the a
 like) are GPL. The format is told by the file's content, not its name.
 
 A field can be spelled in a few places of a format, and the analysis's reader (``extract_tags``: ``read_fields``
-here, the WAV INFO reader) takes it from the first of them holding a value (``LEVELS``, MediaInfo's order; the
-places of a level joined: an M4A title in the iTunes list's (c)nam and the 3GPP titl). Most are the field's copies in the format's tag
-systems (WAV INFO and its ID3 chunk, MP3's COMM and FFmpeg's TXXX "comment"); some are another field it falls
-back to for an empty one (``_FALLBACKS``: the album artist for the artist, a description for the comment).
+here, the WAV INFO reader) takes it from the first of them holding a value (``LEVELS``; the places of a level
+joined: an M4A title in the iTunes list's (c)nam and the 3GPP titl). They are the field's own copies in the
+format's tag systems (WAV INFO and its ID3 chunk, MP3's COMM and FFmpeg's TXXX "comment", ID3v2 and ID3v1), never
+another field (an album artist is not read for an empty artist, as no other player or tag library does). A value
+is kept as the file holds it, spaces included (as TagLib, mutagen and the players on them keep it): only ""
+(nothing written) is no value; ID3v1's fixed-width padding is not part of its value.
 A value is written where the analysis read it from (its sources, ``tag_sources``, kept in the library: the place
 it took and the copies holding the same value), else (no source, or one the file's format lacks, as after the
 file was replaced) to the field's copies the file has (none: where the reader takes it first; WAV: INFO and the
-ID3 chunk). An emptied field clears its sources and its copies holding a value; a fallback field only when it was
-the source. The other places are left as they are.
+ID3 chunk). An emptied field clears its sources and its copies holding a value. The other places are left as
+they are.
 
 - FLAC: the Vorbis comment, resized in the padding;
 - MP3 / AAC (ADTS): the ID3v2 tag at the start, each of them when there are a few in a row (v2.3 / v2.4 kept, a
@@ -47,7 +49,7 @@ from system.i18n import tr
 
 FIELDS = ("title", "artist", "album", "comment", "bpm", "key", "serato_beatgrid", "serato_markers",
           "serato_markers_old", "serato_tempo_map")
-TEXT_FIELDS = ("title", "artist", "album", "comment")   # the ones the analysis reads from the tags
+TEXT_FIELDS = ("title", "artist", "album", "comment")   # the written ones the analysis reads from the tags
 # Serato DJ's analysis (third_party.serato's payloads): a field's value is its payload's bytes as Latin-1 text; an
 # ID3 GEOB frame holds them as they are, FLAC's comment and MP4's freeform item base64 of them after their header.
 # The old Markers_ (Serato reads it before Markers2) is only emptied, so Serato takes the hot cues of Markers2; the
@@ -58,24 +60,24 @@ PADDING = 2048          # room left for later edits when a file is written anew
 _COPY_BLOCK = 1 << 20
 
 # where each format keeps each field, as the analysis's reader takes it: the first level holding a value (a
-# level's places joined); FLAC's artist: see _levels
+# level's places joined)
 LEVELS: dict[str, dict[str, tuple[tuple[str, ...], ...]]] = {
-    "flac": {"title": (("vorbis:TITLE",),), "artist": (("vorbis:ARTIST",), ("vorbis:ALBUMARTIST",)),
-             "album": (("vorbis:ALBUM",),), "comment": (("vorbis:COMMENT",), ("vorbis:DESCRIPTION",)),
+    "flac": {"title": (("vorbis:TITLE",),), "artist": (("vorbis:ARTIST",),),
+             "album": (("vorbis:ALBUM",),), "comment": (("vorbis:COMMENT",),),
              "bpm": (("vorbis:BPM",),), "key": (("vorbis:INITIALKEY",),)},
-    "id3": {"title": (("id3:TIT2",), ("id3v1:title",)), "artist": (("id3:TPE1",), ("id3v1:artist",), ("id3:TPE2",)),
+    "id3": {"title": (("id3:TIT2",), ("id3v1:title",)), "artist": (("id3:TPE1",), ("id3v1:artist",)),
             "album": (("id3:TALB",), ("id3v1:album",)),
             "comment": (("id3:COMM",), ("id3v1:comment",), ("id3:TXXX:comment",)),
             "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
-    "wav": {"title": (("info:INAM",), ("id3:TIT2",)), "artist": (("info:IART",), ("id3:TPE1",), ("id3:TPE2",)),
+    "wav": {"title": (("info:INAM",), ("id3:TIT2",)), "artist": (("info:IART",), ("id3:TPE1",)),
             "album": (("info:IPRD",), ("id3:TALB",)),
             "comment": (("info:ICMT",), ("id3:COMM",), ("id3:TXXX:comment",)),
             "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
-    "aiff": {"title": (("aiff:NAME",), ("id3:TIT2",)), "artist": (("aiff:AUTH",), ("id3:TPE1",), ("id3:TPE2",)),
+    "aiff": {"title": (("aiff:NAME",), ("id3:TIT2",)), "artist": (("aiff:AUTH",), ("id3:TPE1",)),
              "album": (("id3:TALB",),), "comment": (("aiff:ANNO",), ("id3:COMM",), ("id3:TXXX:comment",)),
              "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
-    "mp4": {"title": (("mp4:\u00a9nam", "mp4:titl"),), "artist": (("mp4:\u00a9ART", "mp4:perf"), ("mp4:aART",)),
-            "album": (("mp4:\u00a9alb", "mp4:albm"),), "comment": (("mp4:\u00a9cmt",), ("mp4:desc", "mp4:dscp")),
+    "mp4": {"title": (("mp4:\u00a9nam", "mp4:titl"),), "artist": (("mp4:\u00a9ART", "mp4:perf"),),
+            "album": (("mp4:\u00a9alb", "mp4:albm"),), "comment": (("mp4:\u00a9cmt",),),
             "bpm": (("mp4:tmpo",),), "key": (("mp4:initialkey",),)},
 }
 _SERATO_PLACES = {
@@ -107,15 +109,9 @@ def _serato_unwrapped(field: str, text: str) -> Optional[str]:
         return None
     head = b"application/octet-stream\x00\x00" + SERATO[field].encode("ascii") + b"\x00"
     return raw[len(head):].decode("latin-1") if raw.startswith(head) else None
-# another field the reader takes for an empty one: written (and emptied) only when it was the value's source
-_FALLBACKS = {"vorbis:ALBUMARTIST", "vorbis:DESCRIPTION", "id3:TPE2", "mp4:aART", "mp4:desc", "mp4:dscp"}
-# MediaInfo takes FLAC's PERFORMER for the performer when the file has one (even blank: its ARTIST then is the
-# composer, its ALBUMARTIST the album composer)
-_FLAC_PERFORMER_LEVELS = (("vorbis:PERFORMER",), ("vorbis:ALBUMARTIST",))
 SPELLINGS: dict[str, dict[str, tuple[str, ...]]] = {
     fmt: {field: tuple(dict.fromkeys(s for level in levels for s in level)) for field, levels in fields.items()}
     for fmt, fields in LEVELS.items()}
-SPELLINGS["flac"]["artist"] += ("vorbis:PERFORMER",)
 # places that cannot hold any value (AIFF's ASCII text chunks, ID3v1's 30 Latin-1 characters): a value read
 # from one is written to the ID3v2 field instead (AIFF's chunk then left out; ID3v1 left as it is)
 _REDIRECT = {"aiff:NAME": "id3:TIT2", "aiff:AUTH": "id3:TPE1", "aiff:ANNO": "id3:COMM",
@@ -136,6 +132,13 @@ def _damaged() -> TagWriteError:
 
 def _not_read_back() -> TagWriteError:
     return TagWriteError(tr("The written tags did not read back as written; the file is unchanged."))
+
+
+def tag_text(value) -> str:
+    """A tag's text as the library keeps it: as the file holds it, spaces included (an artist set to a space on
+    purpose shows none, as in TagLib, mutagen and the players on them); only a NUL ending it (a terminator) is not
+    part of it. "" is no value."""
+    return str(value or "").rstrip("\x00")
 
 
 def bpm_text(bpm) -> str:
@@ -202,10 +205,9 @@ def _mpeg_audio_at(f, offset: int) -> bool:
     return i + 1 < len(data) and data[i] == 0xFF and data[i + 1] & 0xE0 == 0xE0
 
 
-def _levels(fmt: str, field: str, found: Spellings) -> tuple[tuple[str, ...], ...]:
-    if fmt == "flac" and field == "artist" and "vorbis:PERFORMER" in found:
-        return _FLAC_PERFORMER_LEVELS
-    return LEVELS[fmt][field]
+def _levels(fmt: str, field: str) -> tuple[tuple[str, ...], ...]:
+    """The field's levels in the format (none: the format has no place for it)."""
+    return LEVELS[fmt].get(field, ())
 
 
 def targets(fmt: str, fields, sources: Optional[dict] = None, found: Optional[Spellings] = None
@@ -213,19 +215,17 @@ def targets(fmt: str, fields, sources: Optional[dict] = None, found: Optional[Sp
     """Where each field is written in a file of ``fmt`` holding ``found`` (``fields``: names, or field -> text,
     "" an emptied one): its sources the format has, else the field's copies the file has (none: the reader's
     first place; WAV: INFO and the ID3 chunk), and the format's own place for it (LEVELS' first: what DJ software
-    reads, whatever the reader took); an emptied field: its sources and its copies holding a value (a
-    fallback field only as its source; a blank placeholder stays). A place that cannot hold any value sends it to
-    its ID3v2 field."""
+    reads, whatever the reader took); an emptied field: its sources and its copies holding a value. A place that
+    cannot hold any value sends it to its ID3v2 field."""
     found = found or {}
     out = {}
     for field in fields:
         emptied = isinstance(fields, dict) and not fields[field]
-        levels = _levels(fmt, field, found)
-        copies = [s for level in levels for s in level if s not in _FALLBACKS]
+        levels = _levels(fmt, field)
+        copies = [s for level in levels for s in level]
         sourced = [s for s in (sources or {}).get(field, ()) if s in SPELLINGS[fmt][field]]
-        if emptied:   # where it came from, and its copies holding a value (a blank placeholder, as FLAC's
-            # PERFORMER, stays: it steers how MediaInfo reads the others)
-            held = [s for s in copies if any(v.strip() for v in found.get(s, ()))]
+        if emptied:   # where it came from, and its copies holding a value
+            held = [s for s in copies if any(tag_text(v) for v in found.get(s, ()))]
             chosen = [s for s in sourced if s in found] + held
         else:
             chosen = sourced
@@ -233,10 +233,8 @@ def targets(fmt: str, fields, sources: Optional[dict] = None, found: Optional[Sp
                 chosen = [s for s in copies if s in found] or [levels[0][0]]
                 if fmt == "wav" and not any(s in found for s in copies) and len(levels) > 1:
                     chosen.append(levels[1][0])
-            # the format's own place too, the one DJ software reads (rekordbox an M4A's ©cmt only: a store's file
-            # with a blank ©cmt and the comment in desc showed none), unless FLAC's PERFORMER steers the artist
-            if not (fmt == "flac" and field == "artist" and "vorbis:PERFORMER" in (*found, *sourced)):
-                chosen = [LEVELS[fmt][field][0][0]] + chosen
+            # the format's own place too, the one DJ software reads (rekordbox an M4A's ©cmt only)
+            chosen = [LEVELS[fmt][field][0][0]] + chosen
         chosen += [_REDIRECT[s] for s in chosen if s in _REDIRECT]
         out[field] = tuple(s for s in dict.fromkeys(chosen) if not s.startswith("id3v1:"))
     return out
@@ -296,15 +294,16 @@ def planned_writes(path, values: dict, sources: Optional[dict] = None) -> dict[s
 
 
 def read_fields(path) -> dict[str, str]:
-    """The text fields as the analysis reads them (``LEVELS``, as MediaInfo did): the first level holding a
-    value, its different values joined with " / " (a field without one: not in the dict)."""
+    """The text fields as the analysis reads them (``TEXT_FIELDS``, ``LEVELS``): the first level
+    holding a value, its different values joined with " / " (a field without one: not in the dict); each value as
+    the file holds it (``tag_text``)."""
     path = Path(path)
     found = read_spellings(path)
     fmt = tag_format(path)
     out = {}
     for field in TEXT_FIELDS:
-        for level in _levels(fmt, field, found):
-            values = [v.strip() for s in level for v in found.get(s, ()) if v.strip()]
+        for level in _levels(fmt, field):
+            values = [tag_text(v) for s in level for v in found.get(s, ()) if tag_text(v)]
             if values:
                 out[field] = " / ".join(dict.fromkeys(values))
                 break
@@ -313,28 +312,27 @@ def read_fields(path) -> dict[str, str]:
 
 def tag_sources(path, read: dict[str, str]) -> dict[str, list[str]]:
     """Where the values the analysis read (``read``: field -> text) are in the file: the places of the reader's
-    level that held it (the first level holding a value; MediaInfo joins a level's different values with " / ");
-    if they do not hold it (the reader's way not followed here), every place holding it; [] when none does (a
-    title from the file name, a field read empty)."""
+    level that held it (the first level holding a value; a level's different values joined with " / ") and the
+    field's other copies holding it; if they do not hold it (the reader's way not followed here), every place
+    holding it; [] when none does (a title from the file name, a field read empty)."""
     found = read_spellings(path)
     fmt = tag_format(path)
     out: dict[str, list[str]] = {}
     for field in TEXT_FIELDS:
-        value = str(read.get(field) or "").strip()
-        parts = {p.strip() for p in value.split(" / ")} if value else set()
+        value = tag_text(read.get(field))
+        parts = set(value.split(" / ")) if value else set()
 
         def holds(spelling: str) -> bool:
-            return any(v.strip() == value or v.strip() in parts for v in found.get(spelling, ()))
+            return any(tag_text(v) == value or tag_text(v) in parts for v in found.get(spelling, ()))
 
         held: list[str] = []
         if value:
-            levels = _levels(fmt, field, found)
+            levels = _levels(fmt, field)
             for level in levels:
-                if any(v.strip() for s in level for v in found.get(s, ())):   # the level the reader took
+                if any(tag_text(v) for s in level for v in found.get(s, ())):   # the level the reader took
                     held = [s for s in level if holds(s)]
-                    if held and not any(s in _FALLBACKS for s in held):   # and the field's copies holding it
-                        held += [s for lv in levels for s in lv
-                                 if s not in _FALLBACKS and s not in held and holds(s)]
+                    if held:   # and the field's copies holding it
+                        held += [s for lv in levels for s in lv if s not in held and holds(s)]
                     break
             if not held:
                 held = [s for s in SPELLINGS[fmt][field] if holds(s)]
@@ -747,10 +745,14 @@ def _id3_pair(data: Optional[bytes], *, lang: bool) -> Optional[tuple[str, str]]
         return None
 
 
+# the text frames the fields are read from
+_ID3_TEXT_FRAMES = frozenset({b"TIT2", b"TPE1", b"TALB", b"TBPM", b"TKEY"})
+
+
 def _id3_spelling(fid: bytes, flags: bytes, data: bytes, major: int) -> Optional[tuple[str, str]]:
     """(spelling, value) of a frame holding one of the fields (None: another frame, or not readable). The
     main comment is the COMM without a description; FFmpeg writes it as TXXX "comment"."""
-    if fid in (b"TIT2", b"TPE1", b"TPE2", b"TALB", b"TBPM", b"TKEY"):
+    if fid in _ID3_TEXT_FRAMES:
         content = _id3_frame_data(flags, data, major)
         if not content:
             return None
@@ -1029,14 +1031,16 @@ def _plan_aiff(path: Path, texts: dict[str, str], where: dict):
 _AIFF_TEXT = {b"NAME": "aiff:NAME", b"AUTH": "aiff:AUTH", b"ANNO": "aiff:ANNO"}
 
 
+_INFO_SPELLINGS = frozenset(s for places in SPELLINGS["wav"].values() for s in places if s.startswith("info:"))
+
+
 def _read_iff(path: Path, big: bool) -> Spellings:
     out: Spellings = {}
     chunks, _end, id3, info, _form = _iff_parts(path, big)
     if info is not None:
         for sid, value in _info_parse(info[1]):
             spelling = "info:" + sid.decode("latin-1")
-            if spelling in SPELLINGS["wav"]["title"] + SPELLINGS["wav"]["artist"] + SPELLINGS["wav"]["album"] \
-                    + SPELLINGS["wav"]["comment"]:
+            if spelling in _INFO_SPELLINGS:
                 out.setdefault(spelling, []).append(value.split(b"\x00")[0].decode("utf-8", "replace"))
     if id3 is not None:
         _id3_tag_spellings(id3[2][:_id3_size(id3[2][:10])], out)

@@ -16,6 +16,7 @@ from core.workflows.event_bus import EventBus
 from core.library import jobs
 from core.library.records import TrackRow
 from core.library.service import LibraryService
+from core.tags.writer import tag_text
 from ui.config.scroll import scroll_page
 from ui.theme import current_theme
 from analyzer.music.key_names import ALPHANUMERIC_LABELS, CLASSICAL_LABELS
@@ -192,16 +193,16 @@ class EditTrackPanel(QWidget):
             return None
         # Create a copy with mutable fields updated
         row = TrackRow(**asdict(self._row))
-        row.title = self.ed_title.text().strip()
-        row.artist = self.ed_artist.text().strip()
-        row.album = self.ed_album.text().strip()
+        row.title = tag_text(self.ed_title.text())
+        row.artist = tag_text(self.ed_artist.text())
+        row.album = tag_text(self.ed_album.text())
         # BPM: treat 0 as None to avoid writing meaningless zero
         bpm_val = float(self.sp_bpm.value())
         row.bpm = None if bpm_val == 0.0 else bpm_val
         kd = self.cmb_key.currentData()
         row.key = int(kd) if kd is not None else None
         row.rating = int(self.rating_stars.value())
-        row.comment = self.ed_comment.toPlainText().strip()
+        row.comment = tag_text(self.ed_comment.toPlainText())
         row.path = self.ed_path.text().strip()
         return row
 
@@ -218,9 +219,9 @@ class EditTrackPanel(QWidget):
                 return int(value or 0)
             if name == "key":
                 return value
-            return str(value or "").strip()
+            return str(value or "").strip() if name == "path" else tag_text(value)
 
-        fields = ("title", "artist", "album", "bpm", "key", "rating", "comment", "path")
+        fields =("title", "artist", "album", "bpm", "key", "rating", "comment", "path")
         return any(norm(f, getattr(updated, f)) != norm(f, getattr(self._row, f)) for f in fields)
 
     def apply(self) -> bool:

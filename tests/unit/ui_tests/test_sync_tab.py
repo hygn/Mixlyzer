@@ -160,43 +160,51 @@ class WriteTagsTests(unittest.TestCase):
         self.assertEqual(self.file.read_bytes(), self.original)
         self.assertFalse((self.app / "backups").exists())
 
+    def _wav_with_id3_comment(self) -> Path:
+        """A WAV whose comment is in its ID3 chunk's COMM alone, not in INFO's ICMT (the format's own place, what DJ
+        software reads)."""
+        wav = self.dir / "ヴヴヴ.wav"
+        sf.write(wav, (0.1 * np.sin(np.arange(22050) / 10)).astype(np.float32), 22050, format="WAV")
+        tw.write_tags(wav, {"comment": "JASRAC / ASOBINOTES"}, {"comment": ["id3:COMM"]},
+                      places={"comment": ["id3:COMM"]})
+        self.assertNotIn("info:ICMT", tw.read_spellings(wav))
+        return wav
+
     def test_every_place_written_shown_and_the_formats_own(self):
-        # a store's M4A: its comment blank in ©cmt (what rekordbox reads) and held in desc (what the library reads):
-        # here FLAC's COMMENT and DESCRIPTION. The confirmation shows both places by name, warns that the format's
-        # own place is written too; the same value in the library still writes it there
-        tw.write_tags(self.file, {"comment": "JASRAC / ASOBINOTES"}, {"comment": ["vorbis:DESCRIPTION"]})
-        tw.write_tags(self.file, {"comment": " "}, {"comment": ["vorbis:COMMENT"]})
+        # the comment read from one place (WAV's ID3 COMM): the confirmation shows it and the format's own place
+        # (ICMT) by name, warns that the own place is written too; the same value in the library still writes it
+        wav = self._wav_with_id3_comment()
         for field, box in self.panel.tag_fields.items():
             box.setChecked(field == "comment")
-        self.panel._library.row = TrackRow(uid=UID, path=str(self.file), comment="JASRAC / ASOBINOTES [ヴヴヴ OP]")
+        self.panel._library.row = TrackRow(uid=UID, path=str(wav), comment="JASRAC / ASOBINOTES [ヴヴヴ OP]")
+        self.panel.set_track(self.panel._library.row)
         self.write(accept=False)
-        warning = "Also written to COMMENT, the field DJ software (rekordbox ...) reads. It holds now: (empty)"
-        places = [("vorbis:COMMENT", "COMMENT", ""), ("vorbis:DESCRIPTION", "DESCRIPTION", "JASRAC / ASOBINOTES")]
+        warning = "Also written to ICMT, the field DJ software (rekordbox ...) reads. It holds now: (empty)"
+        places = [("info:ICMT", "ICMT", ""), ("id3:COMM", "COMM", "JASRAC / ASOBINOTES")]
         self.assertEqual(self.shown[0].changes,
                          [("comment", "Comment", places, "JASRAC / ASOBINOTES [ヴヴヴ OP]", warning)])
         self.assertIn(warning, [label.text() for label in self.shown[0].findChildren(QtWidgets.QLabel)])
-        self.assertEqual([b.text() for b in self.shown[0].findChildren(QtWidgets.QCheckBox)],
-                         ["COMMENT", "DESCRIPTION"])
-        self.panel._library.row = TrackRow(uid=UID, path=str(self.file), comment="JASRAC / ASOBINOTES")
+        self.assertEqual([b.text() for b in self.shown[0].findChildren(QtWidgets.QCheckBox)], ["ICMT", "COMM"])
+        self.panel._library.row = TrackRow(uid=UID, path=str(wav), comment="JASRAC / ASOBINOTES")
         self.write()
         self.assertEqual(self.shown[1].changes, [("comment", "Comment", places, "JASRAC / ASOBINOTES", warning)])
-        self.assertEqual(tw.read_spellings(self.file)["vorbis:COMMENT"], ["JASRAC / ASOBINOTES"])
+        self.assertEqual(tw.read_spellings(wav)["info:ICMT"], ["JASRAC / ASOBINOTES"])
         self.write()                                    # both places hold it now: nothing to confirm
         self.assertEqual(len(self.shown), 2)
         self.assertEqual(self.panel.tag_note.text(), "The file's tags already hold these values.")
 
     def test_an_unchecked_place_left_as_it_is(self):
-        tw.write_tags(self.file, {"comment": "JASRAC / ASOBINOTES"}, {"comment": ["vorbis:DESCRIPTION"]})
-        tw.write_tags(self.file, {"comment": " "}, {"comment": ["vorbis:COMMENT"]})
+        wav = self._wav_with_id3_comment()
         for field, box in self.panel.tag_fields.items():
             box.setChecked(field in ("title", "comment"))
-        self.panel._library.row = TrackRow(uid=UID, path=str(self.file), title="ヴヴヴ",
+        self.panel._library.row = TrackRow(uid=UID, path=str(wav), title="ヴヴヴ",
                                            comment="JASRAC / ASOBINOTES [ヴヴヴ OP]")
-        self.write(uncheck=("COMMENT", "TITLE"))
-        found = tw.read_spellings(self.file)
-        self.assertEqual((found["vorbis:COMMENT"], found["vorbis:DESCRIPTION"]),
-                         ([" "], ["JASRAC / ASOBINOTES [ヴヴヴ OP]"]))
-        self.assertNotIn("vorbis:TITLE", found)                 # its one place unchecked: the field not written
+        self.panel.set_track(self.panel._library.row)
+        self.write(uncheck=("ICMT", "INAM", "TIT2"))
+        found = tw.read_spellings(wav)
+        self.assertEqual(found["id3:COMM"], ["JASRAC / ASOBINOTES [ヴヴヴ OP]"])
+        self.assertNotIn("info:ICMT", found)
+        self.assertFalse({"info:INAM", "id3:TIT2"} & found.keys())   # its places unchecked: the field not written
 
     def test_an_unexpected_error_said_and_the_buttons_back(self):
         """An error none of the tags' own (a tag the parser trips on, the library's): said under the fields, Write

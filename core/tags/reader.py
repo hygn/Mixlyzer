@@ -9,7 +9,7 @@ from typing import Optional
 from PySide6 import QtGui
 
 from analyzer.audio.decoder import COVER_MAX_BYTES, read_cover, read_metadata
-from core.tags.writer import TagWriteError, read_fields, read_picture, tag_format, tag_sources
+from core.tags.writer import TagWriteError, read_fields, read_picture, tag_format, tag_sources, tag_text
 
 
 _RIFF_INFO_FIELDS = {
@@ -63,7 +63,7 @@ def _utf8_wav_info(path: str) -> dict[str, str]:
                         field = _RIFF_INFO_FIELDS.get(info_id)
                         if field and raw:
                             try:
-                                value = raw.decode("utf-8-sig").strip()
+                                value = tag_text(raw.decode("utf-8-sig"))   # as written, spaces included
                             except UnicodeDecodeError:
                                 value = ""
                             if value:
@@ -77,9 +77,10 @@ def _utf8_wav_info(path: str) -> dict[str, str]:
 
 def _file_fields(path: str) -> dict[str, str]:
     """Title / artist / album / comment as the file holds them: this app's own reader for the formats it knows
-    (core.tags.writer, MediaInfo's order), else FFmpeg's (Ogg, Opus, WMA ...); no native tag library parses
-    the file (an outside file: a crafted tag cannot reach memory-unsafe code beyond FFmpeg, which decodes it
-    anyway)."""
+    (core.tags.writer), else FFmpeg's (Ogg, Opus, WMA ...); no native tag library parses the file (an outside
+    file: a crafted tag cannot reach memory-unsafe code beyond FFmpeg, which decodes it anyway). Each value as
+    written (``tag_text``); a field read from its own key only, never another field's (an album artist for the
+    artist)."""
     if tag_format(path) is not None:
         try:
             return read_fields(path)
@@ -88,10 +89,9 @@ def _file_fields(path: str) -> dict[str, str]:
     meta = read_metadata(path)
 
     def pick(*keys: str) -> str:
-        return next((meta[k].strip() for k in keys if meta.get(k, "").strip()), "")
+        return next((tag_text(meta[k]) for k in keys if tag_text(meta.get(k))), "")
 
-    return {"title": pick("title"), "artist": pick("artist", "performer", "album_artist"),
-            "album": pick("album"), "comment": pick("comment", "description")}
+    return {"title": pick("title"), "artist": pick("artist"), "album": pick("album"), "comment": pick("comment")}
 
 
 def extract_tags(path: str) -> tuple[str, str, str, str]:

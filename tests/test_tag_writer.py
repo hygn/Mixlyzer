@@ -3,6 +3,7 @@ import struct
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 from uuid import uuid4
 
@@ -83,18 +84,20 @@ class TagWriterTests(unittest.TestCase):
         self.assertEqual(self.sf_audio(path), before)
 
     def test_written_where_the_value_came_from(self):
-        # FLAC: the artist read from PERFORMER (MediaInfo takes it first) goes back there; ARTIST stays
+        # WAV: the artist read from the ID3 chunk goes back there; INFO (the format's own place) too
+        path = self.dir / "a.wav"
+        sf.write(path, AUDIO, 22050, format="WAV")
+        tw.write_tags(path, {"artist": "Orchestra"}, {"artist": ["id3:TPE1"]})
+        sources = tw.tag_sources(path, {"title": "", "artist": "Orchestra", "album": "", "comment": ""})
+        self.assertEqual(sources["artist"], ["info:IART", "id3:TPE1"])
+        self.assertEqual(sources["title"], [])
+        # a source another field's (an earlier version's: FLAC's PERFORMER, MP3's album artist): the artist's own
         path = self.dir / "a.flac"
         sf.write(path, AUDIO, 22050, format="FLAC")
-        tw.write_tags(path, {"artist": "Composer"})
         tw.write_tags(path, {"artist": "Orchestra"}, {"artist": ["vorbis:PERFORMER"]})
-        sources = tw.tag_sources(path, {"title": "", "artist": "Orchestra", "album": "", "comment": ""})
-        self.assertEqual(sources["artist"], ["vorbis:PERFORMER"])
-        self.assertEqual(sources["title"], [])
-        tw.write_tags(path, {"artist": "New Orchestra"}, sources)
         found = tw.read_spellings(path)
-        self.assertEqual(found["vorbis:PERFORMER"], ["New Orchestra"])
-        self.assertEqual(found["vorbis:ARTIST"], ["Composer"])
+        self.assertEqual(found["vorbis:ARTIST"], ["Orchestra"])
+        self.assertNotIn("vorbis:PERFORMER", found)
 
     def test_a_source_the_format_lacks_goes_to_its_default_places(self):
         path = self.dir / "a.wav"   # the file was a FLAC once: its sources say PERFORMER
@@ -119,17 +122,17 @@ class TagWriterTests(unittest.TestCase):
         found = tw.read_spellings(path)
         self.assertNotIn("id3:TXXX:comment", found)   # emptied with its copies
         self.assertIn(other, path.read_bytes())
-        # an artist read from TPE1: the album artist (a fallback) is left, also when the artist is emptied
+        # the artist is TPE1's: the album artist (another field) is left, also when the artist is emptied
         tw.write_tags(path, {"artist": "A"}, {"artist": ["id3:TPE1"]})
         tw.write_tags(path, {"artist": ""}, {"artist": ["id3:TPE1"]})
         found = tw.read_spellings(path)
         self.assertNotIn("id3:TPE1", found)
-        self.assertEqual(found["id3:TPE2"], ["Album Artist"])
-        # an artist read from the album artist goes back there, and is emptied there
+        self.assertIn(album_artist, path.read_bytes())
+        # a source the album artist (an earlier version read the artist from it): the artist written to TPE1
         tw.write_tags(path, {"artist": "AA"}, {"artist": ["id3:TPE2"]})
-        self.assertEqual(tw.read_spellings(path)["id3:TPE2"], ["AA"])
-        tw.write_tags(path, {"artist": ""}, {"artist": ["id3:TPE2"]})
-        self.assertNotIn("id3:TPE2", tw.read_spellings(path))
+        found = tw.read_spellings(path)
+        self.assertEqual(found["id3:TPE1"], ["AA"])
+        self.assertIn(album_artist, path.read_bytes())
 
     def test_a_value_read_from_id3v1_goes_to_id3v2(self):
         v1 = b"TAG" + b"v1 title".ljust(30, b"\x00") + bytes(64) + b"v1 comment".ljust(30, b"\x00") + b"\x00"
@@ -179,33 +182,26 @@ class TagWriterTests(unittest.TestCase):
 
     @unittest.skipUnless(MAKER, "an FFmpeg makes the MP4 file")
     def test_the_formats_own_place_written_too(self):
-        # a store's M4A (mora's): ©cmt blank, the comment in desc / dscp. The library reads desc and the write
-        # goes back there, and to ©cmt, the one rekordbox reads
+        # a store's M4A (mora's): ©cmt a space, the credits in desc. The comment is ©cmt as written (the one rekordbox
+        # reads, and other players), desc is not the comment; a comment written goes to ©cmt alone
         path = self.dir / "store.m4a"
         subprocess.run([str(MAKER), "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", "-c:a", "aac",
-                        str(path)], check=True)
-        tw.write_tags(path, {"comment": "JASRAC / ASOBINOTES"}, {"comment": ["mp4:desc", "mp4:dscp"]})
-        tw.write_tags(path, {"comment": " "}, {"comment": ["mp4:©cmt"]})
-        self.assertEqual(tw.read_fields(path)["comment"], "JASRAC / ASOBINOTES")
-        sources = tw.tag_sources(path, {"title": "", "artist": "", "album": "", "comment": "JASRAC / ASOBINOTES"})
-        self.assertEqual(sources["comment"], ["mp4:desc", "mp4:dscp"])
+                        "-metadata", "comment= ", "-metadata", "description=JASRAC / ASOBINOTES", str(path)],
+                       check=True)
+        read = tw.read_fields(path)
+        self.assertEqual(read["comment"], " ")
+        sources = tw.tag_sources(path, {"title": "", "artist": "", "album": "", "comment": " "})
+        self.assertEqual(sources["comment"], ["mp4:©cmt"])
         new = "JASRAC / ASOBINOTES [ヴヴヴ OP]"
         self.assertEqual(tw.planned_writes(path, {"comment": new}, sources)["comment"],
-                         [("mp4:©cmt", "©cmt", [" "], [new], "own"),
-                          ("mp4:desc", "desc", ["JASRAC / ASOBINOTES"], [new], "source"),
-                          ("mp4:dscp", "dscp", ["JASRAC / ASOBINOTES"], [new], "source")])
-        # the places chosen only (the confirmation's checks): desc, ©cmt left as it is
-        tw.write_tags(path, {"comment": new, "title": "ヴヴヴ"}, sources, places={"comment": ["mp4:desc"]})
+                         [("mp4:©cmt", "©cmt", [" "], [new], "source")])
+        # the places chosen only (the confirmation's checks): a field without a place not written
+        tw.write_tags(path, {"comment": new, "title": "ヴヴヴ"}, sources, places={"comment": ["mp4:©cmt"]})
         found = tw.read_spellings(path)
-        self.assertEqual((found["mp4:desc"], found["mp4:dscp"], found["mp4:©cmt"]),
-                         ([new], ["JASRAC / ASOBINOTES"], [" "]))
-        self.assertNotIn("mp4:©nam", found)                                     # a field without a place: not written
-        tw.write_tags(path, {"comment": new}, sources)
+        self.assertEqual((found["mp4:©cmt"], found["mp4:desc"]), ([new], ["JASRAC / ASOBINOTES"]))
+        self.assertNotIn("mp4:©nam", found)
         self.assertTrue(all(now == after for _s, _n, now, after, _k
                             in tw.planned_writes(path, {"comment": new}, sources)["comment"]))
-        found = tw.read_spellings(path)
-        for place in ("mp4:©cmt", "mp4:desc", "mp4:dscp"):
-            self.assertEqual(found[place], [new], place)
 
 
 class SeratoTagTests(unittest.TestCase):
@@ -296,6 +292,24 @@ class TagReaderTests(unittest.TestCase):
         path.write_bytes(mp3(id3_frame(b"TPE1", b"\x03A") + id3_frame(b"TPE1", b"\x03B")
                              + id3_frame(b"TIT2", b"\x03X / Y")))
         self.assertEqual(tw.read_fields(path), {"artist": "A / B", "title": "X / Y"})
+
+    def test_values_as_written_and_no_field_for_another(self):
+        # an artist set to a space on purpose (full-width or not): kept as written (shown blank), as TagLib, mutagen
+        # and the players on them keep it; the album artist is its own field, never read for the artist
+        path = self.dir / "a.mp3"
+        path.write_bytes(mp3(id3_frame(b"TPE1", b"\x03\xe3\x80\x80") + id3_frame(b"TPE2", b"\x03Album Artist")))
+        self.assertEqual(tw.read_fields(path), {"artist": "　"})
+        path.write_bytes(mp3(id3_frame(b"TPE1", b"\x03 A ")))
+        self.assertEqual(tw.read_fields(path)["artist"], " A ")
+        path.write_bytes(mp3(id3_frame(b"TPE2", b"\x03Album Artist")))        # no artist: none
+        self.assertNotIn("artist", tw.read_fields(path))
+        # a format FFmpeg reads
+        from core.tags import reader
+        with mock.patch.object(reader, "read_metadata",
+                               return_value={"artist": "　", "album_artist": "Album Artist", "title": "x"}):
+            self.assertEqual(reader._file_fields(str(self.dir / "a.ogg"))["artist"], "　")
+        with mock.patch.object(reader, "read_metadata", return_value={"performer": "P", "album_artist": "AA"}):
+            self.assertEqual(reader._file_fields(str(self.dir / "a.ogg"))["artist"], "")
 
     def test_pictures_front_cover_first_whatever_the_mime(self):
         path = self.dir / "a.mp3"
