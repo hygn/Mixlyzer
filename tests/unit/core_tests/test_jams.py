@@ -20,6 +20,7 @@ from core.marks.phrases import UNASSIGNED
 from analyzer.music.beat_geometry import downbeat_beat_indices
 from analyzer.music.tempo_rows import rebuild_grid_from_segments
 from third_party.jams import FORMAT, MAX_TEXT_BYTES, SANDBOX, JamsFormatError, beat_positions, jams_document, \
+    read_any_jams, \
     jams_text, key_mode_value, read_jams
 
 EXAMPLE = Path(__file__).resolve().parents[3] / "examples" / "example.jams"
@@ -353,6 +354,72 @@ class ReadTests(unittest.TestCase):
         doc = json.loads(jams_text(document()))
         annotation(doc, "blob", "cue_points")["data"][0]["value"]["color"] = "#123456"
         self.assertEqual(read_jams(json.dumps(doc)).cue_points[0].color_idx, 0)
+
+
+def plain(*annotations, duration=30.0) -> dict:
+    """Another program's JAMS document (no Mixlyzer sandbox), as the JAMS library writes one."""
+    return {"file_metadata": {"title": "T", "artist": "A", "release": "", "duration": duration,
+                              "identifiers": {}, "jams_version": "0.3.4"},
+            "annotations": [{"namespace": ns, "annotation_metadata": {}, "sandbox": {},
+                             "data": [{"time": t, "duration": d, "value": v, "confidence": float("nan")}
+                                      for t, d, v in data]} for ns, data in annotations],
+            "sandbox": {"content_path": "song.wav"}}
+
+
+def plain_text(doc: dict) -> bytes:
+    return json.dumps(doc).encode("utf-8")          # NaN written as the JAMS library writes it
+
+
+class PlainJamsTests(unittest.TestCase):
+    def test_beats_bars_keys_and_segments(self):
+        """A pickup of two beats, bars of 4 then of 3: a row a run, each its beats' BPM; a key per mode by its
+        signature; the segments Mixlyzer has a label for, the others a gap; none of the tag's."""
+        beats = [(0.5 + 0.5 * i, 0.0, [3, 4, 1, 2, 3, 4, 1, 2, 3, 4][i]) for i in range(10)]
+        beats += [(5.5 + 0.6 * i, 0.0, i % 3 + 1) for i in range(9)]
+        doc = plain(("tag_open", [(0.0, 30.0, "slow")]), ("beat", beats),
+                    ("key_mode", [(0.0, 10.0, "Eb:major"), (10.0, 5.0, "D:dorian"), (15.0, 5.0, "N"),
+                                  (20.0, 0.0, "F:mixolydian")]),
+                    ("segment_salami_function", [(0.0, 1.5, "Intro"), (1.5, 4.0, "verse2"), (5.5, 4.0, "solo"),
+                                                 (9.5, 20.5, "Chorus_A")]))
+        marks = read_any_jams(plain_text(doc))
+        np.testing.assert_array_equal(marks.beats, [t for t, _d, _v in beats])
+        downs = downbeat_beat_indices(marks.beats, marks.tempo_segments)
+        self.assertEqual(downs.tolist(), [2, 6, 10, 13, 16])
+        self.assertEqual(marks.tempo_segments[:, [0, 1, 3, 4]].tolist(), [[0.0, 5.5, 1.5, 4.0],
+                                                                           [5.5, 30.0, 5.5, 3.0]])
+        self.assertAlmostEqual(marks.tempo_segments[0, 2], 120.0)
+        self.assertAlmostEqual(marks.tempo_segments[1, 2], 100.0)
+        self.assertEqual(marks.key_segments.tolist(), [[3.0, 0.0, 0.0, 10.0], [9.0, 1.0, 10.0, 15.0],
+                                                       [10.0, 0.0, 20.0, 30.0]])
+        self.assertEqual([(p.start, p.end, p.label) for p in marks.phrases],
+                         [(0.0, 1.5, "INTRO"), (1.5, 5.5, "VERSE"), (9.5, 30.0, "CHORUS")])
+        self.assertEqual((marks.cue_points, marks.jump_cues, marks.audio, marks.title), ((), (), None, "T"))
+
+    def test_no_bars_told(self):
+        """Every beat at 1 (a beat tracker's file) or none: 4/4 from the first beat, as the app reads a grid without
+        bars."""
+        for value in (1.0, None):
+            marks = read_any_jams(plain_text(plain(("beat", [(0.2 + 0.5 * i, 0.0, value) for i in range(12)]))))
+            self.assertEqual(downbeat_beat_indices(marks.beats, marks.tempo_segments).tolist(), [0, 4, 8])
+
+    def test_beat_position(self):
+        data = [(0.5 * i, 0.0, {"position": i % 3 + 1, "measure": i // 3, "num_beats": 3, "beat_units": 4})
+                for i in range(9)]
+        marks = read_any_jams(plain_text(plain(("beat_position", data))))
+        self.assertEqual(downbeat_beat_indices(marks.beats, marks.tempo_segments).tolist(), [0, 3, 6])
+
+    def test_refused(self):
+        for doc in (plain(("tag_open", [(0.0, 1.0, "x")])), plain(("beat", [(1.0, 0.0, 1), (1.0, 0.0, 2)])),
+                    plain(("beat", [(0.5 * i, 0.0, 1) for i in range(4)]), ("key_mode", [(0.0, 1.0, "H:major")]))):
+            with self.assertRaises(JamsFormatError):
+                read_any_jams(plain_text(doc))
+
+    def test_mixlyzers_own_read_strictly(self):
+        """A document with Mixlyzer's sandbox is JAMS-mxl: a NaN in it refused, as read_jams refuses it."""
+        text = jams_text(example_document()).replace('"confidence": null', '"confidence": NaN', 1)
+        with self.assertRaises(JamsFormatError):
+            read_any_jams(text.encode("utf-8"))
+        self.assertEqual(read_any_jams(EXAMPLE.read_bytes()).beats.size, read_jams(EXAMPLE.read_bytes()).beats.size)
 
 
 class ExampleFileTests(unittest.TestCase):

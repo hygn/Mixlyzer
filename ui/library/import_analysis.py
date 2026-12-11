@@ -1,5 +1,6 @@
 """Import Analysis: an analysis file read as JAMS-mxl-sbx1's marks (third_party.jams' JamsMarks: a JAMS-mxl file
-as it is, a MIDI tempo map made into one first, third_party.midi_tempo_map.midi_document), against a track's stored
+as it is, another program's JAMS made into one first, third_party.jams.plain_document, a MIDI tempo map too,
+third_party.midi_tempo_map.midi_document), against a track's stored
 marks kind by kind (core.library.records.MARK_KINDS): which differ and how each reads now and after, for the
 confirmation (ImportAnalysisDialog, a ui.windows.changes_dialog with the track imported to over it: another library
 track or a file the library does not hold, analyzed first, picked there); the kinds chosen as
@@ -19,7 +20,7 @@ from core.library.records import MARK_KINDS
 from core.marks.phrases import phrase_abbrev
 from core.track.marks import jump_cue_groups, key_rows, tempo_rows
 from system.i18n import tr, tr_mark, tr_n
-from third_party.jams import MAX_TEXT_BYTES, JamsFormatError, JamsMarks, marks_from_document, read_jams
+from third_party.jams import MAX_TEXT_BYTES, JamsFormatError, JamsMarks, marks_from_document, read_any_jams
 from third_party.midi_tempo_map import MAX_FILE_BYTES, midi_document
 from ui.widgets.elided_label import ElidedLabel
 from ui.windows.changes_dialog import ChangesDialog
@@ -36,14 +37,15 @@ ANALYSIS_SUFFIXES = JAMS_SUFFIXES + MIDI_SUFFIXES
 
 
 def read_analysis_file(path: str) -> JamsMarks:
-    """The marks of an analysis file (ANALYSIS_SUFFIXES), each through JAMS-mxl's reader; ValueError (JamsFormatError,
+    """The marks of an analysis file (ANALYSIS_SUFFIXES), each through JAMS-mxl's reader (a JAMS of another
+    program's and a MIDI tempo map made JAMS-mxl documents first); ValueError (JamsFormatError,
     MidiFormatError) for a file it cannot take, OSError for one it cannot read."""
     midi = path.lower().endswith(MIDI_SUFFIXES)
     if os.path.getsize(path) > (MAX_FILE_BYTES if midi else MAX_TEXT_BYTES):
         raise JamsFormatError("the file: too large")
     with open(path, "rb") as f:
         data = f.read()
-    return marks_from_document(midi_document(data)) if midi else read_jams(data)
+    return marks_from_document(midi_document(data)) if midi else read_any_jams(data)
 
 
 def kind_fields() -> list[tuple[str, str]]:

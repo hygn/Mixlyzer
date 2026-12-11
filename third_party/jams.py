@@ -36,12 +36,15 @@ text is ASCII (jams_text).
 Read back by `read_jams` (for an import: nothing is applied here): the marks in the forms the loaded track takes
 (JamsMarks), the tempo rows as they were written; the beats' places in their bars must be the bars the rows give;
 what the file does not hold not there (an annotation left out: no marks of it) but the beatgrid, required; another file, or a value the
-format does not allow, a JamsFormatError, never a guess. A made-up track's
+format does not allow, a JamsFormatError, never a guess. Another program's JAMS (no Mixlyzer sandbox) is made a
+JAMS-mxl-sbx1 document first (`plain_document`: its beats, bars, keys and segments; `read_any_jams` reads either).
+A made-up track's
 file: examples/example.jams (tests/unit/core_tests/test_jams.py writes it)."""
 from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass
 from typing import Iterable, Optional
 
@@ -54,7 +57,7 @@ from analyzer.music.marks import CuePoint, JumpCue, JumpCueGroup, Phrase
 from analyzer.music.tempo_rows import segment_end_bpm
 from core.marks.colors import CUE_POINT_COLORS, JUMPCUE_PAIR_COLORS, get_cue_point_color, get_jumpcue_pair_color
 from core.marks.jump_cues import has_slot_letters
-from core.marks.phrases import PHRASE_LABELS, UNASSIGNED
+from core.marks.phrases import PHRASE_LABELS, UNASSIGNED, assigned_phrases, normalize_phrase_segments
 
 FORMAT = "JAMS-mxl-sbx1"
 JAMS_VERSION = "0.3.5"       # the JAMS schema version written
@@ -366,6 +369,13 @@ def read_jams(text) -> JamsMarks:
     """The marks of a JAMS-mxl-sbx1 file's text (str or UTF-8 bytes); JamsFormatError for another file or a value
     the format does not allow (never a guess). The beats' places in their bars must be the bars the tempo rows
     give (analyzer.music.beat_geometry), as the writer writes them."""
+    return marks_from_document(_parse(text))
+
+
+def _parse(text, strict: bool = True) -> dict:
+    """The JSON document of a file's text (str or UTF-8 bytes), its size bounded; JamsFormatError for one that is
+    not. ``strict``: NaN and Infinity refused (JSON has none; the JAMS library writes NaN for a confidence not
+    given, so another program's file is read with them)."""
     if isinstance(text, (bytes, bytearray)):
         _need(len(text) <= MAX_TEXT_BYTES, "the file: too large")
         try:
@@ -378,10 +388,9 @@ def read_jams(text) -> JamsMarks:
     def refuse(name):
         raise JamsFormatError(f"the file: {name} in it")
     try:
-        document = json.loads(text, parse_constant=refuse)
+        return json.loads(text, parse_constant=refuse) if strict else json.loads(text)
     except (json.JSONDecodeError, RecursionError) as exc:
         raise JamsFormatError(f"the file: not JSON ({exc})") from exc
-    return marks_from_document(document)
 
 
 def marks_from_document(document) -> JamsMarks:
@@ -489,3 +498,162 @@ def marks_from_document(document) -> JamsMarks:
         album=_str(meta.get("release", ""), "release"), app_version=_str(mx.get("app_version", ""), "app_version"),
         uid=None if uid is None else _str(uid, "uid"), path=None if path is None else _str(path, "path"),
         size=None if size is None else _int(size, "size"), audio=audio)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Another program's JAMS (no Mixlyzer sandbox): made a JAMS-mxl-sbx1 document (plain_document), read as one from there
+
+# JAMS's mode names -> (semitones from the mode's tonic to its key signature's major tonic, a minor key): the key
+# named by its signature and the tonic chord's quality, as Mixlyzer's keys are (F mixolydian: B-flat major)
+_MODES = {"": (0, False), "major": (0, False), "ionian": (0, False), "lydian": (7, False), "mixolydian": (5, False),
+          "minor": (0, True), "aeolian": (0, True), "dorian": (10, True), "phrygian": (8, True),
+          "locrian": (1, True)}
+_LETTERS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+# a segment label's words (its case, digits, primes and separators aside) -> the phrase label; others none (a gap)
+_SEGMENT_LABELS = {"intro": "INTRO", "introduction": "INTRO", "verse": "VERSE", "prechorus": "VERSE",
+                   "build": "VERSE", "buildup": "VERSE", "breakdown": "VERSE", "chorus": "CHORUS",
+                   "refrain": "CHORUS", "drop": "CHORUS", "bridge": "BRIDGE", "interlude": "INTERLUDE",
+                   "instrumental": "INTERLUDE", "outro": "OUTRO", "coda": "OUTRO", "silence": "SILENCE",
+                   "end": "SILENCE"}
+# the segment namespaces looked in, in this order (the first that has an annotation)
+_SEGMENT_NAMESPACES = ("segment_open", "segment_salami_function", "segment_salami_upper", "segment_salami_lower",
+                       "segment_tut", "segment_multi")
+
+
+def is_mixlyzer_document(document) -> bool:
+    """Whether a JAMS document carries Mixlyzer's sandbox (JAMS-mxl, read strictly), else it is another
+    program's."""
+    return isinstance(_at(document, "sandbox", SANDBOX), dict)
+
+
+def _plain_key(value) -> Optional[tuple[int, bool]]:
+    """A key_mode value ("Eb:major", "D:dorian", "F#") as (pitch, minor); None for no key ("N")."""
+    text = _str(value, "key_mode value").strip()
+    if text == "N":
+        return None
+    tonic, _, mode = text.partition(":")
+    _need(1 <= len(tonic) <= 2 and tonic[0] in _LETTERS and tonic[1:] in ("", "b", "#")
+          and mode.lower() in _MODES, f"key_mode value {text!r}: not a key")
+    to_major, minor = _MODES[mode.lower()]
+    pitch = (_LETTERS[tonic[0]] + {"": 0, "b": -1, "#": 1}[tonic[1:]] + to_major) % 12
+    if minor and mode.lower() not in ("minor", "aeolian"):
+        pitch = (pitch + 9) % 12             # the signature's minor key (D dorian: A minor)
+    return pitch, minor
+
+
+def _place(value, what: str) -> Optional[float]:
+    """A beat's place in its bar; None where it is not given (null, NaN)."""
+    if value is None or (isinstance(value, float) and math.isnan(value)):
+        return None
+    return _num(value, what)
+
+
+def _segment_label(value) -> Optional[str]:
+    """The phrase label of a segment's label: its words (the letters between digits, primes and separators), a
+    letter alone at the end left out ("Chorus A", "verse2", "pre-chorus", "chorus'")."""
+    words = re.findall(r"[a-z]+", str(value).lower())
+    while len(words) > 1 and len(words[-1]) == 1:
+        words.pop()
+    return _SEGMENT_LABELS.get("".join(words))
+
+
+def _plain_rows(beats: np.ndarray, downs: np.ndarray, duration: float) -> np.ndarray:
+    """Tempo rows of beats and their downbeats' indices: one a run of bars of one length (a last bar shorter than
+    the one before as long), from its first downbeat (the first row from the start, its pickup) to the next run's,
+    the last to ``duration``; its BPM its beats' mean."""
+    lengths = np.diff(np.r_[downs, beats.size]).astype(int)
+    if lengths.size > 1 and lengths[-1] < lengths[-2]:
+        lengths[-1] = lengths[-2]
+    runs = [0] + [k for k in range(1, lengths.size) if lengths[k] != lengths[k - 1]]
+    rows = []
+    for r, k in enumerate(runs):
+        start = 0.0 if r == 0 else float(beats[downs[k]])
+        end = float(beats[downs[runs[r + 1]]]) if r + 1 < len(runs) else duration
+        _need(1 <= lengths[k] <= 64, "beat: a bar of more than 64 beats")
+        inside = beats[(beats >= start) & (beats < end)]
+        rows.append([start, end, 0.0, float(beats[downs[k]]), float(lengths[k]), 0.0])
+        if inside.size >= 2:
+            rows[-1][2] = rows[-1][5] = 60.0 * (inside.size - 1) / float(inside[-1] - inside[0])
+    known = [row[2] for row in rows if row[2] > 0.0]
+    for row in rows:                 # a run of one beat: the tempo of the others
+        if row[2] <= 0.0:
+            row[2] = row[5] = known[0] if known else 120.0
+    return np.asarray(rows, dtype=np.float64)
+
+
+def plain_document(document, app_version: str = "") -> dict:
+    """The JAMS-mxl-sbx1 document of another program's JAMS document (no Mixlyzer sandbox): the beats of its first
+    ``beat`` annotation (its values the places in the bar: 1 a downbeat; none: 4/4 from the first beat, as the
+    app reads a grid without bars), else of its ``beat_position``; tempo rows made of them, one a run of bars of one
+    length, each its beats' BPM; the keys of its first ``key_mode`` (a mode as its key signature's major or minor
+    key by its tonic chord, D dorian A minor; "N" no key); the phrases of its first segment annotation
+    (_SEGMENT_NAMESPACES), the labels Mixlyzer has a phrase for (intro, verse, chorus ...; _SEGMENT_LABELS), the
+    others left a gap; no CUE points or JumpCUEs; no audio named. JamsFormatError where it has no beats, or a
+    value JAMS does not allow."""
+    document = _obj(document, "the file")
+    meta = _obj(document.get("file_metadata", {}), "file_metadata")
+    annotations = [a for a in _list(document.get("annotations", []), "annotations") if isinstance(a, dict)]
+
+    def first(*namespaces) -> Optional[dict]:
+        for namespace in namespaces:
+            for a in annotations:
+                if a.get("namespace") == namespace:
+                    return a
+        return None
+
+    # the beats and their downbeats
+    beat = first("beat")
+    if beat is not None:
+        obs = _observations(beat, "beat")
+        places = [_place(v, "beat value") for _t, _d, v in obs]
+    else:
+        beat = first("beat_position")
+        obs = _observations(beat, "beat_position")
+        places = [_place(_obj(v, "beat_position value").get("position"), "beat_position position")
+                  for _t, _d, v in obs]
+    order = sorted(range(len(obs)), key=lambda i: obs[i][0])
+    beats = np.asarray([obs[i][0] for i in order], dtype=np.float64)
+    places = [places[i] for i in order]
+    _need(beats.size >= 2, "beat: fewer than two beats (the beatgrid is required)")
+    _need(bool(np.all(np.diff(beats) > 0.0)), "beat: two at one time")
+    # bars where the places count beats in them (a place past 1); all 1 or none (a beat tracker's file): none told
+    downs = np.asarray([i for i, p in enumerate(places) if p == 1], dtype=np.int64)
+    if downs.size == 0 or not any(p is not None and p > 1 for p in places):
+        downs = np.arange(0, beats.size, 4, dtype=np.int64)
+    duration = _time(meta.get("duration", 0.0) or 0.0, "duration")
+    if duration <= float(beats[-1]):
+        duration = float(beats[-1] + (beats[-1] - beats[-2]))
+    rows = _plain_rows(beats, downs, duration)
+
+    # the keys, each to the next one's start (or the track's end) where its own length says nothing
+    key_obs = sorted(_observations(first("key_mode"), "key_mode"), key=lambda o: o[0])
+    keys = []
+    for i, (t, d, v) in enumerate(key_obs):
+        key = _plain_key(v)
+        end = t + d if d > 0.0 else (key_obs[i + 1][0] if i + 1 < len(key_obs) else duration)
+        if key is not None and end > t:
+            keys.append([float(key[0]), 1.0 if key[1] else 0.0, t, min(end, duration)])
+
+    # the phrases
+    segments = first(*_SEGMENT_NAMESPACES)
+    phrases = [Phrase(t, t + d, label) for t, d, v in _observations(segments, "segment")
+               if d > 0.0 and (label := _segment_label(v)) is not None]
+    phrases = assigned_phrases(normalize_phrase_segments(phrases, min_time=0.0, max_time=duration))
+
+    out = jams_document(
+        beats=beats, tempo_segments=rows, key_segments=np.asarray(keys, dtype=np.float64).reshape(-1, 4),
+        phrases=phrases, cue_points=[], jump_cues=[], duration_sec=duration,
+        title=str(meta.get("title") or ""), artist=str(meta.get("artist") or ""),
+        album=str(meta.get("release") or ""), path=None, file_size=0, uid=None,
+        audio=AudioPacketHash("0" * 64, 0, "", 0, "", ""), total_samples=None, app_version=app_version)
+    out["sandbox"][SANDBOX].pop("file")      # no audio named: the file's is not known
+    return out
+
+
+def read_any_jams(text) -> JamsMarks:
+    """The marks of a JAMS file's text: a JAMS-mxl-sbx1 one's (read_jams, strictly), another program's through
+    plain_document."""
+    document = _parse(text, strict=False)
+    if is_mixlyzer_document(document):
+        return read_jams(text)                # read strictly
+    return marks_from_document(plain_document(document))
