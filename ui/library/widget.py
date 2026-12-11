@@ -12,11 +12,12 @@ from core.workflows.event_bus import EventBus
 from core.settings.config import config
 from core.track.model import DataModel
 from ui.theme import current_theme
-from system.i18n import tr, tr_mark
+from system.i18n import tr
 from system.os_support import path_key
 from ui.library.actions import ActionsMixin
-from ui.library.common import (INCREMENTAL_ROWS_MAX, LIBRARY_SOURCE, LIBRARY_UPDATE_DELAY_MS, LOADED_KINDS, Source,
-    SourceKind, Track, _ANALYZED_ROLE, _SORT_ROLE, _SortItem, key_order, row_to_track)
+from ui.library.common import (COLUMNS, INCREMENTAL_ROWS_MAX, LIBRARY_SOURCE, LIBRARY_UPDATE_DELAY_MS,
+    LOADED_KINDS, Source, SourceKind, Track, _ANALYZED_ROLE, _SORT_ROLE, _SortItem, column_name, key_order,
+    row_to_track, shown_columns)
 from ui.library.mix import MixMixin
 from ui.library.music import MusicMixin
 from ui.library.playlists import PlaylistsMixin
@@ -31,23 +32,19 @@ if TYPE_CHECKING:   # the window imports the tie-up editor's parts (ui.library.t
 
 class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMixin, TrackPanelMixin, ActionsMixin,
                     QtWidgets.QWidget):
-    ART_HEADER = ""  # the album art column (the top of the art)
+    ART_HEADER = "Art"  # the album art column (the top of the art; no header text)
     ART_WIDTH = 56
-    # the columns by their English names (the code's keys); shown as HEADER_NAMES (BPM, Key: as they are)
-    HEADERS = [ART_HEADER, "#", "Title", "Artist", "Album", "Tie-up", "BPM", "Key", "Duration", "Rating", "Added",
-               "Path", "Comment"]
-    SEARCH_MODES = ["All"] + HEADERS[1:]
-    HEADER_NAMES = {"All": tr_mark("All"), "Title": tr_mark("Title"), "Artist": tr_mark("Artist"),
-                    "Album": tr_mark("Album"), "Tie-up": tr_mark("Tie-up"), "Duration": tr_mark("Duration"),
-                    "Rating": tr_mark("Rating"),
-                    "Added": tr_mark("Added"), "Path": tr_mark("Path"), "Comment": tr_mark("Comment")}
+    NUMBER_WIDTH = 60   # the Disc and Track columns' first width
+    # the columns by their English names (the code's keys: ui.library.common.COLUMNS), every one in the table; the
+    # ones shown and their order the settings' (set_columns); shown as common.column_name says
+    HEADERS = list(COLUMNS)
     AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
     # a drop's folders walked on a thread: what to do with the files (PlaylistsMixin._with_audio_files), the files
     _sig_dropped_files = QtCore.Signal(object, object)
     @classmethod
     def _header_name(cls, header: str) -> str:
-        """A column's name as shown: translated, BPM and Key as they are."""
-        return tr(cls.HEADER_NAMES[header]) if header in cls.HEADER_NAMES else header
+        """A column's name as shown: translated, BPM and Key as they are; the art's none."""
+        return "" if header == cls.ART_HEADER else column_name(header)
     def _chip(self, text: str, tooltip: str, *, small: bool = False) -> QtWidgets.QToolButton:
         """A checkable toggle chip: the filter toggles."""
         font = QtGui.QFont(self.font())
@@ -106,12 +103,14 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         # file identity -> the playlists (uids) it goes into once analyzed, once per drop
         self._pending_playlist_paths: dict[str, list[str]] = {}
         self._sig_dropped_files.connect(lambda then, files: then(files))
+        self._columns: list[str] = shown_columns(cfg.viewconfig.library_columns)   # shown, in order (set_columns)
 
         self._build_sources()
         self._build_music()
         primary = self._build_search()
         primary.addWidget(self._build_mix())     # the Mix Candidates' criteria, at the row's end while shown
         self._build_table()
+        self.set_columns(self._columns)
 
         content = QtWidgets.QWidget()
         content_lay = QtWidgets.QVBoxLayout(content)
@@ -186,12 +185,28 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         art_column = self.HEADERS.index(self.ART_HEADER)
         self.table.horizontalHeader().setSectionResizeMode(art_column, QtWidgets.QHeaderView.Fixed)
         self.table.setColumnWidth(art_column, self.ART_WIDTH)
+        for header in ("Disc", "Track"):
+            self.table.setColumnWidth(self.HEADERS.index(header), self.NUMBER_WIDTH)
         self.table.doubleClicked.connect(self._on_activate)
         self.table.setContextMenuPolicy(QtCore.Qt.CustomContextMenu)
         self.table.customContextMenuRequested.connect(self._on_context_menu)
         self.table.playlistRowsDropped.connect(self._drop_playlist_tracks)
 
         self.table.filesDropped.connect(self._files_dropped_on_tracks)
+    def set_columns(self, keys) -> None:
+        """The columns shown and their order (Settings > View > Library: viewconfig.library_columns); the others
+        hidden, still in the table (a column's index is its place in HEADERS whatever is shown). The text search's
+        columns follow: All looks in the ones shown."""
+        self._columns = shown_columns(keys)
+        header = self.table.horizontalHeader()
+        for visual, key in enumerate(self._columns):
+            header.moveSection(header.visualIndex(self.HEADERS.index(key)), visual)
+        for c, key in enumerate(self.HEADERS):
+            header.setSectionHidden(c, key not in self._columns)
+        self._set_search_modes()
+    def _search_modes(self) -> list[str]:
+        """The text search's columns: All, then the ones shown (not the art)."""
+        return ["All"] + [key for key in self._columns if key != self.ART_HEADER]
     # Data loading
     def reload_from_db(self):
         self.reload(self.library.snapshot.tracks)
@@ -312,12 +327,19 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         values = [
             "", t._disp_playlist_index,
             t.title, t.artist, t.album, t.tieup, t._disp_bpm, t._disp_key,
-            t._disp_duration, t._disp_rating, t._disp_added, t.path, t.comment
+            t._disp_duration, t._disp_rating, t._disp_added, t.path, t.comment,
+            t.album_artist, t.disc_no or "", t.track_no or "", t.date, t.genre, t.composer, t.grouping, t.label,
+            t.remixer, t.description, t.isrc,
         ]
         bpm_col = self.HEADERS.index("BPM")
         art_col = self.HEADERS.index(self.ART_HEADER)
         index_col = self.HEADERS.index("#")
         key_col = self.HEADERS.index("Key")
+        album_col = self.HEADERS.index("Album")
+        disc_col = self.HEADERS.index("Disc")
+        track_col = self.HEADERS.index("Track")
+        # an album's tracks in their order: by disc, then track (none first)
+        in_album = [int(t.disc_no or 0), int(t.track_no or 0)]
         name_cols = {self.HEADERS.index(h): f for h, f in (("Title", "title"), ("Artist", "artist"), ("Album", "album"),
                                                            ("Tie-up", "tieup"))}
         sort_col = self.table.horizontalHeader().sortIndicatorSection() if self.table.isSortingEnabled() else -1
@@ -336,6 +358,11 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
                 item.setData(_SORT_ROLE, int(t.playlist_index or 0))
             elif c == key_col:  # in the Alphanumeric order (as text, 10A came before 2A)
                 item.setData(_SORT_ROLE, key_order(t.key))
+            elif c == album_col:   # by reading (Sort Names) or as written, then by disc and track
+                name = t.sort_keys.get("album")
+                item.setData(_SORT_ROLE, [name if name is not None else t.album.casefold()] + in_album)
+            elif c in (disc_col, track_col):
+                item.setData(_SORT_ROLE, in_album if c == track_col else in_album[0])
             elif c in name_cols and t.sort_keys.get(name_cols[c]) is not None:   # by reading (Sort Names)
                 item.setData(_SORT_ROLE, t.sort_keys[name_cols[c]])
             item.setData(_ANALYZED_ROLE, bool(t.analyzed))

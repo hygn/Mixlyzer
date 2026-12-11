@@ -10,6 +10,35 @@ from views.render.keystrip import key_segment_label
 from core.search import reading
 from core.library.records import TrackRow
 from core.tieups import domain as tieup
+from system.i18n import tr, tr_ctx, tr_mark
+
+
+# The track table's columns by their keys (English: the code's and the settings' names), in the table's own order;
+# shown as COLUMN_NAMES (BPM, Key, ISRC as they are), in the order and choice of Settings > View > Library
+# (viewconfig.library_columns: LibraryWidget.set_columns). "Art" is the album art (no header text).
+COLUMNS = ("Art", "#", "Title", "Artist", "Album", "Tie-up", "BPM", "Key", "Duration", "Rating", "Added", "Path",
+           "Comment", "Album Artist", "Disc", "Track", "Date", "Genre", "Composer", "Grouping", "Label", "Remixer",
+           "Description", "ISRC")
+COLUMN_NAMES = {"All": tr_mark("All"), "Art": tr_mark("Artwork"), "Title": tr_mark("Title"),
+                "Artist": tr_mark("Artist"), "Album": tr_mark("Album"), "Tie-up": tr_mark("Tie-up"),
+                "Duration": tr_mark("Duration"), "Rating": tr_mark("Rating"), "Added": tr_mark("Added"),
+                "Path": tr_mark("Path"), "Comment": tr_mark("Comment"), "Album Artist": tr_mark("Album Artist"),
+                "Disc": tr_mark("Disc"), "Track": tr_mark("Track"), "Date": tr_mark("Date"),
+                "Genre": tr_mark("Genre"), "Composer": tr_mark("Composer"), "Grouping": tr_mark("Grouping"),
+                "Remixer": tr_mark("Remixer"), "Description": tr_mark("Description")}
+
+
+def column_name(key: str) -> str:
+    """A column's name: translated, BPM, Key and ISRC as they are."""
+    if key == "Label":       # a record label's (another "Label" names a tie-up's)
+        return tr_ctx("record label", "Label")
+    return tr(COLUMN_NAMES[key]) if key in COLUMN_NAMES else key
+
+
+def shown_columns(keys) -> list[str]:
+    """The columns of the setting (viewconfig.library_columns) this table has, each once, in its order; none: Title."""
+    shown = list(dict.fromkeys(k for k in keys if k in COLUMNS))
+    return shown or ["Title"]
 
 
 # the columns found by their reading too (core.search.reading): the text search's columns -> Track fields (the tie-ups':
@@ -109,6 +138,18 @@ class Track:
     tieup: str = ""          # its song's tie-ups as shown (core.tieups.domain): "Title OP; Other ED"
     tieup_text: str = ""     # every title of their works and the roles, for the plain text search
     uid: str = ""
+    # the file's standard tags (core.library.records.STANDARD_COLUMNS: the ones the table shows)
+    album_artist: str = ""
+    disc_no: Optional[int] = None
+    track_no: Optional[int] = None
+    date: str = ""
+    genre: str = ""
+    composer: str = ""
+    grouping: str = ""
+    label: str = ""
+    remixer: str = ""
+    description: str = ""
+    isrc: str = ""
     playlist_index: Optional[int] = None
     analyzed: bool = True
     # search keys of the title / artist / album readings (core.search.reading): field -> one per reading
@@ -172,7 +213,10 @@ def row_to_track(row: TrackRow, readings: Optional[dict] = None,
         album=row.album or "", bpm=row.bpm, key=row.key, duration_sec=row.duration,
         rating=int(row.rating or 0), added=added_qt, path=row.path, comment=row.comment or "",
         tieup=tieups.shown if tieups is not None else "", tieup_text=tieups.text if tieups is not None else "",
-        uid=row.uid or "", reading_keys=keys, initials=initials or {}, sort_keys=sort_keys or {},
+        uid=row.uid or "", album_artist=row.album_artist or "", disc_no=row.disc_no, track_no=row.track_no,
+        date=row.date or "", genre=row.genre or "", composer=row.composer or "", grouping=row.grouping or "",
+        label=row.label or "", remixer=row.remixer or "", description=row.description or "", isrc=row.isrc or "",
+        reading_keys=keys, initials=initials or {}, sort_keys=sort_keys or {},
     )
 
 

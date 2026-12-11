@@ -1,5 +1,5 @@
 import copy
-from dataclasses import asdict, dataclass, fields, is_dataclass
+from dataclasses import asdict, dataclass, field, fields, is_dataclass
 from datetime import datetime
 import json
 import os
@@ -94,6 +94,11 @@ class phraselabelnames:
         return {f.name.upper(): getattr(self, f.name) for f in fields(self)}
 
 
+# the library table's columns shown at first: the ones it had before they could be chosen
+LIBRARY_COLUMNS = ("Art", "#", "Title", "Artist", "Album", "Tie-up", "BPM", "Key", "Duration", "Rating", "Added",
+                   "Path", "Comment")
+
+
 @dataclass
 class viewconfig:
     language: str  # the UI's (system.i18n.LANGUAGES; "" = the operating system's), applied at the next start
@@ -123,6 +128,8 @@ class viewconfig:
     reduce_fps_when_occluded: bool
     record_img_path: str
     phrase_labels: phraselabelnames
+    # the library table's columns shown, in their order (their keys: ui.library.common.COLUMNS; one unknown left out)
+    library_columns: list[str] = field(default_factory=lambda: list(LIBRARY_COLUMNS))
 
 
 @dataclass
@@ -526,6 +533,7 @@ def default_cfg():
         phrase_labels=phraselabelnames(**{
             f.name: phraselabelname(alias="", abbrev="") for f in fields(phraselabelnames)
         }),
+        library_columns=list(LIBRARY_COLUMNS),
     )
     dcfg = deckconfig(
         use_timestretch=True,

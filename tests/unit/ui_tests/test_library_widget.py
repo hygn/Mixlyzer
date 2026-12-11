@@ -257,6 +257,39 @@ class LibraryWidgetTests(unittest.TestCase):
         self.search("ㄱㅈㅁㅇㅇㅅㄱ", "Tie-up")     # ご注文はうさぎ as Korean spells its reading (고주몬와우사기)
         self.assertEqual(self.column(TITLE), [gochiusa])
 
+    def test_columns_shown_in_the_settings_order(self):
+        header = self.w.table.horizontalHeader()
+        shown = lambda: [LibraryWidget.HEADERS[header.logicalIndex(v)] for v in range(header.count())
+                         if not header.isSectionHidden(header.logicalIndex(v))]
+        self.assertEqual(shown(), list(self.cfg.viewconfig.library_columns))      # the earlier columns at first
+        self.w.set_columns(["Album", "Disc", "Track", "Nonesuch", "Title", "Album"])
+        self.assertEqual(shown(), ["Album", "Disc", "Track", "Title"])            # unknown and repeated left out
+        modes = [self.w.cb_column.itemData(i) for i in range(self.w.cb_column.count())]
+        self.assertEqual(modes, ["All", "Album", "Disc", "Track", "Title"])       # the search's columns follow
+        self.search("band")                                                       # All: the shown columns only
+        self.assertEqual(self.column(TITLE), [])
+        self.w.set_columns([])
+        self.assertEqual(shown(), ["Title"])
+
+    def test_an_album_sorted_by_disc_and_track(self):
+        db = LibraryDB(os.path.join(self.lib, "library.db"))
+        db.connect()
+        for uid, (disc, track) in zip(self.uids, ((2, 1), (None, None), (1, 7))):
+            row = db.get_by_uid(uid)
+            db.upsert(replace(row, album="Album One", disc_no=disc, track_no=track))
+        db.conn.commit()
+        db.close()
+        self.library.refresh()
+        self.apply_update()
+        album = LibraryWidget.HEADERS.index("Album")
+        self.w.table.sortItems(album, QtCore.Qt.AscendingOrder)
+        self.assertEqual(self.column(TITLE), ["Hello World", "Third Song", "あのね"])   # none, 1-7, 2-1
+        self.assertEqual(self.column(LibraryWidget.HEADERS.index("Track")), ["", "7", "1"])
+        self.assertEqual(self.w.cb_column.findData("Track"), -1)                  # not shown: not searched alone
+        self.w.set_columns(["Title", "Track"])
+        self.search("7", "Track")
+        self.assertEqual(self.column(TITLE), ["Third Song"])
+
     def test_sort_index_rebuilt(self):
         db = LibraryDB(os.path.join(self.lib, "library.db"))
         db.connect()

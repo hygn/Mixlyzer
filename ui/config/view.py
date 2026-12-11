@@ -11,7 +11,11 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QAbstractItemView,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
     QRadioButton,
     QSlider,
     QSpinBox,
@@ -29,6 +33,7 @@ from views.timeline import CLOSE_WINDOW_MAX_SEC, SHORT_WINDOW_MAX_SEC
 from views.render.wave import detail_band_ref
 from views.waveform import _WaveStyle
 from ui.config.scroll import groups_page
+from ui.library.common import COLUMNS, column_name, shown_columns
 from ui.config.wave_bands import F_MAX, F_MIN, BandSpectrum, WavePreview
 
 # the preview spans the main view's width its frame is for: up to SHORT_WINDOW_MAX_SEC, or a wider one
@@ -204,9 +209,40 @@ def build_view_tab(dialog) -> None:
     dialog.view_tabs.addTab(groups_page(grp_display), tr("Display"))
     dialog.view_tabs.addTab(groups_page(grp_wave_bands), tr("Waveform"))
     dialog.view_tabs.addTab(groups_page(_build_phrase_label_names(dialog)), tr("Phrase labels"))
+    dialog.view_tabs.addTab(groups_page(_build_library_columns(dialog)), tr("Library"))
     root = QVBoxLayout(dialog.tab_view)
     root.addWidget(dialog.view_tabs)
     dialog.tabs.addTab(dialog.tab_view, tr("View"))
+
+
+def _build_library_columns(dialog) -> QGroupBox:
+    """The library table's columns: each checked to show it, in the list's order (dragged, or Up / Down)."""
+    grp = QGroupBox(tr("Library columns"))
+    lay = QHBoxLayout(grp)
+    dialog.lst_library_columns = QListWidget()
+    dialog.lst_library_columns.setDragDropMode(QAbstractItemView.InternalMove)
+    dialog.lst_library_columns.setDefaultDropAction(QtCore.Qt.MoveAction)
+    dialog.lst_library_columns.setMinimumHeight(360)
+    dialog.lst_library_columns.setToolTip(tr("The columns the library shows, in this order. Drag one to move it."))
+    lay.addWidget(dialog.lst_library_columns, 1)
+    buttons = QVBoxLayout()
+    for text, step in ((tr("Up"), -1), (tr("Down"), 1)):
+        button = QPushButton(text)
+        button.clicked.connect(lambda _checked=False, step=step: _move_library_column(dialog, step))
+        buttons.addWidget(button)
+    buttons.addStretch(1)
+    lay.addLayout(buttons)
+    return grp
+
+
+def _move_library_column(dialog, step: int) -> None:
+    """The selected column a place up (``step`` -1) or down."""
+    lst = dialog.lst_library_columns
+    row = lst.currentRow()
+    if row < 0 or not 0 <= row + step < lst.count():
+        return
+    lst.insertItem(row + step, lst.takeItem(row))
+    lst.setCurrentRow(row + step)
 
 
 def _with_slider(spin, scale: int) -> QWidget:
@@ -280,6 +316,24 @@ class ViewSettingsMixin:
             name: phraselabelname(alias=alias.text().strip(), abbrev=abbrev.text().strip())
             for name, (alias, abbrev) in self.phrase_name_edits.items()
         })
+
+    def _set_library_columns(self, keys) -> None:
+        """The list: the columns shown in their order, checked, then the others in the table's order."""
+        shown = shown_columns(keys)
+        self.lst_library_columns.clear()
+        for key in shown + [k for k in COLUMNS if k not in shown]:
+            item = QListWidgetItem(column_name(key))
+            item.setData(QtCore.Qt.UserRole, key)
+            item.setFlags((item.flags() | QtCore.Qt.ItemIsUserCheckable | QtCore.Qt.ItemIsDragEnabled)
+                          & ~QtCore.Qt.ItemIsDropEnabled)
+            item.setCheckState(QtCore.Qt.Checked if key in shown else QtCore.Qt.Unchecked)
+            self.lst_library_columns.addItem(item)
+
+    def _get_library_columns(self) -> list[str]:
+        """The checked columns in the list's order (none: Title)."""
+        lst = self.lst_library_columns
+        return shown_columns([str(lst.item(i).data(QtCore.Qt.UserRole)) for i in range(lst.count())
+                              if lst.item(i).checkState() == QtCore.Qt.Checked])
 
     def _initialize_view_settings(self, bus) -> None:
         self._refresh_samples = deque(maxlen=32)

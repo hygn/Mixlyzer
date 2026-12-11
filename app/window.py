@@ -1018,6 +1018,8 @@ class AppWindow(QtWidgets.QMainWindow):
             self.pane.ov.refresh_waveform()
             if not layout_changed:
                 self.bus.sig_reload_UI.emit(_config)  # the waveform view takes the style when installed
+        if prev_vcfg.get("library_columns") != new_vcfg["library_columns"]:
+            self.pane.lib.set_columns(_config.viewconfig.library_columns)
         if prev_vcfg.get("phrase_labels") != new_vcfg["phrase_labels"]:
             set_phrase_label_names(_config.viewconfig.phrase_labels.by_label())
             self.bus.sig_phrase_labels_changed.emit()

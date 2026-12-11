@@ -210,6 +210,7 @@ class SettingsDialog(
         self.sp_fps.setValue(int(v.fps))
         self.ed_record_img_path.setText(v.record_img_path)
         self._set_phrase_label_names(v.phrase_labels)
+        self._set_library_columns(v.library_columns)
         self._set_waveform_style(v.waveform_style)
         self._set_band(self.sp_env_lo_lo,  self.sp_env_lo_hi,  v.env_lo)
         self._set_band(self.sp_env_mid_lo, self.sp_env_mid_hi, v.env_mid)
@@ -358,6 +359,7 @@ class SettingsDialog(
                 reduce_fps_when_occluded=bool(self.cb_reduce_fps_when_occluded.isChecked()),
                 record_img_path=self.ed_record_img_path.text().strip(),
                 phrase_labels=self._get_phrase_label_names(),
+                library_columns=self._get_library_columns(),
             ),
             playbackconfig=playbackconfig(
                 output_clip=self.clip_master.value(),

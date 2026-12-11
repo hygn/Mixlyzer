@@ -49,7 +49,8 @@ def edited_cfg():
     names = cfg.viewconfig.phrase_labels
     cfg.viewconfig = replace(cfg.viewconfig, language="ja-JP", display_keystrip=False, waveform_style="3band",
                              env_mid=(300.0, 1800.0), fps=30, reduce_fps_when_occluded=False,
-                             phrase_labels=replace(names, chorus=replace(names.chorus, alias="Hook", abbrev="H")))
+                             phrase_labels=replace(names, chorus=replace(names.chorus, alias="Hook", abbrev="H")),
+                             library_columns=["Album", "Disc", "Track", "Title", "ISRC"])
     cfg.playbackconfig = replace(
         cfg.playbackconfig, output_clip="limiter", audio_engine="python", native_buffer_ms=12,
         python_buffer_ms=120, output_device="Speakers (test)", native_exclusive=True, native_exclusive_rate=48000,
@@ -85,7 +86,7 @@ class SettingsDialogTests(unittest.TestCase):
         self.assertEqual([self.d.audio_tabs.tabText(i) for i in range(self.d.audio_tabs.count())],
                          ["Overview", "Engine", "Main output", "Metronome"])
         self.assertEqual([self.d.view_tabs.tabText(i) for i in range(self.d.view_tabs.count())],
-                         ["General", "Display", "Waveform", "Phrase labels"])
+                         ["General", "Display", "Waveform", "Phrase labels", "Library"])
         self.assertEqual([self.d.library_tabs.tabText(i) for i in range(self.d.library_tabs.count())],
                          ["General", "Database", "Backups", "Rekordbox", "Serato", "Local Apps", "Advanced"])
 

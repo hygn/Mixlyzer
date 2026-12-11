@@ -254,9 +254,7 @@ class SearchMixin:
         self.e_search.setToolTip(
             tr("<p>Titles, artists and albums are also found by how they read, in any script.</p>"))
         self.e_search.setClearButtonEnabled(True)
-        self.cb_column = QtWidgets.QComboBox()
-        for mode in self.SEARCH_MODES:
-            self.cb_column.addItem(self._header_name(mode), mode)
+        self.cb_column = QtWidgets.QComboBox()   # its columns: _set_search_modes (the ones shown)
         self.cb_column.setToolTip(tr("Column the text search looks in"))
         self.cb_column.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToContents)
         self.cb_fuzzy = self._chip(
@@ -417,6 +415,22 @@ class SearchMixin:
         """A filter changed: applied once the changes pause (typing, a held spin box arrow)."""
         self._search_timer.start()
 
+    def _set_search_modes(self) -> None:
+        """The column choice made of the columns shown (LibraryWidget._search_modes); the one chosen kept while shown,
+        else All."""
+        modes = self._search_modes()
+        if [self.cb_column.itemData(i) for i in range(self.cb_column.count())] == modes:
+            return
+        chosen = self.cb_column.currentData()
+        self.cb_column.blockSignals(True)
+        self.cb_column.clear()
+        for mode in modes:
+            self.cb_column.addItem(self._header_name(mode), mode)
+        self.cb_column.setCurrentIndex(max(0, self.cb_column.findData(chosen)))
+        self.cb_column.blockSignals(False)
+        if self.cb_column.currentData() != chosen and chosen is not None:
+            self._on_search_changed()
+
     def _apply_filter(self) -> None:
         """Hide the rows the search and the filters leave out (the rows stay made)."""
         self._search_timer.stop()
@@ -435,11 +449,22 @@ class SearchMixin:
             "Rating": "_disp_rating",
             "Added": "_disp_added",
             "Path": "path",
+            "Album Artist": "album_artist",
+            "Disc": "disc_no",
+            "Track": "track_no",
+            "Date": "date",
+            "Genre": "genre",
+            "Composer": "composer",
+            "Grouping": "grouping",
+            "Label": "label",
+            "Remixer": "remixer",
+            "Description": "description",
+            "ISRC": "isrc",
         }
         conditions: list[set[str]] = []
         if text:
             text_paths: set[str] = set()
-            cols = self.HEADERS if col == "All" else [col]
+            cols = self._search_modes()[1:] if col == "All" else [col]
             read_fields = [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
             s = self.cfg.searchconfig
             # consonant jamo alone (ㄷㅅㅁㄴ): a 초성 search (off: read as the other queries are)
