@@ -165,12 +165,9 @@ class SegmentReanalysisWorkflow(QtCore.QObject):
                 self._show_status(tr("No tempo segments available for phrase reanalysis"))
                 return False, seg_out
             return True, max(seg_out, 0)
-        if analyze_type == KEY_DYNAMIC:
+        if analyze_type == KEY_DYNAMIC:          # the whole track's keys found again: none needed before
             if segments_input.ndim != 2 or segments_input.shape[0] == 0:
                 self._show_status(tr("No tempo segments available for key reanalysis"))
-                return False, seg_out
-            if key_segments is None or key_segments.size == 0:
-                self._show_status(tr("No key segments available for reanalysis"))
                 return False, seg_out
         elif analyze_type.startswith("key"):
             if key_segments is None or key_segments.ndim != 2 or key_segments.shape[0] == 0:

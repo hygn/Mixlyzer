@@ -357,8 +357,12 @@ class KeyEditMixin:
             self._set_key_segments_edited(segs)
 
     def _write_key_scoped(self, key: int) -> None:
-        """Picked key: the current segment's, or the whole track as one segment in it."""
+        """Picked key: the current segment's, or the whole track as one segment in it (a track without keys: the
+        whole track, whichever the scope)."""
         if self._key_segments.size == 0:
+            if self.duration and self.duration > 0.0:
+                self._set_key_segments_edited(np.array([[key % 12, 1.0 if key >= 12 else 0.0, 0.0,
+                                                         float(self.duration)]], dtype=float))
             return
         if not self._key_scope_whole():
             self._change_keys(lambda _k: key)

@@ -357,6 +357,15 @@ class KeyTests(EditPanelCase):
         self.assertEqual(self.keys(), [(5.0, 0.0, 0.0, 64.0)])
         self.assertNotEqual(self.panel.key_pick.text(), "--")       # the picker shows the key under the playhead
 
+    def test_a_key_picked_for_a_track_without_keys(self):
+        self.model.set_key_segments(np.empty((0, 4)))
+        self.at(10.0)
+        self.assertEqual(self.panel.key_pick.text(), "--")
+        self.h["key.sharp"]()                          # no key to change
+        self.assertEqual(self.keys(), [])
+        self.panel._write_key_scoped(21)               # A minor: the whole track, the segment scope as it is
+        self.assertEqual(self.keys(), [(9.0, 1.0, 0.0, 64.0)])
+
     def test_key_changes_lit_while_the_key_heard_is_not_the_tracks(self):
         from ui.edit_panel.styles import WARNING_BUTTON_STYLESHEET
         tools = (self.panel.key_flat, self.panel.key_sharp, self.panel.key_fifth_down, self.panel.key_fifth_up,

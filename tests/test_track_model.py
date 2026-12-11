@@ -202,6 +202,17 @@ class TrackModelTests(unittest.TestCase):
         self.model.undo()
         self.assertEqual(self.model.tempo_segments[:, 2].tolist(), [120.0, 120.0])
 
+    def test_a_whole_track_key_reanalysis_without_keys(self):
+        from core.track.reanalysis import KEY_DYNAMIC, KEY_STATIC
+        from core.workflows.segment_reanalysis import SegmentReanalysisWorkflow
+        tasks = SimpleNamespace(updatetask=lambda *a: None, rmtask=lambda *a: None)
+        flow = SegmentReanalysisWorkflow(bus=EventBus(), model=self.model, taskmanager=tasks,
+                                         get_current_path=lambda: None)
+        ask = dict(segments_input=np.asarray([[0.0, 60.0, 120.0, 0.0, 4.0, 120.0]]), beats=np.arange(0.0, 60.0, 0.5),
+                   key_segments=np.empty((0, 4)), seg_index=0, selection=(0.0, 10.0))
+        self.assertTrue(flow._validate_request(analyze_type=KEY_DYNAMIC, **ask)[0])
+        self.assertFalse(flow._validate_request(analyze_type=KEY_STATIC, **ask)[0])     # a segment's: none there
+
     def test_where_a_change_is_told(self):
         from core.track.changes import Change
         m = self.model
