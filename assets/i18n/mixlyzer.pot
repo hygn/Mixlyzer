@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-11 21:06+0900\n"
+"POT-Creation-Date: 2026-12-11 22:02+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,27 +133,27 @@ msgstr ""
 msgid "Building the window"
 msgstr ""
 
-#: app/window.py:93
+#: app/window.py:95
 msgid "Core objects and playback"
 msgstr ""
 
-#: app/window.py:118
+#: app/window.py:120
 msgid "Main view, editor and library"
 msgstr ""
 
-#: app/window.py:124 app/window.py:291 ui/config/window.py:63
+#: app/window.py:126 app/window.py:293 ui/config/window.py:63
 msgid "Settings"
 msgstr ""
 
-#: app/window.py:126
+#: app/window.py:128
 msgid "Dialogs, workflows and metronome"
 msgstr ""
 
-#: app/window.py:173
+#: app/window.py:175
 msgid "Library in a Synced Folder"
 msgstr ""
 
-#: app/window.py:174
+#: app/window.py:176
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -166,95 +166,111 @@ msgid ""
 "sync while Mixlyzer runs."
 msgstr ""
 
-#: app/window.py:180
+#: app/window.py:182
 msgid "Don't show this again for this folder"
 msgstr ""
 
-#: app/window.py:292 ui/windows/workers.py:28
+#: app/window.py:294 ui/windows/workers.py:28
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:293 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
+#: app/window.py:295 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
 #: ui/windows/tieup_works.py:204 ui/windows/tieup_works.py:259
 #: ui/windows/tieup_works.py:264 ui/windows/tieup_works.py:273
 #: ui/windows/tieup_works.py:336
 msgid "Tie-up Works"
 msgstr ""
 
-#: app/window.py:294
+#: app/window.py:296
 msgid "Open Source"
 msgstr ""
 
-#: app/window.py:295 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:297 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr ""
 
-#: app/window.py:296
+#: app/window.py:298
 msgid "About"
 msgstr ""
 
-#: app/window.py:313 core/controls/midi.py:56
+#: app/window.py:315 core/controls/midi.py:56
 msgid "Mixer"
 msgstr ""
 
-#: app/window.py:353
+#: app/window.py:355
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:518
+#: app/window.py:490
+msgid ""
+"The deck loads one track at a time. To add several files, drop them on "
+"the library below."
+msgstr ""
+
+#: app/window.py:492
+msgid ""
+"This is not an audio file the deck can load. To import an analysis file, "
+"drop it on a track in the library below."
+msgstr ""
+
+#: app/window.py:523 ui/pane.py:142
+msgid "Load to Deck"
+msgstr ""
+
+#: app/window.py:538
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:525
+#: app/window.py:545
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:525
+#: app/window.py:545
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:577
+#: app/window.py:597
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:579
+#: app/window.py:599
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:583
+#: app/window.py:603
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:584
+#: app/window.py:604
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:644
+#: app/window.py:664
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:645
+#: app/window.py:665
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:646
+#: app/window.py:666
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:659
+#: app/window.py:679
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:678 app/window.py:739
+#: app/window.py:698 app/window.py:759
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:720
+#: app/window.py:740
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:724
+#: app/window.py:744
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -265,15 +281,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:742
+#: app/window.py:762
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:756
+#: app/window.py:776
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:760
+#: app/window.py:780
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -282,68 +298,78 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:767
+#: app/window.py:787
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:791 app/window.py:813
+#: app/window.py:811 app/window.py:833
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:798
+#: app/window.py:818
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:809
+#: app/window.py:829
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:825
+#: app/window.py:841
+msgid ""
+"Analysis imported to library. The editor keeps your edits not saved: load"
+" the track again to see the imported analysis."
+msgstr ""
+
+#: app/window.py:847
+msgid "Analysis imported to library."
+msgstr ""
+
+#: app/window.py:859
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:831
+#: app/window.py:865
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:836
+#: app/window.py:870
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:877
+#: app/window.py:911
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:879
+#: app/window.py:913
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:887 ui/windows/library_backup.py:53
+#: app/window.py:921 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:888 app/window.py:904
+#: app/window.py:922 app/window.py:938
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:898
+#: app/window.py:932
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:900 app/window.py:903 app/window.py:910 app/window.py:917
-#: app/window.py:960 ui/windows/library_backup.py:133
+#: app/window.py:934 app/window.py:937 app/window.py:944 app/window.py:951
+#: app/window.py:994 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:941
+#: app/window.py:975
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -354,32 +380,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:944
+#: app/window.py:978
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:948
+#: app/window.py:982
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:952
+#: app/window.py:986
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:956
+#: app/window.py:990
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:958
+#: app/window.py:992
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -1277,7 +1303,7 @@ msgstr ""
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr ""
 
-#: core/workflows/analysis.py:173
+#: core/workflows/analysis.py:173 ui/library/actions.py:316
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr ""
@@ -1332,6 +1358,21 @@ msgstr ""
 #: core/workflows/analysis.py:363
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
+msgstr ""
+
+#: core/workflows/analysis_import.py:38
+#, python-brace-format
+msgid "Not imported: {file} was not analyzed."
+msgstr ""
+
+#: core/workflows/analysis_import.py:49
+#, python-brace-format
+msgid "Not imported: {file} could not be analyzed."
+msgstr ""
+
+#: core/workflows/analysis_import.py:60 ui/library/actions.py:346
+#, python-brace-format
+msgid "The file could not be imported: {error}"
 msgstr ""
 
 #: core/workflows/music_index.py:129
@@ -1399,53 +1440,52 @@ msgstr ""
 msgid "No tempo segments available for key reanalysis"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:173
-#: core/workflows/segment_reanalysis.py:177
+#: core/workflows/segment_reanalysis.py:174
 msgid "No key segments available for reanalysis"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:185
+#: core/workflows/segment_reanalysis.py:182
 msgid "Invalid key selection"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:214
+#: core/workflows/segment_reanalysis.py:211
 msgid "Key reanalysis completed"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:217
+#: core/workflows/segment_reanalysis.py:214
 msgid "JumpCUE reanalysis completed"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:220
+#: core/workflows/segment_reanalysis.py:217
 msgid "Phrase reanalysis completed"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:223
+#: core/workflows/segment_reanalysis.py:220
 msgid "Segment reanalysis completed"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:237
+#: core/workflows/segment_reanalysis.py:234
 #, python-brace-format
 msgid "JumpCUE reanalysis failed: {error}"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:238
+#: core/workflows/segment_reanalysis.py:235
 msgid "JumpCUE reanalysis finished"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:246
+#: core/workflows/segment_reanalysis.py:243
 msgid "Phrase reanalysis finished"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:256
+#: core/workflows/segment_reanalysis.py:253
 msgid "Key reanalysis finished"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:264
+#: core/workflows/segment_reanalysis.py:261
 msgid "Segment reanalysis finished"
 msgstr ""
 
-#: core/workflows/segment_reanalysis.py:274
+#: core/workflows/segment_reanalysis.py:271
 #, python-brace-format
 msgid "Segment reanalysis failed: {error}"
 msgstr ""
@@ -4678,22 +4718,22 @@ msgstr ""
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr ""
 
-#: ui/library/actions.py:54
+#: ui/library/actions.py:58
 msgid "Analyze Track"
 msgstr ""
 
-#: ui/library/actions.py:61
+#: ui/library/actions.py:65
 msgid "Add to Playlist"
 msgstr ""
 
-#: ui/library/actions.py:121
+#: ui/library/actions.py:125
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
 "Its analysis and edits are deleted; the audio file stays."
 msgstr ""
 
-#: ui/library/actions.py:124
+#: ui/library/actions.py:128
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -4704,15 +4744,31 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:250
+#: ui/library/actions.py:254
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:258
+#: ui/library/actions.py:262
 msgid "The library already holds what the files' tags hold."
+msgstr ""
+
+#: ui/library/actions.py:311 ui/library/tabs/export.py:471
+#: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:345
+#: ui/library/tabs/sync.py:544
+msgid "The track's analysis could not be read."
+msgstr ""
+
+#: ui/library/actions.py:314
+#, python-brace-format
+msgid "Not an audio file the library takes: {file}"
+msgstr ""
+
+#: ui/library/actions.py:345 ui/library/actions.py:365
+#: ui/library/import_analysis.py:175 ui/library/import_analysis.py:213
+msgid "Import Analysis"
 msgstr ""
 
 #: ui/library/common.py:22
@@ -4801,6 +4857,74 @@ msgstr ""
 #: ui/library/common.py:34
 msgctxt "record label"
 msgid "Label"
+msgstr ""
+
+#: ui/library/import_analysis.py:28
+msgid "Keys"
+msgstr ""
+
+#: ui/library/import_analysis.py:28 ui/library/tabs/sync.py:149
+msgid "Phrases"
+msgstr ""
+
+#: ui/library/import_analysis.py:29
+msgid "CUE Points"
+msgstr ""
+
+#: ui/library/import_analysis.py:29
+msgid "JumpCUEs"
+msgstr ""
+
+#: ui/library/import_analysis.py:74
+#, python-brace-format
+msgid "{n} beat at {bpm} BPM"
+msgid_plural "{n} beats at {bpm} BPM"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library/import_analysis.py:132
+msgid "Its analysis"
+msgstr ""
+
+#: ui/library/import_analysis.py:151
+#, python-brace-format
+msgid "Audio files ({patterns})"
+msgstr ""
+
+#: ui/library/import_analysis.py:169
+msgid "Import to:"
+msgstr ""
+
+#: ui/library/import_analysis.py:172
+msgid "Change…"
+msgstr ""
+
+#: ui/library/import_analysis.py:175
+msgid "Import"
+msgstr ""
+
+#: ui/library/import_analysis.py:176
+msgid "Now"
+msgstr ""
+
+#: ui/library/import_analysis.py:176 ui/windows/reload_tags_dialog.py:32
+msgid "In the file"
+msgstr ""
+
+#: ui/library/import_analysis.py:186
+msgid "This file is not in the library: it is analyzed first, then imported."
+msgstr ""
+
+#: ui/library/import_analysis.py:190
+msgid "The track already holds what the file holds."
+msgstr ""
+
+#: ui/library/import_analysis.py:192
+msgid "The file was made from other audio than this track's."
+msgstr ""
+
+#: ui/library/import_analysis.py:204
+msgid "Import to"
 msgstr ""
 
 #: ui/library/mix.py:27
@@ -5496,11 +5620,6 @@ msgid ""
 "Overwrite?"
 msgstr ""
 
-#: ui/library/tabs/export.py:471 ui/library/tabs/export.py:657
-#: ui/library/tabs/sync.py:345 ui/library/tabs/sync.py:544
-msgid "The track's analysis could not be read."
-msgstr ""
-
 #: ui/library/tabs/export.py:508
 msgid "The track has no beatgrid to write."
 msgstr ""
@@ -5640,10 +5759,6 @@ msgid ""
 "<p>The track written into the Rekordbox XML again, as saving an edit "
 "does: its beatgrid, CUE points, JumpCUEs and values as stored now. The "
 "XML's file and its options are in Settings > Library.</p>"
-msgstr ""
-
-#: ui/library/tabs/sync.py:149
-msgid "Phrases"
 msgstr ""
 
 #: ui/library/tabs/sync.py:151
@@ -5800,7 +5915,7 @@ msgid ""
 msgstr ""
 
 #: ui/library/tabs/sync.py:681 ui/library/tabs/sync.py:1106
-#: ui/windows/reload_tags_dialog.py:65 ui/windows/reload_tags_dialog.py:66
+#: ui/windows/changes_dialog.py:98 ui/windows/changes_dialog.py:99
 msgid "(empty)"
 msgstr ""
 
@@ -6285,12 +6400,8 @@ msgstr ""
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
 
-#: ui/library/widget.py:499
+#: ui/library/widget.py:501
 msgid "The loaded track is not in the list shown."
-msgstr ""
-
-#: ui/pane.py:142
-msgid "Load to Deck"
 msgstr ""
 
 #: ui/pane.py:342
@@ -6337,7 +6448,8 @@ msgstr ""
 msgid "Current page"
 msgstr ""
 
-#: ui/edit_panel/panel.py:62 ui/shortcuts.py:36
+#: ui/edit_panel/panel.py:62 ui/library/import_analysis.py:28
+#: ui/shortcuts.py:36
 msgid "Beatgrid"
 msgstr ""
 
@@ -6648,7 +6760,7 @@ msgstr ""
 msgid "Select the loaded track"
 msgstr ""
 
-#: ui/library/actions.py:52 ui/library/tabs/edit_song.py:249
+#: ui/library/actions.py:56 ui/library/tabs/edit_song.py:249
 #: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:158
 msgid "Edit Track"
 msgstr ""
@@ -6697,7 +6809,7 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:57 ui/library/tabs/export.py:431
+#: ui/library/actions.py:61 ui/library/tabs/export.py:431
 #: ui/library/tabs/export.py:435 ui/library/tabs/export.py:441
 #: ui/library/tabs/export.py:451 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:524 ui/library/tabs/export.py:567
@@ -6727,9 +6839,9 @@ msgstr ""
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr ""
 
-#: ui/library/actions.py:56 ui/library/actions.py:249 ui/library/actions.py:257
-#: ui/library/actions.py:276 ui/shortcuts.py:177
-#: ui/windows/reload_tags_dialog.py:34 ui/windows/reload_tags_dialog.py:87
+#: ui/library/actions.py:60 ui/library/actions.py:253 ui/library/actions.py:261
+#: ui/library/actions.py:280 ui/shortcuts.py:177
+#: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr ""
 
@@ -6777,15 +6889,15 @@ msgid ""
 " jump, the tempo changed) into its folder."
 msgstr ""
 
-#: ui/library/actions.py:49 ui/shortcuts.py:188
+#: ui/library/actions.py:53 ui/shortcuts.py:188
 msgid "Show in Explorer"
 msgstr ""
 
-#: ui/library/actions.py:50 ui/shortcuts.py:189
+#: ui/library/actions.py:54 ui/shortcuts.py:189
 msgid "Show in Finder"
 msgstr ""
 
-#: ui/library/actions.py:50 ui/shortcuts.py:189
+#: ui/library/actions.py:54 ui/shortcuts.py:189
 msgid "Show in File Manager"
 msgstr ""
 
@@ -6806,7 +6918,7 @@ msgstr ""
 msgid "A new playlist folder in the folder shown."
 msgstr ""
 
-#: ui/library/actions.py:54 ui/shortcuts.py:194
+#: ui/library/actions.py:58 ui/shortcuts.py:194
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr ""
@@ -6817,11 +6929,11 @@ msgid ""
 "are replaced."
 msgstr ""
 
-#: ui/library/actions.py:51 ui/library/actions.py:129 ui/shortcuts.py:196
+#: ui/library/actions.py:55 ui/library/actions.py:133 ui/shortcuts.py:196
 msgid "Remove from Library"
 msgstr ""
 
-#: ui/library/actions.py:60 ui/shortcuts.py:197
+#: ui/library/actions.py:64 ui/shortcuts.py:197
 msgid "Remove from Playlist"
 msgstr ""
 
@@ -7347,6 +7459,10 @@ msgstr ""
 msgid "The notices file is missing ({path}); build/notices.py makes it."
 msgstr ""
 
+#: ui/windows/changes_dialog.py:44
+msgid "Field"
+msgstr ""
+
 #: ui/windows/deck_monitor.py:423
 msgid "Not heard"
 msgstr ""
@@ -7703,16 +7819,8 @@ msgstr[1] ""
 msgid "Reanalyze"
 msgstr ""
 
-#: ui/windows/reload_tags_dialog.py:53
-msgid "Field"
-msgstr ""
-
-#: ui/windows/reload_tags_dialog.py:53
+#: ui/windows/reload_tags_dialog.py:32
 msgid "In the library"
-msgstr ""
-
-#: ui/windows/reload_tags_dialog.py:53
-msgid "In the file"
 msgstr ""
 
 #: ui/windows/tieup_works.py:45

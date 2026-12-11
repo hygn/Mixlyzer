@@ -22,6 +22,9 @@ TAG_FIELDS = {"title": ("title",), "artist": ("artist",), "album": ("album",), "
               "track": ("track_no", "track_total"), "date": ("date",), "genre": ("genre",),
               "composer": ("composer",), "grouping": ("grouping",), "label": ("label",), "remixer": ("remixer",),
               "description": ("description",), "isrc": ("isrc",)}
+# the marks an import replaces (core.library.jobs.import_marks), each as a whole: the beatgrid (the beats with their
+# tempo rows), the keys, the phrases, the CUE points, the JumpCUEs
+MARK_KINDS = ("beatgrid", "keys", "phrases", "cue_points", "jump_cues")
 
 
 @dataclass

@@ -950,6 +950,141 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertIn("1 file", warned[0])
         self.assertEqual(synced, [self.uids[0]])                        # the track written, in the Rekordbox XML
 
+    def drop_on_row(self, path: str, row: int) -> bool:
+        """``path`` dropped from another program on the table's ``row``; whether the table took it."""
+        table = self.w.table
+        data = QtCore.QMimeData()
+        data.setUrls([QtCore.QUrl.fromLocalFile(path)])
+        rect = table.visualRect(table.model().index(row, 0))
+        event = QtGui.QDropEvent(QtCore.QPointF(rect.center()), QtCore.Qt.CopyAction, data, QtCore.Qt.LeftButton,
+                                 QtCore.Qt.NoModifier)
+        table.dropEvent(event)
+        return event.isAccepted()
+
+    def test_an_analysis_file_dropped_on_a_track(self):
+        """Taken on an analyzed track's row only, alone; never as an audio file."""
+        self.w.resize(1200, 600)
+        self.w.show()
+        dropped, files = [], []
+        self.w.table.analysisDropped.disconnect()
+        self.w.table.analysisDropped.connect(lambda path, row: dropped.append((os.path.basename(path), row)))
+        self.w.table.filesDropped.connect(files.append)
+        row = self.row_of(self.uids[1])
+        self.assertTrue(self.drop_on_row(os.path.join(self.lib, "a.jams"), row))
+        self.assertTrue(self.drop_on_row(os.path.join(self.lib, "a.MID"), row))
+        with mock.patch.object(self.w.table, "takes_analysis", lambda r: False):
+            self.assertFalse(self.drop_on_row(os.path.join(self.lib, "b.jams"), row))
+        self.assertEqual(dropped, [("a.jams", row), ("a.MID", row)])
+        self.assertEqual(files, [])
+
+    def test_import_analysis_writes_the_kinds_chosen(self):
+        """A JAMS-mxl file's marks against the track's: the kinds that differ shown, the ones checked written (the
+        rest as stored), the Rekordbox XML and the deck told."""
+        from analyzer.audio.decoder import AudioPacketHash
+        from analyzer.music.marks import CuePoint, JumpCue, JumpCueGroup, Phrase
+        from core.analysis_library.cue_points import build_cue_points_np
+        from core.analysis_library.phrases import build_phrase_segments_np
+        from core.analysis_library.store import FeatureNPZStore
+        from third_party.jams import jams_document, jams_text
+        from ui.windows.changes_dialog import ChangesDialog
+        beats = np.arange(0.0, 64.0, 0.5)
+        rows = np.asarray([[0.0, 64.0, 120.0, 0.0, 4.0, 120.0]])
+        FeatureNPZStore(self.lib).save(self.uids[0], {
+            "beats_time_sec": beats, "tempo_segments": rows, "key_segments": np.asarray([[0.0, 0.0, 0.0, 64.0]]),
+            "phrase_segments_np": build_phrase_segments_np([Phrase(0.0, 32.0, "INTRO"), Phrase(32.0, 64.0, "VERSE")]),
+            "cue_points_np": build_cue_points_np([CuePoint(time_sec=16.0)]), "duration_sec": 64.0})
+        file = os.path.join(self.lib, "track.jams")
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(jams_text(jams_document(
+                beats=beats, tempo_segments=rows, key_segments=np.asarray([[9.0, 1.0, 0.0, 64.0]]),
+                phrases=[Phrase(0.0, 32.0, "INTRO"), Phrase(32.0, 64.0, "CHORUS")],
+                cue_points=[CuePoint(8.0, "Mix in")],
+                jump_cues=[JumpCueGroup((JumpCue("A", "", 32.0, 40.0, 32.0), JumpCue("B", "", 48.0, 56.0, 48.0)),
+                                        0)],
+                duration_sec=64.0, title="", artist="", album="", path=None, file_size=0, uid=None,
+                audio=AudioPacketHash("ab" * 32, 0, "pcm_s16le", 22050, "stereo", "n7.1"), total_samples=None,
+                app_version="0.1.0")))
+        synced, replaced, shown = [], [], []
+        self.bus.sig_rekordbox_sync_track_requested.connect(synced.append)
+        self.bus.sig_track_analysis_replaced.connect(lambda uid, analysis: replaced.append((uid, analysis)))
+
+        def accepted(dialog) -> int:
+            self.assertFalse(dialog.tree.itemsExpandable())          # one track: nothing to fold
+            self.assertEqual(dialog.tree.topLevelItem(0).text(0), "あのね")   # its title shown
+            shown.extend(tuple(item.text(c) for c in (0, 1, 3)) for item in dialog._rows())
+            dialog._check_field("cue_points")                  # unchecked: the track's kept
+            return QDialog.Accepted
+
+        with mock.patch.object(ChangesDialog, "exec", accepted):
+            self.drop_on_row(file, self.row_of(self.uids[0]))
+            deadline = QtCore.QDeadlineTimer(10000)
+            while not replaced and not deadline.hasExpired():
+                APP.processEvents()
+                self.library.wait()
+        self.assertEqual([kind for kind, _now, _after in shown], ["Keys", "Phrases", "CUE Points", "JumpCUEs"])
+        self.assertEqual(shown[1][1:], ("I V", "I C"))
+        self.assertEqual(shown[2][1:], ("0:16", "Mix in 0:08"))
+        stored = StoredAnalysis.from_arrays(FeatureNPZStore(self.lib).load(self.uids[0]))
+        self.assertEqual(stored.key_segments.tolist(), [[9.0, 1.0, 0.0, 64.0]])
+        self.assertEqual([p.label for p in stored.phrases], ["INTRO", "CHORUS"])
+        self.assertEqual([c.time_sec for c in stored.cue_points], [16.0])           # kept
+        self.assertEqual([c.label for g in stored.jump_cues for c in g.cues], ["A", "B"])
+        np.testing.assert_array_equal(stored.beats, beats)
+        self.assertEqual(synced, [self.uids[0]])
+        self.assertEqual(replaced[0][0], self.uids[0])
+        self.assertEqual(replaced[0][1].key_segments.tolist(), [[9.0, 1.0, 0.0, 64.0]])
+
+    def test_import_analysis_to_a_file_not_in_the_library(self):
+        """Change… picks a file the library does not hold: every kind listed against its analysis, the ones checked
+        asked to be written once it is analyzed (the bus); the dropped-on track left as it is."""
+        from analyzer.audio.decoder import AudioPacketHash
+        from analyzer.music.marks import Phrase
+        from core.analysis_library.store import FeatureNPZStore
+        from third_party.jams import jams_document, jams_text
+        from ui.windows.changes_dialog import ChangesDialog
+        beats = np.arange(0.0, 64.0, 0.5)
+        rows = np.asarray([[0.0, 64.0, 120.0, 0.0, 4.0, 120.0]])
+        FeatureNPZStore(self.lib).save(self.uids[0], {"beats_time_sec": beats, "tempo_segments": rows,
+                                                      "duration_sec": 64.0})
+        file = os.path.join(self.lib, "track.jams")
+        with open(file, "w", encoding="utf-8") as f:
+            f.write(jams_text(jams_document(
+                beats=beats, tempo_segments=rows, key_segments=np.empty((0, 4)),
+                phrases=[Phrase(0.0, 64.0, "INTRO")], cue_points=[], jump_cues=[], duration_sec=64.0, title="",
+                artist="", album="", path=None, file_size=0, uid=None,
+                audio=AudioPacketHash("ab" * 32, 0, "pcm_s16le", 22050, "stereo", "n7.1"), total_samples=None,
+                app_version="0.1.0")))
+        other = os.path.join(self.lib, "other.mp3")
+        with open(other, "wb") as f:
+            f.write(b"\0" * 16)
+        asked, shown, notes = [], [], []
+        self.bus.sig_import_analysis_requested.connect(lambda path, marks: asked.append((path, marks)))
+
+        def accepted(dialog) -> int:
+            with mock.patch.object(QtWidgets.QFileDialog, "getOpenFileName", return_value=(other, "")):
+                dialog.btn_change.click()
+            deadline = QtCore.QDeadlineTimer(10000)
+            while dialog._busy and not deadline.hasExpired():
+                APP.processEvents()
+            notes.append(dialog.note.text())
+            shown.extend(tuple(item.text(c) for c in (0, 3)) for item in dialog._rows())
+            dialog._check_field("jump_cues")                   # unchecked: its analysis's kept
+            return QDialog.Accepted
+
+        with mock.patch.object(ChangesDialog, "exec", accepted):
+            self.drop_on_row(file, self.row_of(self.uids[0]))
+            deadline = QtCore.QDeadlineTimer(10000)
+            while not asked and not deadline.hasExpired():
+                APP.processEvents()
+        self.assertEqual([kind for kind, _after in shown], ["Beatgrid", "Keys", "Phrases", "CUE Points", "JumpCUEs"])
+        self.assertTrue(notes[0])
+        self.assertEqual(len(asked), 1)
+        self.assertEqual(asked[0][0], other)
+        self.assertEqual(sorted(asked[0][1]), ["beatgrid", "cue_points", "keys", "phrases"])
+        self.assertEqual(asked[0][1]["keys"].shape[0], 0)                    # none in the file: none imported
+        stored = StoredAnalysis.from_arrays(FeatureNPZStore(self.lib).load(self.uids[0]))
+        self.assertEqual(list(stored.phrases), [])
+
     # ---- the track panel ----
     def test_track_panel_follows_the_selection_and_asks_about_changes(self):
         self.w.resize(1400, 700)

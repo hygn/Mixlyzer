@@ -23,7 +23,8 @@ from typing import Optional
 from PySide6 import QtCore, QtGui
 
 from core.library import music_index, package, thumbnails, tieups, variants
-from core.library.records import READING_FIELDS, STANDARD_COLUMNS, TAG_FIELDS, IndexTrack, PlaylistTree, TrackRow
+from core.library.records import MARK_KINDS, READING_FIELDS, STANDARD_COLUMNS, TAG_FIELDS, IndexTrack, \
+    PlaylistTree, TrackRow
 from core.library.segments import track_index
 from core.library.service import PLAYLISTS, READINGS, TIEUPS, TRACKS, VARIANTS, changes
 from core.search import mixability as mix_search
@@ -113,6 +114,30 @@ def save_edits(lib, uid: str, edits: TrackEdits, sync: bool = True) -> str:
             lib.db.write_track_index(uid, track_index(*index_marks(stored)))
         lib.features.save(uid, stored)
     return uid
+
+
+def import_marks(lib, uid: str, marks: dict, sync: bool = True) -> StoredAnalysis:
+    """Marks from a file (a timing import) into the track's stored analysis, each kind of MARK_KINDS given replacing
+    its own whole (``beatgrid``: (beats, tempo rows); ``keys``: key rows; ``phrases``, ``cue_points``,
+    ``jump_cues``: as the model keeps them), the others as stored; written as the editor's save (save_edits, its
+    ``sync``). Returns the stored analysis as it is now (the deck's, when it holds the track)."""
+    unknown = set(marks) - set(MARK_KINDS)
+    if unknown:
+        raise ValueError(f"not marks: {sorted(unknown)}")
+    stored = lib.features.load(uid)
+    now = StoredAnalysis.from_arrays(stored)
+    beats, tempo_segments = marks.get("beatgrid", (now.beats, now.tempo_segments))
+    edits = TrackEdits(beats=beats, tempo_segments=tempo_segments,
+                       key_segments=marks.get("keys", now.key_segments),
+                       phrases=tuple(marks.get("phrases", now.phrases)),
+                       jump_cues=tuple(marks["jump_cues"]) if "jump_cues" in marks else None,   # None: as stored
+                       cue_points=tuple(marks.get("cue_points", now.cue_points)))
+    apply_edits(stored, edits)
+    with lib.db.tx():
+        if sync:
+            lib.db.write_track_index(uid, track_index(*index_marks(stored)))
+        lib.features.save(uid, stored)
+    return StoredAnalysis.from_arrays(stored)
 
 
 # tracks a sync job reads (sync_index): about 1 ms a track measured, so the GUI's jobs wait well under a second

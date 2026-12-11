@@ -8,7 +8,10 @@ import unittest
 import numpy as np
 
 from analyzer.music.tempo_rows import ramp_beat_times
-from third_party.midi_tempo_map import PPQ, TOLERANCE_SEC, TempoMapError, midi_tempo_map
+from analyzer.music.beat_geometry import downbeat_beat_indices
+from third_party.jams import marks_from_document
+from third_party.midi_tempo_map import PPQ, TOLERANCE_SEC, MidiFormatError, TempoMapError, \
+    midi_document, midi_tempo_map
 
 
 def read(data: bytes) -> dict:
@@ -163,6 +166,66 @@ class TempoMapTests(unittest.TestCase):
         for beats in ([], [1.0], [np.nan, 2.0]):
             with self.assertRaises(TempoMapError):
                 midi_tempo_map(beats, [], [])
+
+
+def _track(events: bytes) -> bytes:
+    return b"MTrk" + struct.pack(">I", len(events)) + events
+
+
+class ReadTests(unittest.TestCase):
+    def test_the_writers_grid_read_back(self):
+        """A pickup, a steady 4/4 row, a 3/4 row, a ramp, two keys: the beats where the file has them, the bars and
+        keys as written, the ramp one row, nothing else."""
+        rows = np.asarray([[0.0, 30.5, 120.0, 0.5, 4.0, 120.0], [30.5, 35.0, 120.0, 30.5, 3.0, 120.0],
+                           [35.0, 50.0, 120.0, 35.0, 4.0, 140.0]])
+        steady = 0.5 * np.arange(0, 70)                                   # 0 .. 34.5
+        ramp = ramp_beat_times(35.0, 50.0, 120.0, 140.0, 35.0, 50.0 + 1e-6)
+        beats = np.concatenate([steady, ramp])
+        keys = np.asarray([[9.0, 1.0, 0.0, 35.0], [3.0, 0.0, 35.0, 50.0]])
+        marks = marks_from_document(midi_document(midi_tempo_map(beats, rows, keys, duration_sec=50.0)))
+        self.assertEqual(marks.beats.size, beats.size)
+        self.assertLessEqual(float(np.abs(marks.beats - beats).max()), TOLERANCE_SEC + 1e-9)
+        np.testing.assert_array_equal(downbeat_beat_indices(marks.beats, marks.tempo_segments),
+                                      downbeat_beat_indices(beats, rows))
+        self.assertEqual(marks.tempo_segments[:, 4].tolist(), [4.0, 3.0, 4.0])
+        self.assertEqual(marks.tempo_segments[-1, 2] != marks.tempo_segments[-1, 5], True)      # the ramp
+        self.assertEqual(marks.key_segments[:, :2].tolist(), [[9.0, 1.0], [3.0, 0.0]])
+        self.assertEqual((marks.phrases, marks.cue_points, marks.jump_cues, marks.audio), ((), (), (), None))
+
+    def test_the_track_beats_alone(self):
+        """The beats the writer counts back to the start and the file's beats past the last up to the audio's end are
+        not the track's: none read back, the first row still from the start."""
+        beats = 0.8 + 0.5 * np.arange(40)                                   # 0.8 .. 20.3
+        rows = np.asarray([[0.0, 30.0, 120.0, 0.8, 4.0, 120.0]])
+        marks = marks_from_document(midi_document(midi_tempo_map(beats, rows, [], duration_sec=30.0)))
+        self.assertEqual(marks.beats.size, beats.size)
+        self.assertLessEqual(float(np.abs(marks.beats - beats).max()), TOLERANCE_SEC + 1e-9)
+        np.testing.assert_array_equal(downbeat_beat_indices(marks.beats, marks.tempo_segments),
+                                      downbeat_beat_indices(beats, rows))
+        self.assertEqual(marks.tempo_segments[0, 0], 0.0)
+
+    def test_a_daws_file(self):
+        """Format 1 at 480 ticks a quarter: the tempo track (100 BPM, 6/8, D major), a track of notes (running
+        status); its beats eighth notes, two bars."""
+        tempo = (b"\x00\xff\x51\x03" + (600000).to_bytes(3, "big") + b"\x00\xff\x58\x04\x06\x03\x18\x08"
+                 + b"\x00\xff\x59\x02\x02\x00" + b"\x00\xff\x2f\x00")
+        notes = (b"\x00\x90\x3c\x40" + b"\x83\x60\x3c\x00" + b"\x00\x3e\x40"           # running status
+                 + b"\x8b\x20\x3e\x00" + b"\x00\xff\x2f\x00")                            # 480 + 1440 = 1920
+        data = b"MThd" + struct.pack(">IHHH", 6, 1, 2, 480) + _track(tempo) + _track(notes)
+        marks = marks_from_document(midi_document(data))
+        np.testing.assert_allclose(marks.beats, 0.3 * np.arange(8))        # eighths at 100 BPM a quarter: 0.3 s
+        self.assertEqual(marks.tempo_segments[:, [2, 4]].tolist(), [[200.0, 6.0]])
+        self.assertEqual(marks.key_segments[:, :2].tolist(), [[2.0, 0.0]])
+
+    def test_other_files_refused(self):
+        good = midi_tempo_map(0.5 * np.arange(8), np.asarray([[0.0, 4.0, 120.0, 0.0, 4.0, 120.0]]), [])
+        for name, data in {"not MIDI": b"RIFF....", "SMPTE time": good[:12] + b"\xe7\x28" + good[14:],
+                           "cut short": good[:-3],
+                           "one beat": b"MThd" + struct.pack(">IHHH", 6, 0, 1, 480) + _track(b"\x00\xff\x2f\x00"),
+                           }.items():
+            with self.subTest(name), self.assertRaises(MidiFormatError):
+                midi_document(data)
+
 
 
 if __name__ == "__main__":

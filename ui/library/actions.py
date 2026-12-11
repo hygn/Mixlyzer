@@ -11,6 +11,10 @@ from core.library import jobs
 from core.library.records import FOLDER_NODE, TAG_FIELDS
 from core.settings import store as settings_store
 from core.tags.reader import read_file_tags
+from core.analysis_library import jobs as analysis_jobs
+from analyzer.audio.decoder import audio_packet_hash
+from ui.library.files import is_audio_name
+from ui.library.import_analysis import ImportAnalysisDialog, ImportTarget, chosen_marks, read_analysis_file
 from ui.windows.reanalyze_dialog import ReanalyzeDialog
 from ui.windows.reload_tags_dialog import ReloadTagsDialog
 from ui.edit_panel.flash import flash
@@ -274,6 +278,91 @@ class ActionsMixin:
 
         self.library.write(jobs.reload_tags, read, chosen, done=written,
                            failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Reload Tags"), str(exc)))
+
+    # Import Analysis
+    def _takes_analysis(self, row: int) -> bool:
+        """A row an analysis file may be dropped on: an analyzed track's."""
+        return bool(self._row_uid(row))
+
+    def _import_analysis_dropped(self, path: str, row: int) -> None:
+        """An analysis file dropped on a track's row: read on a thread with that track as the target
+        (``_import_target``), then the kinds of marks that differ shown (ImportAnalysisDialog, where another file may
+        be picked as the target), the ones checked written over the target's."""
+        uid = self._row_uid(row)
+        track = next((t for t in self._all_tracks if uid and t.uid == uid), None)
+        if track is None:
+            return
+
+        def read():
+            marks = read_analysis_file(path)
+            return marks, self._import_target(track.path, marks.audio)
+
+        QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.WaitCursor)   # until the file is read
+        self._off_gui(read, self._analysis_read)
+
+    def _import_target(self, path: str, audio) -> ImportTarget:
+        """(Off the GUI thread.) The file ``path`` as Import Analysis' target: the library's track of it with its
+        stored analysis, else the file alone (analyzed when imported); its audio's hash compared with ``audio`` (the
+        analysis file's JamsAudio; None: not compared)."""
+        track = self.library.snapshot.find_file(path)
+        if track is not None and track.uid:
+            now = self.library.call(analysis_jobs.analysis, track.uid)
+            if now is None:
+                raise ValueError(tr("The track's analysis could not be read."))
+            path, uid, title = track.path, track.uid, track.title or os.path.basename(track.path)
+        elif not is_audio_name(os.path.basename(path)):
+            raise ValueError(tr("Not an audio file the library takes: {file}").format(file=os.path.basename(path)))
+        elif not os.path.isfile(path):
+            raise OSError(tr("File not found: {path}").format(path=path))
+        else:
+            now, uid, title = None, "", os.path.basename(path)
+        other_audio = False
+        if audio is not None and os.path.isfile(path):
+            found = audio_packet_hash(path)
+            other_audio = found is not None and found.sha256 != audio.packets_sha256
+        return ImportTarget(path, uid, title, now, other_audio)
+
+    def _off_gui(self, work, done) -> None:
+        """``work()`` on a thread of its own, ``done`` given its result (or its OSError / ValueError: JamsFormatError
+        and MidiFormatError are ValueErrors) on the GUI thread."""
+        def run() -> None:
+            try:
+                found = work()
+            except (OSError, ValueError) as exc:
+                found = exc
+            try:
+                self._sig_thread_done.emit(done, found)
+            except RuntimeError:    # the widget gone meanwhile (the app quitting)
+                pass
+
+        threading.Thread(target=run, name="ImportAnalysis", daemon=True).start()
+
+    def _analysis_read(self, found) -> None:
+        """The file read: the kinds that differ shown, the ones checked written over the target's (a file the
+        library does not hold: analyzed into it first, core.workflows.analysis_import)."""
+        QtWidgets.QApplication.restoreOverrideCursor()
+        if isinstance(found, Exception):
+            QtWidgets.QMessageBox.warning(self, tr("Import Analysis"),
+                                          tr("The file could not be imported: {error}").format(error=found))
+            return
+        marks, target = found
+        dialog = ImportAnalysisDialog(
+            marks, target, lambda path, done: self._off_gui(lambda: self._import_target(path, marks.audio), done),
+            parent=self)
+        if dialog.exec() != QtWidgets.QDialog.Accepted or not dialog.chosen_kinds():
+            return
+        target, chosen = dialog.target, chosen_marks(marks, dialog.chosen_kinds())
+        if not target.uid:
+            self.bus.sig_import_analysis_requested.emit(target.path, chosen)
+            return
+
+        def written(analysis) -> None:
+            self.bus.sig_rekordbox_sync_track_requested.emit(target.uid)
+            self.bus.sig_track_analysis_replaced.emit(target.uid, analysis)
+
+        self.library.write(jobs.import_marks, target.uid, chosen,
+                           bool(settings_store.current().libconfig.sync_stored_analysis), done=written,
+                           failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Import Analysis"), str(exc)))
 
     def _rebuild_fingerprints_selected(self) -> None:
         """The Search Index tab with the selected track, its audio fingerprints rebuilt."""

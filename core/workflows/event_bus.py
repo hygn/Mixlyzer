@@ -36,6 +36,11 @@ class EventBus(QtCore.QObject):
     sig_request_load_track = QtCore.Signal(str)   # loaded onto the deck (played at once, analyzed meanwhile)
     sig_request_analyze = QtCore.Signal(str)      # analyzed into the library, not loaded
     sig_unload_track_requested = QtCore.Signal()
+    # a track's stored marks replaced outside the editor (Import Analysis): its uid, its StoredAnalysis as stored now
+    sig_track_analysis_replaced = QtCore.Signal(str, object)
+    # Import Analysis to a file the library does not hold: its path, the marks (core.library.jobs.import_marks'),
+    # written once it is analyzed (core.workflows.analysis_import)
+    sig_import_analysis_requested = QtCore.Signal(str, object)
     # a track's full reanalysis: its path and analysis settings for this run only (analysisconfig fields; None:
     # the saved settings)
     sig_reanalyze_requested = QtCore.Signal(str, object)

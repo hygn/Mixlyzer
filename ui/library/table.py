@@ -2,11 +2,12 @@
 from __future__ import annotations
 
 import json
-from typing import Optional
+from typing import Callable, Optional
 from PySide6 import QtCore, QtGui, QtWidgets
 from core.library import jobs
 from core.library.service import LibraryService
 from ui.library.common import _PLAYLIST_TRACKS_MIME, _SORT_ROLE
+from ui.library.import_analysis import ANALYSIS_SUFFIXES
 
 
 class FastDelegate(QtWidgets.QStyledItemDelegate):
@@ -106,10 +107,13 @@ class FastDelegate(QtWidgets.QStyledItemDelegate):
 class _TrackTable(QtWidgets.QTableWidget):
     """Library table whose rows drag out as their audio files (dropped on the
     deck, the window loads the track); files dropped on it from elsewhere go into the playlist it shows, or into the
-    library (filesDropped: LibraryWidget._files_dropped_on_tracks)."""
+    library (filesDropped: LibraryWidget._files_dropped_on_tracks); an analysis file (ANALYSIS_SUFFIXES: JAMS, MIDI)
+    dropped alone on a track's row goes into that track (analysisDropped: LibraryWidget._import_analysis_dropped),
+    the row outlined while it is over it."""
 
     playlistRowsDropped = QtCore.Signal(object, object)
     filesDropped = QtCore.Signal(object)   # paths dropped from elsewhere: a file manager, the track info onto a playlist
+    analysisDropped = QtCore.Signal(str, int)   # an analysis file's path, the row it was dropped on
 
     def __init__(self, path_column: int, index_column: int, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -117,6 +121,8 @@ class _TrackTable(QtWidgets.QTableWidget):
         self._index_column = int(index_column)
         self._playlist_reorder_enabled = False
         self._drop_line_y: Optional[int] = None
+        self._drop_row: Optional[int] = None
+        self.takes_analysis: Callable[[int], bool] = lambda row: True   # a row an analysis file may go into
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
         self.setDragDropMode(QtWidgets.QAbstractItemView.DragDrop)
@@ -191,8 +197,51 @@ class _TrackTable(QtWidgets.QTableWidget):
             self._drop_line_y = y
             self.viewport().update()
 
+    def _analysis_file(self, event) -> Optional[str]:
+        """The analysis file dragged in from another program, alone; None for anything else."""
+        data = event.mimeData()
+        if event.source() is not None or not data.hasUrls() or len(data.urls()) != 1:
+            return None
+        url = data.urls()[0]
+        path = url.toLocalFile() if url.isLocalFile() else ""
+        return path if path.lower().endswith(ANALYSIS_SUFFIXES) else None
+
+    def _analysis_row(self, event) -> Optional[int]:
+        """The shown row an analysis file dragged in would go into (None: not over one that takes it)."""
+        if self._analysis_file(event) is None:
+            return None
+        row = self.indexAt(event.position().toPoint()).row()
+        return row if row >= 0 and not self.isRowHidden(row) and self.takes_analysis(row) else None
+
+    def _set_drop_row(self, row: Optional[int]) -> None:
+        if self._drop_row != row:
+            self._drop_row = row
+            self.viewport().update()
+
+    def _drag_analysis(self, event) -> bool:
+        """An analysis file dragged in: the row under it outlined and the drop accepted there (True), else refused
+        (True too: such a file is never taken as an audio file); False for any other drag."""
+        if self._analysis_file(event) is None:
+            self._set_drop_row(None)
+            return False
+        row = self._analysis_row(event)
+        self._set_drop_row(row)
+        if row is None:
+            event.ignore()
+        else:
+            event.acceptProposedAction()
+        return True
+
     def paintEvent(self, event):
         super().paintEvent(event)
+        if self._drop_row is not None:
+            painter = QtGui.QPainter(self.viewport())
+            pen = QtGui.QPen(self.palette().highlight().color(), 2)
+            painter.setPen(pen)
+            top = self.rowViewportPosition(self._drop_row)
+            painter.drawRoundedRect(QtCore.QRectF(2, top + 1, self.viewport().width() - 5, self.rowHeight(self._drop_row) - 2),
+                                    3, 3)
+            painter.end()
         if self._drop_line_y is None:
             return
         painter = QtGui.QPainter(self.viewport())
@@ -203,6 +252,8 @@ class _TrackTable(QtWidgets.QTableWidget):
         painter.drawLine(4, y, self.viewport().width() - 5, y)
 
     def dragEnterEvent(self, event):
+        if self._drag_analysis(event):
+            return
         if (
             self._playlist_reorder_enabled
             and event.source() is self
@@ -229,9 +280,12 @@ class _TrackTable(QtWidgets.QTableWidget):
 
     def dragLeaveEvent(self, event):
         self._set_drop_line(None)
+        self._set_drop_row(None)
         event.accept()
 
     def dragMoveEvent(self, event):
+        if self._drag_analysis(event):
+            return
         if (
             self._playlist_reorder_enabled
             and event.source() is self
@@ -248,6 +302,15 @@ class _TrackTable(QtWidgets.QTableWidget):
         event.ignore()
 
     def dropEvent(self, event):
+        path, row = self._analysis_file(event), self._analysis_row(event)
+        self._set_drop_row(None)
+        if path is not None:
+            if row is None:
+                event.ignore()
+                return
+            self.analysisDropped.emit(path, row)
+            event.acceptProposedAction()
+            return
         if self._external_files(event):
             self._set_drop_line(None)
             paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]

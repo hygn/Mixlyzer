@@ -31,10 +31,18 @@ reference reader, the standard library's alone for other programs to take: examp
 Times in seconds exactly as the library stores them: the beats, the tempo rows and the key rows float64, the
 phrases, the CUE points and the JumpCUEs float32, each written as its value exactly (a float32 widened: 88.96031188964844;
 a deck's unsaved edit as saving would store it). A row or a mark with a time that is not a number is left out. The
-text is ASCII (jams_text)."""
+text is ASCII (jams_text).
+
+Read back by `read_jams` (for an import: nothing is applied here): the marks in the forms the loaded track takes
+(JamsMarks), the tempo rows as they were written; the beats' places in their bars must be the bars the rows give;
+what the file does not hold not there (an annotation left out: no marks of it) but the beatgrid, required; another file, or a value the
+format does not allow, a JamsFormatError, never a guess. A made-up track's
+file: examples/example.jams (tests/unit/core_tests/test_jams.py writes it)."""
 from __future__ import annotations
 
 import json
+import math
+from dataclasses import dataclass
 from typing import Iterable, Optional
 
 import numpy as np
@@ -42,10 +50,11 @@ import numpy as np
 from analyzer.audio.decoder import AudioPacketHash
 from analyzer.music.beat_geometry import downbeat_beat_indices, segment_time_signature
 from analyzer.music.key_names import key_accidentals
-from analyzer.music.marks import CuePoint, JumpCueGroup, Phrase
+from analyzer.music.marks import CuePoint, JumpCue, JumpCueGroup, Phrase
 from analyzer.music.tempo_rows import segment_end_bpm
-from core.marks.colors import get_cue_point_color, get_jumpcue_pair_color
-from core.marks.phrases import UNASSIGNED
+from core.marks.colors import CUE_POINT_COLORS, JUMPCUE_PAIR_COLORS, get_cue_point_color, get_jumpcue_pair_color
+from core.marks.jump_cues import has_slot_letters
+from core.marks.phrases import PHRASE_LABELS, UNASSIGNED
 
 FORMAT = "JAMS-mxl-sbx1"
 JAMS_VERSION = "0.3.5"       # the JAMS schema version written
@@ -197,3 +206,286 @@ def jams_text(document: dict) -> str:
     """The document as the file's text, indented; ASCII, every other character escaped (\\uXXXX) as the jams
     package writes it: it reads a file in the system's code page, which UTF-8 text breaks (cp949, cp932)."""
     return json.dumps(document, ensure_ascii=True, indent=2) + "\n"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Reading: a JAMS-mxl-sbx1 file's marks, in the forms the loaded track takes (core.track.model's setters)
+
+MAX_TEXT_BYTES = 64 << 20          # a file's text read at most (a long track's is a few MB)
+MAX_OBSERVATIONS = 200_000         # an annotation's observations at most (an hour at 300 BPM: 18,000 beats)
+_TONICS = {name: pc for names in (_SHARPS, _FLATS) for pc, name in enumerate(names)}
+_SNAP_SEC = 1e-9                   # a row's end within this of the next row's start: that start (start + duration)
+
+
+class JamsFormatError(ValueError):
+    """The text is not a JAMS-mxl-sbx1 file, or holds a value the format does not allow."""
+
+
+@dataclass(frozen=True)
+class JamsAudio:
+    """The audio the marks were made on (the sandbox's ``file.audio``)."""
+    packets_sha256: str
+    packets_bytes: int
+    codec: str
+    sample_rate: int
+    channels: str
+    samples: Optional[int]
+    ffmpeg: str
+
+
+@dataclass(frozen=True)
+class JamsMarks:
+    """A JAMS-mxl-sbx1 file's marks as the loaded track keeps them: ``beats`` and ``tempo_segments`` (rows [start,
+    end, bpm, inizio, ts, bpm_end]) for
+    DataModel.set_beatgrid, ``key_segments`` ([pitch, minor, start, end]) for set_key_segments, ``phrases`` (without
+    UNASSIGNED) for set_phrases, ``cue_points``, ``jump_cues`` (each colour the preset it was written from, else the
+    first); the track's tags, length, uid and file as the file states them. What the file does not hold is not
+    there: a mark's annotation left out, no marks of it (empty); a tag left out, ""; the length, 0; the uid, the
+    file's path, its size and its audio, None. The beatgrid is required: the beats and the tempo rows."""
+    beats: np.ndarray
+    tempo_segments: np.ndarray
+    key_segments: np.ndarray
+    phrases: tuple[Phrase, ...]
+    cue_points: tuple[CuePoint, ...]
+    jump_cues: tuple[JumpCueGroup, ...]
+    duration_sec: float
+    title: str
+    artist: str
+    album: str
+    app_version: str
+    uid: Optional[str]
+    path: Optional[str]
+    size: Optional[int]
+    audio: Optional[JamsAudio]
+
+
+def _need(ok: bool, what: str) -> None:
+    if not ok:
+        raise JamsFormatError(what)
+
+
+def _obj(value, what: str) -> dict:
+    _need(isinstance(value, dict), f"{what}: not an object")
+    return value
+
+
+def _list(value, what: str) -> list:
+    _need(isinstance(value, list), f"{what}: not a list")
+    return value
+
+
+def _num(value, what: str) -> float:
+    _need(isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value),
+          f"{what}: not a number")
+    return float(value)
+
+
+def _time(value, what: str) -> float:
+    t = _num(value, what)
+    _need(t >= 0.0, f"{what}: negative")
+    return t
+
+
+def _int(value, what: str) -> int:
+    _need(isinstance(value, int) and not isinstance(value, bool), f"{what}: not an integer")
+    return int(value)
+
+
+def _str(value, what: str) -> str:
+    _need(isinstance(value, str), f"{what}: not a string")
+    return value
+
+
+def _at(value, *keys):
+    for key in keys:
+        if not isinstance(value, dict):
+            return None
+        value = value.get(key)
+    return value
+
+
+def _ours(annotation) -> bool:
+    tools = _at(annotation, "annotation_metadata", "annotation_tools")
+    return isinstance(tools, str) and (tools == "Mixlyzer" or tools.startswith("Mixlyzer "))
+
+
+def _one(annotations: list, namespace: str, kind: Optional[str] = None) -> Optional[dict]:
+    """Mixlyzer's annotation of ``namespace`` (a blob: of ``kind``), None where there is none; another program's are
+    left alone."""
+    found = [a for a in annotations if isinstance(a, dict) and a.get("namespace") == namespace and _ours(a)
+             and (kind is None or _at(a, "sandbox", SANDBOX, "kind") == kind)]
+    _need(len(found) <= 1, f"{namespace}{f' ({kind})' if kind else ''}: {len(found)} annotations of Mixlyzer's")
+    return found[0] if found else None
+
+
+def _observations(annotation: Optional[dict], what: str) -> list[tuple[float, float, object]]:
+    """(time, duration, value) of each observation; none of an annotation left out."""
+    if annotation is None:
+        return []
+    data = _list(annotation.get("data"), f"{what} data")
+    _need(len(data) <= MAX_OBSERVATIONS, f"{what}: more than {MAX_OBSERVATIONS} observations")
+    out = []
+    for i, o in enumerate(data):
+        o = _obj(o, f"{what}[{i}]")
+        _need({"time", "duration", "value"} <= set(o), f"{what}[{i}]: not an observation")
+        out.append((_time(o["time"], f"{what}[{i}].time"), _time(o["duration"], f"{what}[{i}].duration"), o["value"]))
+    return out
+
+
+def _ends(spans: list[tuple[float, float]], track_end: float) -> list[float]:
+    """Each span's end (start + duration): the next span's start, or the track's end, where it is that but for
+    float error."""
+    out = []
+    for i, (start, duration) in enumerate(spans):
+        end = start + duration
+        if i + 1 < len(spans) and abs(end - spans[i + 1][0]) <= _SNAP_SEC:
+            end = spans[i + 1][0]
+        elif abs(end - track_end) <= _SNAP_SEC:
+            end = track_end
+        out.append(end)
+    return out
+
+
+def _color_index(value, colors: list[tuple[int, int, int]], what: str) -> Optional[int]:
+    """The preset a colour was written from (None: none is that colour)."""
+    text = _str(value, what)
+    _need(len(text) == 7 and text[0] == "#" and all(c in "0123456789abcdefABCDEF" for c in text[1:]),
+          f"{what}: not #rrggbb")
+    rgb = tuple(int(text[k:k + 2], 16) for k in (1, 3, 5))
+    return colors.index(rgb) if rgb in colors else None
+
+
+def _key_row(value, start: float, end: float) -> list[float]:
+    text = _str(value, "key_mode value")
+    tonic, _, mode = text.partition(":")
+    _need(tonic in _TONICS and mode in ("major", "minor"), f"key_mode value {text!r}: not Tonic:major|minor")
+    return [float(_TONICS[tonic]), 1.0 if mode == "minor" else 0.0, start, end]
+
+
+def read_jams(text) -> JamsMarks:
+    """The marks of a JAMS-mxl-sbx1 file's text (str or UTF-8 bytes); JamsFormatError for another file or a value
+    the format does not allow (never a guess). The beats' places in their bars must be the bars the tempo rows
+    give (analyzer.music.beat_geometry), as the writer writes them."""
+    if isinstance(text, (bytes, bytearray)):
+        _need(len(text) <= MAX_TEXT_BYTES, "the file: too large")
+        try:
+            text = bytes(text).decode("utf-8-sig")
+        except UnicodeDecodeError as exc:
+            raise JamsFormatError(f"the file: not UTF-8 ({exc})") from exc
+    _need(isinstance(text, str), "the file: not text")
+    _need(len(text) <= MAX_TEXT_BYTES, "the file: too large")
+
+    def refuse(name):
+        raise JamsFormatError(f"the file: {name} in it")
+    try:
+        document = json.loads(text, parse_constant=refuse)
+    except (json.JSONDecodeError, RecursionError) as exc:
+        raise JamsFormatError(f"the file: not JSON ({exc})") from exc
+    return marks_from_document(document)
+
+
+def marks_from_document(document) -> JamsMarks:
+    """The marks of a JAMS-mxl-sbx1 document (as json.loads gives it); read_jams."""
+    document = _obj(document, "the file")
+    mx = _obj(_at(document, "sandbox", SANDBOX), f"sandbox.{SANDBOX}")
+    _need(mx.get("format") == FORMAT, f"not {FORMAT}: format {mx.get('format')!r}")
+    meta = _obj(document.get("file_metadata", {}), "file_metadata")
+    annotations = _list(document.get("annotations", []), "annotations")
+    duration = _time(meta.get("duration", 0.0), "duration")
+
+    # beats, each with its place in its bar
+    beat_obs = _observations(_one(annotations, "beat"), "beat")
+    beats = np.asarray([t for t, _d, _v in beat_obs], dtype=np.float64)
+    positions = np.asarray([_int(v, "beat value") for _t, _d, v in beat_obs], dtype=np.int64)
+    _need(bool(np.all(np.diff(beats) > 0.0)), "beat: not in time order, or two at one time")
+    _need(bool(np.all(positions >= 1)), "beat value: below 1")
+
+    # tempo rows, their end BPM beside them
+    tempo = _one(annotations, "tempo")
+    tempo_obs = _observations(tempo, "tempo")
+    columns = {}
+    for name in ("bpm_end", "inizio", "beats_per_bar"):
+        columns[name] = [] if tempo is None else _list(_at(tempo, "sandbox", SANDBOX, name), f"tempo {name}")
+        _need(len(columns[name]) == len(tempo_obs), f"tempo {name}: not one a row")
+    _need(all(d > 0.0 for _t, d, _v in tempo_obs), "tempo: a row without length")
+    _need(all(tempo_obs[i][0] < tempo_obs[i + 1][0] for i in range(len(tempo_obs) - 1)), "tempo: not in time order")
+    tempo_ends = _ends([(t, d) for t, d, _v in tempo_obs], duration)
+    rows = []
+    for (t, _d, v), end, e, inz, ts in zip(tempo_obs, tempo_ends, columns["bpm_end"], columns["inizio"],
+                                           columns["beats_per_bar"]):
+        bpm, bpm_e = _num(v, "tempo value"), _num(e, "tempo bpm_end")
+        _need(bpm > 0.0 and bpm_e > 0.0, "tempo: a BPM not above 0")
+        ts = _int(ts, "tempo beats_per_bar")
+        _need(1 <= ts <= 64, "tempo beats_per_bar: not 1 - 64")
+        rows.append([t, end, bpm, _num(inz, "tempo inizio"), float(ts), bpm_e])
+    _need(beats.size > 0 and bool(rows), "beat, tempo: no beatgrid (the beats and the tempo rows are required)")
+    tempo_segments = np.asarray(rows, dtype=np.float64).reshape(-1, 6)
+    written = np.flatnonzero(positions == 1)
+    rebuilt = downbeat_beat_indices(beats, tempo_segments)
+    _need(np.array_equal(written[written >= rebuilt[0]] if rebuilt.size else written, rebuilt),
+          "beat: the bars are not the tempo rows' bars")
+
+    # keys
+    key_obs = _observations(_one(annotations, "key_mode"), "key_mode")
+    _need(all(key_obs[i][0] <= key_obs[i + 1][0] for i in range(len(key_obs) - 1)), "key_mode: not in time order")
+    key_ends = _ends([(t, d) for t, d, _v in key_obs], duration)
+    keys = np.asarray([_key_row(v, t, end) for (t, _d, v), end in zip(key_obs, key_ends)],
+                      dtype=np.float64).reshape(-1, 4)
+
+    # phrases
+    phrase_obs = _observations(_one(annotations, "segment_open"), "segment_open")
+    phrase_ends = _ends([(t, d) for t, d, _v in phrase_obs], duration)
+    phrases = []
+    for (t, _d, v), end in zip(phrase_obs, phrase_ends):
+        label = _str(v, "segment_open value")
+        _need(label in PHRASE_LABELS, f"segment_open value {label!r}: not a phrase label")
+        phrases.append(Phrase(t, end, label))
+
+    # CUE points
+    cues = []
+    for t, _d, v in _observations(_one(annotations, "blob", "cue_points"), "cue_points"):
+        v = _obj(v, "cue point")
+        color = _color_index(v.get("color"), CUE_POINT_COLORS, "cue color")
+        cues.append(CuePoint(t, _str(v.get("name"), "cue name"), _str(v.get("comment"), "cue comment"),
+                             0 if color is None else color))
+
+    # JumpCUEs, by group (the groups in the order of their numbers)
+    groups: dict[int, list[JumpCue]] = {}
+    colors: dict[int, Optional[int]] = {}
+    for t, _d, v in _observations(_one(annotations, "blob", "jump_cues"), "jump_cues"):
+        v = _obj(v, "JumpCUE")
+        passage = _list(v.get("passage"), "JumpCUE passage")
+        _need(len(passage) == 2, "JumpCUE passage: not [start, end]")
+        start, end = _time(passage[0], "JumpCUE passage"), _time(passage[1], "JumpCUE passage")
+        _need(start <= end, "JumpCUE passage: its end before its start")
+        group = _int(v.get("group"), "JumpCUE group")
+        _need(group >= 0, "JumpCUE group: negative")
+        color = _color_index(v.get("color"), JUMPCUE_PAIR_COLORS, "JumpCUE color")
+        _need(colors.setdefault(group, color) == color, "JumpCUE color: two in one group")
+        groups.setdefault(group, []).append(JumpCue(_str(v.get("slot"), "JumpCUE slot"),
+                                                    _str(v.get("name"), "JumpCUE name"), start, end, t))
+    jump_cues = tuple(JumpCueGroup(tuple(sorted(cues_, key=lambda c: c.point)),
+                                   0 if colors[g] is None else colors[g])
+                      for g, cues_ in sorted(groups.items()))
+    _need(has_slot_letters(list(jump_cues)), "JumpCUE slot: not single letters A-Z, each once")
+
+    file = _obj(mx.get("file", {}), "sandbox file")
+    audio = None
+    if file.get("audio") is not None:
+        held = _obj(file["audio"], "sandbox file audio")
+        digest = _str(held.get("packets_sha256"), "packets_sha256")
+        _need(len(digest) == 64 and all(c in "0123456789abcdef" for c in digest), "packets_sha256: not a SHA-256")
+        samples = held.get("samples")
+        audio = JamsAudio(digest, _int(held.get("packets_bytes"), "packets_bytes"), _str(held.get("codec"), "codec"),
+                          _int(held.get("sample_rate"), "sample_rate"), _str(held.get("channels"), "channels"),
+                          None if samples is None else _int(samples, "samples"), _str(held.get("ffmpeg"), "ffmpeg"))
+    uid, path, size = mx.get("uid"), file.get("path"), file.get("size")
+    return JamsMarks(
+        beats=beats, tempo_segments=tempo_segments, key_segments=keys, phrases=tuple(phrases),
+        cue_points=tuple(sorted(cues, key=lambda c: c.time_sec)),
+        jump_cues=tuple(sorted(jump_cues, key=lambda g: g.cues[0].point)),
+        duration_sec=duration,
+        title=_str(meta.get("title", ""), "title"), artist=_str(meta.get("artist", ""), "artist"),
+        album=_str(meta.get("release", ""), "release"), app_version=_str(mx.get("app_version", ""), "app_version"),
+        uid=None if uid is None else _str(uid, "uid"), path=None if path is None else _str(path, "path"),
+        size=None if size is None else _int(size, "size"), audio=audio)

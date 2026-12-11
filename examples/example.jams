@@ -1,0 +1,1468 @@
+{
+  "file_metadata": {
+    "title": "Example",
+    "artist": "Mixlyzer",
+    "release": "",
+    "duration": 96.0,
+    "jams_version": "0.3.5",
+    "identifiers": {}
+  },
+  "annotations": [
+    {
+      "namespace": "beat",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 0.0,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 0.46875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 0.9375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 1.40625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 1.875,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 2.34375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 2.8125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 3.28125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 3.75,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 4.21875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 4.6875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 5.15625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 5.625,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 6.09375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 6.5625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 7.03125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 7.5,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 7.96875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 8.4375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 8.90625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 9.375,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 9.84375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 10.3125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 10.78125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 11.25,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 11.71875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 12.1875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 12.65625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 13.125,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 13.59375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 14.0625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 14.53125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 15.0,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 15.46875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 15.9375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 16.40625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 16.875,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 17.34375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 17.8125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 18.28125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 18.75,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 19.21875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 19.6875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 20.15625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 20.625,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 21.09375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 21.5625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 22.03125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 22.5,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 22.96875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 23.4375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 23.90625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 24.375,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 24.84375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 25.3125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 25.78125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 26.25,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 26.71875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 27.1875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 27.65625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 28.125,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 28.59375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 29.0625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 29.53125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 30.0,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 30.46875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 30.9375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 31.40625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 31.875,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 32.34375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 32.8125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 33.28125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 33.75,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 34.21875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 34.6875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 35.15625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 35.625,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 36.09375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 36.5625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 37.03125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 37.5,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 37.96875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 38.4375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 38.90625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 39.375,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 39.84375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 40.3125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 40.78125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 41.25,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 41.71875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 42.1875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 42.65625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 43.125,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 43.59375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 44.0625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 44.53125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 45.0,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 45.46875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 45.9375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 46.40625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 46.875,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 47.34375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 47.8125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 48.28125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 48.75,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 49.21875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 49.6875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 50.15625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 50.625,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 51.09375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 51.5625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 52.03125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 52.5,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 52.96875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 53.4375,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 53.90625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 54.375,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 54.84375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 55.3125,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 55.78125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 56.25,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 56.71875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 57.1875,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 57.65625,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 58.125,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 58.59375,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 59.0625,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 59.53125,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 60.0,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 60.46875,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 60.937210481236804,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 61.40509335240949,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 61.87240074483712,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 62.33913477676364,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 62.80529755347018,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 63.27089116738532,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 63.73591769819506,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 64.20037921295123,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 64.66427776617836,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 65.12761539998006,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 65.59039414414345,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 66.05261601624356,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 66.51428302174534,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 66.97539715410547,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 67.43596039487277,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 67.89597471378748,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 68.35544206887953,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 68.81436440656586,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 69.27274366174666,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 69.73058175790017,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 70.18788060717759,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 70.64464211049551,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 71.1008681576283,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 71.55656062729965,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 72.01172138727253,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 72.4663522944386,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 72.92045519490651,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 73.37403192408937,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 73.82708430679153,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 74.27961415729389,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 74.7316232794389,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 75.18311346671429,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 75.63408650233632,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 76.08454415933168,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 76.53448820061894,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 76.98392037908928,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 77.43284243768557,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 77.88125610948188,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 78.32916311776114,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 78.77656517609242,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 79.22346398840764,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 79.6698612490772,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 80.1157586429848,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 80.5611578456016,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 81.00606052305989,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 81.45046833222578,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 81.89438292077094,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 82.33780592724412,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 82.78073898114172,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 83.22318370297731,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 83.66514170435136,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 84.10661458801914,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 84.54760394795898,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 84.98811136943911,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 85.42813842908448,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 85.86768669494232,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 86.30675772654733,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 86.74535307498627,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 87.18347428296212,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 87.62112288485704,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 88.05830040679535,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 88.49500836670539,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 88.93124827438105,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 89.36702163154294,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 89.80232993189833,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 90.23717466120104,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 90.67155729731067,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 91.1054793102512,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 91.53894216226878,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 91.97194730788948,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 92.40449619397614,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 92.83659025978497,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 93.26823093702112,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 93.69941964989397,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 94.13015781517231,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        },
+        {
+          "time": 94.56044684223868,
+          "duration": 0.0,
+          "value": 1,
+          "confidence": null
+        },
+        {
+          "time": 94.99028813314247,
+          "duration": 0.0,
+          "value": 2,
+          "confidence": null
+        },
+        {
+          "time": 95.41968308265413,
+          "duration": 0.0,
+          "value": 3,
+          "confidence": null
+        },
+        {
+          "time": 95.84863307831738,
+          "duration": 0.0,
+          "value": 4,
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "namespace": "tempo",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 0.0,
+          "duration": 60.46875,
+          "value": 128.0,
+          "confidence": 1.0
+        },
+        {
+          "time": 60.46875,
+          "duration": 35.53125,
+          "value": 128.0,
+          "confidence": 1.0
+        }
+      ],
+      "sandbox": {
+        "mixlyzer": {
+          "bpm_end": [
+            128.0,
+            140.0
+          ],
+          "inizio": [
+            0.46875,
+            60.46875
+          ],
+          "beats_per_bar": [
+            4,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "namespace": "key_mode",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 0.0,
+          "duration": 60.46875,
+          "value": "F#:minor",
+          "confidence": null
+        },
+        {
+          "time": 60.46875,
+          "duration": 35.53125,
+          "value": "G:minor",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "namespace": "segment_open",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 0.46875,
+          "duration": 15.0,
+          "value": "INTRO",
+          "confidence": null
+        },
+        {
+          "time": 15.46875,
+          "duration": 15.0,
+          "value": "VERSE",
+          "confidence": null
+        },
+        {
+          "time": 30.46875,
+          "duration": 15.0,
+          "value": "CHORUS",
+          "confidence": null
+        },
+        {
+          "time": 45.46875,
+          "duration": 15.0,
+          "value": "INTERLUDE",
+          "confidence": null
+        },
+        {
+          "time": 60.46875,
+          "duration": 28.898269653320312,
+          "value": "CHORUS",
+          "confidence": null
+        },
+        {
+          "time": 89.36701965332031,
+          "duration": 6.6329803466796875,
+          "value": "OUTRO",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "namespace": "blob",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 0.46875,
+          "duration": 0.0,
+          "value": {
+            "name": "Mix in",
+            "comment": "",
+            "color": "#ff2828"
+          },
+          "confidence": null
+        },
+        {
+          "time": 89.36701965332031,
+          "duration": 0.0,
+          "value": {
+            "name": "Mix out",
+            "comment": "",
+            "color": "#ff2828"
+          },
+          "confidence": null
+        }
+      ],
+      "sandbox": {
+        "mixlyzer": {
+          "kind": "cue_points"
+        }
+      }
+    },
+    {
+      "namespace": "blob",
+      "annotation_metadata": {
+        "annotation_tools": "Mixlyzer 0.1.0"
+      },
+      "data": [
+        {
+          "time": 30.46875,
+          "duration": 0.0,
+          "value": {
+            "slot": "A",
+            "name": "first chorus",
+            "group": 0,
+            "color": "#dc7814",
+            "passage": [
+              30.46875,
+              45.46875
+            ]
+          },
+          "confidence": null
+        },
+        {
+          "time": 60.46875,
+          "duration": 0.0,
+          "value": {
+            "slot": "B",
+            "name": "last chorus",
+            "group": 0,
+            "color": "#dc7814",
+            "passage": [
+              60.46875,
+              89.36701965332031
+            ]
+          },
+          "confidence": null
+        }
+      ],
+      "sandbox": {
+        "mixlyzer": {
+          "kind": "jump_cues"
+        }
+      }
+    }
+  ],
+  "sandbox": {
+    "mixlyzer": {
+      "format": "JAMS-mxl-sbx1",
+      "app_version": "0.1.0",
+      "file": {
+        "size": 0,
+        "audio": {
+          "packets_sha256": "8a85aa2f93d3d3149268427bab58dae3e13e5ce94029496a4d31e590bd20b19c",
+          "packets_bytes": 0,
+          "codec": "flac",
+          "sample_rate": 44100,
+          "channels": "stereo",
+          "samples": 4233600,
+          "ffmpeg": "n7.1"
+        }
+      }
+    }
+  }
+}

@@ -26,6 +26,7 @@ from core.library.service import LibraryService
 from core.tieups import domain as tieup_domain
 from core.tags.reader import extract_tags
 from core.workflows.analysis import AnalysisWorkflow
+from core.workflows.analysis_import import AnalysisImport
 from core.local_api.service import LocalApi
 from core.workflows.taskmanager import TIEUP_LOOKUP, taskmanager
 from core.deck_monitor.controller import DeckMonitorController
@@ -43,6 +44,7 @@ from audioengine.volume import slider_percent_to_linear, trim_dbfs_to_linear, tr
 from core.marks.phrases import set_phrase_label_names
 
 from ui.pane import MainPane
+from ui.library.files import is_audio_name
 from ui.deck.deck_controls import ROW_SPACING, Lamp, block, fill, row_title
 from ui.deck.deck_switches import DeckSwitches, MasterLevels
 from ui.deck.midi_toggle import MidiToggle
@@ -392,6 +394,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.bus.sig_request_analyze.connect(self.analyze_file)
         self.bus.sig_duration_changed.connect(self._on_duration)
         self.bus.sig_unload_track_requested.connect(self.unload_track)
+        self.bus.sig_track_analysis_replaced.connect(self._on_analysis_replaced)
         self.bus.sig_setting_saveJsonRequested.connect(self._on_settings_save)
         self.bus.sig_rekordbox_sync_requested.connect(self.rekordbox_sync.sync_requested)
         self.bus.sig_rekordbox_sync_track_requested.connect(self.rekordbox_sync.sync_track_requested)
@@ -428,6 +431,9 @@ class AppWindow(QtWidgets.QMainWindow):
             parent=self,
             cfg_loader=lambda: self.cfg,
         )
+        self.analysis_import = AnalysisImport(workflow=self.analysis_workflow, library=self.library, bus=self.bus,
+                                              status_callback=status_bar.showMessage, parent=self)
+        self.bus.sig_import_analysis_requested.connect(self.analysis_import.request)
         # more analyses allowed at once: the waiting ones started at once
         self.settings.changed.connect(self.analysis_workflow.settings_changed)
         # the local API (core.local_api): other programs' analyses over HTTP on 127.0.0.1, as Settings > Library >
@@ -470,14 +476,22 @@ class AppWindow(QtWidgets.QMainWindow):
 
     # DnD: a file dropped on the deck (the area above the library) loads there, shown by its drop zone while
     # dragged; the library's tracks take a file from elsewhere themselves (into the playlist shown, else analyzed; not
-    # loaded); the loaded track dragged out of the track info is not loaded again
-    def _dropped_file(self, e) -> str | None:
+    # loaded); the loaded track dragged out of the track info is not loaded again. The deck takes one audio file: what
+    # else is dropped there (several files, a folder, an analysis or other file) is refused with a message pointing
+    # to the library below, which takes it
+    def _dropped_files(self, e) -> list[str]:
         if e.source() is self.pane.track_info:
-            return None
-        for url in e.mimeData().urls():
-            if url.isLocalFile() and os.path.isfile(url.toLocalFile()):
-                return url.toLocalFile()
-        return None
+            return []
+        return [url.toLocalFile() for url in e.mimeData().urls() if url.isLocalFile()]
+
+    def _refusal(self, paths: list[str]) -> str:
+        """Why the deck does not take ``paths``, "" when it does (one audio file)."""
+        if len(paths) > 1 or os.path.isdir(paths[0]):
+            return tr("The deck loads one track at a time. To add several files, drop them on the library below.")
+        if not is_audio_name(os.path.basename(paths[0])):
+            return tr("This is not an audio file the deck can load. To import an analysis file, drop it on a track "
+                      "in the library below.")
+        return ""
 
     def _over_deck(self, e) -> bool:
         return self.pane.drop_zone_at(self.pane.mapFrom(self, e.position().toPoint()))
@@ -486,7 +500,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.dragMoveEvent(e)
 
     def dragMoveEvent(self, e: QtGui.QDragMoveEvent):
-        if self._dropped_file(e) is not None and self._over_deck(e):
+        if self._dropped_files(e) and self._over_deck(e):
             self.pane.show_drop_zone(True)
             e.acceptProposedAction()
         else:
@@ -498,12 +512,18 @@ class AppWindow(QtWidgets.QMainWindow):
 
     def dropEvent(self, e: QtGui.QDropEvent):
         self.pane.hide_drop_zone()
-        path = self._dropped_file(e)
-        if path is None or not self._over_deck(e):
+        paths = self._dropped_files(e)
+        if not paths or not self._over_deck(e):
             e.ignore()
             return
+        refusal = self._refusal(paths)
+        if refusal:
+            # told after the drop has returned: a box during it would hold the file manager's drag until answered
+            e.ignore()
+            QtCore.QTimer.singleShot(0, lambda: QtWidgets.QMessageBox.warning(self, tr("Load to Deck"), refusal))
+            return
         e.acceptProposedAction()
-        self.load_track(path)
+        self.load_track(paths[0])
 
     def _apply_midi(self) -> None:
         """The MIDI input, the mapping and the jog's resolution to the native engine."""
@@ -680,9 +700,9 @@ class AppWindow(QtWidgets.QMainWindow):
         self._deck_path = track.path if track is not None else path
         if track is None:
             # a new file: its tags meanwhile, the analysis's results when it is done
-
-
-            self.model.load(StoredAnalysis(), {"path": path, "title": title, "artist": artist, "album": album}, 0.0)
+            tags = extract_tags(path)
+            self.model.load(StoredAnalysis(), {"path": path, "title": tags["title"], "artist": tags["artist"],
+                                               "album": tags["album"]}, 0.0)
         elif not held:
             # another library track: its stored analysis comes before its audio is decoded, and is applied with the
             # audio kept (the same track's): the previous track's audio dropped now, never drawn under its marks
@@ -811,6 +831,20 @@ class AppWindow(QtWidgets.QMainWindow):
                 return
             self._apply_analysis(result)
         self.statusBar().showMessage(tr("Analysis saved to library."))
+
+    def _on_analysis_replaced(self, uid: str, analysis) -> None:
+        """A track's stored marks replaced outside the editor (Import Analysis): the deck's, when it holds the track
+        (its playback goes on); its edits not saved kept, said."""
+        if not uid or str(self.model.properties.get("uid") or "") != uid:
+            return
+        if self.model.unsaved:
+            self.statusBar().showMessage(tr("Analysis imported to library. The editor keeps your edits not saved: "
+                                            "load the track again to see the imported analysis."))
+            return
+        self.model.load(analysis, dict(self.model.properties), float(analysis.duration_sec or self.model.duration_sec
+                                                                     or 0.0),
+                        album_art=self.model.album_art, keep_audio=True)
+        self.statusBar().showMessage(tr("Analysis imported to library."))
 
     def _on_tieups_tagged(self, uids: list) -> None:
         """Tracks given a tie-up from the web (written by the library's owner, which shows them): the Rekordbox XML's

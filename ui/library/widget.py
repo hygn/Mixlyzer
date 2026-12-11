@@ -194,6 +194,8 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self.table.playlistRowsDropped.connect(self._drop_playlist_tracks)
 
         self.table.filesDropped.connect(self._files_dropped_on_tracks)
+        self.table.analysisDropped.connect(self._import_analysis_dropped)
+        self.table.takes_analysis = self._takes_analysis
     def set_columns(self, keys) -> None:
         """The columns shown and their order (Settings > View > Library: viewconfig.library_columns); the others
         hidden, still in the table (a column's index is its place in HEADERS whatever is shown). The text search's

@@ -5,17 +5,24 @@ places in their bars (a pickup counted back from the first downbeat, a junction'
 their signatures, a ramp's end BPM beside its row, the phrases without UNASSIGNED, the CUE points and JumpCUEs as
 blobs, each time exactly as the library stores it (a float32 mark widened, equal to the beat it sits on), the
 file's identity in the sandbox, the text ASCII."""
+import hashlib
 import json
 import math
 import re
 import unittest
+from pathlib import Path
 
 import numpy as np
 
 from analyzer.audio.decoder import AudioPacketHash
 from analyzer.music.marks import CuePoint, JumpCue, JumpCueGroup, Phrase
 from core.marks.phrases import UNASSIGNED
-from third_party.jams import FORMAT, SANDBOX, beat_positions, jams_document, jams_text, key_mode_value
+from analyzer.music.beat_geometry import downbeat_beat_indices
+from analyzer.music.tempo_rows import rebuild_grid_from_segments
+from third_party.jams import FORMAT, MAX_TEXT_BYTES, SANDBOX, JamsFormatError, beat_positions, jams_document, \
+    jams_text, key_mode_value, read_jams
+
+EXAMPLE = Path(__file__).resolve().parents[3] / "examples" / "example.jams"
 
 # key_mode's value pattern as JAMS 0.3's namespace states it
 KEY_MODE = re.compile(r"^N|([A-G][b#]?)(:(major|minor|ionian|dorian|phrygian|lydian|mixolydian|aeolian|locrian))?$")
@@ -36,6 +43,30 @@ def document(**changes) -> dict:
         app_version="0.1.0")
     marks.update(changes)
     return jams_document(**marks)
+
+
+def example_document() -> dict:
+    """examples/example.jams, a made-up track: 128 BPM from a pickup beat, its last chorus speeding up to 140 BPM
+    and a semitone up; phrases, two CUE points (mix in, mix out) and a JumpCUE pair, the first chorus to the last.
+    Written again by ``uv run python -m tests.unit.core_tests.test_jams --example``."""
+    period = 60.0 / 128.0
+    rows = np.asarray([[0.0, 129 * period, 128.0, period, 4.0, 128.0],
+                       [129 * period, 96.0, 128.0, 129 * period, 4.0, 140.0]])
+    beats = rebuild_grid_from_segments(rows)
+    b = [float(t) for t in beats]
+    phrases = [Phrase(b[1], b[33], "INTRO"), Phrase(b[33], b[65], "VERSE"), Phrase(b[65], b[97], "CHORUS"),
+               Phrase(b[97], b[129], "INTERLUDE"), Phrase(b[129], b[193], "CHORUS"), Phrase(b[193], 96.0, "OUTRO")]
+    return jams_document(
+        beats=beats, tempo_segments=rows,
+        key_segments=np.asarray([[6.0, 1.0, 0.0, b[129]], [7.0, 1.0, b[129], 96.0]]),
+        phrases=phrases,
+        cue_points=[CuePoint(b[1], "Mix in", "", 0), CuePoint(b[193], "Mix out", "", 0)],
+        jump_cues=[JumpCueGroup((JumpCue("A", "first chorus", b[65], b[97], b[65]),
+                                 JumpCue("B", "last chorus", b[129], b[193], b[129])), 2)],
+        duration_sec=96.0, title="Example", artist="Mixlyzer", album="", path=None, file_size=0, uid=None,
+        audio=AudioPacketHash(hashlib.sha256(b"no audio: a made-up track").hexdigest(), 0, "flac", 44100, "stereo",
+                              "n7.1"),
+        total_samples=96 * 44100, app_version="0.1.0")
 
 
 def annotation(doc: dict, namespace: str, kind: str | None = None) -> dict:
@@ -216,5 +247,137 @@ class ReferenceReaderTests(unittest.TestCase):
             reader.parse(broken)
 
 
+class ReadTests(unittest.TestCase):
+    """read_jams: a JAMS-mxl-sbx1 file's marks in the forms the loaded track takes."""
+
+    def test_the_marks_read_back(self):
+        marks = read_jams(jams_text(document()))
+        np.testing.assert_array_equal(marks.beats, 0.5 * np.arange(1, 20))
+        np.testing.assert_array_equal(marks.tempo_segments, [[0.0, 8.0, 120.0, 1.5, 4.0, 120.0],
+                                                             [8.0, 10.0, 120.0, 8.0, 3.0, 132.0]])
+        np.testing.assert_array_equal(marks.key_segments, [[1.0, 0.0, 0.0, 6.0], [10.0, 1.0, 6.0, 10.0]])
+        self.assertEqual(marks.phrases, (Phrase(1.5, 5.5, "INTRO"), Phrase(5.5, 10.0, "CHORUS")))
+        self.assertEqual(marks.cue_points, (CuePoint(5.5, "CHORUS", "drop", 0),))
+        self.assertEqual(marks.jump_cues, (JumpCueGroup((JumpCue("A", "", 1.5, 3.5, 1.5),
+                                                         JumpCue("B", "last", 5.5, 9.5, 5.5)), 1),))
+        self.assertEqual((marks.title, marks.artist, marks.album, marks.duration_sec, marks.app_version, marks.uid),
+                         ("ヴヴヴ", "アーティスト", "", 10.5, "0.1.0", "0f8fad5b-d9cb-469f-a165-70867728950e"))
+        self.assertEqual((marks.audio.packets_sha256, marks.audio.samples, marks.size, marks.path),
+                         ("ab" * 32, 463050, 99, "C:/music/ヴヴヴ.flac"))
+        self.assertEqual(read_jams(jams_text(document()).encode("utf-8")).beats.size, 19)
+
+    def test_tempo_rows_exactly_as_written(self):
+        """A short row at a junction, a row whose inizio lies before it: each row as it was, to the bit."""
+        rows = np.asarray([[0.0, 6.0, 120.0, 0.0, 4.0, 120.0], [6.0, 7.2, 120.0, 6.0, 4.0, 120.0],
+                           [7.2, 12.0, 120.0, 7.0, 3.0, 120.0]])
+        beats = 0.5 * np.arange(24)
+        marks = read_jams(jams_text(document(beats=beats, tempo_segments=rows, duration_sec=12.0)))
+        np.testing.assert_array_equal(marks.tempo_segments, rows)
+
+    def test_a_rows_end_its_neighbours_start(self):
+        doc = json.loads(jams_text(document()))
+        key = annotation(doc, "key_mode")["data"]
+        key[0]["time"], key[0]["duration"] = 0.1, 0.30000000000000004 - 0.1   # 0.1 + its duration: not 0.3
+        key[1]["time"] = 0.30000000000000004
+        self.assertEqual(read_jams(json.dumps(doc)).key_segments[0, 3], 0.30000000000000004)
+
+    def test_another_programs_annotations_left_alone(self):
+        doc = json.loads(jams_text(document()))
+        doc["annotations"].append({"namespace": "beat", "annotation_metadata": {"annotation_tools": "madmom"},
+                                   "data": [{"time": 0.1, "duration": 0.0, "value": 1, "confidence": 0.5}]})
+        self.assertEqual(read_jams(json.dumps(doc)).beats.size, 19)
+
+    def test_other_files_refused(self):
+        def changed(change) -> str:
+            doc = json.loads(jams_text(document()))
+            change(doc)
+            return json.dumps(doc)
+
+        def setitem(path, value):
+            def change(doc):
+                target = doc
+                for key in path[:-1]:
+                    target = target[key] if not callable(key) else key(target)
+                target[path[-1]] = value
+            return change
+        beat = lambda doc: annotation(doc, "beat")["data"]
+        bad = {
+            "not JSON": "{",
+            "NaN": jams_text(document()).replace('"duration": 10.5', '"duration": NaN'),
+            "another program's JAMS": changed(lambda doc: doc.pop("sandbox")),
+            "another format": changed(setitem(["sandbox", SANDBOX, "format"], "JAMS-mxl-sbx2")),
+            "a negative time": changed(setitem([beat, 0, "time"], -1.0)),
+            "beats out of order": changed(setitem([beat, 1, "time"], 0.25)),
+            "a downbeat not the rows'": changed(setitem([beat, 3, "value"], 1)),
+            "a key not a key": changed(setitem([lambda d: annotation(d, "key_mode")["data"], 0, "value"], "H:major")),
+            "a label not a label": changed(setitem([lambda d: annotation(d, "segment_open")["data"], 0, "value"],
+                                                   "DROP")),
+            "two cues in a slot": changed(setitem([lambda d: annotation(d, "blob", "jump_cues")["data"], 1, "value",
+                                                   "slot"], "A")),
+            "a colour not a colour": changed(setitem([lambda d: annotation(d, "blob", "cue_points")["data"], 0,
+                                                      "value", "color"], "red")),
+            "a ramp without its end": changed(lambda d: annotation(d, "tempo")["sandbox"][SANDBOX]["bpm_end"].pop()),
+            "a row without its inizio": changed(lambda d: annotation(d, "tempo")["sandbox"][SANDBOX].pop("inizio")),
+            "a bar of 3.5 beats": changed(setitem([lambda d: annotation(d, "tempo")["sandbox"][SANDBOX],
+                                                   "beats_per_bar", 0], 3.5)),
+            "two beat annotations": changed(lambda d: d["annotations"].append(annotation(d, "beat"))),
+            "too large": " " * (MAX_TEXT_BYTES + 1),
+        }
+        for name, text in bad.items():
+            with self.subTest(name), self.assertRaises(JamsFormatError):
+                read_jams(text)
+
+    def test_what_the_file_lacks_not_there(self):
+        """Annotations, tags, the length and the file left out: no marks of them, "" / 0 / None."""
+        doc = json.loads(jams_text(document()))
+        doc["annotations"] = [a for a in doc["annotations"] if a["namespace"] in ("beat", "tempo")]
+        doc["file_metadata"] = {}
+        del doc["sandbox"][SANDBOX]["file"], doc["sandbox"][SANDBOX]["uid"]
+        marks = read_jams(json.dumps(doc))
+        self.assertEqual(marks.beats.size, 19)
+        self.assertEqual((marks.key_segments.shape, marks.phrases, marks.cue_points, marks.jump_cues),
+                         ((0, 4), (), (), ()))
+        self.assertEqual((marks.title, marks.artist, marks.album, marks.duration_sec), ("", "", "", 0.0))
+        self.assertEqual((marks.uid, marks.path, marks.size, marks.audio), (None, None, None, None))
+
+    def test_the_beatgrid_required(self):
+        for left in ("beat", "tempo"):
+            doc = json.loads(jams_text(document()))
+            doc["annotations"] = [a for a in doc["annotations"] if a["namespace"] != left]
+            with self.subTest(left), self.assertRaises(JamsFormatError):
+                read_jams(json.dumps(doc))
+        with self.assertRaises(JamsFormatError):
+            read_jams(jams_text(document(beats=np.empty(0), tempo_segments=np.empty((0, 6)))))
+
+    def test_a_colour_of_no_preset_the_first(self):
+        doc = json.loads(jams_text(document()))
+        annotation(doc, "blob", "cue_points")["data"][0]["value"]["color"] = "#123456"
+        self.assertEqual(read_jams(json.dumps(doc)).cue_points[0].color_idx, 0)
+
+
+class ExampleFileTests(unittest.TestCase):
+    """examples/example.jams: example_document()'s text, read by read_jams and the reference reader."""
+
+    def test_the_example_is_the_documents_text(self):
+        self.assertEqual(EXAMPLE.read_text(encoding="utf-8"), jams_text(example_document()))
+
+    def test_both_readers_read_it(self):
+        from examples import jams_mxl_sbx1 as reader
+        track = reader.load(str(EXAMPLE))
+        marks = read_jams(EXAMPLE.read_bytes())
+        self.assertEqual((track.uid, track.path, marks.uid, marks.path), (None, None, None, None))
+        self.assertEqual(track.downbeats, tuple(marks.beats[downbeat_beat_indices(marks.beats,
+                                                                                  marks.tempo_segments)]))
+        self.assertEqual([k.key for k in track.keys], ["F#:minor", "G:minor"])
+        self.assertEqual([p.label for p in marks.phrases], ["INTRO", "VERSE", "CHORUS", "INTERLUDE", "CHORUS",
+                                                            "OUTRO"])
+        self.assertEqual([r.is_ramp for r in track.tempo], [False, True])
+        self.assertEqual([c.label for g in marks.jump_cues for c in g.cues], ["A", "B"])
+
+
 if __name__ == "__main__":
-    unittest.main()
+    import sys
+    if sys.argv[1:] == ["--example"]:
+        EXAMPLE.write_text(jams_text(example_document()), encoding="utf-8", newline="\n")
+    else:
+        unittest.main()
