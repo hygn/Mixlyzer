@@ -63,7 +63,7 @@ class AnalysisQueueTests(unittest.TestCase):
         self.flow = workflow.AnalysisWorkflow(
             library=library, taskmanager=self.tasks, result_callback=lambda r: None,
             reanalysis_result_callback=lambda r: None, status_callback=lambda s: None, cfg_loader=cfg,
-            albumart_provider=lambda p: None, tag_extractor=lambda p: (os.path.basename(p), "", "", ""))
+            albumart_provider=lambda p: None, tag_extractor=lambda p: {"title": os.path.basename(p)})
 
     def ask(self, name, deck=False):
         self.flow.analyze(name, listener=(lambda r: None) if deck else None)
@@ -152,7 +152,7 @@ class AnalysisIdTests(unittest.TestCase):
         self.flow = workflow.AnalysisWorkflow(
             library=library, taskmanager=self.tasks, result_callback=self.results.append,
             reanalysis_result_callback=lambda r: None, status_callback=lambda s: None, cfg_loader=lambda: cfg,
-            albumart_provider=lambda p: None, tag_extractor=lambda p: (os.path.basename(p), "", "", ""))
+            albumart_provider=lambda p: None, tag_extractor=lambda p: {"title": os.path.basename(p)})
         self.flow.ended.connect(lambda *args: self.ended.append(args))
 
     def taskid(self, analysis_id):
@@ -242,7 +242,7 @@ class LoadedWhileReanalyzedTests(unittest.TestCase):
             library=library, taskmanager=self.tasks, result_callback=self.results.append,
             reanalysis_result_callback=self.reanalyzed.append, status_callback=self.said.append,
             cfg_loader=lambda: cfg, albumart_provider=lambda p: None,
-            tag_extractor=lambda p: (os.path.basename(p), "", "", ""))
+            tag_extractor=lambda p: {"title": os.path.basename(p)})
         self.flow.reanalyze("a.wav")
         self.running = next(iter(self.flow._contexts))
         self.deck = []

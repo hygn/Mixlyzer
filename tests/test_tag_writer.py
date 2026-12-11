@@ -127,12 +127,11 @@ class TagWriterTests(unittest.TestCase):
         tw.write_tags(path, {"artist": ""}, {"artist": ["id3:TPE1"]})
         found = tw.read_spellings(path)
         self.assertNotIn("id3:TPE1", found)
-        self.assertIn(album_artist, path.read_bytes())
+        self.assertEqual(found["id3:TPE2"], ["Album Artist"])
         # a source the album artist (an earlier version read the artist from it): the artist written to TPE1
         tw.write_tags(path, {"artist": "AA"}, {"artist": ["id3:TPE2"]})
         found = tw.read_spellings(path)
-        self.assertEqual(found["id3:TPE1"], ["AA"])
-        self.assertIn(album_artist, path.read_bytes())
+        self.assertEqual((found["id3:TPE1"], found["id3:TPE2"]), (["AA"], ["Album Artist"]))
 
     def test_a_value_read_from_id3v1_goes_to_id3v2(self):
         v1 = b"TAG" + b"v1 title".ljust(30, b"\x00") + bytes(64) + b"v1 comment".ljust(30, b"\x00") + b"\x00"
@@ -183,13 +182,13 @@ class TagWriterTests(unittest.TestCase):
     @unittest.skipUnless(MAKER, "an FFmpeg makes the MP4 file")
     def test_the_formats_own_place_written_too(self):
         # a store's M4A (mora's): ©cmt a space, the credits in desc. The comment is ©cmt as written (the one rekordbox
-        # reads, and other players), desc is not the comment; a comment written goes to ©cmt alone
+        # reads, and other players), the description its own field; a comment written goes to ©cmt alone
         path = self.dir / "store.m4a"
         subprocess.run([str(MAKER), "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", "-c:a", "aac",
                         "-metadata", "comment= ", "-metadata", "description=JASRAC / ASOBINOTES", str(path)],
                        check=True)
         read = tw.read_fields(path)
-        self.assertEqual(read["comment"], " ")
+        self.assertEqual((read["comment"], read["description"]), (" ", "JASRAC / ASOBINOTES"))
         sources = tw.tag_sources(path, {"title": "", "artist": "", "album": "", "comment": " "})
         self.assertEqual(sources["comment"], ["mp4:©cmt"])
         new = "JASRAC / ASOBINOTES [ヴヴヴ OP]"
@@ -298,7 +297,7 @@ class TagReaderTests(unittest.TestCase):
         # and the players on them keep it; the album artist is its own field, never read for the artist
         path = self.dir / "a.mp3"
         path.write_bytes(mp3(id3_frame(b"TPE1", b"\x03\xe3\x80\x80") + id3_frame(b"TPE2", b"\x03Album Artist")))
-        self.assertEqual(tw.read_fields(path), {"artist": "　"})
+        self.assertEqual(tw.read_fields(path), {"artist": "　", "album_artist": "Album Artist"})
         path.write_bytes(mp3(id3_frame(b"TPE1", b"\x03 A ")))
         self.assertEqual(tw.read_fields(path)["artist"], " A ")
         path.write_bytes(mp3(id3_frame(b"TPE2", b"\x03Album Artist")))        # no artist: none
@@ -307,9 +306,58 @@ class TagReaderTests(unittest.TestCase):
         from core.tags import reader
         with mock.patch.object(reader, "read_metadata",
                                return_value={"artist": "　", "album_artist": "Album Artist", "title": "x"}):
-            self.assertEqual(reader._file_fields(str(self.dir / "a.ogg"))["artist"], "　")
+            fields = reader._file_fields(str(self.dir / "a.ogg"))
+            self.assertEqual((fields["artist"], fields["album_artist"]), ("　", "Album Artist"))
         with mock.patch.object(reader, "read_metadata", return_value={"performer": "P", "album_artist": "AA"}):
-            self.assertEqual(reader._file_fields(str(self.dir / "a.ogg"))["artist"], "")
+            self.assertNotIn("artist", reader._file_fields(str(self.dir / "a.ogg")))
+
+    def test_the_standard_fields(self):
+        from core.tags.reader import standard_columns
+        path = self.dir / "a.mp3"
+        frames = [(b"TPE2", "Album Artist"), (b"TRCK", "3/12"), (b"TPOS", "1/2"), (b"TDRC", "2019-04-03"),
+                  (b"TCON", "(145)"), (b"TCOM", "C"), (b"TIT1", "G"), (b"TPUB", "L"), (b"TPE4", "R"),
+                  (b"TSRC", "JPXX01900001")]
+        path.write_bytes(mp3(b"".join(id3_frame(fid, b"\x03" + text.encode()) for fid, text in frames)))
+        read = tw.read_fields(path)
+        self.assertEqual({f: read.get(f) for f in ("album_artist", "track", "disc", "date", "genre", "isrc")},
+                         {"album_artist": "Album Artist", "track": "3/12", "disc": "1/2", "date": "2019-04-03",
+                          "genre": "Anime", "isrc": "JPXX01900001"})
+        columns = standard_columns(read)
+        self.assertEqual((columns["track_no"], columns["track_total"], columns["disc_no"], columns["disc_total"]),
+                         (3, 12, 1, 2))
+        self.assertEqual((columns["composer"], columns["grouping"], columns["label"], columns["remixer"]),
+                         ("C", "G", "L", "R"))
+        self.assertEqual(columns["description"], "")
+        # FLAC: the totals in their own fields, foobar2000's "ALBUM ARTIST"
+        path = self.dir / "a.flac"
+        sf.write(path, AUDIO, 22050, format="FLAC")
+        found ={"vorbis:TRACKNUMBER": ["03"], "vorbis:TOTALTRACKS": ["12"], "vorbis:ALBUM ARTIST": ["AA"],
+                 "vorbis:GENRE": ["Rock"]}
+        with mock.patch.object(tw, "read_spellings", return_value=found), \
+                mock.patch.object(tw, "tag_format", return_value="flac"):
+            read = tw.read_fields(path)
+        columns = standard_columns(read)
+        self.assertEqual((columns["track_no"], columns["track_total"], columns["album_artist"], columns["genre"]),
+                         (3, 12, "AA", "Rock"))
+        self.assertEqual(standard_columns({"track": "A1", "disc": "0"})["track_no"], None)   # a side's, none
+
+    @unittest.skipUnless(MAKER, "an FFmpeg makes the MP4 file")
+    def test_the_standard_fields_of_mp4(self):
+        path = self.dir / "a.m4a"
+        subprocess.run([str(MAKER), "-v", "error", "-y", "-f", "lavfi", "-i", "sine=d=1", "-c:a", "aac",
+                        "-metadata", "album_artist=AA", "-metadata", "track=3/12", "-metadata", "disc=1/2",
+                        "-metadata", "date=2019", "-metadata", "genre=Anime", "-metadata", "composer=C",
+                        "-metadata", "grouping=G", str(path)], check=True)
+        read = tw.read_fields(path)
+        self.assertEqual({f: read.get(f) for f in ("album_artist", "track", "disc", "date", "genre", "composer",
+                                                   "grouping")},
+                         {"album_artist": "AA", "track": "3/12", "disc": "1/2", "date": "2019", "genre": "Anime",
+                          "composer": "C", "grouping": "G"})
+
+    def test_genres_by_number(self):
+        from core.tags.genres import genre_name
+        self.assertEqual([genre_name(t) for t in ("(17)", "17", "(145)", "(17)Rock 'n' Roll", "Anison", "(999)")],
+                         ["Rock", "Rock", "Anime", "Rock 'n' Roll", "Anison", "(999)"])
 
     def test_pictures_front_cover_first_whatever_the_mime(self):
         path = self.dir / "a.mp3"

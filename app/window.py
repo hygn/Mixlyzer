@@ -1,4 +1,4 @@
-﻿import os
+import os
 
 from PySide6 import QtCore, QtGui, QtWidgets
 import copy
@@ -680,7 +680,8 @@ class AppWindow(QtWidgets.QMainWindow):
         self._deck_path = track.path if track is not None else path
         if track is None:
             # a new file: its tags meanwhile, the analysis's results when it is done
-            title, artist, album, _comment = extract_tags(path)
+
+
             self.model.load(StoredAnalysis(), {"path": path, "title": title, "artist": artist, "album": album}, 0.0)
         elif not held:
             # another library track: its stored analysis comes before its audio is decoded, and is applied with the

@@ -1,5 +1,6 @@
 """A track file's tags as the library reads them: title / artist / album / comment (and where the file holds each, so
-the Sync tab writes them back there), and its cover picture. This app's own reader for the formats it knows
+the Sync tab writes them back there), the standard fields (album artist, track and disc, date, genre, ...), and its
+cover picture. This app's own reader for the formats it knows
 (core.tags.writer), FFmpeg's for the others (analyzer.audio.decoder)."""
 import os
 import struct
@@ -9,7 +10,10 @@ from typing import Optional
 from PySide6 import QtGui
 
 from analyzer.audio.decoder import COVER_MAX_BYTES, read_cover, read_metadata
-from core.tags.writer import TagWriteError, read_fields, read_picture, tag_format, tag_sources, tag_text
+from core.library.records import STANDARD_COLUMNS
+from core.tags.genres import genre_name
+from core.tags.writer import (READ_FIELDS, TEXT_FIELDS, TagWriteError, read_fields, read_picture, tag_format,
+                              tag_sources, tag_text)
 
 
 _RIFF_INFO_FIELDS = {
@@ -75,41 +79,80 @@ def _utf8_wav_info(path: str) -> dict[str, str]:
     return result
 
 
+# FFmpeg's keys (lower case) of each field, the first holding a value taken: its generic names, and the names of
+# the formats it passes through as they are (Vorbis comments: TOTALTRACKS, LABEL, ...; ID3's TSRC)
+_FFMPEG_KEYS = {"title": ("title",), "artist": ("artist",), "album": ("album",), "comment": ("comment",),
+                "album_artist": ("album_artist", "albumartist", "album artist"), "track": ("track",),
+                "track_total": ("tracktotal", "totaltracks"), "disc": ("disc",),
+                "disc_total": ("disctotal", "totaldiscs"), "date": ("date", "year"), "genre": ("genre",),
+                "composer": ("composer",), "grouping": ("grouping",),
+                "label": ("label", "publisher", "organization"), "remixer": ("remixer",),
+                "description": ("description",), "isrc": ("isrc", "tsrc")}
+
+
 def _file_fields(path: str) -> dict[str, str]:
-    """Title / artist / album / comment as the file holds them: this app's own reader for the formats it knows
-    (core.tags.writer), else FFmpeg's (Ogg, Opus, WMA ...); no native tag library parses the file (an outside
-    file: a crafted tag cannot reach memory-unsafe code beyond FFmpeg, which decodes it anyway). Each value as
-    written (``tag_text``); a field read from its own key only, never another field's (an album artist for the
-    artist)."""
+    """The fields (``READ_FIELDS``) as the file holds them: this app's own reader for the formats it knows
+    (core.tags.writer), else FFmpeg's (Ogg, Opus, WMA ...); no native tag library parses the file (an outside file:
+    a crafted tag cannot reach memory-unsafe code beyond FFmpeg, which decodes it anyway). Each value as written
+    (``tag_text``); a field read from its own keys only, never another field's."""
     if tag_format(path) is not None:
         try:
             return read_fields(path)
         except TagWriteError:
             pass   # damaged for this reader: as FFmpeg reads it
     meta = read_metadata(path)
+    out = {}
+    for field, keys in _FFMPEG_KEYS.items():
+        value = next((tag_text(meta[k]) for k in keys if tag_text(meta.get(k))), "")
+        if value:
+            out[field] = genre_name(value) if field == "genre" else value
+    return out
 
-    def pick(*keys: str) -> str:
-        return next((tag_text(meta[k]) for k in keys if tag_text(meta.get(k))), "")
 
-    return {"title": pick("title"), "artist": pick("artist"), "album": pick("album"), "comment": pick("comment")}
-
-
-def extract_tags(path: str) -> tuple[str, str, str, str]:
-    """(title, artist, album, comment) of the file; the title its file name when it has none."""
+def extract_tags(path: str) -> dict[str, str]:
+    """The file's fields (``READ_FIELDS`` -> text, "" for none); the title its file name when it has none."""
     title = os.path.splitext(os.path.basename(path))[0]
     try:
         wav_info = _utf8_wav_info(path)
         fields = _file_fields(path)
     except Exception:
-        return title, "", "", ""
-    return tuple(wav_info.get(f) or fields.get(f) or (title if f == "title" else "")
-                 for f in ("title", "artist", "album", "comment"))
+        wav_info, fields = {}, {}
+    return {f: wav_info.get(f) or fields.get(f) or (title if f == "title" else "") for f in READ_FIELDS}
 
 
-def read_tag_sources(path: str, title: str, artist: str, album: str, comment: str) -> dict:
-    """Where the file holds the values read (``extract_tags``): field -> tag_writer spellings ({}: a file whose
-    tags are not written)."""
-    read = {"title": title, "artist": artist, "album": album, "comment": comment}
+_NUMBER_MAX = 9999
+
+
+def _number(text: str) -> Optional[int]:
+    """A track or disc number as written ("3", "03", " 3 "): None for none or another text ("A1", a side's)."""
+    text = text.strip()
+    if not text.isdecimal() or not text.isascii():
+        return None
+    value = int(text)
+    return value if 0 < value <= _NUMBER_MAX else None
+
+
+def _numbers(text: str, total_text: str) -> tuple[Optional[int], Optional[int]]:
+    """(number, total) of "3/12" or "3" with its total in its own field."""
+    number, _slash, total = text.partition("/")
+    return _number(number), _number(total) if total else _number(total_text)
+
+
+def standard_columns(tags: dict) -> dict:
+    """``extract_tags``' standard fields as the library's columns (``STANDARD_COLUMNS``): the numbers parsed (None:
+    none), the texts as read ("" none)."""
+    track_no, track_total = _numbers(tags.get("track", ""), tags.get("track_total", ""))
+    disc_no, disc_total = _numbers(tags.get("disc", ""), tags.get("disc_total", ""))
+    out = {"track_no": track_no, "track_total": track_total, "disc_no": disc_no, "disc_total": disc_total}
+    for column in STANDARD_COLUMNS:
+        out.setdefault(column, tags.get(column, ""))
+    return out
+
+
+def read_tag_sources(path: str, tags: dict) -> dict:
+    """Where the file holds the values read (``extract_tags``' ``tags``): field -> tag_writer spellings ({}: a file
+    whose tags are not written)."""
+    read = {field: tags.get(field, "") for field in TEXT_FIELDS}
     try:
         return tag_sources(path, read) if tag_format(path) is not None else {}
     except TagWriteError:

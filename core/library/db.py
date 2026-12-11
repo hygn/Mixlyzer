@@ -12,8 +12,8 @@ from uuid import uuid4
 from core.search import reading
 from core.library import tieups
 from core.library.records import (
-    FOLDER_NODE, PLAYLIST_NODE, READING_FIELDS, USER_SOURCE, BpmSegmentRow, KeySegmentRow, LinearTransitionRow,
-    PhraseIndexRow, PlaylistFolderRow, PlaylistRow, TrackRow, field_readings,
+    FOLDER_NODE, PLAYLIST_NODE, READING_FIELDS, STANDARD_COLUMNS, USER_SOURCE, BpmSegmentRow, KeySegmentRow,
+    LinearTransitionRow, PhraseIndexRow, PlaylistFolderRow, PlaylistRow, TrackRow, field_readings,
 )
 from system.ids import canonical_uuid4 as _canonical_uuid4, canonical_uuid4_or_none as _canonical_uuid4_or_none
 from system.os_support import path_key as _path_key
@@ -28,6 +28,8 @@ from system.i18n import tr
 _ORDERABLE_COLUMNS = frozenset({
     "path", "uid", "title", "artist", "album", "bpm", "key", "duration",
     "total_samples", "rating", "added_ts", "comment", "file_mtime", "file_size",
+    "album_artist", "track_no", "track_total", "disc_no", "disc_total", "date", "genre", "composer", "grouping",
+    "label", "remixer", "description", "isrc",
 })
 
 
@@ -53,7 +55,7 @@ def _safe_order_by(order_by: str, default: str = "added_ts DESC") -> str:
 
 
 def _track_row_from_db_row(row: sqlite3.Row) -> TrackRow:
-    return TrackRow(**dict(row))
+    return TrackRow.from_db(dict(row))
 
 
 def file_key(path: str) -> Optional[str]:
@@ -88,7 +90,7 @@ class LibraryDB:
         self._apply_pragmas()
     
         # Create tracks table if missing
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS tracks (
             uid         TEXT PRIMARY KEY,
             path        TEXT NOT NULL UNIQUE,
@@ -103,11 +105,26 @@ class LibraryDB:
             added_ts    INTEGER NOT NULL,
             comment     TEXT DEFAULT '',
             file_mtime  REAL DEFAULT 0,
-            file_size   INTEGER DEFAULT 0
+            file_size   INTEGER DEFAULT 0,
+            -- the file's standard tags (core.tags.reader.STANDARD_COLUMNS), as read; NULL: not read yet (a track
+            -- of an earlier version, until it is analyzed or its tags read again)
+            album_artist TEXT,
+            track_no    INTEGER,
+            track_total INTEGER,
+            disc_no     INTEGER,
+            disc_total  INTEGER,
+            date        TEXT,
+            genre       TEXT,
+            composer    TEXT,
+            grouping    TEXT,
+            label       TEXT,
+            remixer     TEXT,
+            description TEXT,
+            isrc        TEXT
         );
         """)
         # a playlist's name is one in its folder, not in the library (_check_playlist_name)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS playlists (
             uid        TEXT PRIMARY KEY,
             name       TEXT NOT NULL COLLATE NOCASE,
@@ -115,7 +132,7 @@ class LibraryDB:
         );
         """)
         # one row per entry: a track may be in a playlist more than once
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS playlist_tracks (
             playlist_uid TEXT NOT NULL,
             position     INTEGER NOT NULL,
@@ -128,7 +145,7 @@ class LibraryDB:
         # the playlists' folders, a tree: a folder in a folder (parent_uid; NULL at the top), a playlist in a folder
         # (playlist_folder_items; none: at the top). A folder's children, its folders and playlists, are in one
         # order: their sort_index (a playlist's playlists.sort_index), numbered within the folder.
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS playlist_folders (
             uid        TEXT PRIMARY KEY,
             name       TEXT NOT NULL,
@@ -136,7 +153,7 @@ class LibraryDB:
             sort_index INTEGER NOT NULL DEFAULT 0
         );
         """)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS playlist_folder_items (
             playlist_uid TEXT PRIMARY KEY REFERENCES playlists(uid) ON DELETE CASCADE,
             folder_uid   TEXT NOT NULL REFERENCES playlist_folders(uid) ON DELETE CASCADE
@@ -146,7 +163,7 @@ class LibraryDB:
         # search's intermediate representation, up to READING_SLOTS a field. The ones the user
         # added (source "user") are kept; the automatic ones are made anew whenever the track is
         # written, except those the user removed (track_reading_removals).
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_readings (
             track_uid TEXT NOT NULL,
             field     TEXT NOT NULL,
@@ -157,7 +174,7 @@ class LibraryDB:
             FOREIGN KEY (track_uid) REFERENCES tracks(uid) ON DELETE CASCADE
         );
         """)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_reading_removals (
             track_uid TEXT NOT NULL,
             field     TEXT NOT NULL,
@@ -170,7 +187,7 @@ class LibraryDB:
         # (core.search.reading.name_keys): its 초성 keys (one a line) and its sort keys in each order of
         # Settings > Search's Sort Names; written with its readings, again when ``rules``
         # (reading.NAME_KEYS_RULES) is not the current one (refresh_name_keys, the library opened).
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_name_keys (
             track_uid TEXT NOT NULL,
             field     TEXT NOT NULL,
@@ -187,7 +204,7 @@ class LibraryDB:
         # reading: core.tags.writer's spellings, as "vorbis:PERFORMER" or "mp4:titl"; one row with
         # source "" when none does: a title from the file name, a field read empty): the file's tags are
         # written back there. BPM and key are not read from the tags.
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_tag_sources (
             track_uid TEXT NOT NULL,
             field     TEXT NOT NULL,
@@ -197,7 +214,7 @@ class LibraryDB:
             FOREIGN KEY (track_uid) REFERENCES tracks(uid) ON DELETE CASCADE
         );
         """)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_bpm_segments (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             track_uid     TEXT NOT NULL,
@@ -212,7 +229,7 @@ class LibraryDB:
             UNIQUE(track_uid, seq_index)
         );
         """)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_key_segments (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
             track_uid     TEXT NOT NULL,
@@ -225,7 +242,7 @@ class LibraryDB:
             UNIQUE(track_uid, seq_index)
         );
         """)
-        self._conn.execute("""
+        self._create_table("""
         CREATE TABLE IF NOT EXISTS track_phrase_sections (
             id                  INTEGER PRIMARY KEY AUTOINCREMENT,
             track_uid           TEXT NOT NULL,
@@ -264,6 +281,28 @@ class LibraryDB:
         self._conn.commit()
         # the songs' tie-ups (core.tieups.domain): works, their names, tie-ups, references, a track's song
         tieups.create_schema(self._conn)
+
+    def _create_table(self, create_sql: str) -> None:
+        """A table as ``create_sql`` (CREATE TABLE IF NOT EXISTS) declares it: made if missing, else the columns it
+        declares and the table lacks (a library of an earlier version) added, each with its declared type, NOT
+        NULL and default. The schema only grows: a column is never renamed, dropped or retyped, and one added
+        later is addable (nullable or with a default; tests/test_library_schema.py opens an earlier schema), so a
+        library of any earlier version opens without a migration, and an earlier version opens this one (it reads
+        the columns it knows: TrackRow.from_db)."""
+        self._conn.execute(create_sql)
+        probe = sqlite3.connect(":memory:")
+        try:
+            probe.execute(create_sql)
+            (table,) = probe.execute("SELECT name FROM sqlite_master WHERE type='table';").fetchone()
+            declared = probe.execute(f'PRAGMA table_info("{table}");').fetchall()
+        finally:
+            probe.close()
+        have = {row[1] for row in self._conn.execute(f'PRAGMA table_info("{table}");')}
+        for _cid, name, kind, notnull, default, _pk in declared:
+            if name not in have:
+                self._conn.execute(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {kind}'
+                                   + (" NOT NULL" if notnull else "")
+                                   + (f" DEFAULT {default}" if default is not None else "") + ";")
 
     def close(self):
         if self._conn:
@@ -328,10 +367,12 @@ class LibraryDB:
     def upsert(self, row: TrackRow):
         """Insert the track, or update the one with its uid (its path too: a file another
         track has raises sqlite3.IntegrityError)."""
-        q = """
-        INSERT INTO tracks(uid, path, title, artist, album, bpm, key, duration, total_samples, rating, added_ts, comment, file_mtime, file_size)
-        VALUES(:uid, :path, :title, :artist, :album, :bpm, :key, :duration, :total_samples, :rating, :added_ts, :comment, :file_mtime, :file_size)
+        standard = ", ".join(STANDARD_COLUMNS)
+        q = f"""
+        INSERT INTO tracks(uid, path, title, artist, album, bpm, key, duration, total_samples, rating, added_ts, comment, file_mtime, file_size, {standard})
+        VALUES(:uid, :path, :title, :artist, :album, :bpm, :key, :duration, :total_samples, :rating, :added_ts, :comment, :file_mtime, :file_size, {", ".join(":" + c for c in STANDARD_COLUMNS)})
         ON CONFLICT(uid) DO UPDATE SET
+            {"".join(f"{c} = COALESCE(excluded.{c}, tracks.{c}), " for c in STANDARD_COLUMNS)}
             path          = excluded.path,
             title         = COALESCE(excluded.title, tracks.title),
             artist        = COALESCE(excluded.artist, tracks.artist),
@@ -858,7 +899,7 @@ class LibraryDB:
         for row in cur.fetchall():
             data = dict(row)
             position = int(data.pop("playlist_position"))
-            result.append((position, TrackRow(**data)))
+            result.append((position, TrackRow.from_db(data)))
         return result
 
     def move_playlist_tracks_before(

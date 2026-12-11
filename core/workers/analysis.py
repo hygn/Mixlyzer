@@ -11,7 +11,7 @@ from threadpoolctl import threadpool_limits
 
 from analyzer.audio.decoder import get_total_samples
 from analyzer.pipeline.lazy_modules import LAZY_MODULES
-from core.tags.reader import cover_data, extract_tags, read_tag_sources
+from core.tags.reader import cover_data, extract_tags, read_tag_sources, standard_columns
 from system.process_worker import ResidentJobWorker, ResidentPool, install_parent_watchdog
 from core.settings.config import config
 from core.library.segments import track_index
@@ -39,8 +39,8 @@ def analyze_for_library(path: str, cfg: config,
         if progress is not None:
             progress(status, task, fraction)
 
-    title, artist, album, comment = extract_tags(path)
-    sources = read_tag_sources(path, title, artist, album, comment)
+    tags = extract_tags(path)
+    sources = read_tag_sources(path, tags)
     from analyzer.pipeline.track import analyze_track    # here: the GUI process imports this module for its worker
     result = analyze_track(path, analysis_settings(cfg),
                            progress=lambda stage, fraction: report(*track_stage(stage), fraction))
@@ -51,16 +51,17 @@ def analyze_for_library(path: str, cfg: config,
     index = track_index(result.tempo_segments, result.key_segments, result.phrases)
     properties = {
         "path": path,
-        "title": title,
-        "artist": artist,
-        "album": album,
+        "title": tags["title"],
+        "artist": tags["artist"],
+        "album": tags["album"],
+        **standard_columns(tags),
         "bpm": index.bpm,
         "key": index.key,
         "duration_sec": float(result.duration_sec),
         "total_samples": int(get_total_samples(path) or 0),
         "rating": 0,
         "added_ts": int(time.time()),
-        "comment": comment,
+        "comment": tags["comment"],
         "file_mtime": float(fmtime),
         "file_size": int(fsize),
         "tag_sources": sources,

@@ -606,7 +606,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             sources = self._library.call(jobs.tag_sources, uid)
             missing = [f for f in TEXT_FIELDS if f in values and f not in sources]
             if missing:
-                found = read_tag_sources(file_path, *extract_tags(file_path))
+                found = read_tag_sources(file_path, extract_tags(file_path))
                 if found:
                     kept = {f: found[f] for f in missing}
                     sources = {**sources, **kept}

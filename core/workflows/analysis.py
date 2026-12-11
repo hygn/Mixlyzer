@@ -192,7 +192,7 @@ class AnalysisWorkflow(QtCore.QObject):
             return None
 
         thumbnail = self._albumart_provider(path)
-        title, _artist, _album, _comment = self._tag_extractor(path)
+        title = self._tag_extractor(path)["title"]
         task_info = self.taskmanager.addtask(
             songname=title,
             thumbnail=thumbnail,

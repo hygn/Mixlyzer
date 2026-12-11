@@ -3,12 +3,19 @@ readings' rule. Plain data, no storage (core.library.db reads and writes them)."
 from __future__ import annotations
 
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, fields
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from uuid import uuid4
 
 from core.search import reading
 from system.ids import canonical_uuid4
+
+
+# the file's standard tags as the tracks table keeps them (core.tags.reader.standard_columns makes them): the
+# numbers whole, the texts as read; None: not read yet (a track of an earlier version)
+STANDARD_COLUMNS = ("album_artist", "track_no", "track_total", "disc_no", "disc_total", "date", "genre", "composer",
+                    "grouping", "label", "remixer", "description", "isrc")
+_NUMBER_COLUMNS = frozenset({"track_no", "track_total", "disc_no", "disc_total"})
 
 
 @dataclass
@@ -27,6 +34,26 @@ class TrackRow:
     comment: str = ""
     file_mtime: float = 0.0
     file_size: int = 0
+    # the standard tags (STANDARD_COLUMNS)
+    album_artist: Optional[str] = None
+    track_no: Optional[int] = None
+    track_total: Optional[int] = None
+    disc_no: Optional[int] = None
+    disc_total: Optional[int] = None
+    date: Optional[str] = None
+    genre: Optional[str] = None
+    composer: Optional[str] = None
+    grouping: Optional[str] = None
+    label: Optional[str] = None
+    remixer: Optional[str] = None
+    description: Optional[str] = None
+    isrc: Optional[str] = None
+
+    @staticmethod
+    def from_db(columns: Dict[str, Any]) -> "TrackRow":
+        """A tracks row (column -> value) as a TrackRow: the columns it knows, any other (a later version's) left out,
+        so a library written by a later version reads here too."""
+        return TrackRow(**{k: v for k, v in columns.items() if k in _TRACK_FIELDS})
 
     @staticmethod
     def _stable_uid_from_meta() -> Optional[str]:
@@ -56,6 +83,7 @@ class TrackRow:
             comment=meta.get("comment",""),
             file_mtime=float(meta.get("file_mtime", 0.0)),
             file_size=int(meta.get("file_size", 0)),
+            **{c: _standard_value(c, meta.get(c)) for c in STANDARD_COLUMNS},
         )
 
     def to_meta(self) -> Dict[str, Any]:
@@ -78,7 +106,24 @@ class TrackRow:
             "comment": self.comment,
             "file_mtime": self.file_mtime,
             "file_size": self.file_size,
+            **{c: getattr(self, c) for c in STANDARD_COLUMNS},
         }
+
+
+_TRACK_FIELDS = frozenset(f.name for f in fields(TrackRow))
+
+
+def _standard_value(column: str, value: Any) -> Any:
+    """A standard tag's value as the row keeps it: a number whole (None: none or not one), a text as it is
+    (None: not given)."""
+    if value is None:
+        return None
+    if column in _NUMBER_COLUMNS:
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+    return str(value)
 
 
 # the fields with readings (track_readings)

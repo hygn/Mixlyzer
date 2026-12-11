@@ -23,7 +23,7 @@ from typing import Optional
 from PySide6 import QtCore, QtGui
 
 from core.library import music_index, package, thumbnails, tieups, variants
-from core.library.records import READING_FIELDS, IndexTrack, PlaylistTree, TrackRow
+from core.library.records import READING_FIELDS, STANDARD_COLUMNS, IndexTrack, PlaylistTree, TrackRow
 from core.library.segments import track_index
 from core.library.service import PLAYLISTS, READINGS, TIEUPS, TRACKS, VARIANTS, changes
 from core.search import mixability as mix_search
@@ -590,12 +590,16 @@ def thumbnail(lib, uid: str, width_px: int) -> Optional[QtGui.QImage]:
 
 def _kept_metadata(properties: dict, track: Optional[TrackRow]) -> dict:
     """A track already in the library keeps the user's metadata (title, artist, album, rating, comment) over what the
-    file's tags say: a reanalysis, and an analysis of a track whose stored one did not read."""
+    file's tags say: a reanalysis, and an analysis of a track whose stored one did not read; its standard tags too,
+    but those not read yet (None: a track of an earlier version), which the file's fill."""
     if track is None:
         return properties
     merged = dict(properties)
     for key in ("album", "artist", "rating", "title", "comment"):
         merged[key] = getattr(track, key, merged.get(key))
+    for key in STANDARD_COLUMNS:
+        if getattr(track, key) is not None:
+            merged[key] = getattr(track, key)
     return merged
 
 

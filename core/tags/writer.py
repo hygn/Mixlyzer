@@ -10,6 +10,8 @@ format's tag systems (WAV INFO and its ID3 chunk, MP3's COMM and FFmpeg's TXXX "
 another field (an album artist is not read for an empty artist, as no other player or tag library does). A value
 is kept as the file holds it, spaces included (as TagLib, mutagen and the players on them keep it): only ""
 (nothing written) is no value; ID3v1's fixed-width padding is not part of its value.
+The standard fields beside them (``STANDARD_FIELDS``: album artist, track and disc numbers, date, genre, ...) are
+read, not written.
 A value is written where the analysis read it from (its sources, ``tag_sources``, kept in the library: the place
 it took and the copies holding the same value), else (no source, or one the file's format lacks, as after the
 file was replaced) to the field's copies the file has (none: where the reader takes it first; WAV: INFO and the
@@ -45,11 +47,17 @@ import zlib
 from pathlib import Path
 from typing import Callable, Optional, Union
 
+from core.tags.genres import genre_name, id3v1_genre
 from system.i18n import tr
 
 FIELDS = ("title", "artist", "album", "comment", "bpm", "key", "serato_beatgrid", "serato_markers",
           "serato_markers_old", "serato_tempo_map")
 TEXT_FIELDS = ("title", "artist", "album", "comment")   # the written ones the analysis reads from the tags
+# the standard fields the analysis reads too, not written (rekordbox XML's and the players' library fields, and the
+# ISRC); the numbers as the tag holds them: "3", "3/12" (the total in its own field where the format has one)
+STANDARD_FIELDS = ("album_artist", "track", "track_total", "disc", "disc_total", "date", "genre", "composer",
+                   "grouping", "label", "remixer", "description", "isrc")
+READ_FIELDS = TEXT_FIELDS + STANDARD_FIELDS
 # Serato DJ's analysis (third_party.serato's payloads): a field's value is its payload's bytes as Latin-1 text; an
 # ID3 GEOB frame holds them as they are, FLAC's comment and MP4's freeform item base64 of them after their header.
 # The old Markers_ (Serato reads it before Markers2) is only emptied, so Serato takes the hot cues of Markers2; the
@@ -59,26 +67,52 @@ SERATO = {"serato_beatgrid": "Serato BeatGrid", "serato_markers": "Serato Marker
 PADDING = 2048          # room left for later edits when a file is written anew
 _COPY_BLOCK = 1 << 20
 
+# the standard fields in ID3v2 (MP3, and the ID3 chunk of WAV and AIFF): TIT1 the grouping (iTunes' GRP1 after),
+# TPE4 the remixer ("interpreted, remixed, or otherwise modified by"), TDRC v2.4's date (TYER v2.3's year)
+_ID3_STANDARD = {"album_artist": (("id3:TPE2",),), "track": (("id3:TRCK",),), "disc": (("id3:TPOS",),),
+                 "date": (("id3:TDRC",), ("id3:TYER",)), "genre": (("id3:TCON",),), "composer": (("id3:TCOM",),),
+                 "grouping": (("id3:TIT1",), ("id3:GRP1",)), "label": (("id3:TPUB",),),
+                 "remixer": (("id3:TPE4",),), "isrc": (("id3:TSRC",),)}
+# MP4's freeform items of the standard fields (com.apple.iTunes, as Picard and Mp3tag write them; the name's case
+# ignored when read)
+_MP4_FREEFORM = {"label": "LABEL", "remixer": "REMIXER", "isrc": "ISRC"}
+_ITUNES_MEAN = "com.apple.iTunes"
+
 # where each format keeps each field, as the analysis's reader takes it: the first level holding a value (a
-# level's places joined)
+# level's places joined); a field a format has no place for: not in it
 LEVELS: dict[str, dict[str, tuple[tuple[str, ...], ...]]] = {
     "flac": {"title": (("vorbis:TITLE",),), "artist": (("vorbis:ARTIST",),),
              "album": (("vorbis:ALBUM",),), "comment": (("vorbis:COMMENT",),),
-             "bpm": (("vorbis:BPM",),), "key": (("vorbis:INITIALKEY",),)},
+             "bpm": (("vorbis:BPM",),), "key": (("vorbis:INITIALKEY",),),
+             "album_artist": (("vorbis:ALBUMARTIST",), ("vorbis:ALBUM ARTIST",)),
+             "track": (("vorbis:TRACKNUMBER",),), "track_total": (("vorbis:TRACKTOTAL",), ("vorbis:TOTALTRACKS",)),
+             "disc": (("vorbis:DISCNUMBER",),), "disc_total": (("vorbis:DISCTOTAL",), ("vorbis:TOTALDISCS",)),
+             "date": (("vorbis:DATE",),), "genre": (("vorbis:GENRE",),), "composer": (("vorbis:COMPOSER",),),
+             "grouping": (("vorbis:GROUPING",),),
+             "label": (("vorbis:LABEL",), ("vorbis:ORGANIZATION",), ("vorbis:PUBLISHER",)),
+             "remixer": (("vorbis:REMIXER",),), "description": (("vorbis:DESCRIPTION",),),
+             "isrc": (("vorbis:ISRC",),)},
     "id3": {"title": (("id3:TIT2",), ("id3v1:title",)), "artist": (("id3:TPE1",), ("id3v1:artist",)),
             "album": (("id3:TALB",), ("id3v1:album",)),
             "comment": (("id3:COMM",), ("id3v1:comment",), ("id3:TXXX:comment",)),
-            "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
+            "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),), **_ID3_STANDARD},
     "wav": {"title": (("info:INAM",), ("id3:TIT2",)), "artist": (("info:IART",), ("id3:TPE1",)),
             "album": (("info:IPRD",), ("id3:TALB",)),
             "comment": (("info:ICMT",), ("id3:COMM",), ("id3:TXXX:comment",)),
-            "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
+            "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),),
+            **_ID3_STANDARD, "track": (("info:ITRK",), ("id3:TRCK",)),
+            "date": (("info:ICRD",), ("id3:TDRC",), ("id3:TYER",)), "genre": (("info:IGNR",), ("id3:TCON",))},
     "aiff": {"title": (("aiff:NAME",), ("id3:TIT2",)), "artist": (("aiff:AUTH",), ("id3:TPE1",)),
              "album": (("id3:TALB",),), "comment": (("aiff:ANNO",), ("id3:COMM",), ("id3:TXXX:comment",)),
-             "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),)},
+             "bpm": (("id3:TBPM",),), "key": (("id3:TKEY",),), **_ID3_STANDARD},
     "mp4": {"title": (("mp4:\u00a9nam", "mp4:titl"),), "artist": (("mp4:\u00a9ART", "mp4:perf"),),
             "album": (("mp4:\u00a9alb", "mp4:albm"),), "comment": (("mp4:\u00a9cmt",),),
-            "bpm": (("mp4:tmpo",),), "key": (("mp4:initialkey",),)},
+            "bpm": (("mp4:tmpo",),), "key": (("mp4:initialkey",),),
+            "album_artist": (("mp4:aART",),), "track": (("mp4:trkn",),), "disc": (("mp4:disk",),),
+            "date": (("mp4:\u00a9day",),), "genre": (("mp4:\u00a9gen",), ("mp4:gnre",)),
+            "composer": (("mp4:\u00a9wrt",),), "grouping": (("mp4:\u00a9grp",),),
+            "description": (("mp4:desc", "mp4:dscp"),),
+            **{field: ((f"mp4:----:{_ITUNES_MEAN}:{name}",),) for field, name in _MP4_FREEFORM.items()}},
 }
 _SERATO_PLACES = {
     "flac": {"serato_beatgrid": "vorbis:SERATO_BEATGRID", "serato_markers": "vorbis:SERATO_MARKERS_V2",
@@ -294,16 +328,18 @@ def planned_writes(path, values: dict, sources: Optional[dict] = None) -> dict[s
 
 
 def read_fields(path) -> dict[str, str]:
-    """The text fields as the analysis reads them (``TEXT_FIELDS``, ``LEVELS``): the first level
+    """The text and standard fields as the analysis reads them (``READ_FIELDS``, ``LEVELS``): the first level
     holding a value, its different values joined with " / " (a field without one: not in the dict); each value as
     the file holds it (``tag_text``)."""
     path = Path(path)
     found = read_spellings(path)
     fmt = tag_format(path)
     out = {}
-    for field in TEXT_FIELDS:
+    for field in READ_FIELDS:
         for level in _levels(fmt, field):
             values = [tag_text(v) for s in level for v in found.get(s, ()) if tag_text(v)]
+            if field == "genre":   # a number written for it: its name (ID3v2's TCON "(17)")
+                values = [genre_name(v) for v in values]
             if values:
                 out[field] = " / ".join(dict.fromkeys(values))
                 break
@@ -745,8 +781,9 @@ def _id3_pair(data: Optional[bytes], *, lang: bool) -> Optional[tuple[str, str]]
         return None
 
 
-# the text frames the fields are read from
-_ID3_TEXT_FRAMES = frozenset({b"TIT2", b"TPE1", b"TALB", b"TBPM", b"TKEY"})
+# the text frames the fields are read from (the written ones' and the standard fields')
+_ID3_TEXT_FRAMES = frozenset({b"TIT2", b"TPE1", b"TALB", b"TBPM", b"TKEY", b"TPE2", b"TRCK", b"TPOS", b"TDRC",
+                              b"TYER", b"TCON", b"TCOM", b"TIT1", b"GRP1", b"TPUB", b"TPE4", b"TSRC"})
 
 
 def _id3_spelling(fid: bytes, flags: bytes, data: bytes, major: int) -> Optional[tuple[str, str]]:
@@ -1064,7 +1101,11 @@ def _read_aiff(path: Path) -> Spellings:
 # --- MP4: the iTunes list, the 3GPP texts -------------------------------------------------------------------
 
 _ILST_TEXT = {"©nam": b"\xa9nam", "©ART": b"\xa9ART", "©alb": b"\xa9alb", "©cmt": b"\xa9cmt",
-              "aART": b"aART", "desc": b"desc"}
+              "aART": b"aART", "desc": b"desc", "©day": b"\xa9day", "©gen": b"\xa9gen", "©wrt": b"\xa9wrt",
+              "©grp": b"\xa9grp"}
+# the iTunes list's number items, read as text: trkn / disk (track / disc and its total: "3/12", "3" without
+# one), gnre (an ID3v1 genre's number + 1: its name)
+_ILST_NUMBERS = {b"trkn": "trkn", b"disk": "disk", b"gnre": "gnre"}
 _GPP_TEXT = {"titl": b"titl", "perf": b"perf", "albm": b"albm", "dscp": b"dscp"}   # 3GPP asset texts in udta
 _KEY_MEAN, _KEY_NAME = "com.apple.iTunes", "initialkey"
 _OFFSET_PATHS = ((b"trak", b"mdia", b"minf", b"stbl", b"stco"), (b"trak", b"mdia", b"minf", b"stbl", b"co64"))
@@ -1166,11 +1207,16 @@ def _ilst_spelling(kind: bytes, item: bytes) -> Optional[str]:
         return "mp4:tmpo"
     if _is_key_item(kind, item):
         return "mp4:initialkey"
+    if kind in _ILST_NUMBERS:
+        return "mp4:" + _ILST_NUMBERS[kind]
     if kind == b"----":
         mean, name = _freeform_name(item)
         spelling = f"mp4:----:{mean}:{name}"
         if mean == _SERATO_MEAN and spelling in _SERATO_BY_PLACE:
             return spelling
+        if mean == _ITUNES_MEAN and name.upper() in _MP4_FREEFORM.values():
+            return f"mp4:----:{_ITUNES_MEAN}:{name.upper()}"
+        return None
     name = next((n for n, k in _ILST_TEXT.items() if k == kind), None)
     return "mp4:" + name if name is not None else None
 
@@ -1412,6 +1458,19 @@ def _plan_mp4(path: Path, texts: dict[str, str], where: dict):
     return [(0, moov_at), new, (moov_at + room, size - moov_at - room)], check
 
 
+def _ilst_number_text(name: str, value: bytes) -> Optional[str]:
+    """A number item's value as text (``_ILST_NUMBERS``): trkn / disk "n/total" ("n" without a total; None for
+    0 or too short), gnre its ID3v1 genre's name (None: not one)."""
+    if name == "gnre":
+        return id3v1_genre(int.from_bytes(value[:2], "big") - 1) if len(value) >= 2 else None
+    if len(value) < 6:
+        return None
+    number, total = int.from_bytes(value[2:4], "big"), int.from_bytes(value[4:6], "big")
+    if number == 0:
+        return None
+    return f"{number}/{total}" if total else str(number)
+
+
 def _read_mp4(path: Path) -> Spellings:
     moov = _read_moov(path)
     out: Spellings = {}
@@ -1422,7 +1481,14 @@ def _read_mp4(path: Path) -> Spellings:
             spelling = _ilst_spelling(k, item)
             value = _item_data(item) if spelling is not None else None
             if value is not None:
-                text = str(int.from_bytes(value, "big")) if spelling == "mp4:tmpo" else value.decode("utf-8", "replace")
+                if spelling == "mp4:tmpo":
+                    text = str(int.from_bytes(value, "big"))
+                elif spelling[4:] in _ILST_NUMBERS.values():
+                    text = _ilst_number_text(spelling[4:], value)
+                    if text is None:
+                        continue
+                else:
+                    text = value.decode("utf-8", "replace")
                 if spelling in _SERATO_BY_PLACE:
                     text = _serato_unwrapped(_SERATO_BY_PLACE[spelling], text)
                     if text is None:
