@@ -513,7 +513,7 @@ _LETTERS = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 _SEGMENT_LABELS = {"intro": "INTRO", "introduction": "INTRO", "verse": "VERSE", "prechorus": "VERSE",
                    "build": "VERSE", "buildup": "VERSE", "breakdown": "VERSE", "chorus": "CHORUS",
                    "refrain": "CHORUS", "drop": "CHORUS", "bridge": "BRIDGE", "interlude": "INTERLUDE",
-                   "instrumental": "INTERLUDE", "outro": "OUTRO", "coda": "OUTRO", "silence": "SILENCE",
+                   "instrumental": "INTERLUDE", "inst": "INTERLUDE", "outro": "OUTRO", "coda": "OUTRO", "silence": "SILENCE",
                    "end": "SILENCE"}
 # the segment namespaces looked in, in this order (the first that has an annotation)
 _SEGMENT_NAMESPACES = ("segment_open", "segment_salami_function", "segment_salami_upper", "segment_salami_lower",
@@ -549,18 +549,24 @@ def _place(value, what: str) -> Optional[float]:
 
 
 def _segment_label(value) -> Optional[str]:
-    """The phrase label of a segment's label: its words (the letters between digits, primes and separators), a
-    letter alone at the end left out ("Chorus A", "verse2", "pre-chorus", "chorus'")."""
-    words = re.findall(r"[a-z]+", str(value).lower())
+    """The phrase label of a segment's label: its words (the letters between digits, primes and separators), what
+    is in parentheses and a letter alone at the end left out ("Chorus A", "verse2", "pre-chorus", "chorus'",
+    "verse_(instrumental)", "VerseB"); another label of words, none ("intro/verse")."""
+    text = re.sub(r"\([^)]*\)", " ", str(value).lower())
+    words = re.findall(r"[a-z]+", text)
     while len(words) > 1 and len(words[-1]) == 1:
         words.pop()
-    return _SEGMENT_LABELS.get("".join(words))
+    joined = "".join(words)
+    if joined not in _SEGMENT_LABELS and len(joined) > 1 and joined[:-1] in _SEGMENT_LABELS:
+        joined = joined[:-1]              # a letter written onto the word ("versea")
+    return _SEGMENT_LABELS.get(joined)
 
 
 def _plain_rows(beats: np.ndarray, downs: np.ndarray, duration: float) -> np.ndarray:
     """Tempo rows of beats and their downbeats' indices: one a run of bars of one length (a last bar shorter than
     the one before as long), from its first downbeat (the first row from the start, its pickup) to the next run's,
-    the last to ``duration``; its BPM its beats' mean."""
+    the last to ``duration``; its BPM its beats' median interval's (a pause in the beats, an ending's held chord,
+    does not slow it)."""
     lengths = np.diff(np.r_[downs, beats.size]).astype(int)
     if lengths.size > 1 and lengths[-1] < lengths[-2]:
         lengths[-1] = lengths[-2]
@@ -573,7 +579,7 @@ def _plain_rows(beats: np.ndarray, downs: np.ndarray, duration: float) -> np.nda
         inside = beats[(beats >= start) & (beats < end)]
         rows.append([start, end, 0.0, float(beats[downs[k]]), float(lengths[k]), 0.0])
         if inside.size >= 2:
-            rows[-1][2] = rows[-1][5] = 60.0 * (inside.size - 1) / float(inside[-1] - inside[0])
+            rows[-1][2] = rows[-1][5] = 60.0 / float(np.median(np.diff(inside)))
     known = [row[2] for row in rows if row[2] > 0.0]
     for row in rows:                 # a run of one beat: the tempo of the others
         if row[2] <= 0.0:

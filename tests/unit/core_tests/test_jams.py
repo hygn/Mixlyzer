@@ -395,6 +395,19 @@ class PlainJamsTests(unittest.TestCase):
                          [(0.0, 1.5, "INTRO"), (1.5, 5.5, "VERSE"), (9.5, 30.0, "CHORUS")])
         self.assertEqual((marks.cue_points, marks.jump_cues, marks.audio, marks.title), ((), (), None, "T"))
 
+    def test_segment_labels(self):
+        """A label's words, its parentheses, numbers and a letter after it aside; one of two words, none."""
+        from third_party.jams import _segment_label
+        self.assertEqual([_segment_label(v) for v in ("verse_(instrumental)", "VerseB", "versea", "inst2",
+                                                       "outro_(fade-out)", "intro/verse", "postchorus")],
+                         ["VERSE", "VERSE", "VERSE", "INTERLUDE", "OUTRO", None, None])
+
+    def test_a_pause_in_the_beats(self):
+        """A held chord before the last beats: the row's BPM its beats' usual interval's, not slowed by the pause."""
+        times = [0.5 * i for i in range(8)] + [10.0 + 0.5 * i for i in range(4)]
+        marks = read_any_jams(plain_text(plain(("beat", [(t, 0.0, i % 4 + 1) for i, t in enumerate(times)]))))
+        self.assertEqual(marks.tempo_segments[:, 2].tolist(), [120.0])
+
     def test_no_bars_told(self):
         """Every beat at 1 (a beat tracker's file) or none: 4/4 from the first beat, as the app reads a grid without
         bars."""
