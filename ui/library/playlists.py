@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from PySide6 import QtWidgets
 import os
+import threading
 from core.library import jobs
+from ui.library import files
 from core.library.records import FOLDER_NODE, PLAYLIST_NODE
 from system.i18n import tr
 from ui.library.common import LIBRARY_SOURCE, Source, SourceKind, _SOURCE_VALUE_ROLE, kind_of
@@ -155,14 +157,38 @@ class PlaylistsMixin:
         their # a rank."""
         return self._shown_source().kind is SourceKind.PLAYLIST
 
-    def _files_dropped_on_tracks(self, paths) -> None:
-        """Files dropped on the track list: into the playlist it shows, as on that playlist in the sources panel; else
-        into the library (analyzed, not loaded: the deck's drop loads)."""
-        if self._playlist_shown():
-            self._add_paths_to_playlist(self._shown_source().value, paths)
+    def _with_audio_files(self, paths, then) -> None:
+        """``then(files)``: the audio files of dropped ``paths`` (ui.library.files.audio_files: a folder walked into,
+        hidden files left out), at once for files alone, else once a thread has walked the folders."""
+        paths = [str(path) for path in paths if str(path)]
+        if not files.has_folder(paths):
+            then(files.audio_files(paths))
             return
-        for path in paths:
-            self.bus.sig_request_analyze.emit(path)
+
+        def walk() -> None:
+            try:
+                found = files.audio_files(paths)
+            except Exception:       # a folder gone while walked: the files found are lost, nothing half done
+                found = []
+            try:
+                self._sig_dropped_files.emit(then, found)
+            except RuntimeError:    # the widget gone meanwhile (the app quitting)
+                pass
+
+        threading.Thread(target=walk, name="LibraryDrop", daemon=True).start()
+
+    def _files_dropped_on_playlist(self, playlist_uid: str, paths) -> None:
+        """Files or folders dropped on a playlist of the sources panel: their audio files into it."""
+        self._with_audio_files(paths, lambda found: self._add_paths_to_playlist(playlist_uid, found))
+
+    def _files_dropped_on_tracks(self, paths) -> None:
+        """Files or folders dropped on the track list: their audio files into the playlist it shows (the one shown at
+        the drop), as on that playlist in the sources panel; else into the library (analyzed, not loaded: the deck's
+        drop loads)."""
+        if self._playlist_shown():
+            self._files_dropped_on_playlist(self._shown_source().value, paths)
+            return
+        self._with_audio_files(paths, lambda found: [self.bus.sig_request_analyze.emit(path) for path in found])
 
     def _remove_selected_from_playlist(self) -> None:
         if not self._playlist_shown():

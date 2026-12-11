@@ -752,6 +752,51 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self._entries(pl), [self.uids[1]])
         self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(new)])
 
+    def _folder_to_drop(self) -> tuple[str, list[str]]:
+        """A dropped folder: its audio files in the order taken, beside macOS's ._ files, a hidden folder, a text."""
+        top = os.path.join(self.music, "album")
+        for folder in (top, os.path.join(top, "CD2"), os.path.join(top, ".Trashes")):
+            os.makedirs(folder)
+        names = ["b.flac", "A.mp3", "._A.mp3", ".DS_Store", "notes.txt", os.path.join("CD2", "c.wav"),
+                 os.path.join("CD2", "._c.wav"), os.path.join(".Trashes", "d.mp3")]
+        for name in names:
+            open(os.path.join(top, name), "wb").close()
+        return top, [os.path.join(top, "A.mp3"), os.path.join(top, "b.flac"), os.path.join(top, "CD2", "c.wav")]
+
+    def _wait_for(self, done) -> None:
+        for _ in range(200):
+            QtCore.QCoreApplication.processEvents()
+            if done():
+                return
+            QtCore.QThread.msleep(10)
+        self.fail("the dropped folder was not walked")
+
+    def test_a_folder_dropped_on_the_table_analyzes_its_audio_files(self):
+        analyzed = []
+        self.bus.sig_request_analyze.connect(analyzed.append)
+        top, expected = self._folder_to_drop()
+        self.w.table.dropEvent(self._drop([top]))
+        self._wait_for(lambda: analyzed)
+        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(p) for p in expected])
+
+    def test_a_folder_dropped_on_a_playlist_goes_into_it(self):
+        analyzed = []
+        self.bus.sig_request_analyze.connect(analyzed.append)
+        pl = self._new_playlist("Set")
+        top, expected = self._folder_to_drop()
+        with mock.patch.object(self.w.source_tree, "_playlist_at", return_value=pl):
+            self.w.source_tree.dropEvent(self._drop([self.paths[1], top]))   # an analyzed track beside the folder
+        self._wait_for(lambda: analyzed)
+        self.settle()
+        self.assertEqual(self._entries(pl), [self.uids[1]])                   # added at once
+        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(p) for p in expected])
+
+    def test_the_local_folder_lists_no_hidden_files(self):
+        top, expected = self._folder_to_drop()
+        tracks = self.w._scan_directory(top)
+        self.assertEqual([os.path.normcase(t.path) for t in tracks],
+                         [os.path.normcase(p) for p in expected[:2]])    # this folder's own, the hidden left out
+
     def test_the_apps_own_drags_on_the_track_list(self):
         mime = QtCore.QMimeData()
         mime.setUrls([QtCore.QUrl.fromLocalFile(self.paths[0])])

@@ -42,6 +42,8 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
                     "Rating": tr_mark("Rating"),
                     "Added": tr_mark("Added"), "Path": tr_mark("Path"), "Comment": tr_mark("Comment")}
     AUDIO_EXTENSIONS = AUDIO_EXTENSIONS
+    # a drop's folders walked on a thread: what to do with the files (PlaylistsMixin._with_audio_files), the files
+    _sig_dropped_files = QtCore.Signal(object, object)
     @classmethod
     def _header_name(cls, header: str) -> str:
         """A column's name as shown: translated, BPM and Key as they are."""
@@ -103,6 +105,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._works_window: Optional[WorksWindow] = None     # made when first opened (open_works)
         # file identity -> the playlists (uids) it goes into once analyzed, once per drop
         self._pending_playlist_paths: dict[str, list[str]] = {}
+        self._sig_dropped_files.connect(lambda then, files: then(files))
 
         self._build_sources()
         self._build_music()

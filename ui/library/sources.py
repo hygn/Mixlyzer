@@ -11,6 +11,7 @@ import os
 from core.library.records import FOLDER_NODE, PLAYLIST_NODE
 from core.search import reading, related
 from ui.edit_panel.icons import folder_icon
+from ui.library.files import hidden, is_audio_name
 from ui.theme import current_theme
 from analyzer.search import variants as variant_fp
 from core.search import variants as variant_relations
@@ -254,7 +255,7 @@ class SourcesMixin:
         self.source_tree.itemCollapsed.connect(self._on_source_collapsed)
         self.source_tree.customContextMenuRequested.connect(self._on_source_context_menu)
         self.source_tree.focusLeft.connect(self._mark_shown_source)
-        self.source_tree.playlistFilesDropped.connect(self._add_paths_to_playlist)
+        self.source_tree.playlistFilesDropped.connect(self._files_dropped_on_playlist)
         self.source_tree.playlistNodeDropped.connect(self._drop_playlist_node)
 
     def _local_music_roots(self) -> list[str]:
@@ -381,7 +382,7 @@ class SourcesMixin:
         try:
             with os.scandir(path) as entries:
                 directories = sorted(
-                    (entry for entry in entries if entry.is_dir(follow_symlinks=False)),
+                    (entry for entry in entries if entry.is_dir(follow_symlinks=False) and not hidden(entry.name)),
                     key=lambda entry: entry.name.casefold(),
                 )
         except OSError:
@@ -472,8 +473,7 @@ class SourcesMixin:
                 paths = sorted(
                     (
                         entry.path for entry in entries
-                        if entry.is_file(follow_symlinks=False)
-                        and Path(entry.name).suffix.lower() in self.AUDIO_EXTENSIONS
+                        if entry.is_file(follow_symlinks=False) and is_audio_name(entry.name)
                     ),
                     key=lambda path: Path(path).name.casefold(),
                 )

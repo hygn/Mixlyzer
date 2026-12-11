@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from typing import Optional
 from PySide6 import QtCore, QtGui, QtWidgets
-import os
 from core.library import jobs
 from core.library.service import LibraryService
 from ui.library.common import _PLAYLIST_TRACKS_MIME, _SORT_ROLE
@@ -252,7 +251,7 @@ class _TrackTable(QtWidgets.QTableWidget):
         if self._external_files(event):
             self._set_drop_line(None)
             paths = [url.toLocalFile() for url in event.mimeData().urls() if url.isLocalFile()]
-            self.filesDropped.emit([p for p in paths if os.path.isfile(p)])
+            self.filesDropped.emit(paths)     # files and folders: their audio files taken by the library
             event.acceptProposedAction()
             return
         if not (
