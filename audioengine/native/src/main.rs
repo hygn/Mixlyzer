@@ -15,6 +15,8 @@
 
 #[macro_use]
 mod log;
+#[macro_use]
+mod check;
 mod clock;
 mod colorfx;
 mod controller;
@@ -34,11 +36,20 @@ mod monitor;
 mod sched;
 mod shm;
 mod simd;
+mod source;
 mod spectrum;
 mod split;
 mod stretch;
 mod timeline;
 mod vk;
+#[cfg(test)]
+mod rtalloc;
+
+/// (tests) the allocations a real-time section makes counted (rtalloc.rs: a stream allocates nothing on the deck's
+/// thread); the release build keeps the system's allocator as it is
+#[cfg(test)]
+#[global_allocator]
+static ALLOC: rtalloc::Counting = rtalloc::Counting;
 #[cfg(windows)]
 mod wasapi;
 
@@ -409,7 +420,9 @@ fn mix_file(args: &[String], input: &str) {
 /// Offline: the time stretch of a raw float32 file (interleaved), its key shifted by ``--semitones`` (the deck's
 /// key shift, keyshift::Pitched: at 0 the stretcher itself, sample for sample): the Export tab's render at another
 /// tempo and / or key (`client.stretch_offline`), the tests' checks of its level and attacks.
-/// --stretch-file IN --out OUT --channels C --rate R --factor F [--semitones S] [--block N]
+/// --stretch-file IN --out OUT --channels C --rate R --factor F [--semitones S] [--block N] [--detector-table]
+/// (--detector-table: the event detector's table made first, timed apart, and read by the stream: the deck's,
+/// stretch.rs DetectorTable)
 fn stretch_file(args: &[String], input: &str) {
     let get = |n: &str, d: &str| arg(args, n).unwrap_or_else(|| d.to_string());
     let ch: usize = get("--channels", "2").parse().unwrap();
@@ -424,9 +437,17 @@ fn stretch_file(args: &[String], input: &str) {
     let block: usize = get("--block", "480").parse().unwrap();
     let bytes = std::fs::read(input).expect("read input");
     let pcm: Vec<f32> = bytes.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect();
+    let pcm = Arc::new(pcm); // the table's samples and the render's the same (a stream's source checked by address)
     vk::warm();
     let mut s = keyshift::Pitched::new(ch, rate);
     s.set_pitch(keyshift::key_ratio(semitones));
+    if args.iter().any(|a| a == "--detector-table") {
+        let t0 = clock::now();
+        let table = stretch::DetectorTable::spawn(pcm.clone(), ch, rate, || {});
+        table.wait();
+        eprintln!("detector table: {} frames in {:.3} s", table.made().1, clock::now() - t0);
+        s.set_detector_table(Some(table));
+    }
     if semitones != 0.0 {
         eprintln!("key shifted {semitones:+} semitones"); // the client's sign that this build shifts the key
     }
@@ -434,7 +455,7 @@ fn stretch_file(args: &[String], input: &str) {
     let mut out: Vec<f32> = Vec::new();
     let t0 = clock::now();
     loop {
-        let r = s.render(&pcm, pos, factor, block);
+        let r = s.render(&pcm[..], pos, factor, block);
         if r.is_empty() {
             break;
         }

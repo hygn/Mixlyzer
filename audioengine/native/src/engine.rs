@@ -21,6 +21,7 @@ use crate::mixers::{Clicks, Tones};
 use crate::monitor::Monitor;
 use crate::shm::Pcm;
 use crate::keyshift::{self, Pitched};
+use crate::stretch::DetectorTable;
 use crate::timeline::Timeline;
 
 /// What the standby stretcher is prepared for (a little each tick, standby_ready), one thing at a time; set by
@@ -75,8 +76,11 @@ pub struct Engine {
     ring: Arc<Ring>,
     pub strip: Arc<StripParams>, // its mixer channel's settings (deck.rs sets them) and meter
     peak: (f32, f64), // the meter's reading held (linear, since when): the strip's peaks taken each tick
-    pub pcm: Option<Pcm>,
+    pub pcm: Option<Arc<Pcm>>,
     pub track_gen: u32,
+    // the event detector's results over the track, made on a thread of its own when it is loaded (stretch.rs
+    // DetectorTable), read by every stretcher of the deck
+    detector_table: Option<Arc<DetectorTable>>,
     len: usize,
 
     timeline: Timeline,
@@ -89,7 +93,14 @@ pub struct Engine {
     // the speed renderer when the time stretch is on or the key shifted (else varispeed), its pitch moved by the key
     stretch: Option<Box<Pitched>>,
     standby: Option<Box<Pitched>>,
+    // the two stretchers while neither the time stretch nor a key shift wants them: made with the engine, never
+    // while the deck plays (their FFT plans, the band split's filter, the reading's tables)
+    spare: Option<(Box<Pitched>, Box<Pitched>)>,
+    // the last render's frames as heard: (frames, input frame of the first, input frames per output frame); the
+    // stretcher's content, not its schedule (append)
+    content: Option<(usize, f64, f64)>,
     standby_for: Standby,
+    standby_done: bool, // the standby's stream prepared (standby_ready said so): the work-ahead goes on beside a jump
     // a seek while playing (not deferred): crossfaded in by the next block rendered, so the seeks between two
     // blocks are one crossfade, the last (each appended at once, a seek a tick ran the ring over)
     seek_to: Option<f64>,
@@ -138,6 +149,10 @@ pub struct Engine {
 
     // the buffer monitor: time spent at each level of this engine's buffer while playing
     pub monitor: Monitor,
+
+    // (the tests) every block queued: (ring frame, input frame, step, its music)
+    #[cfg(test)]
+    pub queued_log: Vec<(u64, f64, f64, Vec<f32>)>,
 }
 
 impl Engine {
@@ -157,6 +172,9 @@ impl Engine {
     // how far before the track's start the playhead may stand (silence there): the widest main view (24 s) still
     // shows the start beside it
     pub const LEAD_IN_SEC: f64 = 12.0;
+    // an attack's restoration spread over the renders, this many of its frames a render (Stretcher::restore_frames):
+    // never all of it in one block
+    const RESTORE_FRAMES: usize = 2;
 
     pub fn new(rate: u32, ch: usize, ring: Arc<Ring>, strip: Arc<StripParams>) -> Engine {
         let r = rate as f64;
@@ -168,6 +186,7 @@ impl Engine {
             peak: (0.0, 0.0),
             pcm: None,
             track_gen: 0,
+            detector_table: None,
             len: 0,
             timeline: Timeline::default(),
             clicks: Clicks::new(r, ch),
@@ -177,7 +196,10 @@ impl Engine {
             scratch_gain: SpeedGain::new(r),
             stretch: None,
             standby: None,
+            spare: Some((Self::new_stretcher(ch, rate), Self::new_stretcher(ch, rate))),
+            content: None,
             standby_for: Standby::Idle,
+            standby_done: false,
             seek_to: None,
             prep_cost: 0.0005,
             pos: 0.0,
@@ -215,6 +237,8 @@ impl Engine {
             finished_count: 0,
             render_ms: 0.0,
             monitor: Monitor::new(r),
+            #[cfg(test)]
+            queued_log: Vec::new(),
         }
     }
 
@@ -225,8 +249,16 @@ impl Engine {
     // Configuration
     pub fn set_track(&mut self, pcm: Option<Pcm>, generation: u32) {
         self.pause();
+        if let Some(t) = self.detector_table.take() {
+            t.cancel(); // its thread lets go of the last track (it holds its samples while it works)
+        }
+        let pcm = pcm.filter(|p| check!(p.channels == self.ch, "a track's block of the deck's channels")).map(Arc::new);
         self.len = pcm.as_ref().map(|p| p.frames).unwrap_or(0);
+        self.detector_table = pcm.as_ref().map(|p| {
+            DetectorTable::spawn(p.clone(), self.ch, self.rate as u32, crate::sched::background)
+        });
         self.pcm = pcm;
+        self.share_detector_table();
         self.track_gen = generation;
         self.pos = 0.0;
         self.seek_to = None;
@@ -254,7 +286,17 @@ impl Engine {
     /// The time stretch (MT) on or off.
     pub fn set_timestretch(&mut self, on: bool) {
         self.master_tempo = on;
+        let made = self.stretch.is_none();
         self.keep_stretcher();
+        if made && self.playing {
+            // switched on while playing: the stretcher follows what plays (a warm-up and a crossfade, as a key
+            // shift's), not a stream started in one block. Before the track's start (its lead-in's silence) from its
+            // first frame, where the stretcher's first render reads
+            let from = self.pos.max(0.0);
+            if let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) {
+                s.follow(pcm.data(), from);
+            }
+        }
     }
 
     /// The key shifted by ``semitones``, any fraction (within KEY_SHIFT_MAX either way): the pitch moved by the time
@@ -274,7 +316,7 @@ impl Engine {
         self.keep_stretcher();
         if made && self.playing {
             if let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) {
-                s.follow(pcm.data(), self.pos);
+                s.follow(pcm.data(), self.pos.max(0.0));
             }
         }
     }
@@ -288,16 +330,45 @@ impl Engine {
         self.stretch.is_some()
     }
 
-    /// The stretchers there while the time stretch is on or the key shifted (varispeed else).
+    fn new_stretcher(ch: usize, rate: u32) -> Box<Pitched> {
+        let mut p = Box::new(Pitched::new(ch, rate));
+        p.set_restore_frames(Self::RESTORE_FRAMES);
+        p
+    }
+
+    /// The stretchers there while the time stretch is on or the key shifted (varispeed else): taken from ``spare``
+    /// and given back to it, never made while the deck plays (made there, tens of ms of work in one block).
     fn keep_stretcher(&mut self) {
         let wanted = self.master_tempo || self.key_shift != 0.0;
         if wanted == self.stretch.is_some() {
             return;
         }
-        let rate = self.rate as u32;
-        self.stretch = if wanted { Some(Box::new(Pitched::new(self.ch, rate))) } else { None };
-        self.standby = if wanted { Some(Box::new(Pitched::new(self.ch, rate))) } else { None };
+        if wanted {
+            let rate = self.rate as u32;
+            let (mut s, mut sb) = self.spare.take()
+                .unwrap_or_else(|| (Self::new_stretcher(self.ch, rate), Self::new_stretcher(self.ch, rate)));
+            s.reset();
+            sb.reset();
+            s.set_detector_table(self.detector_table.clone());
+            sb.set_detector_table(self.detector_table.clone());
+            self.stretch = Some(s);
+            self.standby = Some(sb);
+        } else if let (Some(s), Some(sb)) = (self.stretch.take(), self.standby.take()) {
+            self.spare = Some((s, sb));
+        }
         self.cancel_standby();
+    }
+
+    /// The detector's table (or none) given to every stretcher of the deck.
+    fn share_detector_table(&mut self) {
+        let table = self.detector_table.clone();
+        for p in [self.stretch.as_mut(), self.standby.as_mut()].into_iter().flatten() {
+            p.set_detector_table(table.clone());
+        }
+        if let Some((a, b)) = self.spare.as_mut() {
+            a.set_detector_table(table.clone());
+            b.set_detector_table(table);
+        }
     }
 
     /// The pitch ratio played at ``step`` (input frames per output frame): the key's, times the speed's with MT off.
@@ -706,6 +777,7 @@ impl Engine {
                 sb.set_pitch(pitch);
                 sb.prepare(pcm.data(), target, step);
             }
+            self.standby_done = false;
         }
         self.standby_for = want;
     }
@@ -731,6 +803,7 @@ impl Engine {
             self.prep_cost += 0.2 * ((clock::now() - t0) - self.prep_cost);
             done += 1;
             if ready {
+                self.standby_done = true;
                 return true;
             }
         }
@@ -777,6 +850,7 @@ impl Engine {
 
     fn cancel_standby(&mut self) {
         self.standby_for = Standby::Idle;
+        self.standby_done = false;
     }
 
     /// The scrub's resume point reached (render head at ``target``): the original's tail at unity crossfaded
@@ -838,6 +912,18 @@ impl Engine {
         }
     }
 
+    /// (The tests) the input frame the timeline has at the ring frame the device read last: playhead_frame without
+    /// the clock (a busy test machine moves that reading within a block).
+    #[cfg(test)]
+    pub fn frame_read_last(&self) -> f64 {
+        let out_frame = self.ring.read_index() as f64;
+        match self.timeline.segment_at(out_frame) {
+            None => self.timeline.first().map(|s| s.in_start).unwrap_or(self.pos),
+            Some(s) if s.step == 0.0 => s.in_start,
+            Some(s) => s.in_start + (out_frame - s.out_start as f64).min(s.frames as f64) * s.step,
+        }
+    }
+
     /// playhead_frame for drawing: while the deck plays steadily it runs on its own clock at the speed being
     /// heard, nudged toward the reading (the device's queue drains in whole periods). (frame, frames per s.)
     pub fn display_frame(&mut self, now: f64) -> (f64, f64) {
@@ -886,8 +972,13 @@ impl Engine {
     /// ``pos`` at ``step`` (the deck's speed by default); the advance is the renderer's own.
     fn render(&mut self, pos: f64, n_out: usize, step: Option<f64>) -> (Vec<f32>, f64, f64) {
         let step = step.unwrap_or_else(|| self.step());
+        self.content = None;
         if self.pcm.is_none() {
             return (vec![], step, pos);
+        }
+        // (Power of 10 rule 5) a place and a step that are numbers (a NaN come this far: silence, the place kept)
+        if !check!(pos.is_finite() && step.is_finite(), "a render's place and step are numbers") {
+            return (vec![0.0; n_out * self.ch], 0.0, if self.pos.is_finite() { self.pos } else { 0.0 });
         }
         if step <= 0.0 {
             return (vec![0.0; n_out * self.ch], 0.0, pos);
@@ -900,6 +991,7 @@ impl Engine {
                 return (vec![0.0; n_out * self.ch], step, (pos + step * n_out as f64).min(0.0));
             }
             let (music, _, after) = self.render(0.0, n_out - before, Some(step));
+            self.content = None;
             let mut out = vec![0.0; before * self.ch];
             out.extend_from_slice(&music);
             let n = out.len() / self.ch;
@@ -909,18 +1001,30 @@ impl Engine {
         let t0 = clock::now();
         // the original's pitch while scrubbing (its unity), else the key's (and the speed's with MT off)
         let pitch = if self.scrubbing || self.resuming() { 1.0 } else { self.pitch_at(step) };
-        let (out, after) = match self.stretch.as_mut() {
+        let mut out = Vec::new();
+        let (after, heard) = match self.stretch.as_mut() {
             Some(s) => {
                 s.set_pitch(pitch);
-                let out = s.render(pcm.data(), pos, step, n_out);
-                (out, s.expected_input_position())
+                s.render_into(pcm.data(), pos, step, n_out, &mut out);
+                (s.expected_input_position(), s.last_content())
             }
-            None => (dsp::varispeed(pcm.data(), self.ch, pos, step, n_out), None),
+            None => {
+                dsp::varispeed_into(&mut out, pcm.data(), self.ch, pos, step, n_out);
+                (None, None)
+            }
         };
         self.render_ms += (clock::now() - t0) * 1000.0;
         let n = out.len() / self.ch;
+        // where its frames are heard from (the stretcher's content: after a tempo change its frames made at the old
+        // one, then its catch-up, are not where the schedule says): the timeline's
+        if let Some((c0, c1)) = heard.filter(|(c0, c1)| n > 0 && c0.is_finite() && c1.is_finite()) {
+            self.content = Some((n, c0, (c1 - c0) / n as f64));
+        }
         match after {
             Some(a) if n > 0 => (out, (a - pos) / n as f64, a),
+            // nothing made within a few frames of the track's end: its end (a key shift's stretcher may have read its
+            // source out a fraction of a frame before it: the deck then played nothing on, never at its end)
+            _ if n == 0 && n_out > 0 && self.len as f64 - pos <= 16.0 * step.max(1.0) => (out, step, self.len as f64),
             _ => (out, step, pos + step * n as f64),
         }
     }
@@ -937,10 +1041,19 @@ impl Engine {
     fn append(&mut self, mut out: Vec<f32>, in_start: f64, step: f64, music: Option<bool>) {
         let ch = self.ch;
         let n = out.len() / ch;
-        if n == 0 {
+        // (Power of 10 rule 5) whole frames at a place and a step that are numbers: else nothing queued (the timeline
+        // never given a NaN, the ring never a part of a frame)
+        if n == 0 || !check!(out.len() % ch == 0 && in_start.is_finite() && step.is_finite(),
+                             "a block queued is whole frames at a place") {
             return;
         }
         let music = music.unwrap_or(step > 0.0);
+        // the run as heard (the last render's, when this is it): the timeline and the clicks follow the sound, not
+        // the stretcher's schedule
+        let (in_start, step) = match self.content.take() {
+            Some((m, c0, cs)) if m == n && step > 0.0 && cs > 0.0 => (c0, cs),
+            _ => (in_start, step),
+        };
         if music && self.playing && !self.scrubbing && !self.scratching && step > 0.0 {
             self.clicks.queue(in_start, step, n);
         }
@@ -952,6 +1065,11 @@ impl Engine {
         for f in 0..n {
             lane[2 * ch * f..2 * ch * f + ch].copy_from_slice(&out[ch * f..ch * (f + 1)]);
             lane[2 * ch * f + ch..2 * ch * (f + 1)].copy_from_slice(&aids[ch * f..ch * (f + 1)]);
+        }
+        #[cfg(test)]
+        {
+            let _off = crate::rtalloc::Outside::enter(); // (the tests' own log)
+            self.queued_log.push((self.ring.written(), in_start, step, out.clone()));
         }
         self.timeline.append(self.ring.written(), n as u64, in_start, step);
         self.ring.push(&lane);
@@ -1140,6 +1258,10 @@ impl Engine {
 
     // The feed: once a tick
     pub fn tick(&mut self) {
+        // (Power of 10 rule 5) the deck's place a number (a NaN come this far: back at the track's start)
+        if !check!(self.pos.is_finite(), "the deck's place is a number") {
+            self.pos = 0.0;
+        }
         let resuming = self.resuming();
         let starting = matches!(self.standby_for, Standby::Start { .. });
         if self.standby_for != Standby::Idle && !starting && !self.can_defer()
@@ -1160,6 +1282,7 @@ impl Engine {
             }
         }
         self.fill();
+        self.work_ahead();
         let now = clock::now();
         let heard = self.ring.heard(now);
         self.timeline.prune(heard);
@@ -1183,6 +1306,30 @@ impl Engine {
                     // moved back plays again from there
                     self.finished_count += 1;
                 }
+            }
+        }
+    }
+
+    /// The time stretch's next frames made while the ring is full: only while the deck plays on in sequence (no
+    /// seek, scrub or scratch; a standby only once its stream is ready, a jump's). Its stream made a hop (~10 ms) at
+    /// a time when the ring needed it put its heavier frames (an attack's) at the ring's edge: a small buffer ran
+    /// dry. A little ahead only: what is made ahead was made at the tempo then, so a bend or the fader moved is heard
+    /// after it.
+    fn work_ahead(&mut self) {
+        const AHEAD_SEC: f64 = 0.008;
+        const BUDGET_SEC: f64 = 0.002;
+        let jump_ready = matches!(self.standby_for, Standby::Jump { .. }) && self.standby_done;
+        if !self.playing || self.scrubbing || self.scratching || self.halted || self.seek_to.is_some()
+            || (self.standby_for != Standby::Idle && !jump_ready)
+        {
+            return;
+        }
+        let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return };
+        let ahead = (AHEAD_SEC * self.rate) as i64;
+        let until = clock::now() + BUDGET_SEC.min(self.buffer_ms / 1000.0 * Self::STANDBY_BUFFER_SHARE);
+        while clock::now() < until {
+            if !s.work_ahead(pcm.data(), ahead) {
+                return;
             }
         }
     }

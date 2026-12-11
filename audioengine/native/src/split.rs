@@ -5,6 +5,9 @@
 //! stream's position, into a cache of a few windows: nothing is kept per track.
 
 use std::f64::consts::PI;
+use crate::source::{Src, SPAN_MAX};
+
+use crate::stretch::Room;
 
 const ATTENUATION_DB: f64 = 90.0;
 /// The passband's edge at most this of the low rate's Nyquist frequency (the transition the rest).
@@ -28,6 +31,28 @@ pub fn dot(a: &[f32], b: &[f32]) -> f32 {
         s += a[i] * b[i];
     }
     s
+}
+
+/// ``dot(a, b0)`` and ``dot(a, b1)`` (the same values: each made as ``dot`` makes it), side by side: the
+/// in-order core's adds of one no longer wait on the other's latency. ``b0`` and ``b1`` as long as ``a``.
+pub fn dot2(a: &[f32], b0: &[f32], b1: &[f32]) -> (f32, f32) {
+    let n = a.len();
+    let (b0, b1) = (&b0[..n], &b1[..n]);
+    let (mut acc0, mut acc1) = ([0f32; 8], [0f32; 8]);
+    let chunks = n / 8;
+    for k in 0..chunks {
+        let (x, y0, y1) = (&a[8 * k..8 * k + 8], &b0[8 * k..8 * k + 8], &b1[8 * k..8 * k + 8]);
+        for l in 0..8 {
+            acc0[l] += x[l] * y0[l];
+            acc1[l] += x[l] * y1[l];
+        }
+    }
+    let (mut s0, mut s1) = (acc0.iter().sum::<f32>(), acc1.iter().sum::<f32>());
+    for i in 8 * chunks..n {
+        s0 += a[i] * b0[i];
+        s1 += a[i] * b1[i];
+    }
+    (s0, s1)
 }
 
 fn bessel_i0(x: f64) -> f64 {
@@ -62,15 +87,38 @@ fn kaiser_lowpass(cutoff: f64, transition: f64) -> Vec<f64> {
     h
 }
 
+/// Samples kept behind a request (``Run::keep_from``'s slack).
+const SLACK: i64 = 4096;
+
 /// A run of one band's samples, per channel: ``[base, base + len)``.
 struct Run {
     base: i64,
     data: Vec<Vec<f32>>,
 }
 
+impl Clone for Run {
+    fn clone(&self) -> Run {
+        Run { base: self.base, data: self.data.iter().map(Room::with_room).collect() }
+    }
+
+    /// Into this one's buffers, nothing allocated where their rooms hold the source's samples.
+    fn clone_from(&mut self, source: &Run) {
+        self.base = source.base;
+        self.data.clone_from(&source.data);
+    }
+}
+
 impl Run {
     fn new(ch: usize) -> Run {
         Run { base: 0, data: vec![Vec::new(); ch] }
+    }
+
+    /// None kept (``new``'s), the rooms kept.
+    fn clear(&mut self) {
+        self.base = 0;
+        for d in &mut self.data {
+            d.clear();
+        }
     }
 
     fn end(&self) -> i64 {
@@ -109,6 +157,32 @@ pub struct BandSplit {
     pub taps_per_phase: usize,
     low: Run,
     scratch: Vec<f32>,
+}
+
+impl Clone for BandSplit {
+    fn clone(&self) -> BandSplit {
+        BandSplit {
+            d: self.d,
+            ch: self.ch,
+            half: self.half,
+            fir: self.fir.clone(),
+            phases: self.phases.clone(),
+            taps_per_phase: self.taps_per_phase,
+            low: self.low.clone(),
+            scratch: self.scratch.with_room(),
+        }
+    }
+
+    /// The low band's samples into this one's buffers, nothing allocated where both are of the same
+    /// shape (its lowpass the same; else a copy made); the source gathered is written before it is read.
+    fn clone_from(&mut self, source: &BandSplit) {
+        if self.d != source.d || self.fir.len() != source.fir.len() || self.ch != source.ch {
+            *self = source.clone();
+            return;
+        }
+        let BandSplit { d: _, ch: _, half: _, fir: _, phases: _, taps_per_phase: _, low, scratch: _ } = source;
+        self.low.clone_from(low);
+    }
 }
 
 impl BandSplit {
@@ -170,36 +244,100 @@ impl BandSplit {
         dot(&self.phases[r], &low[s as usize..(s + t) as usize])
     }
 
-    pub fn reset(&mut self) {
-        self.low = Run::new(self.ch);
+    /// Full-rate samples ``from..until`` of a low-rate signal (``lows``, one per channel, their samples from
+    /// ``low_base`` on), each as ``upsample`` makes it, added into ``out`` ([t - from][channel]). The
+    /// phase and the first low sample stepped along the run (no division a sample), two channels' dots side by side.
+    pub fn upsample_add(&self, lows: &[Vec<f32>], low_base: i64, from: i64, until: i64, out: &mut [f32]) {
+        let ch = lows.len();
+        let d = self.d as i64;
+        let t = self.taps_per_phase;
+        let mut k_max = (from + self.half).div_euclid(d);
+        let mut r = (from + self.half).rem_euclid(d) as usize;
+        for (o, n) in out.chunks_exact_mut(ch).zip(from..until) {
+            let s = k_max - t as i64 + 1 - low_base;
+            if ch == 2 && s >= 0 && lows.iter().all(|l| s + t as i64 <= l.len() as i64) {
+                let s = s as usize;
+                let (v0, v1) = dot2(&self.phases[r], &lows[0][s..s + t], &lows[1][s..s + t]);
+                o[0] += v0;
+                o[1] += v1;
+            } else {
+                for (v, low) in o.iter_mut().zip(lows) {
+                    *v += self.upsample(low, low_base, n);
+                }
+            }
+            r += 1;
+            if r == self.d {
+                r = 0;
+                k_max += 1;
+            }
+        }
     }
 
-    /// One channel of the source, ``[a, b)`` (zeros outside it), into ``out``.
-    fn gather(source: &[f32], ch: usize, c: usize, a: i64, b: i64, out: &mut Vec<f32>) {
+    /// The rooms ``ensure_low``'s requests of ``window`` low samples need: the run kept (the request,
+    /// its slack, until half of it is let go: twice both at most) and the source gathered for it, so no request grows
+    /// them.
+    pub fn reserve(&mut self, window: usize) {
+        let kept = 2 * (SLACK as usize + window);
+        for d in &mut self.low.data {
+            d.reserve_exact(kept.saturating_sub(d.len()));
+        }
+        self.scratch.reserve_exact(((window * self.d + self.fir.len()) * self.ch).saturating_sub(self.scratch.len()));
+    }
+
+    pub fn reset(&mut self) {
+        self.low.clear();
+    }
+
+    /// The source ``[a, b)`` (zeros outside it) into ``out``, its channels one after the other (b - a each).
+    fn gather(source: Src, ch: usize, a: i64, b: i64, out: &mut Vec<f32>) {
         let frames = (source.len() / ch) as i64;
+        let len = (b - a).max(0) as usize;
         out.clear();
-        out.resize((b - a).max(0) as usize, 0.0);
-        let (lo, hi) = (a.max(0), b.min(frames));
-        for i in lo..hi {
-            out[(i - a) as usize] = source[i as usize * ch + c];
+        out.resize(len * ch, 0.0);
+        let (mut lo, hi) = (a.max(0), b.min(frames));
+        // read once for every channel, in pieces (SPAN_MAX frames at most: source.rs Src)
+        while lo < hi {
+            let e = (lo + SPAN_MAX as i64).min(hi);
+            let seg = source.read(lo as usize * ch, e as usize * ch);
+            for (i, frame) in seg.chunks_exact(ch).enumerate() {
+                let at = (lo - a) as usize + i;
+                for (c, &x) in frame.iter().enumerate() {
+                    out[c * len + at] = x;
+                }
+            }
+            lo = e;
         }
     }
 
     /// The low band's samples ``[a, b)`` (low rate) computed; ``low(c, a, b)`` reads them.
-    pub fn ensure_low(&mut self, source: &[f32], a: i64, b: i64) {
-        let from = self.low.keep_from(a, b, 4096);
+    pub fn ensure_low<'s>(&mut self, source: impl Into<Src<'s>>, a: i64, b: i64) {
+        let source: Src = source.into();
+        let from = self.low.keep_from(a, b, SLACK);
         if from >= b {
             return;
         }
         let d = self.d as i64;
         // low[k] = sum_j fir[j] x[k d - half + j]
         let (xa, xb) = (from * d - self.half, (b - 1) * d - self.half + self.fir.len() as i64);
+        Self::gather(source, self.ch, xa, xb, &mut self.scratch);
+        let len = (xb - xa).max(0) as usize;
         for c in 0..self.ch {
-            Self::gather(source, self.ch, c, xa, xb, &mut self.scratch);
             let run = &mut self.low.data[c];
-            for k in from..b {
-                let at = ((k - from) * d) as usize;
-                run.push(dot(&self.fir, &self.scratch[at..at + self.fir.len()]));
+            // two low samples at a time (dot2: the same values)
+            let x = &self.scratch[c * len..(c + 1) * len];
+            let (fir, step, count) = (&self.fir, d as usize, (b - from) as usize);
+            let taps = fir.len();
+            let mut k = 0;
+            while k + 1 < count {
+                let at = k * step;
+                let (v0, v1) = dot2(fir, &x[at..at + taps], &x[at + step..at + step + taps]);
+                run.push(v0);
+                run.push(v1);
+                k += 2;
+            }
+            if k < count {
+                let at = k * step;
+                run.push(dot(fir, &x[at..at + taps]));
             }
         }
     }

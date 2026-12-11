@@ -1151,7 +1151,7 @@ mod tests {
                     r.heard(100, |_, _| ());
                     r.s.engine.set_key_shift(shift);
                     r.heard(600, |_, _| ());
-                    r.at()
+                    r.s.engine.frame_read_last() / SEC // (not by the clock: the frame the device read last)
                 };
                 let off = (at_the_end(semitones) - at_the_end(0.0)) * 1000.0;
                 assert!(off.abs() < 1.0, "MT {mt}, tempo {tempo}, {semitones}: {off} ms off");
@@ -1401,5 +1401,67 @@ mod tests {
         }
         r.s.engine.grab(false, 0.0);
         assert!(r.at() < 0.0, "let go before the start: {}", r.at());
+    }
+
+    /// Pulses (2 ms at 1 kHz every 0.25 s) played at ``from`` then moved to ``to`` at 2 s, MT ``mt``: each pulse's
+    /// onset heard against the input frame the timeline says is heard there (ms; + the display ahead of the sound).
+    fn pulse_offsets(mt: bool, from: f64, to: f64, key: f64) -> Vec<(f64, f64)> {
+        let mut r = Rig::new(0.0, false, &[], &[]);
+        let n = (12.0 * SEC) as usize;
+        let every = (0.25 * SEC) as usize;
+        let pcm: Vec<f32> = (0..n).flat_map(|i| {
+            let k = i % every;
+            let v = if k < 96 { 0.8 * ((k as f32) * 2.0 * std::f32::consts::PI / 48.0).sin() } else { 0.0 };
+            [v, v]
+        }).collect();
+        r.s.engine.set_track(Some(Pcm::owned(pcm, 2)), 1);
+        r.s.deck.new_track();
+        r.s.engine.set_timestretch(mt);
+        r.s.engine.set_key_shift(key);
+        r.s.engine.set_tempo(from);
+        r.tap(act::PLAY_PAUSE);
+        r.pump(200);
+        r.s.engine.set_tempo(to);
+        r.pump(500);
+        let log = std::mem::take(&mut r.s.engine.queued_log);
+        let mut out = Vec::new();
+        let mut segs = Vec::new();
+        for (at, input, step, samples) in &log {
+            segs.push((*at, *input, *step, (samples.len() / 2) as u64));
+            out.extend(samples.iter().step_by(2).copied());
+        }
+        let first = segs.first().map(|s| s.0).unwrap_or(0);
+        let mut found = Vec::new();
+        let mut quiet = 0usize;
+        for (k, v) in out.iter().enumerate() {
+            if v.abs() > 0.05 && quiet > 2400 {
+                let ring_k = first + k as u64;
+                if let Some(&(s0, in0, step, _)) = segs.iter().rev().find(|s| s.0 <= ring_k) {
+                    let shown = in0 + (ring_k - s0) as f64 * step;
+                    let pulse = (shown / every as f64).round() * every as f64;
+                    found.push((k as f64 / SEC, (shown - pulse) / SEC * 1000.0));
+                }
+                quiet = 0;
+            }
+            quiet = if v.abs() > 0.05 { 0 } else { quiet + 1 };
+        }
+        found
+    }
+
+    /// The timeline is the sound's: a tempo dropped with MT on, the stretcher's frames made at the old one and its
+    /// catch-up after them put the sound well ahead of what the timeline (the screen's playhead, the metronome's
+    /// clicks) said for a second or two (its schedule's positions); now the stretcher's own (Stretcher::last_content).
+    /// The ~1.3 ms left is the stretched pulse's onset found early (its window's rise), before the change too.
+    #[test]
+    fn the_timeline_follows_the_sound_when_the_tempo_drops() {
+        for (mt, from, to, key) in [(true, 1.0, 0.9, 0.0), (true, 1.0, 0.8, 0.0), (false, 1.0, 0.9, 0.0),
+                                    (true, 1.02, 0.9, 0.0), (true, 0.9, 1.08, 0.0), (true, 1.0, 0.9, 2.0),
+                                    (false, 1.0, 0.9, -1.0)] {
+            let offs = pulse_offsets(mt, from, to, key);
+            let line: Vec<String> = offs.iter().map(|(t, ms)| format!("{t:.2}:{ms:+.1}")).collect();
+            println!("MT {mt} {from} -> {to} key {key}: {}", line.join(" "));
+            assert!(offs.len() > 20, "pulses found: {}", offs.len());
+            assert!(offs.iter().all(|(_, ms)| ms.abs() < 4.0), "MT {mt} {from} -> {to} key {key}: {}", line.join(" "));
+        }
     }
 }

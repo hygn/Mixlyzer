@@ -225,6 +225,32 @@ fn start_engine_thread() -> u32 {
     NORMAL
 }
 
+/// A background thread's setting, on itself (the detector's table: stretch.rs DetectorTable): the lowest priority,
+/// so it runs where neither the engine's threads nor the GUI want the CPU. Made by the engine thread, it would have
+/// its MMCSS / real-time class.
+pub fn background() {
+    // SAFETY: no pointer; the current thread's pseudo-handle / 0: this thread
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Threading::{GetCurrentThread, SetThreadPriority, THREAD_PRIORITY_IDLE};
+        SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_IDLE);
+    }
+    #[cfg(target_os = "linux")]
+    unsafe {
+        let param = libc::sched_param { sched_priority: 0 };
+        if libc::sched_setscheduler(0, libc::SCHED_IDLE, &param) != 0 {
+            libc::setpriority(libc::PRIO_PROCESS, 0, 19);
+        }
+    }
+    #[cfg(target_os = "macos")]
+    mac::qos(libc::qos_class_t::QOS_CLASS_BACKGROUND);
+}
+
+/// A background thread's pace (the standalone player paces its detector to a share of a core, for its battery): a
+/// desktop's background thread runs at the lowest priority alone, so nothing here.
+#[inline(always)]
+pub fn pace() {}
+
 /// In the output callback (Linux): its thread id for the engine thread, and the timer slack it was asked for.
 #[cfg(target_os = "linux")]
 pub fn output_thread(port: &Port) {

@@ -42,6 +42,10 @@ class NativeMatchesPython(unittest.TestCase):
         return path
 
     def test_scratch_path_is_the_same(self):
+        """The record under the hand takes the Python engine's path (its platter), and reads it about as the Python
+        engine does: the native reader is a 32-tap windowed sinc from tables, the same work a frame at any speed (the
+        Python one's window grows with the speed), so the two differ by their filters alone: over 90 dB apart where the
+        record barely moves (the path), within 30 dB of each other overall."""
         from audioengine.python import dsp
         dsp.warm_scratch_numba()
         pcm = _music(4.0)
@@ -65,17 +69,28 @@ class NativeMatchesPython(unittest.TestCase):
 
         platter = dsp.ScratchPlatter(RATE)
         platter.reset(ev[0, 1], 0.0)
-        blocks, k, now = [], 1, 0.0
+        blocks, speeds, k, now = [], [], 1, 0.0
         while now < ev[-1, 0] + 0.2:
             while k < len(ev) and ev[k, 0] <= now:
                 platter.set_target(ev[k, 1], ev[k, 0], rest=bool(ev[k, 2]))
                 k += 1
             start = platter.position
-            blocks.append(dsp.read_at(pcm, platter.positions(48, now), previous=start))
+            positions = platter.positions(48, now)
+            blocks.append(dsp.read_at(pcm, positions, previous=start))
+            speeds.append(np.full(48, abs(positions[-1] - start) / 48))
             now += 48 / RATE
         python = np.concatenate(blocks)
+        speed = np.concatenate(speeds)
         self.assertEqual(python.shape, rust.shape)
-        np.testing.assert_allclose(rust, python, atol=1e-6)
+
+        def snr(mask):
+            e = rust[mask] - python[mask]
+            return 10 * np.log10(np.sum(python[mask] ** 2) / max(np.sum(e ** 2), 1e-30))
+
+        slow = speed < 0.5
+        self.assertTrue(slow.sum() > RATE * 0.2)
+        self.assertGreater(snr(slow), 90.0)
+        self.assertGreater(snr(np.ones(len(speed), bool)), 30.0)
 
 
 @unittest.skipIf(EXE is None, "the native engine is not built (build/audio_engine.py)")

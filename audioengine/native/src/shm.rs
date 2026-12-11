@@ -98,6 +98,13 @@ enum Backing {
     Owned(Vec<f32>),
 }
 
+/// The detector's table reads the track on a thread of its own (stretch.rs DetectorTable).
+impl crate::stretch::Samples for Pcm {
+    fn samples(&self) -> &[f32] {
+        self.data()
+    }
+}
+
 impl Pcm {
     pub fn open(name: &str, frames: usize, channels: usize) -> Result<Pcm, String> {
         let bytes = frames
