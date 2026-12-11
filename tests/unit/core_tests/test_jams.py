@@ -90,7 +90,8 @@ class MarksTests(unittest.TestCase):
         tempo = annotation(document(), "tempo")
         self.assertEqual([(o["time"], o["duration"], o["value"]) for o in tempo["data"]],
                          [(0.0, 8.0, 120.0), (8.0, 2.0, 120.0)])
-        self.assertEqual(tempo["sandbox"][SANDBOX]["bpm_end"], [120.0, 132.0])
+        self.assertEqual(tempo["sandbox"][SANDBOX], {"bpm_end": [120.0, 132.0], "inizio": [1.5, 8.0],
+                                                     "beats_per_bar": [4, 3]})
 
     def test_keys_spelled_as_their_signatures(self):
         keys = annotation(document(), "key_mode")["data"]
@@ -171,7 +172,8 @@ class ReferenceReaderTests(unittest.TestCase):
                                                            "n7.1-test"))
         self.assertEqual(track.beats[:3], (reader.Beat(0.5, 3), reader.Beat(1.0, 4), reader.Beat(1.5, 1)))
         self.assertEqual(track.downbeats, (1.5, 3.5, 5.5, 7.5, 8.0, 9.5))
-        self.assertEqual(track.tempo, (reader.TempoRow(0.0, 8.0, 120.0, 120.0), reader.TempoRow(8.0, 10.0, 120.0, 132.0)))
+        self.assertEqual(track.tempo, (reader.TempoRow(0.0, 8.0, 120.0, 120.0, 1.5, 4),
+                                       reader.TempoRow(8.0, 10.0, 120.0, 132.0, 8.0, 3)))
         self.assertEqual([r.is_ramp for r in track.tempo], [False, True])
         self.assertEqual([(k.start, k.tonic, k.minor) for k in track.keys], [(0.0, "Db", False), (6.0, "Bb", True)])
         self.assertEqual(track.phrases, (reader.Phrase(1.5, 5.5, "INTRO"), reader.Phrase(5.5, 10.0, "CHORUS")))

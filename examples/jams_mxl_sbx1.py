@@ -48,6 +48,8 @@ class TempoRow:
     end: float
     bpm: float               # at its start
     bpm_end: float           # at its end: a ramp goes linearly in time from bpm to it; a steady row's is its bpm
+    inizio: float            # a downbeat of the row's grid: its beats and bars counted from it (it may lie outside the row)
+    beats_per_bar: int
 
     @property
     def is_ramp(self) -> bool:
@@ -216,10 +218,18 @@ def parse(document: dict) -> Track:
     beats = tuple(Beat(t, _int(v, "beat value")) for t, _d, v in _data(_annotation(annotations, "beat"), "beat"))
     tempo_annotation = _annotation(annotations, "tempo")
     tempo_data = _data(tempo_annotation, "tempo")
-    bpm_end = _list(_at(tempo_annotation, "sandbox", SANDBOX, "bpm_end"), "tempo bpm_end")
-    _need(len(bpm_end) == len(tempo_data), "tempo bpm_end: not one a row")
-    tempo = tuple(TempoRow(t, t + d, _num(v, "tempo value"), _num(e, "tempo bpm_end"))
-                  for (t, d, v), e in zip(tempo_data, bpm_end))
+    columns = []
+    for name in ("bpm_end", "inizio", "beats_per_bar"):
+        column = _list(_at(tempo_annotation, "sandbox", SANDBOX, name), f"tempo {name}")
+        _need(len(column) == len(tempo_data), f"tempo {name}: not one a row")
+        columns.append(column)
+    tempo = []
+    for (t, d, v), e, inizio, bar in zip(tempo_data, *columns):
+        bar = _int(bar, "tempo beats_per_bar")
+        _need(bar >= 1, "tempo beats_per_bar: below 1")
+        tempo.append(TempoRow(t, t + d, _num(v, "tempo value"), _num(e, "tempo bpm_end"), _num(inizio, "tempo inizio"),
+                              bar))
+    tempo = tuple(tempo)
     keys = tuple(KeyRow(t, t + d, _str(v, "key_mode value"))
                  for t, d, v in _data(_annotation(annotations, "key_mode"), "key_mode"))
     phrases = tuple(Phrase(t, t + d, _str(v, "segment_open value"))

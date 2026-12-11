@@ -9,7 +9,9 @@ reference reader, the standard library's alone for other programs to take: examp
     them, analyzer.music.beat_geometry; the beats before the first downbeat counted back from it in bars of the
     first bar's length);
   - ``tempo``: each tempo row, its BPM at its start (confidence 1.0); the annotation's sandbox
-    ``mixlyzer.bpm_end``, row by row, its BPM at its end (a ramp's; a steady row's its BPM);
+    ``mixlyzer``, row by row: ``bpm_end``, its BPM at its end (a ramp's; a steady row's its BPM), ``inizio``, a
+    downbeat of the row's grid (the beats and bars counted from it; it may lie outside the row), and
+    ``beats_per_bar``, its bars' beats (an integer, 1 or more);
   - ``key_mode``: each key row ("A:minor"; an enharmonic key spelled as its signature, the one with fewer
     accidentals: Db, Eb, Ab, Bb, F# major, C#, D#, G#, Bb minor);
   - ``segment_open``: each phrase, its label as stored (INTRO, VERSE, CHORUS ...);
@@ -38,7 +40,7 @@ from typing import Iterable, Optional
 import numpy as np
 
 from analyzer.audio.decoder import AudioPacketHash
-from analyzer.music.beat_geometry import downbeat_beat_indices
+from analyzer.music.beat_geometry import downbeat_beat_indices, segment_time_signature
 from analyzer.music.key_names import key_accidentals
 from analyzer.music.marks import CuePoint, JumpCueGroup, Phrase
 from analyzer.music.tempo_rows import segment_end_bpm
@@ -131,6 +133,8 @@ def jams_document(*, beats, tempo_segments, key_segments, phrases: Iterable[Phra
     tempo_rows = sorted((r for r in rows if r.size >= 3 and _finite(r[0], r[1], r[2])), key=lambda r: r[0])
     tempo_data = [_observation(r[0], r[1] - r[0], float(r[2]), 1.0) for r in tempo_rows]
     bpm_end = [segment_end_bpm(r) for r in tempo_rows]
+    inizio = [float(r[3]) if r.size > 3 and _finite(r[3]) else float(r[0]) for r in tempo_rows]
+    beats_per_bar = [segment_time_signature(r) for r in tempo_rows]
 
     keys = np.asarray(key_segments, dtype=float).reshape(-1, 4) if np.size(key_segments) else np.empty((0, 4))
     keys = keys[np.all(np.isfinite(keys), axis=1)]
@@ -174,7 +178,7 @@ def jams_document(*, beats, tempo_segments, key_segments, phrases: Iterable[Phra
                           "identifiers": {}},
         "annotations": [
             _annotation("beat", beat_data, tools),
-            _annotation("tempo", tempo_data, tools, {"bpm_end": bpm_end}),
+            _annotation("tempo", tempo_data, tools, {"bpm_end": bpm_end, "inizio": inizio, "beats_per_bar": beats_per_bar}),
             _annotation("key_mode", key_data, tools),
             _annotation("segment_open", phrase_data, tools),
             _annotation("blob", cue_data, tools, {"kind": "cue_points"}),
