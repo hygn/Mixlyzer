@@ -15,7 +15,7 @@ import soundfile as sf
 
 from unit.ui_tests.qt_env import APP, isolated
 
-from PySide6 import QtWidgets
+from PySide6 import QtCore, QtWidgets
 
 from analyzer.music.marks import CuePoint, JumpCue, JumpCueGroup
 from core.analysis_library import jobs as analysis_jobs
@@ -44,6 +44,12 @@ def wait_until(done, timeout_ms: int = 5000) -> None:
             return
         time.sleep(0.005)
     raise AssertionError("timed out")
+
+
+def rows_of(dialog) -> list[tuple[str, str, str, bool]]:
+    """A confirmation's rows: (the field with its place, the value now, the value written, checked)."""
+    return [(item.text(0), item.text(1), item.text(3), item.checkState(0) == QtCore.Qt.Checked)
+            for item in dialog._rows()]
 
 
 def setUpModule():
@@ -96,9 +102,9 @@ class WriteTagsTests(unittest.TestCase):
             self.shown.append(dialog)
             for kind, radio in dialog._choices.items():
                 radio.setChecked(kind == backup)
-            for box in dialog.findChildren(QtWidgets.QCheckBox):
-                if box.text() in uncheck:
-                    box.setChecked(False)
+            for item in dialog._rows():         # a place's row unchecked by the place's name: "Title (TIT2)"
+                if any(item.text(0).endswith(f"({name})") for name in uncheck):
+                    item.setCheckState(0, QtCore.Qt.Unchecked)
             return QtWidgets.QDialog.Accepted if accept else QtWidgets.QDialog.Rejected
         return mock.patch.object(sync_tab.TagWriteDialog, "exec", exec_)
 
@@ -112,11 +118,9 @@ class WriteTagsTests(unittest.TestCase):
         (dialog,) = self.shown
         self.assertEqual(dialog.changes, [("title", "Title", [("vorbis:TITLE", "TITLE", "")], "ヴヴヴ", ""),
                                           ("artist", "Artist", [("vorbis:ARTIST", "ARTIST", "")], "vα-liv", "")])
-        boxes = dialog.findChildren(QtWidgets.QCheckBox)
-        self.assertEqual([(b.text(), b.isChecked()) for b in boxes], [("TITLE", True), ("ARTIST", True)])
-        texts = [label.text() for label in dialog.findChildren(QtWidgets.QLabel)]
-        self.assertEqual([t for t in texts if t in ("(empty)", "ヴヴヴ", "vα-liv")],
-                         ["(empty)", "ヴヴヴ", "(empty)", "vα-liv"])         # each change whole, the file's above
+        # a row per place, as Reload Tags': checked, the field with the place, the file's value, the value written
+        self.assertEqual(rows_of(dialog), [("Title (TITLE)", "(empty)", "ヴヴヴ", True),
+                                           ("Artist (ARTIST)", "(empty)", "vα-liv", True)])
         self.assertEqual({k: read_tags(self.file).get(k) for k in ("title", "artist")},
                          {"title": "ヴヴヴ", "artist": "vα-liv"})
         (saved,) = list((self.app / "backups" / "tags").rglob("*.mxtags"))
@@ -183,8 +187,8 @@ class WriteTagsTests(unittest.TestCase):
         places = [("info:ICMT", "ICMT", ""), ("id3:COMM", "COMM", "JASRAC / ASOBINOTES")]
         self.assertEqual(self.shown[0].changes,
                          [("comment", "Comment", places, "JASRAC / ASOBINOTES [ヴヴヴ OP]", warning)])
-        self.assertIn(warning, [label.text() for label in self.shown[0].findChildren(QtWidgets.QLabel)])
-        self.assertEqual([b.text() for b in self.shown[0].findChildren(QtWidgets.QCheckBox)], ["ICMT", "COMM"])
+        self.assertEqual(self.shown[0].note.text(), f"Comment: {warning}")
+        self.assertEqual([row[0] for row in rows_of(self.shown[0])], ["Comment (ICMT)", "Comment (COMM)"])
         self.panel._library.row = TrackRow(uid=UID, path=str(wav), comment="JASRAC / ASOBINOTES")
         self.write()
         self.assertEqual(self.shown[1].changes, [("comment", "Comment", places, "JASRAC / ASOBINOTES", warning)])
@@ -231,11 +235,14 @@ class WriteTagsTests(unittest.TestCase):
         dialog = self.shown[0]
         write = dialog.findChild(QtWidgets.QDialogButtonBox).buttons()
         accept = next(b for b in write if b.text() == "Write Tags")
-        for box in dialog.findChildren(QtWidgets.QCheckBox):
-            box.setChecked(False)
+        rows = list(dialog._rows())
+        for item in rows:
+            item.setCheckState(0, QtCore.Qt.Unchecked)
         self.assertFalse(accept.isEnabled())
-        dialog.findChildren(QtWidgets.QCheckBox)[0].setChecked(True)
+        self.assertEqual(dialog.places(), {})
+        rows[0].setCheckState(0, QtCore.Qt.Checked)
         self.assertTrue(accept.isEnabled())
+        self.assertEqual(dialog.places(), {"title": ["vorbis:TITLE"]})
         wait_until(lambda: self.panel._tags_writing is None)
 
     def test_serato_beatgrid_and_hot_cues(self):

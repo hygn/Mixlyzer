@@ -27,6 +27,7 @@ from ui.library.tabs.export import model_holds, track_source
 from ui.widgets.elided_label import ElidedLabel
 from analyzer.music.key_names import idx_to_labels
 from ui.theme import current_theme
+from ui.windows.changes_dialog import ChangesDialog
 from system.i18n import tr, tr_n
 
 
@@ -703,6 +704,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._keep_backup("tag_backup", dialog.backup())
         self._set_tag_note(tr("Writing the tags..."))
         places = dialog.places() if plan is not None else None
+        if plan is None:    # the places not known: the fields checked written where write_tags puts them
+            values = {field: value for field, value in values.items() if field in dialog.fields()}
         threading.Thread(target=self._write_tags_job,
                          args=(uid, file_path, stored_path, values, sources, kept, dialog.backup(), places),
                          daemon=True).start()
@@ -1050,74 +1053,24 @@ def breakable_path(path: str) -> str:
     return path.replace("\\", "\\​").replace("/", "/​")
 
 
-class TagWriteDialog(QtWidgets.QDialog):
-    """Write Tags' confirmation: each field that changes, its places in the file, each checked to be written (by
-    its name, with its value now), above the value written with an arrow between ("?" when the file could not be
-    read; whole, wrapped), a warning where the format's own place is written beside the library's, and the backup
-    made first (none, the tag block, the whole file). Nothing checked: no write."""
+class TagWriteDialog(ChangesDialog):
+    """Write Tags' confirmation, laid out as Reload Tags': the file's row, under it a row per place a changing field
+    is written to, each checked, its name with the place's, its value now, an arrow, the value written ("?" when the
+    file could not be read), a box per field over them; a warning where the format's own place is written beside the
+    library's; under them the backup made first (none, the tag block, the whole file). Nothing checked: no write."""
 
+    FLAT = True      # one file: nothing to fold
     BACKUPS = ("", "tags", "file")
 
     def __init__(self, file_name: str, changes: list[tuple[str, str, list[tuple[str, str, str]], str, str]],
                  backup: str, parent: Optional[QtWidgets.QWidget] = None) -> None:
         """``changes``: (the field, its name shown, the places written: (the place as write_tags takes it, its name,
         its value now; "" place: not known), the value written, a warning: "" none)."""
-        super().__init__(parent)
         self.changes = changes
-        self._place_boxes: list[tuple[str, str, QtWidgets.QCheckBox]] = []   # (field, place, its box)
-        self.setWindowTitle(tr("Write Tags"))
-        layout = QtWidgets.QVBoxLayout(self)
-        intro = QtWidgets.QLabel(tr("These tags of '{file}' change:").format(file=file_name))
-        intro.setWordWrap(True)
-        layout.addWidget(intro)
-        theme = current_theme()
-        arrow = QtGui.QPixmap(str(resource_path("assets/icons/arrow_down.png")))
-        changes_body = QtWidgets.QWidget()
-        stack = QtWidgets.QVBoxLayout(changes_body)
-        stack.setContentsMargins(0, 0, 4, 0)
-        for field, name, old, new, warning in changes:
-            title = QtWidgets.QLabel(name)
-            font = title.font()
-            font.setBold(True)
-            title.setFont(font)
-            stack.addWidget(title)
-            if warning:
-                note = QtWidgets.QLabel(warning)
-                note.setWordWrap(True)
-                note.setTextFormat(QtCore.Qt.PlainText)
-                note.setStyleSheet(f"color: {theme.warning};")
-                stack.addWidget(note)
-            # the places written, each checked by its name; the arrow; the value written
-            boxes = [(place, place_name, text) for place, place_name, text in old] + [("", "", None), ("", "", new)]
-            for place, place_name, text in boxes:
-                if text is None:
-                    mark = QtWidgets.QLabel()
-                    mark.setPixmap(arrow.scaled(20, 20, QtCore.Qt.KeepAspectRatio, QtCore.Qt.SmoothTransformation))
-                    mark.setAlignment(QtCore.Qt.AlignHCenter)
-                    stack.addWidget(mark)
-                    continue
-                if place:
-                    check = QtWidgets.QCheckBox(place_name)
-                    check.setChecked(True)
-                    check.setToolTip(tr("Write the value here (unchecked: this place stays as it is)."))
-                    check.toggled.connect(self._update_write)
-                    stack.addWidget(check)
-                    self._place_boxes.append((field, place, check))
-                value = QtWidgets.QLabel(text if text else tr("(empty)"))
-                value.setWordWrap(True)
-                value.setTextFormat(QtCore.Qt.PlainText)
-                value.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
-                value.setStyleSheet(f"QLabel {{ background: {theme.base}; border: 1px solid {theme.border}; "
-                                    f"border-radius: 4px; padding: 6px; color: {theme.text if text else theme.text_dim}; }}")
-                stack.addWidget(value)
-            stack.addSpacing(10)
-        stack.addStretch(1)
-        scroll = QtWidgets.QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QtWidgets.QFrame.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-        scroll.setWidget(changes_body)
-        layout.addWidget(scroll, 1)
+        rows = [(field, now, new, place, place_name if place else "")
+                for field, _name, olds, new, _warning in changes for place, place_name, now in olds]
+        notes = [tr("{field}: {warning}").format(field=name, warning=warning)
+                 for _field, name, _olds, _new, warning in changes if warning]
         box = QtWidgets.QGroupBox(tr("Backup before writing"))
         row = QtWidgets.QVBoxLayout(box)
         self._choices = {}
@@ -1139,24 +1092,19 @@ class TagWriteDialog(QtWidgets.QDialog):
         where.setWordWrap(True)
         where.setToolTip(str(tag_backup.folder()))
         row.addWidget(where)
-        layout.addWidget(box)
-        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Cancel)
-        self._write = buttons.addButton(tr("Write Tags"), QtWidgets.QDialogButtonBox.AcceptRole)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
-        self.resize(600, 680)
-
-    def _update_write(self) -> None:
-        self._write.setEnabled(not self._place_boxes or any(box.isChecked() for _f, _p, box in self._place_boxes))
+        super().__init__([(file_name, file_name, rows)], title=tr("Write Tags"), action=tr("Write Tags"),
+                         fields=[(field, name) for field, name, *_rest in changes], now_header=tr("In the file"),
+                         after_header=tr("Written"), note="\n".join(notes), footer=box, parent=parent)
+        self.resize(780, 640)
 
     def places(self) -> dict[str, list[str]]:
-        """The places checked, by field (a field with none: not written)."""
-        out: dict[str, list[str]] = {}
-        for field, place, box in self._place_boxes:
-            if box.isChecked():
-                out.setdefault(field, []).append(place)
-        return out
+        """The places checked, by field (a field with none, or whose places are not known: not listed)."""
+        return {field: places for chosen in self.chosen_places().values()
+                for field, places in chosen.items() if places}
+
+    def fields(self) -> list[str]:
+        """The fields checked (where the file could not be read: its places not known)."""
+        return [field for chosen in self.chosen_places().values() for field in chosen]
 
     def backup(self) -> str:
         """The backup asked for: "" none, "tags" the tag block, "file" the whole file."""

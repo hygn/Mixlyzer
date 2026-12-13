@@ -1,6 +1,7 @@
 """What an action would change, before it does: each track, under it each field that changes, checked, its name, its
 value now, an arrow, the value after; a box per field over the tree checks it in every track. Reload Tags' (the
-files' tags over the library's) and Import Analysis' (a file's marks over the track's) confirmation."""
+files' tags over the library's), Import Analysis' (a file's marks over the track's) and Write Tags' (the library's
+values into the file's places) confirmation."""
 
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from ui.theme import current_theme
 
 _FIELD_ROLE = QtCore.Qt.UserRole
 _UID_ROLE = QtCore.Qt.UserRole + 1
+_PLACE_ROLE = QtCore.Qt.UserRole + 2
 
 
 class ChangesDialog(QtWidgets.QDialog):
@@ -25,11 +27,13 @@ class ChangesDialog(QtWidgets.QDialog):
 
     def __init__(self, changes: list[tuple[str, str, list[tuple[str, str, str]]]], *, title: str, action: str,
                  fields: list[tuple[str, str]], now_header: str, after_header: str, note: str = "",
-                 header: Optional[QtWidgets.QWidget] = None, parent: Optional[QtWidgets.QWidget] = None):
+                 header: Optional[QtWidgets.QWidget] = None, footer: Optional[QtWidgets.QWidget] = None,
+                 parent: Optional[QtWidgets.QWidget] = None):
         """``changes``: (a track's key (its uid), its title, its fields that change: (the field, the value now, the
-        value after)), the tracks without one left out; ``fields``: (field, its name shown) in the order shown;
-        ``action`` the button's text; ``note``: a line over the tree (none: ""); ``header``: a widget over it all
-        (none: None)."""
+        value after), or with the place it is in and its name: (field, now, after, place, place's name), a row per
+        place), the tracks without one left out; ``fields``: (field, its name shown) in the order shown; ``action``
+        the button's text; ``note``: a line over the tree (none: ""); ``header``: a widget over it all, ``footer``
+        one under the tree (none: None)."""
         super().__init__(parent)
         self.setWindowTitle(title)
         self.setModal(True)
@@ -66,6 +70,8 @@ class ChangesDialog(QtWidgets.QDialog):
         root.addWidget(self.note)
         root.addLayout(self._grid)
         root.addWidget(self.tree, 1)
+        if footer is not None:
+            root.addWidget(footer)
         root.addWidget(buttons)
         self.set_changes(changes, note)
         self.resize(780, 560)
@@ -79,7 +85,7 @@ class ChangesDialog(QtWidgets.QDialog):
             self._grid.removeWidget(box)
             box.deleteLater()
         self._field_boxes.clear()
-        shown = {field for _uid, _title, rows in changes for field, _now, _after in rows}
+        shown = {row[0] for _uid, _title, rows in changes for row in rows}
         for i, field in enumerate(f for f, _name in self._fields if f in shown):
             box = QtWidgets.QCheckBox(self._names[field])
             box.setChecked(True)
@@ -100,13 +106,17 @@ class ChangesDialog(QtWidgets.QDialog):
             top.setFont(0, font)
             self.tree.addTopLevelItem(top)
             top.setFirstColumnSpanned(True)
-            for field, now, after in rows:
-                item = QtWidgets.QTreeWidgetItem([self._names.get(field, field), now or tr("(empty)"), "",
-                                                  after or tr("(empty)")])
+            for field, now, after, *where in rows:
+                place, place_name = where if where else ("", "")
+                name = self._names.get(field, field)
+                if place_name:
+                    name = tr("{field} ({place})").format(field=name, place=place_name)
+                item = QtWidgets.QTreeWidgetItem([name, now or tr("(empty)"), "", after or tr("(empty)")])
                 item.setFlags(item.flags() | QtCore.Qt.ItemIsUserCheckable)
                 item.setCheckState(0, QtCore.Qt.Checked)
                 item.setData(0, _FIELD_ROLE, field)
                 item.setData(0, _UID_ROLE, uid)
+                item.setData(0, _PLACE_ROLE, place)
                 item.setIcon(2, self._arrow)
                 for column, text in ((1, now), (3, after)):
                     item.setToolTip(column, text)
@@ -157,4 +167,14 @@ class ChangesDialog(QtWidgets.QDialog):
         for item in self._rows():
             if item.checkState(0) == QtCore.Qt.Checked:
                 out.setdefault(str(item.data(0, _UID_ROLE)), []).append(str(item.data(0, _FIELD_ROLE)))
+        return out
+
+    def chosen_places(self) -> dict[str, dict[str, list[str]]]:
+        """The places checked, by track key, then field (a row without a place: none listed for it)."""
+        out: dict[str, dict[str, list[str]]] = {}
+        for item in self._rows():
+            if item.checkState(0) == QtCore.Qt.Checked:
+                places = out.setdefault(str(item.data(0, _UID_ROLE)), {}).setdefault(str(item.data(0, _FIELD_ROLE)), [])
+                if item.data(0, _PLACE_ROLE):
+                    places.append(str(item.data(0, _PLACE_ROLE)))
         return out
