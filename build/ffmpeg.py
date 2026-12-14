@@ -12,13 +12,15 @@ FFmpeg's source is the commit FFMPEG_COMMIT (the one the app's decoder offsets w
 GitHub into build/_ffmpeg (git-ignored). Also needed:
 - nasm (https://www.nasm.us: the x86 SIMD code, as the builds the decoder was checked with have it), its folder on
   PATH or named by NASM;
-- Windows: llvm-mingw (as build/audio_engine.py: its bin folder on PATH or named by LLVM_MINGW; clang, the UCRT)
-  and Git for Windows' bash and tools (configure is a shell script), make being llvm-mingw's mingw32-make;
+- Windows (x64): Visual Studio's C++ tools (as build/audio_engine.py: build/msvc.py), FFmpeg's MSVC toolchain with
+  the C runtime linked in (-MT: nothing to install beside the program); Git for Windows' bash and tools (configure is
+  a shell script); GNU make, on PATH (make, gmake or mingw32-make) or named by MAKE;
 - Linux / macOS: a C compiler and make.
 The result is written over the repository root's FFmpeg; then run build/notices.py (its notice names this build)."""
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from system import os_support  # noqa: E402
+import msvc  # noqa: E402  (build/msvc.py)
 
 FFMPEG_COMMIT = "dac2a1116d72423b577311e84c65cacf516e6aed"
 # its version as git describe gives it (release/7.1), written into the source's VERSION: an archive has no history,
@@ -68,7 +71,26 @@ def configure_options() -> list[str]:
             f"--extra-version={EXTRA_VERSION}",
             *each("demuxer", DEMUXERS), *each("decoder", DECODERS), *each("parser", PARSERS),
             *each("encoder", ENCODERS), *each("muxer", MUXERS), *each("filter", FILTERS),
-            *each("protocol", PROTOCOLS), *each("indev", INDEVS)]
+            *each("protocol", PROTOCOLS), *each("indev", INDEVS),
+            # Windows: MSVC, its C runtime linked in
+            *(["--toolchain=msvc", "--target-os=win64", "--arch=x86_64", "--extra-cflags=-MT"]
+              if os_support.IS_WINDOWS else [])]
+
+
+def current() -> bool:
+    """The repository root's FFmpeg is this recipe's build: its version and configuration as main would make them."""
+    path = ROOT / EXE
+    if not path.is_file():
+        return False
+    try:
+        text = subprocess.run([str(path), "-hide_banner", "-version"], capture_output=True, text=True,
+                              timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return False
+    lines = text.splitlines()
+    configuration = next((l.split()[1:] for l in lines if l.startswith("configuration:")), None)
+    return (bool(lines) and f"version {FFMPEG_VERSION}-{EXTRA_VERSION} " in lines[0]
+            and configuration == configure_options())
 
 
 def tool_folder(variable: str, exe: str, hint: str) -> Path:
@@ -82,6 +104,17 @@ def tool_folder(variable: str, exe: str, hint: str) -> Path:
     sys.exit(f"{exe} not found: put its folder on PATH or set {variable} ({hint})")
 
 
+def gnu_make() -> str:
+    named = os.environ.get("MAKE")
+    if named and Path(named).is_file():
+        return named
+    for name in ("make", "gmake", "mingw32-make"):
+        found = shutil.which(name)
+        if found:
+            return found
+    sys.exit("GNU make not found: put it on PATH (make, gmake or mingw32-make) or name it by MAKE")
+
+
 def git_bash() -> Path:
     """Git for Windows' bash (not System32's, WSL's)."""
     git = shutil.which("git")
@@ -93,38 +126,59 @@ def git_bash() -> Path:
 
 
 def source() -> Path:
-    """FFmpeg's source at FFMPEG_COMMIT, downloaded once."""
+    """FFmpeg's source at FFMPEG_COMMIT, unpacked anew for each build (built inside it: a Windows make reads no MSYS
+    path, which a build beside it would give it) from its archive, downloaded once."""
     src = WORK / f"FFmpeg-{FFMPEG_COMMIT}"
-    if not (src / "configure").is_file():
+    archive = WORK / f"{FFMPEG_COMMIT}.tar.gz"
+    if not archive.is_file():
         WORK.mkdir(parents=True, exist_ok=True)
-        archive = WORK / f"{FFMPEG_COMMIT}.tar.gz"
         print(f"downloading {SOURCE_URL}", flush=True)
-        with urllib.request.urlopen(SOURCE_URL, timeout=120) as resp, open(archive, "wb") as out:
+        with urllib.request.urlopen(SOURCE_URL, timeout=120) as resp, open(archive.with_suffix(".part"), "wb") as out:
             shutil.copyfileobj(resp, out)
-        with tarfile.open(archive) as tar:
-            tar.extractall(WORK, filter="data")
-        archive.unlink()
+        archive.with_suffix(".part").replace(archive)
+    shutil.rmtree(src, ignore_errors=True)
+    with tarfile.open(archive) as tar:
+        tar.extractall(WORK, filter="data")
     (src / "VERSION").write_text(FFMPEG_VERSION + "\n", encoding="ascii")
     return src
+
+
+def english_compiler_name(config_h: Path) -> None:
+    """The compiler FFmpeg names (its "built with", which build/notices.py quotes) in English: configure takes cl's
+    banner, which is in the language of the Visual Studio installed."""
+    text = config_h.read_text(encoding="utf-8", errors="replace")
+    line = next(l for l in text.splitlines() if l.startswith("#define CC_IDENT "))
+    version = re.search(r"\d+\.\d+\.\d+", line)
+    if version is None:
+        sys.exit(f"no compiler version in {line!r}")
+    named = f'#define CC_IDENT "Microsoft (R) C/C++ Optimizing Compiler Version {version.group()} for x64"'
+    config_h.write_text(text.replace(line, named), encoding="utf-8", newline="\n")
 
 
 def main() -> None:
     src = source()
     nasm = tool_folder("NASM", "nasm.exe" if os_support.IS_WINDOWS else "nasm", "https://www.nasm.us")
-    env = dict(os.environ)
     options = configure_options()
     jobs = str(max(1, (os.cpu_count() or 2) - 2))
+    configure = "./configure"
     if os_support.IS_WINDOWS:
-        llvm = tool_folder("LLVM_MINGW", "x86_64-w64-mingw32-clang.exe", "llvm-mingw")
+        env = msvc.environment()
         bash = git_bash()
-        env["PATH"] = os.pathsep.join((str(llvm), str(nasm), str(bash.parent.parent / "usr" / "bin"), env["PATH"]))
-        options += ["--cc=clang", "--cxx=clang++", "--ar=llvm-ar", "--nm=llvm-nm", "--ranlib=llvm-ranlib",
-                    "--strip=llvm-strip", "--windres=llvm-windres", "--target-os=mingw32", "--arch=x86_64"]
+        make = Path(gnu_make())
+        # MSVC's folders first (its link.exe, not Git's coreutils link), then nasm, make and Git's tools
+        env["PATH"] = os.pathsep.join((env["PATH"], str(nasm), str(make.parent),
+                                       str(bash.parent.parent / "usr" / "bin")))
         quoted = " ".join(f"'{o}'" for o in options)
-        run([bash, "-c", f"./configure {quoted} && mingw32-make -j{jobs}"], env, cwd=src)
+        # no dependency files (each build is from a fresh source): MSVC's are made by an awk a Windows make quotes
+        # wrongly
+        no_deps = " ".join(f"{k}DEP=" for k in ("CC", "CXX", "AS", "HOSTCC"))
+        run([bash, "-c", f"{configure} {quoted}"], env, cwd=src)
+        english_compiler_name(src / "config.h")
+        run([bash, "-c", f"'{make.name}' -j{jobs} {no_deps}"], env, cwd=src)
     else:
+        env = dict(os.environ)
         env["PATH"] = str(nasm) + os.pathsep + env["PATH"]
-        run(["./configure", *options], env, cwd=src)
+        run([configure, *options], env, cwd=src)
         run(["make", f"-j{jobs}"], env, cwd=src)
     built = src / EXE
     shutil.copy2(built, ROOT / EXE)

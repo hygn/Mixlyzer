@@ -1,11 +1,9 @@
-# Windows: llvm-mingw's clang links (build/audio_engine.py puts it on PATH); libunwind linked in, so the engine
-# needs no llvm-mingw DLL beside it (only the system's UCRT and libvolk)
-[target.x86_64-pc-windows-gnullvm]
-linker = "x86_64-w64-mingw32-clang"
+# Windows: MSVC with its C runtime linked in, so the engine needs no runtime DLL beside it (only libvolk's volk.dll,
+# itself built with the static runtime: build/audio_engine.py)
+[target.x86_64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
 
-[target.aarch64-pc-windows-gnullvm]
-linker = "aarch64-w64-mingw32-clang"
+[target.aarch64-pc-windows-msvc]
 rustflags = ["-C", "target-feature=+crt-static"]
 
 # Linux / macOS: libvolk is found beside the executable

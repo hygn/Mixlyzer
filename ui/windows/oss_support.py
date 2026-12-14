@@ -163,8 +163,6 @@ class SupportDialog(QtWidgets.QDialog):
             ("crc32fast", "https://github.com/srijs/rust-crc32fast"),
             ("windows-rs", "https://github.com/microsoft/windows-rs"),
             ("libc (Rust)", "https://github.com/rust-lang/libc"),
-            # Windows: built with llvm-mingw, its libunwind linked in (Apache-2.0 with LLVM exceptions)
-            ("LLVM (libunwind, llvm-mingw)", "https://github.com/mstorsjo/llvm-mingw"),
         ] + per_system
 
     def _detect_blas_backend(self):

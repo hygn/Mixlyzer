@@ -36,6 +36,9 @@ build/*
 !build/translations.py
 !build/audio_engine.py
 !build/ffmpeg.py
+!build/msvc.py
+!build/make.py
+!build/README.md
 !build/pipeline_map_svg.py
 !build/notices.py
 !build/fonts.py

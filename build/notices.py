@@ -6,7 +6,7 @@ with it. Run it again when a dependency changes (as build/translations.py when t
 
 Three parts, each in a fixed order so a run without changes writes the same file:
   1. what is bundled beside the packages: the Python runtime, Qt (in PySide6), libsndfile (in soundfile), the native
-     engine's VOLK with cpu_features, its Rust standard library and its toolchain's runtime (llvm-mingw), FFmpeg
+     engine's VOLK with cpu_features, its Rust standard library, FFmpeg
      (the repository root's, FFmpeg's own code under the LGPL, build/ffmpeg.py's: one built with --enable-gpl or
      --enable-nonfree, or with a library of another project, is refused; its version, source, build recipe and
      configuration from its -version), the fonts, the data the readings tables come from (Unihan, the CMU
@@ -16,15 +16,15 @@ Three parts, each in a fixed order so a run without changes writes the same file
   3. the native engine's Rust crates on Windows, Linux and macOS (cargo metadata of each, offline: the crates as
      fetched for the last build), each with the licence files it ships; a text seen before is named, not repeated.
      A crate shipping none gets its licence's standard text (the Rust toolchain's) with its authors.
-Needs the Rust toolchain stable-x86_64-pc-windows-gnullvm (build/audio_engine.py) and, for the toolchain's runtime
-notice, llvm-mingw (LLVM_MINGW or its bin folder on PATH)."""
+Needs Rust's stable toolchain (rustup). On Windows the engine and FFmpeg are built with MSVC, their C runtime linked
+in (Microsoft's, redistributable as part of a program: no notice of its own)."""
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-import re
 import shutil
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -49,8 +49,8 @@ FFMPEG_SWITCHES = {"cross-compile", "static", "shared", "pic", "lto", "small", "
 # the recipe of the app's own build (build/ffmpeg.py), known by its --extra-version
 FFMPEG_OWN_BUILD = ("--extra-version=mixlyzer", "https://github.com/hygn/Mixlyzer/blob/main/build/ffmpeg.py")
 ENGINE = ROOT / "audioengine" / "native"
-TOOLCHAIN = "stable-x86_64-pc-windows-gnullvm"
-TARGETS = ("x86_64-pc-windows-gnullvm", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin")
+TOOLCHAIN = "stable"
+TARGETS = ("x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin")
 LICENSE_FILES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
 RULE = "=" * 79
 
@@ -72,17 +72,21 @@ def site_packages() -> Path:
     return Path(sysconfig.get_paths()["purelib"])
 
 
+def rust_tool(name: str) -> str:
+    """rustup's tool ``name`` from PATH, else from rustup's folder (CARGO_HOME, ~/.cargo)."""
+    found = shutil.which(name)
+    if found:
+        return found
+    candidate = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "bin" / name
+    for path in (candidate, candidate.with_suffix(".exe")):
+        if path.is_file():
+            return str(path)
+    sys.exit(f"{name} not found: install Rust with rustup (https://rustup.rs)")
+
+
 def rust_licenses() -> Path:
-    rustc = run(["rustup", "which", "rustc", "--toolchain", TOOLCHAIN]).strip()
+    rustc = run([rust_tool("rustup"), "which", "rustc", "--toolchain", TOOLCHAIN]).strip()
     return Path(rustc).parent.parent / "share" / "doc" / "rust" / "licenses"
-
-
-def llvm_mingw() -> Path | None:
-    named = os.environ.get("LLVM_MINGW")
-    if named and (Path(named) / "LICENSE.TXT").is_file():
-        return Path(named)
-    found = shutil.which("x86_64-w64-mingw32-clang")
-    return Path(found).parent.parent if found else None
 
 
 def ffmpeg_build(version_text: str) -> tuple[str, str, list[str]]:
@@ -187,13 +191,6 @@ def bundled() -> str:
     entries.append(("The GNU General Public License v3", "GPL-3.0",
                     f"The licence the GNU LGPL v3 ({lgpl3}; and Mixlyzer itself) supplements.",
                     [rust_licenses() / "GPL-3.0-or-later.txt"]))
-    toolchain = llvm_mingw()
-    if toolchain is not None:
-        entries.append(("LLVM and mingw-w64 runtimes (llvm-mingw)", "Apache-2.0 WITH LLVM-exception, and others",
-                        "The Windows native engine's and FFmpeg's runtime, from their toolchain.",
-                        [toolchain / "LICENSE.TXT"]))
-    else:
-        print("llvm-mingw not found: its runtime's notice left out", file=sys.stderr)
     out = [section("1. Bundled with the program")]
     for name, licence, note, files in entries:
         out.append(f"\n--- {name}\nLicence: {licence}\n{note}\n")
@@ -227,8 +224,8 @@ def crates() -> str:
     """Part 3: the native engine's Rust crates."""
     found: dict[str, dict] = {}
     for target in TARGETS:
-        meta = json.loads(run(["cargo", f"+{TOOLCHAIN}", "metadata", "--format-version", "1", "--locked", "--offline",
-                               "--filter-platform", target], cwd=ENGINE))
+        meta = json.loads(run([rust_tool("cargo"), f"+{TOOLCHAIN}", "metadata", "--format-version", "1", "--locked",
+                               "--offline", "--filter-platform", target], cwd=ENGINE))
         ws = set(meta["workspace_members"])
         used = {n["id"] for n in meta["resolve"]["nodes"]}
         for p in meta["packages"]:
