@@ -56,6 +56,9 @@ PAGES_READ = 3          # each search's first pages not read yet, read
 PAGES_MAX = 8           # pages read at most for a song
 MIN_INTERVAL_SEC = 1.0  # between two requests
 TIMEOUT_SEC = 10.0
+MAX_ANSWER_BYTES = 32 * 1024 * 1024     # an answer's size (a page's wikitext is 2 MiB at most, a few per answer)
+MARKUP_PASSES = 40      # the nesting of templates taken out of a page (_plain)
+MAX_PAGE_CHARS = 1024 * 1024            # of a page's wikitext, read (_plain)
 MAXLAG_SEC = 5          # asked of Wikipedia's requests: refused while its servers lag more (maxlag)
 MAXLAG_TRIES = 3        # a refused request asked again after the wait it names, then the lookup fails
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
@@ -110,7 +113,7 @@ _OST = re.compile(r"(?<![A-Za-z])O\.?S\.?T\.?(?![A-Za-z])|Original\s+Sound\s*Tra
 # a work's discography page: the work's own page title before it; or its songs' page named by the work in quotes,
 # 「けいおん!」イメージソング, TVアニメ『作品』キャラクターソング
 _LISTING = re.compile(r"(.+?)の(?:ディスコグラフィ|楽曲一覧|楽曲|音楽作品|キャラクターソング(?:一覧)?|主題歌(?:一覧)?)\Z|"
-                      r"(?:TVアニメ|テレビアニメ|アニメ|劇場版)?\s*[「『]([^」』]+)[」』]\s*(?:の)?"
+                      r"(?:TVアニメ|テレビアニメ|アニメ|劇場版)?\s*[「『]([^」』]{1,200})[」』]\s*(?:の)?"
                       r"(?:イメージソング|キャラクターソング|キャラクターCD|キャラソン|劇中歌|挿入歌)")
 # the medium before a work -> its category
 MEDIUM_WORDS = (
@@ -138,8 +141,8 @@ _MENTION = re.compile(rf"(?:(?P<medium>{_MEDIUM_RE})[^「『。\n]{{0,8}})?[「�
 _WORK_NAMED = re.compile(rf"(?P<medium>{_MEDIUM_RE})[^「『。\n]{{0,8}}[「『](?P<work>[^」』\n]{{1,80}})[」』]")
 # an album naming its work in quotes: after a medium (TVアニメ「X」…, OVA「X」…) or before its songs' words (「X」キャラクター
 # ソング…, 「X」コンプリートソングス, 「X」主題歌)
-_ALBUM_WORK = re.compile(rf"(?:{_MEDIUM_RE}|OVA|OAD)\s*[「『](?P<after_medium>[^」』]+)[」』]|"
-                         r"[「『](?P<before_songs>[^」』]+)[」』]\s*(?:キャラクターソング|キャラソン|コンプリートソングス|"
+_ALBUM_WORK = re.compile(rf"(?:{_MEDIUM_RE}|OVA|OAD)\s*[「『](?P<after_medium>[^」』]{1,200})[」』]|"
+                         r"[「『](?P<before_songs>[^」』]{1,200})[」』]\s*(?:キャラクターソング|キャラソン|コンプリートソングス|"
                          r"主題歌|オープニング|エンディング|挿入歌|イメージソング)")
 # a work's Wikidata classes (P31) -> its category, where the article named no medium; a page whose item has none of
 # them is not a work (a singer, a group, an album). A manga's or a novel's songs are its anime's.
@@ -151,8 +154,10 @@ _EPISODES = re.compile(r"第\s*\d+\s*話\s*[-–〜～]\s*第?\s*\d+\s*話")   #
 # a sure candidate's order: categories of works a song is made for first, roles as a work credits them
 CATEGORY_ORDER = ("anime", "game", "idol_2d", "drama", "movie", "media_mix", "other", "commercial")
 ROLE_ORDER = ("opening", "ending", "theme", "insert", "character_song", "unit_song", "image_song")
-_LINK = re.compile(r"\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]")
-_MARKUP = re.compile(r"'{2,}|<ref[^>]*/>|<ref[^>]*>.*?</ref>|<[^>]+>|\{\{[^{}]*\}\}")
+# each span of a length a page's own markup has (a title 255 bytes): a page of openings without their ends is read
+# in a time that grows with its length, not its square
+_LINK = re.compile(r"\[\[([^\[\]|#]{1,300})(?:#[^\]|]{0,300})?(?:\|([^\]]{0,1000}))?\]\]")
+_MARKUP = re.compile(r"'{2,}|<ref[^>]{0,300}/>|<ref[^>]{0,300}>.{0,2000}?</ref>|<[^>]{1,2000}>|\{\{[^{}]*\}\}")
 
 
 @dataclass
@@ -197,7 +202,10 @@ class Wikimedia:
         req = urllib.request.Request(f"{url}?{query}", headers={"User-Agent": USER_AGENT})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
-                return json.load(resp)
+                raw = resp.read(MAX_ANSWER_BYTES + 1)
+            if len(raw) > MAX_ANSWER_BYTES:
+                raise ValueError(f"an answer over {MAX_ANSWER_BYTES} bytes")
+            return json.loads(raw)
         except urllib.error.HTTPError as exc:     # a maxlag refusal may come as a 503 with its JSON
             try:
                 answer = json.load(exc)
@@ -250,9 +258,11 @@ def _plain(text: str) -> tuple[str, dict[str, str]]:
         pages.setdefault(label, page)
         return label
 
-    previous = None
-    while previous != text:     # nested templates from the inside out
+    text = text[:MAX_PAGE_CHARS]
+    for _ in range(MARKUP_PASSES):     # nested templates from the inside out
         previous, text = text, _MARKUP.sub("", text)
+        if previous == text:
+            break
     return _LINK.sub(link, text), pages
 
 
