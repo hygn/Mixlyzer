@@ -612,6 +612,15 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual([c.work.title("ja-JP") for c in tw.search(tw.Wikimedia(fetch), "再生", "Perfume") if c.sure],
                          ["屍人荘の殺人"])
 
+    def test_a_search_giving_the_pages_read_reads_on(self):
+        # both searches give the same first three pages, none saying anything: the second reads the fourth, the
+        # work's page listing the song (みらくりえーしょん on ラブライブ!蓮ノ空女学院スクールアイドルクラブ)
+        texts = {"作品": "== 楽曲 ==\n* とびうお\n** 歌：歌手\n"}
+        first = ["編曲家", "ライブ", "アルバム", "作品"]
+        fetch = self._pages(texts, {'"とびうお"': first, '"とびうお" 歌手': first}, {"作品": ["アニメ作品 さ"]})
+        found = tw.search(tw.Wikimedia(fetch), "とびうお", "歌手")
+        self.assertEqual([(c.work.title("ja-JP"), c.sure) for c in found], [("作品", True)])
+
     def test_a_remix_read_on_pages_naming_the_original_artists(self):
         # a DJ's bootleg's artist field is the DJ's: the original singer's page, naming no DJ, read where nothing else
         # said anything; a song's own artist still needed where it is no remix

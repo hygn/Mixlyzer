@@ -52,7 +52,7 @@ USER_AGENT = "Mixlyzer (https://github.com/hygn/Mixlyzer) tie-up lookup"
 WIKIPEDIA = "https://ja.wikipedia.org/w/api.php"
 WIKIPEDIA_KO = "https://ko.wikipedia.org/w/api.php"     # an OST album's Korean work only (_album_work)
 WIKIDATA = "https://www.wikidata.org/w/api.php"
-PAGES_READ = 3          # each search's first pages read
+PAGES_READ = 3          # each search's first pages not read yet, read
 PAGES_MAX = 8           # pages read at most for a song
 MIN_INTERVAL_SEC = 1.0  # between two requests
 TIMEOUT_SEC = 10.0
@@ -61,7 +61,7 @@ MAXLAG_TRIES = 3        # a refused request asked again after the wait it names,
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
 CACHE_DAYS = 30
 CACHE_NAME = os.path.join("cache", "tieup_web.db")
-RULES = 13          # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
+RULES = 14         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
 # Wikidata's language codes -> ll-RR tags (others are not taken)
 WIKIDATA_LANGS = {"ja": "ja-JP", "ko": "ko-KR", "en": "en-US", "zh-cn": "zh-CN", "zh-hans": "zh-CN", "zh": "zh-CN",
                   "zh-tw": "zh-TW", "zh-hant": "zh-TW", "zh-hk": "zh-HK"}
@@ -808,11 +808,12 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
         read.page(api, page, songs, named_by=None if re.search(r"の曲\)$", page) else artists)
     own = bool(read.found)
     # else the search's pages, query after query (the song's names alone, with an artist, the album), until two of
-    # them agree on one work or PAGES_MAX are read
+    # them agree on one work or PAGES_MAX are read; each search's first pages not read by an earlier one (a search
+    # giving the same first pages as the one before reads on, みらくりえーしょん's work page its fourth)
     for query in searches if not own else ():
-        hits = api.get(WIKIPEDIA, action="query", list="search", srsearch=query, srlimit=str(PAGES_READ),
+        hits = api.get(WIKIPEDIA, action="query", list="search", srsearch=query, srlimit=str(PAGES_MAX),
                        srnamespace="0").get("query", {}).get("search", [])
-        for hit in hits[:PAGES_READ]:
+        for hit in [h for h in hits if h["title"] not in read.read][:PAGES_READ]:
             if len(read.read) < PAGES_MAX:
                 read.page(api, hit["title"], songs, artists)
         if _agreed(read, read.works_pages(api), make=False, agreed=True) is not None or len(read.read) >= PAGES_MAX:
