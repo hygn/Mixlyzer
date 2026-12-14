@@ -71,6 +71,7 @@ def analysis_settings(cfg: config) -> AnalysisSettings:
         key_dynamic=bool(a.key_dynamic),
         autocue=a.autocue,
         cue_rules=cue_rules(cfg),
+        jumpcue=bool(a.jumpcue_analysis),
         jumpcue_rules=JumpCueRules(earlier=a.jumpcue_earlier, later=a.jumpcue_later,
                                    section_margin_beats=max(0, int(a.jumpcue_section_margin_beats)),
                                    min_score=float(a.jumpcue_min_score),

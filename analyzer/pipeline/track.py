@@ -189,7 +189,7 @@ def _analyze_track(path: str, settings: AnalysisSettings, progress: Progress, si
     beats_time_arr = np.asarray(beats_out, dtype=float)
     # what JumpCUE reads of the audio and the beats alone, made beside the phrases (JumpCUE.audio_context)
     jump_context_job = None
-    if beats_time_arr.size >= 2:
+    if settings.jumpcue and beats_time_arr.size >= 2:
         jump_context_job = side.submit(jump_audio_context, y_harm, samp, global_sr, beats_time_arr,
                                        spectra=hpss_spectra)
     report(progress, stages.PHRASE, 0.58)
@@ -251,6 +251,8 @@ def _analyze_track(path: str, settings: AnalysisSettings, progress: Progress, si
             print("[JumpCUE] pairs", jump_pairs)
         else:
             print("[JumpCUE] no jump-compatible pairs detected")
+    elif not settings.jumpcue:
+        print("[JumpCUE] off")
     if autocue == "jumpcue":
         jump_pairs = [*jump_pairs, autocue_jump_pair(autocue_target)]
     hpss_spectra = None

@@ -37,7 +37,8 @@ def edited_cfg():
     """Every page's values off their defaults (deck.json's too, which the dialog does not edit)."""
     cfg = default_cfg()
     cfg.analysisconfig = replace(cfg.analysisconfig, bpm_min=85, bpm_dynamic=False, dynamic_downbeat=False,
-                                 key_dynamic=False, autocue="jumpcue", key_parameter_path="mine/key.npz",
+                                 key_dynamic=False, autocue="jumpcue", jumpcue_analysis=False,
+                                 key_parameter_path="mine/key.npz",
                                  max_parallel_analyses=1)
     cfg.libconfig = replace(cfg.libconfig, libpath="elsewhere/library", local_music_directories=["D:/Music"],
                             write_log=True, rekordbox_sync_enabled=False, rekordbox_ramp_tolerance_ms=2.5,
@@ -115,6 +116,13 @@ class SettingsDialogTests(unittest.TestCase):
         self.d.set_config(cfg)
         cfg.deckconfig.master_level = 0.7                             # a controller, as AppWindow._keep_switches
         self.assertEqual(self.d.get_config().deckconfig.master_level, 0.7)
+
+    def test_jumpcue_rules_follow_the_jumpcue_analysis(self):
+        self.d.set_config(edited_cfg())                              # off
+        self.assertFalse(self.d.cmb_jumpcue_earlier.isEnabled())
+        self.d.cb_jumpcue_analysis.setChecked(True)
+        self.assertTrue(self.d.cmb_jumpcue_earlier.isEnabled())
+        self.assertTrue(self.d.get_config().analysisconfig.jumpcue_analysis)
 
     def test_a_change_applied_reaches_the_config(self):
         self.d.set_config(default_cfg())

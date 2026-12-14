@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 00:01+0900\n"
+"POT-Creation-Date: 2026-12-15 02:16+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1127,7 +1127,7 @@ msgstr ""
 msgid "Phrase Boundary Analyzing"
 msgstr ""
 
-#: core/workers/analysis_texts.py:17 ui/config/analysis.py:249
+#: core/workers/analysis_texts.py:17 ui/config/analysis.py:264
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
 #: ui/edit_panel/panel.py:62 ui/library/search.py:268 ui/library/search.py:328
 #: ui/shortcuts.py:38
@@ -1142,7 +1142,7 @@ msgstr ""
 msgid "Analyzing Keys"
 msgstr ""
 
-#: core/workers/analysis_texts.py:19 ui/config/analysis.py:248
+#: core/workers/analysis_texts.py:19 ui/config/analysis.py:263
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
 #: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:169
 msgid "Key"
@@ -1513,54 +1513,54 @@ msgstr ""
 msgid "Segment reanalysis failed: {error}"
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:125
+#: third_party/rekordbox_phrases.py:126
 msgid "rekordbox's analysis file is not one it writes."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:130
+#: third_party/rekordbox_phrases.py:131
 msgid "rekordbox's analysis file is damaged."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:235
+#: third_party/rekordbox_phrases.py:236
 #, python-brace-format
 msgid "rekordbox's library could not be opened: {error}"
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:241
+#: third_party/rekordbox_phrases.py:242
 msgid "The track is not in rekordbox's collection."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:243
+#: third_party/rekordbox_phrases.py:244
 msgid "rekordbox has not analyzed the track."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:249
+#: third_party/rekordbox_phrases.py:250
 msgid ""
 "rekordbox's analysis files of the track are missing; analyze it in "
 "rekordbox."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:258 third_party/rekordbox_phrases.py:333
+#: third_party/rekordbox_phrases.py:259 third_party/rekordbox_phrases.py:336
 msgid "rekordbox is running: close it, then write again."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:262
+#: third_party/rekordbox_phrases.py:263
 msgid "rekordbox's analysis of the track has no beatgrid."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:268
+#: third_party/rekordbox_phrases.py:271
 msgid "The track has no phrases to write."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:315
+#: third_party/rekordbox_phrases.py:318
 msgid "rekordbox is running: close it, then restore again."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:318
+#: third_party/rekordbox_phrases.py:321
 msgid "The backup holds no rekordbox analysis file."
 msgstr ""
 
-#: third_party/rekordbox_phrases.py:335
+#: third_party/rekordbox_phrases.py:338
 msgid "rekordbox's analysis file changed since it was read; write again."
 msgstr ""
 
@@ -1619,7 +1619,7 @@ msgid ""
 msgstr ""
 
 #: ui/config/analysis.py:68 ui/config/window.py:250
-#: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:76
+#: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:78
 #, python-brace-format
 msgid "Reads {low} - {high} BPM"
 msgstr ""
@@ -1665,7 +1665,7 @@ msgstr ""
 msgid "The downbeat model (.npz) the tracker's bars read."
 msgstr ""
 
-#: ui/config/analysis.py:118 ui/windows/reanalyze_dialog.py:86
+#: ui/config/analysis.py:118 ui/windows/reanalyze_dialog.py:89
 msgid "BPM min"
 msgstr ""
 
@@ -1713,7 +1713,7 @@ msgstr ""
 msgid "Learned phrase model (.npz)."
 msgstr ""
 
-#: ui/config/analysis.py:169 ui/config/analysis.py:226
+#: ui/config/analysis.py:169 ui/config/analysis.py:229
 msgid "Parameters (NPZ)"
 msgstr ""
 
@@ -1732,7 +1732,7 @@ msgid ""
 "end, the first downbeat or 0:00)."
 msgstr ""
 
-#: ui/config/analysis.py:187 ui/windows/reanalyze_dialog.py:93
+#: ui/config/analysis.py:187 ui/windows/reanalyze_dialog.py:97
 msgid "Automatic start"
 msgstr ""
 
@@ -1740,135 +1740,143 @@ msgstr ""
 msgid "Automatic JumpCUE"
 msgstr ""
 
-#: ui/config/analysis.py:191
+#: ui/config/analysis.py:190 ui/windows/reanalyze_dialog.py:62
+msgid "Analyze JumpCUEs"
+msgstr ""
+
+#: ui/config/analysis.py:191 ui/windows/reanalyze_dialog.py:63
+msgid "Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."
+msgstr ""
+
+#: ui/config/analysis.py:194
 msgid "First CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:191 ui/config/analysis.py:195
+#: ui/config/analysis.py:194 ui/config/analysis.py:198
 msgid "Any CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:191 ui/config/analysis.py:195
+#: ui/config/analysis.py:194 ui/config/analysis.py:198
 msgid "Anywhere"
 msgstr ""
 
-#: ui/config/analysis.py:193
+#: ui/config/analysis.py:196
 msgid "Where the earlier point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:195
+#: ui/config/analysis.py:198
 msgid "Last CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:197
+#: ui/config/analysis.py:200
 msgid "Where the later point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:200
+#: ui/config/analysis.py:203
 msgid "A point this many beats before or after a section still counts as in it."
 msgstr ""
 
-#: ui/config/analysis.py:205
+#: ui/config/analysis.py:208
 msgid "Below this score the analysis makes no JumpCUE."
 msgstr ""
 
-#: ui/config/analysis.py:206
+#: ui/config/analysis.py:209
 msgid "Earlier point"
 msgstr ""
 
-#: ui/config/analysis.py:207
+#: ui/config/analysis.py:210
 msgid "Later point"
 msgstr ""
 
-#: ui/config/analysis.py:208
+#: ui/config/analysis.py:211
 msgid "Section margin (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:209
+#: ui/config/analysis.py:212
 msgid "Minimum score"
 msgstr ""
 
-#: ui/config/analysis.py:212
+#: ui/config/analysis.py:215
 msgid "Learned JumpCUE model (.npz)."
 msgstr ""
 
-#: ui/config/analysis.py:215
+#: ui/config/analysis.py:218
 msgid "The two points are at least this many beats apart."
 msgstr ""
 
-#: ui/config/analysis.py:218
+#: ui/config/analysis.py:221
 msgid "No point within this many beats of where the singing first starts."
 msgstr ""
 
-#: ui/config/analysis.py:219
+#: ui/config/analysis.py:222
 msgid "Move a JumpCUE off CUE points"
 msgstr ""
 
-#: ui/config/analysis.py:220
+#: ui/config/analysis.py:223
 msgid "When both points sit on CUE points, the JumpCUE moves 8 beats earlier."
 msgstr ""
 
-#: ui/config/analysis.py:221
+#: ui/config/analysis.py:224
 msgid "JumpCUE Advanced"
 msgstr ""
 
-#: ui/config/analysis.py:223
+#: ui/config/analysis.py:226
 msgid "Least gap (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:224
+#: ui/config/analysis.py:227
 msgid "Clear after the first singing (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:227 ui/config/analysis.py:297
+#: ui/config/analysis.py:230 ui/config/analysis.py:312
 msgid "Applies to tracks analyzed (or reanalyzed) from now on."
 msgstr ""
 
-#: ui/config/analysis.py:246
+#: ui/config/analysis.py:261
 msgid "Global"
 msgstr ""
 
-#: ui/config/analysis.py:247 ui/config/pipeline_map.py:23
-#: ui/windows/reanalyze_dialog.py:84
+#: ui/config/analysis.py:262 ui/config/pipeline_map.py:23
+#: ui/windows/reanalyze_dialog.py:87
 msgid "Beat"
 msgstr ""
 
-#: ui/config/analysis.py:250 ui/config/pipeline_map.py:25
+#: ui/config/analysis.py:265 ui/config/pipeline_map.py:25
 #: ui/config/pipeline_map.py:26
 msgid "CUE"
 msgstr ""
 
-#: ui/config/analysis.py:263 ui/windows/workers.py:25
+#: ui/config/analysis.py:278 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr ""
 
-#: ui/config/analysis.py:270
+#: ui/config/analysis.py:285
 msgid "CUE points (set by the analysis from the phrases)"
 msgstr ""
 
-#: ui/config/analysis.py:275
+#: ui/config/analysis.py:290
 msgid "At start"
 msgstr ""
 
-#: ui/config/analysis.py:276
+#: ui/config/analysis.py:291
 msgid "At end"
 msgstr ""
 
-#: ui/config/analysis.py:277
+#: ui/config/analysis.py:292
 msgid "Also between two of them"
 msgstr ""
 
-#: ui/config/analysis.py:279
+#: ui/config/analysis.py:294
 #, python-brace-format
 msgid "A CUE point where a {label} phrase starts"
 msgstr ""
 
-#: ui/config/analysis.py:280
+#: ui/config/analysis.py:295
 #, python-brace-format
 msgid "A CUE point where a {label} phrase ends"
 msgstr ""
 
-#: ui/config/analysis.py:282
+#: ui/config/analysis.py:297
 #, python-brace-format
 msgid ""
 "Also where two {label} phrases meet; otherwise only where a {label} "
@@ -7838,7 +7846,7 @@ msgid_plural "Their stored analysis and edits are replaced; this cannot be undon
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/windows/reanalyze_dialog.py:96
+#: ui/windows/reanalyze_dialog.py:101
 msgid "Reanalyze"
 msgstr ""
 

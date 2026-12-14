@@ -1,5 +1,5 @@
 """Reanalyze Track: the selected tracks' full reanalysis, with some analysis settings set for it only (the saved
-settings stay as they are): the BPM range, dynamic beat / downbeat / key analysis, AutoCUE."""
+settings stay as they are): the BPM range, dynamic beat / downbeat / key analysis, AutoCUE, the JumpCUE analysis."""
 
 from __future__ import annotations
 
@@ -59,6 +59,8 @@ class ReanalyzeDialog(QtWidgets.QDialog):
             "The mark the analysis puts at the automatic start position (the lead-in end, the first downbeat or "
             "0:00)."
         ))
+        self.cb_jumpcue_analysis = QtWidgets.QCheckBox(tr("Analyze JumpCUEs"))
+        self.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."))
 
         # a dynamic grid always has dynamic bars; static analysis may have either (as in the settings)
         self._static_downbeat = bool(analysis.dynamic_downbeat)
@@ -80,6 +82,7 @@ class ReanalyzeDialog(QtWidgets.QDialog):
         self.cb_dynamic_downbeat.setEnabled(not analysis.bpm_dynamic)
         self.cb_key_dynamic.setChecked(bool(analysis.key_dynamic))
         self.cmb_autocue.setCurrentIndex(max(0, self.cmb_autocue.findData(analysis.autocue)))
+        self.cb_jumpcue_analysis.setChecked(bool(analysis.jumpcue_analysis))
 
         beat = QtWidgets.QGroupBox(tr("Beat"))
         f_beat = QtWidgets.QFormLayout(beat)
@@ -89,8 +92,10 @@ class ReanalyzeDialog(QtWidgets.QDialog):
         f_beat.addRow(self.cb_dynamic_downbeat)
         key = QtWidgets.QGroupBox("Key")
         QtWidgets.QFormLayout(key).addRow(self.cb_key_dynamic)
-        autocue = QtWidgets.QGroupBox("AutoCUE")
-        QtWidgets.QFormLayout(autocue).addRow(tr("Automatic start"), self.cmb_autocue)
+        autocue = QtWidgets.QGroupBox("CUE")
+        f_cue = QtWidgets.QFormLayout(autocue)
+        f_cue.addRow(tr("Automatic start"), self.cmb_autocue)
+        f_cue.addRow(self.cb_jumpcue_analysis)
 
         buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Ok | QtWidgets.QDialogButtonBox.Cancel)
         buttons.button(QtWidgets.QDialogButtonBox.Ok).setText(tr("Reanalyze"))
@@ -115,5 +120,6 @@ class ReanalyzeDialog(QtWidgets.QDialog):
             "dynamic_downbeat": self.cb_dynamic_downbeat.isChecked(),
             "key_dynamic": self.cb_key_dynamic.isChecked(),
             "autocue": str(self.cmb_autocue.currentData()),
+            "jumpcue_analysis": self.cb_jumpcue_analysis.isChecked(),
         }
 

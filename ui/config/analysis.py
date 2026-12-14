@@ -187,6 +187,9 @@ def _cue_page(dialog) -> QWidget:
     f_autocue.addRow(tr("Automatic start"), dialog.cmb_autocue)
     grp_jumpcue = QGroupBox(tr("Automatic JumpCUE"))
     f_jumpcue = QFormLayout(grp_jumpcue)
+    dialog.cb_jumpcue_analysis = QCheckBox(tr("Analyze JumpCUEs"))
+    dialog.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."))
+    f_jumpcue.addRow(dialog.cb_jumpcue_analysis)
     dialog.cmb_jumpcue_earlier = QComboBox()
     for text, value in ((tr("First CHORUS"), "first_chorus"), (tr("Any CHORUS"), "chorus"), (tr("Anywhere"), "any")):
         dialog.cmb_jumpcue_earlier.addItem(text, value)
@@ -227,6 +230,18 @@ def _cue_page(dialog) -> QWidget:
     note = QLabel(tr("Applies to tracks analyzed (or reanalyzed) from now on."))
     note.setEnabled(False)
     f_jumpcue.addRow(note)
+    rules = (dialog.cmb_jumpcue_earlier, dialog.cmb_jumpcue_later, dialog.sp_jumpcue_section_margin_beats,
+             dialog.sp_jumpcue_min_score, grp_jumpcue_advanced)
+
+    def follow_analysis(on: bool) -> None:
+        for widget in rules:
+            widget.setEnabled(on)
+            label = f_jumpcue.labelForField(widget)
+            if label is not None:
+                label.setEnabled(on)
+
+    dialog.cb_jumpcue_analysis.toggled.connect(follow_analysis)
+    dialog.follow_jumpcue_analysis = follow_analysis
     f_cue.addRow(grp_autocue)
     f_cue.addRow(_build_cue_point_rules(dialog))
     f_cue.addRow(grp_jumpcue)
@@ -308,6 +323,8 @@ class AnalysisSettingsMixin:
         return str(self.cmb_autocue.currentData())
 
     def _set_jumpcue_rules(self, a) -> None:
+        self.cb_jumpcue_analysis.setChecked(bool(a.jumpcue_analysis))
+        self.follow_jumpcue_analysis(self.cb_jumpcue_analysis.isChecked())
         self.cmb_jumpcue_earlier.setCurrentIndex(max(0, self.cmb_jumpcue_earlier.findData(a.jumpcue_earlier)))
         self.cmb_jumpcue_later.setCurrentIndex(max(0, self.cmb_jumpcue_later.findData(a.jumpcue_later)))
         self.sp_jumpcue_section_margin_beats.setValue(int(a.jumpcue_section_margin_beats))
@@ -317,8 +334,9 @@ class AnalysisSettingsMixin:
         self.cb_jumpcue_avoid_cue_points.setChecked(bool(a.jumpcue_avoid_cue_points))
 
     def _get_jumpcue_rules(self) -> dict:
-        """The analysisconfig fields of the automatic JumpCUE's rules."""
-        return {"jumpcue_earlier": str(self.cmb_jumpcue_earlier.currentData()),
+        """The analysisconfig fields of the automatic JumpCUE: whether it is analyzed and its rules."""
+        return {"jumpcue_analysis": bool(self.cb_jumpcue_analysis.isChecked()),
+                "jumpcue_earlier": str(self.cmb_jumpcue_earlier.currentData()),
                 "jumpcue_later": str(self.cmb_jumpcue_later.currentData()),
                 "jumpcue_section_margin_beats": int(self.sp_jumpcue_section_margin_beats.value()),
                 "jumpcue_min_score": float(self.sp_jumpcue_min_score.value()),

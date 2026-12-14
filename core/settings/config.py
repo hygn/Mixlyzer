@@ -267,6 +267,9 @@ class analysisconfig:
     # AutoCUE: what the analysis puts at the LEAD_IN end, an early first
     # downbeat, or 0:00: a CUE point, a JumpCUE of its own, or nothing.
     autocue: Literal["off", "cue_point", "jumpcue"]
+    # The automatic JumpCUE analyzed (off: the analysis makes none but AutoCUE's; a full reanalysis then leaves the
+    # track without its JumpCUEs, as it replaces its other marks).
+    jumpcue_analysis: bool
     # The automatic JumpCUE, one pair (analyzer.settings.JumpCueRules): the sections its earlier and its later point
     # may be in and the beats around a section still in it, the score it needs, its points' least gap in beats, the
     # beats after the first sung phrase's head kept clear, and a pair wholly on CUE points moved off them.
@@ -499,6 +502,7 @@ def default_cfg():
         key_dynamic=True,
         key_parameter_path="assets/weights/key_chord_cnn.npz",
         autocue="cue_point",
+        jumpcue_analysis=True,
         jumpcue_earlier="first_chorus",
         jumpcue_later="last_chorus",
         jumpcue_section_margin_beats=4,
