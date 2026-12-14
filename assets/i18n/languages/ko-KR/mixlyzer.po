@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 22:52+0900\n"
+"POT-Creation-Date: 2026-12-14 23:12+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -297,17 +297,17 @@ msgstr "저장할까요, 버릴까요, 아니면 취소할까요?"
 msgid "The edits could not be saved now: nothing was done."
 msgstr "지금은 편집을 저장할 수 없어 아무것도 하지 않았습니다."
 
-#: app/window.py:698 app/window.py:763
+#: app/window.py:698 app/window.py:764
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "구간 재분석 취소됨 (트랙이 바뀜)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:744
+#: app/window.py:745
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "트랙의 분석을 읽을 수 없습니다: {file}"
 
-#: app/window.py:748
+#: app/window.py:749
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +317,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "슬롯 Z를 넘는 JumpCUE {n}개는 표시되지 않습니다({file}). JumpCUE를 편집하기 전까지는 저장된 그대로 남습니다."
 
-#: app/window.py:766
+#: app/window.py:767
 msgid "Track unloaded."
 msgstr "트랙을 내렸습니다."
 
-#: app/window.py:780
+#: app/window.py:781
 msgid "Track File Not Found"
 msgstr "트랙 파일을 찾을 수 없음"
 
-#: app/window.py:784
+#: app/window.py:785
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,81 +338,81 @@ msgstr ""
 "\n"
 "파일의 새 위치를 지정할까요?"
 
-#: app/window.py:791
+#: app/window.py:792
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} 찾기"
 
-#: app/window.py:815 app/window.py:833
+#: app/window.py:816 app/window.py:834
 msgid "Analysis saved to library."
 msgstr "분석을 라이브러리에 저장했습니다."
 
-#: app/window.py:818
+#: app/window.py:819
 msgid "Finished"
 msgstr "완료"
 
-#: app/window.py:829
+#: app/window.py:830
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "분석을 라이브러리에 저장했습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 새 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:841
+#: app/window.py:842
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "분석을 라이브러리로 가져왔습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 가져온 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:847
+#: app/window.py:848
 msgid "Analysis imported to library."
 msgstr "분석을 라이브러리로 가져왔습니다."
 
-#: app/window.py:858
+#: app/window.py:859
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "위키백과 조사 대기 중"
 
-#: app/window.py:864
+#: app/window.py:865
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "위키백과와 위키데이터에서 찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:869
+#: app/window.py:870
 msgid "The lookup failed."
 msgstr "조사하지 못했습니다."
 
-#: app/window.py:910
+#: app/window.py:911
 msgid "Rebuilding the sort index..."
 msgstr "정렬 색인 다시 만드는 중..."
 
-#: app/window.py:912
+#: app/window.py:913
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:920 ui/windows/library_backup.py:53
+#: app/window.py:921 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
-#: app/window.py:921 app/window.py:937
+#: app/window.py:922 app/window.py:938
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer 라이브러리 백업 (*{suffix})"
 
-#: app/window.py:931
+#: app/window.py:932
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
-#: app/window.py:933 app/window.py:936 app/window.py:943 app/window.py:950
-#: app/window.py:993 ui/windows/library_backup.py:133
+#: app/window.py:934 app/window.py:937 app/window.py:944 app/window.py:951
+#: app/window.py:994 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:974
+#: app/window.py:975
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -424,29 +424,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:977
+#: app/window.py:978
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:981
+#: app/window.py:982
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:985
+#: app/window.py:986
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:989
+#: app/window.py:990
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:991
+#: app/window.py:992
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -1450,116 +1450,111 @@ msgstr "JumpCUE 갱신됨"
 msgid "Phrases Updated"
 msgstr "프레이즈 갱신됨"
 
-#: core/workflows/analysis.py:123
+#: core/workflows/analysis.py:131
 #, python-brace-format
 msgid "Checking {n} file…"
 msgid_plural "Checking {n} files…"
 msgstr[0] "파일 {n}개 확인 중…"
 
-#: core/workflows/analysis.py:155
+#: core/workflows/analysis.py:167
 #, python-brace-format
 msgid "{n} file queued for analysis."
 msgid_plural "{n} files queued for analysis."
 msgstr[0] "파일 {n}개를 분석 대기열에 넣었습니다."
 
-#: core/workflows/analysis.py:158
+#: core/workflows/analysis.py:170
 #, python-brace-format
 msgid ""
 "{queued} of {total} files queued for analysis (the others are in the "
 "library already or could not be read)."
 msgstr "파일 {total}개 중 {queued}개를 분석 대기열에 넣었습니다(나머지는 이미 라이브러리에 있거나 읽을 수 없습니다)."
 
-#: core/workflows/analysis.py:205
+#: core/workflows/analysis.py:217
 msgid "Analysis canceled"
 msgstr "분석 취소됨"
 
-#: core/workflows/analysis.py:245
+#: core/workflows/analysis.py:258
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr "Windows에서 열기에는 경로가 너무 깁니다({count}자). Windows의 긴 경로 지원이 꺼져 있습니다: {path}"
 
-#: core/workflows/analysis.py:249
+#: core/workflows/analysis.py:263
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file}은(는) 온라인 전용 파일입니다. 내려받은 뒤에 읽습니다."
 
-#: core/workflows/analysis.py:261 ui/library/actions.py:316
+#: core/workflows/analysis.py:275 ui/library/actions.py:316
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "파일을 찾을 수 없습니다: {path}"
 
-#: core/workflows/analysis.py:274
+#: core/workflows/analysis.py:289
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr "이미 분석 중입니다: {file}"
 
-#: core/workflows/analysis.py:277 core/workflows/analysis.py:395
+#: core/workflows/analysis.py:296 core/workflows/analysis.py:423
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "분석 중: {file}"
 
 # | msgid "Reading the library"
-#: core/workflows/analysis.py:281
+#: core/workflows/analysis.py:300
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr "이미 라이브러리에 있음: {file}"
 
-#: core/workflows/analysis.py:297
+#: core/workflows/analysis.py:317
 msgid "Loading Track"
 msgstr "트랙 불러오는 중"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:313
+#: core/workflows/analysis.py:333
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "라이브러리에서 불러옴: {file}"
 
-#: core/workflows/analysis.py:366
+#: core/workflows/analysis.py:394
 msgid "Waiting for a free analysis slot"
 msgstr "분석 차례를 기다리는 중"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:368
+#: core/workflows/analysis.py:396
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "분석 대기 중: {file}"
 
-#: core/workflows/analysis.py:441
+#: core/workflows/analysis.py:469
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "오류 ({file})"
 
-#: core/workflows/analysis.py:441 core/workflows/analysis.py:444
-#: core/workflows/analysis.py:510
+#: core/workflows/analysis.py:469 core/workflows/analysis.py:472
+#: core/workflows/analysis.py:538
 msgid "Error"
 msgstr "오류"
 
-#: core/workflows/analysis.py:458
+#: core/workflows/analysis.py:486
 msgid "Saving Result"
 msgstr "결과 저장 중"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:461
+#: core/workflows/analysis.py:489
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "분석 결과를 저장할 수 없습니다: {error}"
 
-#: core/workflows/analysis_import.py:38
-#, python-brace-format
-msgid "Not imported: {file} was not analyzed."
-msgstr "가져오지 않았습니다: {file}이(가) 분석되지 않았습니다."
-
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
 # | msgid "The audio file could not be read."
-#: core/workflows/analysis_import.py:49
+#: core/workflows/analysis_import.py:33
 #, python-brace-format
 msgid "Not imported: {file} could not be analyzed."
 msgstr "가져오지 않았습니다: {file}을(를) 분석하지 못했습니다."
 
-#: core/workflows/analysis_import.py:60 ui/library/actions.py:346
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:346
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "파일을 가져올 수 없습니다: {error}"
@@ -5782,29 +5777,29 @@ msgstr "검색에 실패했습니다: {error}"
 msgid "Nothing found yet: hum or whistle for 8 seconds or more, or play the song."
 msgstr "아직 찾은 곡이 없습니다: 8초 이상 흥얼거리거나 휘파람을 불거나, 곡을 트세요."
 
-#: ui/library/playlists.py:20 ui/library/playlists.py:29
-#: ui/library/playlists.py:59 ui/library/playlists.py:68
+#: ui/library/playlists.py:21 ui/library/playlists.py:30
+#: ui/library/playlists.py:60 ui/library/playlists.py:69
 msgid "Name"
 msgstr "이름"
 
-#: ui/library/playlists.py:29 ui/library/playlists.py:34
+#: ui/library/playlists.py:30 ui/library/playlists.py:35
 #: ui/library/sources.py:637
 msgid "New Folder"
 msgstr "새 폴더"
 
-#: ui/library/playlists.py:59 ui/library/playlists.py:64
+#: ui/library/playlists.py:60 ui/library/playlists.py:65
 msgid "Rename Playlist"
 msgstr "플레이리스트 이름 바꾸기"
 
-#: ui/library/playlists.py:68 ui/library/playlists.py:73
+#: ui/library/playlists.py:69 ui/library/playlists.py:74
 msgid "Rename Folder"
 msgstr "폴더 이름 바꾸기"
 
-#: ui/library/playlists.py:78 ui/library/sources.py:643
+#: ui/library/playlists.py:79 ui/library/sources.py:643
 msgid "Delete Playlist"
 msgstr "플레이리스트 삭제"
 
-#: ui/library/playlists.py:79
+#: ui/library/playlists.py:80
 #, python-brace-format
 msgid ""
 "Delete playlist \"{name}\"?\n"
@@ -5813,11 +5808,11 @@ msgstr ""
 "플레이리스트 \"{name}\"을(를) 삭제할까요?\n"
 "트랙은 라이브러리에 남습니다."
 
-#: ui/library/playlists.py:88 ui/library/sources.py:643
+#: ui/library/playlists.py:89 ui/library/sources.py:643
 msgid "Delete Folder"
 msgstr "폴더 삭제"
 
-#: ui/library/playlists.py:89
+#: ui/library/playlists.py:90
 #, python-brace-format
 msgid ""
 "Delete folder \"{name}\" with every playlist and folder in it?\n"
@@ -5826,7 +5821,7 @@ msgstr ""
 "\"{name}\" 폴더를 그 안의 모든 플레이리스트와 폴더와 함께 삭제할까요?\n"
 "트랙은 라이브러리에 남습니다."
 
-#: ui/library/playlists.py:115 ui/library/sources.py:327
+#: ui/library/playlists.py:116 ui/library/sources.py:327
 msgid "Playlists"
 msgstr "플레이리스트"
 
@@ -7288,7 +7283,7 @@ msgstr "선택한 트랙. 열린 탭을 누르면 패널을 접습니다"
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "\"{title}\"의 변경 내용을 적용할까요? (아니요: 버립니다)"
 
-#: ui/library/widget.py:501
+#: ui/library/widget.py:495
 msgid "The loaded track is not in the list shown."
 msgstr "로드한 트랙이 지금 보이는 목록에 없습니다."
 
@@ -7880,7 +7875,7 @@ msgstr "Finder에서 보기"
 msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
-#: ui/library/playlists.py:20 ui/library/playlists.py:25
+#: ui/library/playlists.py:21 ui/library/playlists.py:26
 #: ui/library/sources.py:636 ui/shortcuts.py:190
 msgid "New Playlist"
 msgstr "새 플레이리스트"

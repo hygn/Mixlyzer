@@ -1,7 +1,8 @@
 """Import Analysis to a file: an analysis file's marks written over a track's stored analysis (core.library.jobs
-.import_marks). A file the library does not hold is analyzed into it first (AnalysisWorkflow: its analysis id
-kept with the marks, the marks written when that analysis ends stored, dropped when it fails); then, as for a library
-track, the Rekordbox XML synced and the deck told (``sig_track_analysis_replaced``)."""
+.import_marks). The file goes through the analysis queue (AnalysisWorkflow.analyze_files: looked up on its thread,
+a file the library does not hold analyzed into it first), the marks written once it is in the library (its uid, the
+request's ``then``), dropped when it is not; then, as for a library track, the Rekordbox XML synced and the deck told
+(``sig_track_analysis_replaced``)."""
 
 from __future__ import annotations
 
@@ -23,32 +24,17 @@ class AnalysisImport(QtCore.QObject):
         self._library = library              # core.library.service.LibraryService
         self._bus = bus
         self._status = status_callback
-        self._waiting: dict[str, tuple[str, dict]] = {}     # an analysis id -> (its file, the marks to write)
-        workflow.ended.connect(self._ended)
 
     def request(self, path: str, marks: dict) -> None:
         """``marks`` (import_marks') over the file ``path``'s analysis: a library track's at once, else once the file
         is analyzed into the library."""
-        track = self._workflow.library_track(path)
-        if track is not None and track.uid:
-            self._write(track.uid, marks)
-            return
-        analysis_id = self._workflow.analyze(path)
-        if analysis_id is None:      # not analyzed (the status bar says why)
-            self._status(tr("Not imported: {file} was not analyzed.").format(file=os.path.basename(path)))
-            return
-        self._waiting[analysis_id] = (path, marks)
+        def in_library(uid) -> None:
+            if not uid:
+                self._status(tr("Not imported: {file} could not be analyzed.").format(file=os.path.basename(path)))
+                return
+            self._write(uid, marks)
 
-    def _ended(self, analysis_id: str, result, error: str) -> None:
-        waiting = self._waiting.pop(str(analysis_id), None)
-        if waiting is None:
-            return
-        path, marks = waiting
-        uid = str(dict((result or {}).get("properties") or {}).get("uid") or "")
-        if error or not uid:
-            self._status(tr("Not imported: {file} could not be analyzed.").format(file=os.path.basename(path)))
-            return
-        self._write(uid, marks)
+        self._workflow.analyze_files([path], in_library)
 
     def _write(self, uid: str, marks: dict) -> None:
         def written(analysis) -> None:

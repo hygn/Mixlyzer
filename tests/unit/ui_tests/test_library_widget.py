@@ -108,6 +108,21 @@ class LibraryWidgetTests(unittest.TestCase):
         self.settle()
         self.model = DataModel()
         self.w = LibraryWidget(self.bus, self.cfg, self.library, model=self.model)
+        self.queued = []         # the files the analysis queue's stand-in took to analyze, each with its then
+        self.bus.sig_request_analyze_files.connect(self._queue_files)
+
+    def _queue_files(self, paths, then) -> None:
+        """AnalysisWorkflow.analyze_files' stand-in: a library track's uid told at once, another file queued (its
+        analysis ended by the test: its then called)."""
+        for path in paths:
+            row = self.library.snapshot.find_file(path)
+            if row is None:
+                self.queued.append((path, then))
+            elif then is not None:
+                then(row.uid)
+
+    def analyzed(self) -> list:
+        return [os.path.normcase(path) for path, _then in self.queued]
 
     def tearDown(self):
         self.w.close()
@@ -118,13 +133,18 @@ class LibraryWidgetTests(unittest.TestCase):
 
     # ---- helpers ----
     def settle(self) -> None:
-        """A drop's or a playlist addition's thread done and its answer taken (the GUI's), then the owner's jobs."""
+        """A drop's thread done and its answer taken (the GUI's), the playlists' additions written (their delay not
+        waited), then the owner's jobs."""
         for _ in range(500):
             QtCore.QCoreApplication.processEvents()
-            if not any(t.name in ("LibraryDrop", "PlaylistAdd") for t in threading.enumerate()):
+            if not any(t.name == "LibraryDrop" for t in threading.enumerate()):
                 break
             QtCore.QThread.msleep(5)
         QtCore.QCoreApplication.processEvents()
+        w = getattr(self, "w", None)
+        if w is not None and w._playlist_add_timer.isActive():
+            w._playlist_add_timer.stop()
+            w._write_playlist_adds()
         for _ in range(4):
             self.library.wait()
 
@@ -737,8 +757,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(json.loads(bytes(data.data(_PLAYLIST_TRACKS_MIME)).decode()), [0, 1])   # by position
 
     def test_files_dropped_on_the_table_analyzed_not_loaded(self):
-        analyzed, loaded = [], []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
+        loaded = []
         self.bus.sig_request_load_track.connect(loaded.append)
         new = os.path.join(self.music, "dropped.wav")
         open(new, "wb").close()
@@ -748,7 +767,7 @@ class LibraryWidgetTests(unittest.TestCase):
                                  QtCore.Qt.NoModifier)
         self.w.table.dropEvent(event)
         self.settle()                                  # the files looked at on a thread
-        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(new)])     # only a file there
+        self.assertEqual(self.analyzed(), [os.path.normcase(new)])     # only a file there
         self.assertEqual(loaded, [])
 
     def _drop(self, paths) -> QtGui.QDropEvent:
@@ -761,30 +780,36 @@ class LibraryWidgetTests(unittest.TestCase):
         return [uid for _p, uid in self.library.snapshot.entries.get(playlist_uid, [])]
 
     def test_files_dropped_on_a_shown_playlist_go_into_it(self):
-        analyzed = []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         self.w.table.dropEvent(self._drop([self.paths[1]]))       # already analyzed: added, not analyzed again
         self.settle()
         self.assertEqual(self._entries(pl), [self.uids[1]])
         self.assertEqual(self.column(TITLE), ["Hello World"])
-        self.assertEqual(analyzed, [])
+        self.assertEqual(self.analyzed(), [])
         new = os.path.join(self.music, "dropped.wav")
         open(new, "wb").close()
         self.w.table.dropEvent(self._drop([new]))                 # new: analyzed, added once in the library
         self.settle()
-        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(new)])
+        self.assertEqual(self.analyzed(), [os.path.normcase(new)])
         self.assertEqual(self._entries(pl), [self.uids[1]])
         uid = str(uuid4())
         self.library.write(jobs.save_track, TrackRow(uid=uid, path=new, title="dropped", added_ts=5000), False)
-        self.apply_update()                                       # analyzed: in the library, so into the playlist
+        self.queued[0][1](uid)                                    # its analysis stored: its uid told
         self.apply_update()
         self.assertEqual(self._entries(pl), [self.uids[1], uid])
         self.assertEqual(self.column(TITLE), ["Hello World", "dropped"])
 
+    def test_a_file_not_analyzed_stays_out_of_the_playlist(self):
+        pl = self._new_playlist("Set")
+        new = os.path.join(self.music, "dropped.wav")
+        open(new, "wb").close()
+        self.w.table.dropEvent(self._drop([new, self.paths[0]]))
+        self.settle()
+        self.queued[0][1](None)                                   # failed or canceled
+        self.settle()
+        self.assertEqual(self._entries(pl), [self.uids[0]])
+
     def test_files_dropped_on_a_playlist_in_the_sources_panel_go_into_it(self):
-        analyzed = []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         new = os.path.join(self.music, "dropped.wav")
         open(new, "wb").close()
@@ -793,7 +818,7 @@ class LibraryWidgetTests(unittest.TestCase):
             self.w.source_tree.dropEvent(self._drop([self.paths[1], new]))
         self.settle()
         self.assertEqual(self._entries(pl), [self.uids[1]])
-        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(new)])
+        self.assertEqual(self.analyzed(), [os.path.normcase(new)])
 
     def _folder_to_drop(self) -> tuple[str, list[str]]:
         """A dropped folder: its audio files in the order taken, beside macOS's ._ files, a hidden folder, a text."""
@@ -815,24 +840,20 @@ class LibraryWidgetTests(unittest.TestCase):
         self.fail("the dropped folder was not walked")
 
     def test_a_folder_dropped_on_the_table_analyzes_its_audio_files(self):
-        analyzed = []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         top, expected = self._folder_to_drop()
         self.w.table.dropEvent(self._drop([top]))
-        self._wait_for(lambda: analyzed)
-        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(p) for p in expected])
+        self._wait_for(lambda: self.queued)
+        self.assertEqual(self.analyzed(), [os.path.normcase(p) for p in expected])
 
     def test_a_folder_dropped_on_a_playlist_goes_into_it(self):
-        analyzed = []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         top, expected = self._folder_to_drop()
         with mock.patch.object(self.w.source_tree, "_playlist_at", return_value=pl):
             self.w.source_tree.dropEvent(self._drop([self.paths[1], top]))   # an analyzed track beside the folder
-        self._wait_for(lambda: analyzed)
+        self._wait_for(lambda: self.queued)
         self.settle()
         self.assertEqual(self._entries(pl), [self.uids[1]])                   # added at once
-        self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(p) for p in expected])
+        self.assertEqual(self.analyzed(), [os.path.normcase(p) for p in expected])
 
     def test_the_local_folder_lists_no_hidden_files(self):
         top, expected = self._folder_to_drop()
@@ -852,8 +873,6 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertFalse(self.w.table._external_files(drag(self.w.table)))  # its own rows: moved, not added
 
     def test_files_dropped_during_a_music_search_are_not_the_playlists(self):
-        analyzed = []
-        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         self.w._music_mode = True
         new = os.path.join(self.music, "dropped.wav")
@@ -862,7 +881,8 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._music_mode = False
         self.settle()
         self.assertEqual(self._entries(pl), [])
-        self.assertEqual(len(analyzed), 2)
+        self.assertEqual(self.analyzed(), [os.path.normcase(new)])
+        self.assertIsNone(self.queued[0][1])                          # into the library alone
 
     def test_music_search_over_a_playlist_removes_nothing_from_it(self):
         pl = self._new_playlist("Set")

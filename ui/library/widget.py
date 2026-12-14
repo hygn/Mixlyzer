@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, List, Optional
 from PySide6 import QtCore, QtGui, QtWidgets
 import os
 from analyzer.audio.decoder import AUDIO_EXTENSIONS
-from core.library import jobs
 from core.library.records import TrackRow
 from core.library.service import LibraryService
 from core.workflows.event_bus import EventBus
@@ -20,7 +19,7 @@ from ui.library.common import (COLUMNS, INCREMENTAL_ROWS_MAX, LIBRARY_SOURCE, LI
     row_to_track, shown_columns)
 from ui.library.mix import MixMixin
 from ui.library.music import MusicMixin
-from ui.library.playlists import PlaylistsMixin
+from ui.library.playlists import PLAYLIST_ADD_MS, PlaylistsMixin
 from ui.library.search import SearchMixin
 from ui.library.sources import SourcesMixin
 from ui.library.table import FastDelegate, _TrackTable
@@ -101,8 +100,12 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._variant_pairs: dict[str, list] = {}
         self._variant_song: dict[str, int] = {}
         self._works_window: Optional[WorksWindow] = None     # made when first opened (open_works)
-        # file identity -> the playlists (uids) it goes into once analyzed, once per drop
-        self._pending_playlist_paths: dict[str, list[str]] = {}
+        # a playlist's uid -> the tracks told in the library since its last write, in their order (_add_paths_to_playlist)
+        self._playlist_adds: dict[str, list[str]] = {}
+        self._playlist_add_timer = QtCore.QTimer(self)
+        self._playlist_add_timer.setSingleShot(True)
+        self._playlist_add_timer.setInterval(PLAYLIST_ADD_MS)
+        self._playlist_add_timer.timeout.connect(self._write_playlist_adds)
         self._sig_thread_done.connect(lambda then, found: then(found))
         self._columns: list[str] = shown_columns(cfg.viewconfig.library_columns)   # shown, in order (set_columns)
 
@@ -277,15 +280,6 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._library_tracks = self._tracks(data)
         self._structured_found = None      # the phrase / transition searches asked again
         self._mix_forget()                 # and the mix candidates
-        resolved: dict[str, list[str]] = {}
-        for track in self._library_tracks:
-            playlist_uids = self._pending_playlist_paths.pop(
-                self._file_identity(track.path), []
-            )
-            for playlist_uid in playlist_uids:
-                resolved.setdefault(playlist_uid, []).append(track.uid)
-        if resolved:     # files analyzed for a playlist: into it now (the library updated again once written)
-            self.library.write(jobs.add_to_playlists, resolved)
         if self._playlists_shape() != self._shown_playlists:
             self._rebuild_source_tree()      # another library, or playlists changed elsewhere
         self._refresh_current_source()
@@ -299,7 +293,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         if old_local != list(cfg.libconfig.local_music_directories):
             self._source = LIBRARY_SOURCE
         if old_library != cfg.libconfig.libpath:
-            self._pending_playlist_paths.clear()
+            self._playlist_adds.clear()      # the other library's tracks
         self._rebuild_source_tree()
         self.reload_from_db()
     def set_search_config(self, cfg: config) -> None:

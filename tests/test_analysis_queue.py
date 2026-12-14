@@ -182,11 +182,11 @@ class AnalysisQueueTests(unittest.TestCase):
 
     def test_a_checked_batch_is_queued_a_hundred_a_turn_and_dropped_when_canceled(self):
         checked = [workflow._Checked(f"{i:03d}.wav") for i in range(250)]
-        self.flow._feed(self.flow._batch, checked)
+        self.flow._feed(self.flow._batch, (checked, None))
         self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)        # the rest at the next turns
         self._drain(lambda: len(self.flow._contexts) == 250)
         self.flow.cancel_all()
-        self.flow._feed(self.flow._batch, checked)
+        self.flow._feed(self.flow._batch, (checked, None))
         self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)
         self.flow.cancel_all()                                                  # the rest not queued after it
         for _ in range(20):
@@ -304,6 +304,39 @@ class AnalysisIdTests(unittest.TestCase):
         self.flow.cancel_all("stop")
         self.assertEqual(self.ended[-1], (waiting, None, "stop"))
         self.assertEqual(self.flow._ids, {})
+
+    def feed(self, paths, then) -> None:
+        """analyze_files' batch as its thread hands it over (checked), queued now."""
+        self.flow._feed(self.flow._batch, ([self.flow._check(p) for p in paths], then))
+
+    def test_then_told_each_files_uid_once_in_the_library(self):
+        """A request's then: a library track's uid at once, a new file's once stored (a request joining it too,
+        which makes it stored), None for one not analyzed; once each, whatever the order."""
+        told = []
+        then = lambda name: (lambda uid: told.append((name, uid)))   # noqa: E731
+        self.held.add("held.wav")
+        self.flow.request("new.wav", store=False)                    # another program's, not to be stored
+        self.feed(["held.wav", "new.wav", "bad.wav"], then("drop"))
+        self.assertEqual(told, [("drop", "u")])                      # in the library: at once
+        self.feed(["new.wav"], then("again"))
+        taskid = self.flow._find_inflight_task("new.wav")
+        self.assertTrue(self.flow._contexts[taskid]["store"])        # its uid asked for: stored
+        self.flow._on_success(taskid, self.payload("new.wav"))
+        payload, done, _failed = self.writes[-1]
+        done(dict(payload, properties={"path": "new.wav", "uid": "n"}))
+        self.assertEqual(told[1:], [("drop", "n"), ("again", "n")])
+        with mock.patch("builtins.print"):
+            self.flow._on_error(self.flow._find_inflight_task("bad.wav"), "bad file")
+        self.assertEqual(told[3:], [("drop", None)])
+
+    def test_then_told_none_for_files_canceled_queued_or_not(self):
+        told = []
+        checked = [workflow._Checked(f"{i:03d}.wav") for i in range(150)]
+        self.flow._feed(self.flow._batch, (checked, told.append))
+        self.flow.cancel_all()                       # 100 queued, 50 still to queue at the next turn
+        for _ in range(20):
+            QtCore.QCoreApplication.processEvents()
+        self.assertEqual(told, [None] * 150)
 
 
 class LoadedWhileReanalyzedTests(unittest.TestCase):

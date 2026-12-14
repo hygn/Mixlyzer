@@ -715,9 +715,10 @@ class AppWindow(QtWidgets.QMainWindow):
         """The file into the library (analyzed), not loaded."""
         self.analysis_workflow.analyze(path)
 
-    def analyze_files(self, paths: list) -> None:
-        """A drop's files into the library (analyzed, not loaded), checked on a thread."""
-        self.analysis_workflow.analyze_files(paths)
+    def analyze_files(self, paths: list, then=None) -> None:
+        """A drop's files into the library (analyzed, not loaded), checked on a thread; ``then`` each one's uid once
+        in the library (None: not analyzed)."""
+        self.analysis_workflow.analyze_files(paths, then)
 
     def _holds(self, path: str | None) -> bool:
         """The deck's track is the file ``path``."""

@@ -3,13 +3,14 @@ another folder), tracks added and removed."""
 from __future__ import annotations
 
 from PySide6 import QtWidgets
-import os
 import threading
 from core.library import jobs
 from ui.library import files
 from core.library.records import FOLDER_NODE, PLAYLIST_NODE
 from system.i18n import tr
 from ui.library.common import LIBRARY_SOURCE, Source, SourceKind, _SOURCE_VALUE_ROLE, kind_of
+
+PLAYLIST_ADD_MS = 200      # the tracks told for playlists written together, this long after the first
 
 
 class PlaylistsMixin:
@@ -126,42 +127,34 @@ class PlaylistsMixin:
         self.library.write(jobs.move_playlist_entries, shown.value, positions, before_position, done=moved)
 
     def _add_paths_to_playlist(self, playlist_uid: str, paths) -> None:
-        """``paths`` into the playlist: the library's tracks at once, the other files once analyzed. The files are
-        looked up on a thread (find_file, isfile and realpath ask the file system: blocking, file after file)."""
+        """``paths`` into the playlist: the library's tracks at once, the other files once analyzed. The analysis
+        queue looks the files up (on its thread) and tells each one's uid when it is in the library, which goes into
+        the playlist (`_playlist_adds`); one not analyzed is left out."""
         requested = [str(path) for path in paths if str(path)]
         if not requested:
             return
-        snap = self.library.snapshot
 
-        def sort_out() -> None:
-            analyzed_uids, pending = [], []      # pending: (path, its identity)
-            try:
-                for path in requested:
-                    row = snap.find_file(path)
-                    if row is not None:
-                        analyzed_uids.append(row.uid)
-                    elif os.path.isfile(path):
-                        pending.append((path, self._file_identity(path)))
-            except Exception as exc:             # what was sorted out goes on, never half of it dropped silently
-                print(f"[Library] the playlist's files could not all be looked up: {exc}")
-            try:
-                self._sig_thread_done.emit(lambda found: add(*found), (analyzed_uids, pending))
-            except RuntimeError:    # the widget gone meanwhile (the app quitting)
-                pass
+        def into_playlist(uid) -> None:
+            if uid:
+                self._playlist_adds.setdefault(playlist_uid, []).append(uid)
+                if not self._playlist_add_timer.isActive():
+                    self._playlist_add_timer.start()
+
+        self.bus.sig_request_analyze_files.emit(requested, into_playlist)
+
+    def _write_playlist_adds(self) -> None:
+        """The tracks told since the last write into their playlists, in one write (a drop's tracks already in the
+        library are told a hundred a turn: a write each would be thousands; PLAYLIST_ADD_MS after the first)."""
+        adds, self._playlist_adds = self._playlist_adds, {}
+        if not adds:
+            return
 
         def added(_r) -> None:
-            if self._shown_source() == Source(SourceKind.PLAYLIST, playlist_uid):
+            shown = self._shown_source()
+            if shown.kind is SourceKind.PLAYLIST and shown.value in adds:
                 self._refresh_current_source()
 
-        def add(analyzed_uids: list, pending: list) -> None:
-            if analyzed_uids:
-                self.library.write(jobs.add_to_playlists, {playlist_uid: analyzed_uids}, done=added)
-            for _path, identity in pending:
-                self._pending_playlist_paths.setdefault(identity, []).append(playlist_uid)
-            if pending:
-                self.bus.sig_request_analyze_files.emit([path for path, _identity in pending])
-
-        threading.Thread(target=sort_out, name="PlaylistAdd", daemon=True).start()
+        self.library.write(jobs.add_to_playlists, adds, done=added)
 
     def _playlist_shown(self) -> bool:
         """Whether the table shows a playlist's entries, each row's # its place in it: what the playlist's actions
@@ -198,7 +191,7 @@ class PlaylistsMixin:
         if self._playlist_shown():
             self._files_dropped_on_playlist(self._shown_source().value, paths)
             return
-        self._with_audio_files(paths, self.bus.sig_request_analyze_files.emit)
+        self._with_audio_files(paths, lambda found: self.bus.sig_request_analyze_files.emit(found, None))
 
     def _remove_selected_from_playlist(self) -> None:
         if not self._playlist_shown():
