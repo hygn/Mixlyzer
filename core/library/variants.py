@@ -130,6 +130,9 @@ def _stored(con: sqlite3.Connection, song: int) -> tuple[str, fpm.Fingerprint] |
     if row is None:
         return None
     uid, code, rel, voc = row
+    # a row that is not a fingerprint (a damaged index, another's file): as if not stored
+    if not all(isinstance(b, bytes) for b in (code, rel, voc)) or not len(code) == len(rel) == 2 * len(voc):
+        return None
     return uid, fpm.Fingerprint(np.frombuffer(code, np.uint16), np.frombuffer(rel, np.uint16),
                                 np.frombuffer(voc, np.int8))
 

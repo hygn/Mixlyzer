@@ -2,6 +2,7 @@
 pickle; a uid is the only file name it makes (no path from outside); written whole or not at all."""
 import tempfile
 import unittest
+import unittest.mock
 import uuid
 import zipfile
 from pathlib import Path
@@ -35,6 +36,23 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(got["sr"].shape, ())
         np.testing.assert_array_equal(got["rows"], [[1, 2], [3, 4]])
         self.assertEqual(self.files(), [f"{UID}.npz"])
+
+    def test_a_file_larger_than_it_holds_is_not_loaded(self):
+        import io
+        from core.analysis_library import store as module
+        self.store.save(UID, {"beats": np.arange(5.0)})
+        header = io.BytesIO()
+        np.lib.format.write_array_header_1_0(header, {"descr": "|u1", "fortran_order": False, "shape": (1 << 40,)})
+        with zipfile.ZipFile(self.store.path(UID), "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("beats.npy", header.getvalue() + bytes(16))               # a terabyte said, 16 bytes held
+        for read in (lambda: self.store.load(UID), lambda: self.store.load_keys(UID, ("beats",))):
+            with self.assertRaises(ValueError):
+                read()
+        self.store.save(UID, {"beats": np.zeros(4096, np.uint8), "keys": np.zeros(4096, np.uint8)})
+        with unittest.mock.patch.object(module, "MAX_STORED_BYTES", 6000):       # unpacked: over the most a track holds
+            with self.assertRaises(ValueError):
+                self.store.load(UID)
+        self.assertEqual(sorted(self.store.load(UID)), ["beats", "keys"])
 
     def test_what_is_not_stored(self):
         self.store.save(UID, {"keep": 1, "text": "a title", "bytes": b"\x00", "none": None,

@@ -119,8 +119,26 @@ def melody_index(con: sqlite3.Connection) -> MelodyIndex:
     from analyzer.search.music.matcher import MelodyIndex    # numba's: loaded when a search first asks
     idx = MelodyIndex()
     for uid, k, *blobs in con.execute(f"SELECT uid, lines, {', '.join(_COLUMNS.values())} FROM melody ORDER BY uid"):
-        idx.add(uid, {f: np.frombuffer(b, np.uint8).reshape(int(k), -1) for f, b in zip(_COLUMNS, blobs)})
+        lines = _lines(k, blobs)
+        if lines is not None:       # a row that is not a song's lines (a damaged index, another's file): left out
+            idx.add(str(uid), lines)
     return idx.freeze()
+
+
+MAX_LINES = 16                  # a song's reference lines at most (the extractor gives 2)
+MAX_LINE_FRAMES = 1_000_000     # a line's frames at most (a day at the smallest frame size)
+
+
+def _lines(k, blobs) -> dict | None:
+    """A melody row's lines per frame size, (k, frames) u8; None when it holds none of that shape."""
+    if not isinstance(k, int) or not 1 <= k <= MAX_LINES:
+        return None
+    out = {}
+    for f, blob in zip(_COLUMNS, blobs):
+        if not isinstance(blob, bytes) or not blob or len(blob) % k or len(blob) // k > MAX_LINE_FRAMES:
+            return None
+        out[f] = np.frombuffer(blob, np.uint8).reshape(k, -1)
+    return out
 
 
 class LandmarkIndex:

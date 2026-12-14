@@ -97,6 +97,34 @@ class VariantMethodTests(unittest.TestCase):
         self.assertEqual(store.pairs(self.path), [])
         self.assertEqual(music_store.indexed_uids(mpath), {"b"})
 
+    def test_rows_that_are_not_an_index_entry_are_left_out(self):
+        self._put("a", features(1))
+        con = store.open_writer(self.path)
+        try:
+            song = con.execute("SELECT id FROM variant_song").fetchone()[0]
+            self.assertIsNotNone(store._stored(con, song))
+            for code, rel, voc in ((b"\x00" * 7, b"\x00" * 8, b"\x00" * 4), (b"\x00" * 8, b"\x00" * 8, b"\x00" * 9),
+                                   ("text", b"\x00" * 8, b"\x00" * 4)):
+                con.execute("UPDATE variant_song SET code = ?, rel = ?, voc = ? WHERE id = ?", (code, rel, voc, song))
+                self.assertIsNone(store._stored(con, song))
+        finally:
+            con.close()
+        from core.library import music_index as music_store
+        mpath = str(Path(self._tmp.name) / "music_search.db")
+        con = music_store.open_writer(mpath)
+        try:
+            good = (b"\x01" * 6, b"\x01" * 12, b"\x01" * 24)
+            rows = (("good", 2, *good), ("no lines", 0, b"", b"", b""), ("empty", 2, b"", b"", b""),
+                    ("a million lines", 1_000_000, *(b"\x01" * 1_000_000,) * 3), ("not whole", 4, *good[:2], b"\x01" * 7),
+                    ("text", 2, "ab", "ab", "ab"))
+            con.executemany("INSERT INTO melody VALUES (?, 0, 0.0, ?, ?, ?, ?)", rows)
+            con.commit()
+            index = music_store.melody_index(con)
+        finally:
+            con.close()
+        self.assertEqual(index.uids, ["good"])
+        self.assertEqual({f: r.shape for f, r in index.refs.items()}, {0.4: (2, 3), 0.2: (2, 6), 0.1: (2, 12)})
+
     def test_the_method_names_the_features_read(self):
         self.assertIn("beats=", fpm.METHOD)
         self.assertIn("bands=", fpm.METHOD)

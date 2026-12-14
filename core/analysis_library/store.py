@@ -2,11 +2,45 @@
 (core.analysis_library.jobs, core.library.jobs) on the library's owner's thread, nowhere else."""
 from __future__ import annotations
 import os
+import zipfile
 from typing import Any, Dict, Optional
 import numpy as np
 
 from system.ids import canonical_uuid4 as _canonical_uuid4
 from system.atomic_io import atomic_output_path
+
+MAX_STORED_BYTES = 512 * 1024 * 1024     # a track's stored arrays at most, unpacked (one holds a few megabytes)
+
+
+def _checked(path: str) -> str:
+    """``path`` once its arrays' sizes are known to be what the file holds (ValueError otherwise): NumPy makes each
+    array at the size its header says before it reads it, and a compressed member unpacks to any size, so a file
+    from elsewhere (a restored backup) is measured before it is loaded."""
+    total = 0
+    with zipfile.ZipFile(path) as zf:
+        for info in zf.infolist():
+            total += info.file_size
+            if total > MAX_STORED_BYTES:
+                raise ValueError(f"stored analysis over {MAX_STORED_BYTES} bytes: {os.path.basename(path)}")
+            if not info.filename.endswith(".npy"):
+                continue
+            with zf.open(info) as member:
+                version = np.lib.format.read_magic(member)
+                if version == (1, 0):
+                    shape, _order, dtype = np.lib.format.read_array_header_1_0(member)
+                elif version == (2, 0):
+                    shape, _order, dtype = np.lib.format.read_array_header_2_0(member)
+                else:
+                    raise ValueError(f"stored array of format {version}: {info.filename}")
+            count = 1
+            for n in shape:
+                count *= int(n)
+            if dtype.hasobject:
+                continue                      # never read: NumPy refuses it when it is asked for (allow_pickle off)
+            if count * dtype.itemsize > info.file_size:
+                raise ValueError(f"stored array larger than its data: {info.filename}")
+    return path
+
 
 def _ensure_dir(d: str) -> str:
     os.makedirs(d, exist_ok=True)
@@ -135,7 +169,7 @@ class FeatureNPZStore:
         p = self.path(uid)
         if not os.path.exists(p):
             raise FileNotFoundError(p)
-        with np.load(p, allow_pickle=False) as npz:
+        with np.load(_checked(p), allow_pickle=False) as npz:
             return {k: npz[k] for k in npz.files}
 
     def load_keys(self, uid: str, keys: tuple, prefixes: tuple = ()) -> Optional[Dict[str, np.ndarray]]:
@@ -144,7 +178,7 @@ class FeatureNPZStore:
         p = self.path(uid)
         if not os.path.exists(p):
             return None
-        with np.load(p, allow_pickle=False) as npz:
+        with np.load(_checked(p), allow_pickle=False) as npz:
             return {k: npz[k] for k in npz.files if k in keys or k.startswith(prefixes)}
 
     def exists(self, uid: str) -> bool:

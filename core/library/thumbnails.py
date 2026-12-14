@@ -55,5 +55,6 @@ def delete_thumbnail(libpath: str, uid: str) -> None:
 def load_thumbnail(libpath: str, uid: str) -> Optional[QtGui.QImage]:
     if not uid:
         return None
-    image = QtGui.QImage(thumbnail_path(libpath, uid))
+    # read as the JPEG it was written as: left to guess, Qt reads a file by its content (an SVG, a PDF)
+    image = QtGui.QImage(thumbnail_path(libpath, uid), "JPG")
     return None if image.isNull() else image
