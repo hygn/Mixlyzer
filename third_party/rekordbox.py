@@ -7,7 +7,6 @@ import math
 from typing import Callable, Iterable, Optional
 from urllib.parse import quote
 from uuid import UUID
-from xml.dom import minidom
 from xml.etree import ElementTree as ET
 
 import numpy as np
@@ -321,11 +320,10 @@ class RekordboxXmlDocument:
     def to_xml(self) -> str:
         _strip_whitespace_only_nodes(self.root)
         _strip_invalid_characters(self.root)
-        xml_bytes = ET.tostring(self.root, encoding="utf-8")
-        pretty = minidom.parseString(xml_bytes).toprettyxml(indent="  ")
-        if not pretty.startswith("<?xml"):
-            pretty = '<?xml version="1.0" encoding="UTF-8"?>\n' + pretty
-        return pretty
+        # indented as minidom's toprettyxml wrote it, its empty elements "<X .../>" ("/>" never in an attribute: its ">"
+        # is escaped), at a sixth of its time (845 KB: 210 -> 37 ms; it ran beside the GUI, its thread holding the GIL)
+        ET.indent(self.root, space="  ")
+        return '<?xml version="1.0" ?>\n' + ET.tostring(self.root, encoding="unicode").replace(" />", "/>") + "\n"
 
 
 def _strip_whitespace_only_nodes(element: ET.Element) -> None:

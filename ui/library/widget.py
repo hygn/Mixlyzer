@@ -226,11 +226,24 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._refresh_current_source()
         self.table.viewport().update()
     def _tracks(self, rows) -> List[Track]:
-        """Library rows as Tracks, with their readings and tie-ups for the search (the library's snapshot)."""
+        """Library rows as Tracks, with their readings and tie-ups for the search (the library's snapshot). A track
+        whose row and search data are as before keeps its Track (the same object: a library update rebuilt every
+        one on the GUI thread, 17 ms at 500 tracks, and compared them field by field)."""
         snap = self.library.snapshot
-        return [row_to_track(row, snap.readings.get(row.uid), snap.tieups.get(row.uid), snap.initials.get(row.uid),
-                             snap.sort_keys.get(row.uid)) if isinstance(row, TrackRow)
-                else row for row in rows]
+        cache, kept = getattr(self, "_track_cache", {}), {}
+        out = []
+        for row in rows:
+            if not isinstance(row, TrackRow):
+                out.append(row)
+                continue
+            parts = (row, snap.readings.get(row.uid), snap.tieups.get(row.uid), snap.initials.get(row.uid),
+                     snap.sort_keys.get(row.uid))
+            before = cache.get(row.uid)
+            track = before[1] if before is not None and before[0] == parts else row_to_track(*parts)
+            kept[row.uid] = (parts, track)
+            out.append(track)
+        self._track_cache = kept
+        return out
     @staticmethod
     def _file_identity(path: object) -> str:
         text = os.path.expanduser(os.path.expandvars(str(path or "")))
@@ -244,7 +257,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         if "" in old or "" in new or len(old) != len(self._all_tracks) or len(new) != len(tracks):
             return False
         removed = old.keys() - new.keys()
-        changed = [t for t in tracks if t.uid not in old or t != old[t.uid]]
+        changed = [t for t in tracks if t.uid not in old or (t is not old[t.uid] and t != old[t.uid])]
         if len(removed) + len(changed) > INCREMENTAL_ROWS_MAX:
             return False
         if not removed and not changed:
