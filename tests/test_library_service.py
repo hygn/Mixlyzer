@@ -71,6 +71,11 @@ class LibraryServiceTests(unittest.TestCase):
         self.settle()
         playlist = self.library.snapshot.playlists[0]
         self.assertEqual([r.uid for _p, r in self.library.snapshot.playlist_tracks(playlist.uid)], [row.uid])
+        # a playlist or track not held (another library's, removed meanwhile): left out, the rest added
+        gone_playlist, gone_track = str(uuid4()), str(uuid4())
+        self.library.write(jobs.add_to_playlists, {gone_playlist: [row.uid], playlist.uid: [gone_track, row.uid]})
+        self.settle()
+        self.assertEqual([r.uid for _p, r in self.library.snapshot.playlist_tracks(playlist.uid)], [row.uid, row.uid])
 
     def test_only_the_parts_a_write_changes_read_again(self):
         row = _row("e.wav")

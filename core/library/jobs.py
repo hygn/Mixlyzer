@@ -330,9 +330,16 @@ def playlist_tree(lib) -> PlaylistTree:
 
 @changes(PLAYLISTS)
 def add_to_playlists(lib, entries: dict[str, list[str]]) -> None:
-    """Tracks added at the end of playlists: playlist uid -> track uids."""
+    """Tracks added at the end of playlists: playlist uid -> track uids. A playlist or track this library does not
+    hold (removed meanwhile, or another library's: one analyzed for a playlist ends after the library was changed) is
+    left out, never the others' failing with it."""
+    playlists = {playlist.uid for playlist in lib.db.list_playlists()}
     for playlist_uid, uids in entries.items():
-        lib.db.add_playlist_tracks(playlist_uid, uids)
+        if playlist_uid not in playlists:
+            continue
+        held = [uid for uid in uids if lib.db.get_by_uid(uid) is not None]
+        if held:
+            lib.db.add_playlist_tracks(playlist_uid, held)
 
 
 @changes(PLAYLISTS)
