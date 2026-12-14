@@ -148,6 +148,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
 
         # the table's rows are this source's tracks (a library update changes them in place)
         self._table_source: Optional[Source] = None
+        self._directory_scan = 0      # a local folder's listings (_scan_shown_directory): an older one's dropped
         # the phrase / transition filters' search (on the library thread): asked, and the last answer
         self._structured_asked: Optional[tuple] = None
         self._structured_found: Optional[tuple] = None

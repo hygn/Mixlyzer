@@ -34,6 +34,7 @@ from core.settings.config import default_cfg
 from core.tieups.domain import TieUp, Work
 from core.track.model import DataModel
 from core.workflows.event_bus import EventBus
+from ui.library import sources as sources_module
 from ui.library import widget as widget_module
 from ui.library.common import (LIBRARY_SOURCE, MUSIC_SOURCE, Source, SourceKind, _PLAYLIST_TRACKS_MIME,
     _SOURCE_KIND_ROLE, _SOURCE_VALUE_ROLE)
@@ -133,11 +134,11 @@ class LibraryWidgetTests(unittest.TestCase):
 
     # ---- helpers ----
     def settle(self) -> None:
-        """A drop's thread done and its answer taken (the GUI's), the playlists' additions written (their delay not
-        waited), then the owner's jobs."""
+        """A drop's or a local folder's thread done and its answer taken (the GUI's), the playlists' additions
+        written (their delay not waited), then the owner's jobs."""
         for _ in range(500):
             QtCore.QCoreApplication.processEvents()
-            if not any(t.name == "LibraryDrop" for t in threading.enumerate()):
+            if not any(t.name in ("LibraryDrop", "LocalFolder") for t in threading.enumerate()):
                 break
             QtCore.QThread.msleep(5)
         QtCore.QCoreApplication.processEvents()
@@ -616,12 +617,30 @@ class LibraryWidgetTests(unittest.TestCase):
     def test_a_folder_lists_its_audio_files(self):
         open(os.path.join(self.music, "new.wav"), "wb").close()
         open(os.path.join(self.music, "notes.txt"), "wb").close()
-        self.w.source_tree.setCurrentItem(self.source("directory", self.music))
+        scanned_on = []
+        real_scan = sources_module.scan_directory
+        with mock.patch.object(sources_module, "scan_directory",
+                               lambda *a: scanned_on.append(threading.current_thread()) or real_scan(*a)):
+            self.w.source_tree.setCurrentItem(self.source("directory", self.music))
+            self.assertEqual(self.column(TITLE), [])                      # listed on a thread: none meanwhile
+            self.settle()
+        self.assertNotIn(threading.main_thread(), scanned_on)
         self.assertEqual(self.column(TITLE), ["Hello World", "new", "Third Song", "あのね"])   # by title, any case
         dim = current_theme().text_dim
         row = next(r for r in range(self.w.table.rowCount()) if self.w.table.item(r, TITLE).text() == "new")
         self.assertEqual(self.w._row_uid(row), "")                                      # not analyzed
         self.assertEqual(self.w.table.item(row, TITLE).foreground().color(), QtGui.QColor(dim))
+
+    def test_a_folder_listed_after_another_source_was_picked_is_dropped(self):
+        release = threading.Event()
+        real_scan = sources_module.scan_directory
+        with mock.patch.object(sources_module, "scan_directory", lambda *a: release.wait(5) and real_scan(*a)):
+            self.w.source_tree.setCurrentItem(self.source("directory", self.music))
+            self.w.source_tree.setCurrentItem(self.source("library"))     # picked before the folder answered
+            release.set()
+            self.settle()
+        self.assertEqual(self.w._shown_source(), LIBRARY_SOURCE)
+        self.assertEqual(len(self.w._all_tracks), 3)                      # the library's rows, not the folder's
 
     def test_variants_show_each_song_and_the_loaded_tracks(self):
         con = variant_store.open_writer(variant_store.path_for(self.lib))
@@ -857,7 +876,8 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_the_local_folder_lists_no_hidden_files(self):
         top, expected = self._folder_to_drop()
-        tracks = self.w._scan_directory(top)
+        tracks = sources_module.scan_directory(top, self.library.snapshot, self.w._library_tracks,
+                                               self.cfg.searchconfig)
         self.assertEqual([os.path.normcase(t.path) for t in tracks],
                          [os.path.normcase(p) for p in expected[:2]])    # this folder's own, the hidden left out
 
@@ -924,6 +944,7 @@ class LibraryWidgetTests(unittest.TestCase):
         # a file not analyzed yet: analyzed, nothing asked
         open(os.path.join(self.music, "new.wav"), "wb").close()
         self.w.source_tree.setCurrentItem(self.source("directory", self.music))
+        self.settle()
         self.w.table.clearSelection()
         self.w._select_row(next(r for r in range(self.w.table.rowCount())
                                 if self.w.table.item(r, TITLE).text() == "new"))

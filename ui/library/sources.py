@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import html
+import threading
 from pathlib import Path
 from typing import List, Optional
 from PySide6 import QtCore, QtGui, QtWidgets
@@ -31,6 +32,41 @@ _FIRST_SORT = {
     SourceKind.VARIANTS_LOADED: ("#", QtCore.Qt.SortOrder.AscendingOrder),
     SourceKind.MIX: ("#", QtCore.Qt.SortOrder.AscendingOrder),
 }
+
+
+def scan_directory(directory: str, snapshot, library_tracks, searchconfig) -> List[Track]:
+    """A local folder's audio files as the table's tracks (on any thread: the file system's answers may block): a
+    file the library holds its track (``snapshot.find_file``: its path, else the same file by its size and stat),
+    another its name, read for the search."""
+    by_uid = {track.uid: track for track in library_tracks}
+    try:
+        with os.scandir(directory) as entries:
+            paths = sorted(
+                (entry.path for entry in entries
+                 if entry.is_file(follow_symlinks=False) and is_audio_name(entry.name)),
+                key=lambda path: Path(path).name.casefold(),
+            )
+    except OSError:
+        return []
+    result = []
+    for path in paths:
+        row = snapshot.find_file(path)
+        known = by_uid.get(row.uid) if row is not None else None
+        if known is not None:
+            result.append(known)
+            continue
+        stem = Path(path).stem
+        found = reading.readings(stem, searchconfig.db_languages, han_run=searchconfig.han_run())
+        result.append(Track(
+            track_id=path,
+            title=stem,
+            artist="",
+            path=path,
+            analyzed=False,
+            reading_keys={"title": [reading.keys(r) for r, _src in found]},
+            initials={"title": reading.initials_keys(stem, [r for r, src in found if src == "ja"])},
+        ))
+    return result
 
 
 def _folder_of(item: Optional[QtWidgets.QTreeWidgetItem]) -> Optional[str]:
@@ -439,7 +475,8 @@ class SourcesMixin:
         elif kind in RELATED_KINDS:
             tracks = self._related_tracks(kind)
         elif kind is SourceKind.DIRECTORY:
-            tracks = self._scan_directory(str(source.value or ""))
+            self._scan_shown_directory(source, reset_sort)
+            return
         else:   # a heading
             tracks = []
 
@@ -447,6 +484,39 @@ class SourcesMixin:
                 and self._update_library_rows(tracks)):
             self._apply_filter()
             return
+        self._show_tracks(source, tracks, reset_sort)
+
+    def _scan_shown_directory(self, source: Source, reset_sort: bool) -> None:
+        """A local folder shown: listed on a thread (scan_directory), its rows shown when it answers; meanwhile none
+        (the source before's rows are not the folder's). An answer for a scan before, or a source no longer shown,
+        is dropped."""
+        self._directory_scan += 1
+        scan = self._directory_scan
+        if self._table_source != source:
+            self._show_tracks(source, [], reset_sort)
+        directory = str(source.value or "")
+        snapshot, tracks, searchconfig = self.library.snapshot, list(self._library_tracks), self.cfg.searchconfig
+
+        def run() -> None:
+            try:
+                found = scan_directory(directory, snapshot, tracks, searchconfig)
+            except Exception as exc:     # the rows left empty, never the wait left open
+                print(f"[Library] the folder could not be listed: {exc}")
+                found = []
+            try:
+                self._sig_thread_done.emit(shown, found)
+            except RuntimeError:         # the widget gone meanwhile (the app quitting)
+                pass
+
+        def shown(found: list) -> None:
+            if scan == self._directory_scan and self._shown_source() == source:
+                self._show_tracks(source, found, reset_sort)
+
+        threading.Thread(target=run, name="LocalFolder", daemon=True).start()
+
+    def _show_tracks(self, source: Source, tracks: list, reset_sort: bool) -> None:
+        """The table made anew with ``tracks``, the rows of ``source``."""
+        kind = source.kind
         self.table.setUpdatesEnabled(False)
         self.table.clearContents()
         self.table.setRowCount(0)
@@ -464,40 +534,6 @@ class SourcesMixin:
             self._mix_marks()
         self._apply_filter()
         self.table.setUpdatesEnabled(True)
-
-    def _scan_directory(self, directory: str) -> List[Track]:
-        analyzed = {self._file_identity(track.path): track for track in self._library_tracks}
-        paths = []
-        try:
-            with os.scandir(directory) as entries:
-                paths = sorted(
-                    (
-                        entry.path for entry in entries
-                        if entry.is_file(follow_symlinks=False) and is_audio_name(entry.name)
-                    ),
-                    key=lambda path: Path(path).name.casefold(),
-                )
-        except OSError:
-            return []
-        result = []
-        for path in paths:
-            known = analyzed.get(self._file_identity(path))
-            if known is not None:
-                result.append(known)
-            else:
-                found = reading.readings(Path(path).stem, self.cfg.searchconfig.db_languages,
-                                         han_run=self.cfg.searchconfig.han_run())
-                result.append(Track(
-                    track_id=path,
-                    title=Path(path).stem,
-                    artist="",
-                    path=path,
-                    analyzed=False,
-                    reading_keys={"title": [reading.keys(r) for r, _src in found]},
-                    initials={"title": reading.initials_keys(Path(path).stem,
-                                                             [r for r, src in found if src == "ja"])},
-                ))
-        return result
 
     def _toggle_sources(self) -> None:
         """The focus to the sources panel (playlists, local folders: Up / Down to browse), or back to the tracks."""
