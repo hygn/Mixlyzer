@@ -44,6 +44,7 @@ import numpy as np
 from analyzer.music.beat_geometry import downbeat_beat_indices
 from analyzer.music.marks import JumpCueGroup
 from core.marks.colors import get_cue_point_color, jump_cue_colors
+from third_party.decoder_start import mp3_start
 
 TOLERANCE_SEC = 0.0005       # how far even spacing may put a beat from the grid's before another marker
 SLOTS = 8
@@ -79,38 +80,13 @@ _MP3_GAPLESS_MS = {44100: 50.0, 48000: 44.74}
 _MP3_PLAIN_MS = -5.06
 
 
-def _mp3_gapless(path) -> bool:
-    """The MP3's first frame is a Xing / Info frame with a LAME tag of an encoder FFmpeg takes the delay from (LAME,
-    Lavf, Lavc): FFmpeg drops that encoder delay."""
-    with open(path, "rb") as f:
-        head = f.read(10)
-        offset = 0
-        while len(head) == 10 and head[:3] == b"ID3":
-            size = ((head[6] & 0x7F) << 21) | ((head[7] & 0x7F) << 14) | ((head[8] & 0x7F) << 7) | (head[9] & 0x7F)
-            offset += 10 + size + (10 if head[5] & 0x10 else 0)
-            f.seek(offset)
-            head = f.read(10)
-        f.seek(offset)
-        frame = f.read(4096)
-    start = next((i for i in range(len(frame) - 1) if frame[i] == 0xFF and frame[i + 1] & 0xE0 == 0xE0), -1)
-    if start < 0:
-        return False
-    at = next((frame.find(tag, start, start + 64) for tag in (b"Xing", b"Info")
-               if frame.find(tag, start, start + 64) >= 0), -1)
-    if at < 0 or at + 8 > len(frame):
-        return False
-    flags = struct.unpack(">I", frame[at + 4:at + 8])[0]
-    at += 8 + 4 * bool(flags & 1) + 4 * bool(flags & 2) + 100 * bool(flags & 4) + 4 * bool(flags & 8)
-    return frame[at:at + 4] in (b"LAME", b"Lavf", b"Lavc")
-
-
 def time_offset(path, sample_rate: int) -> float:
     """Serato's time minus Mixlyzer's in the file ``path`` (s): what is added to a time written for Serato."""
     suffix = str(path).lower().rsplit(".", 1)[-1]
     if suffix in ("m4a", "mp4", "aac", "m4b"):
         return _AAC_SAMPLES / float(sample_rate or 44100)
     if suffix == "mp3":
-        if _mp3_gapless(path):
+        if mp3_start(path).dropped:          # FFmpeg drops the encoder delay its LAME tag gives
             ms = _MP3_GAPLESS_MS.get(int(sample_rate), 50.0 * 44100.0 / float(sample_rate or 44100))
         else:
             ms = _MP3_PLAIN_MS * 44100.0 / float(sample_rate or 44100)

@@ -2,8 +2,8 @@
 the Rekordbox XML cannot carry (its beatgrid, cues, key and BPM go by the XML). rekordbox keeps a track's analysis
 in files of its own (ANLZ0000.DAT / .EXT in its share folder, the track's row in master.db naming them): the PSSI is
 in the .EXT, its phrases by beat number on the beatgrid of the .DAT (PQTZ). So the phrases are put on rekordbox's
-own beats (each phrase from the beat nearest its start), whichever grid it holds (one imported from the XML, or its
-own analysis), and the .EXT is written again with the PSSI replaced, its other tags as they are. Local files hold
+own beats (each phrase from the beat nearest its start, in rekordbox's time: third_party.rekordbox.time_offset),
+whichever grid it holds (one imported from the XML, or its own analysis), and the .EXT is written again with the PSSI replaced, its other tags as they are. Local files hold
 the PSSI as it is (rekordbox masks it only in a USB export's).
 
 master.db (SQLCipher) is only read, through pyrekordbox (it finds rekordbox's settings and opens the database),
@@ -26,7 +26,7 @@ import hashlib
 import shutil
 import struct
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Optional
 from pathlib import Path
 
@@ -37,6 +37,7 @@ from system.atomic_io import atomic_output_path
 from system.i18n import tr
 from system.os_support import path_key
 from system.resource_paths import app_folder
+from third_party.rekordbox import time_offset
 
 MOOD_HIGH, MOOD_MID, MOOD_LOW = 1, 2, 3
 KIND_NAMES = {
@@ -263,6 +264,8 @@ def plan(audio_path: str, phrases: list[Phrase], mood: int = MOOD_MID,
     ext = ext_path.read_bytes()
     now_mood, bank, now_end, now = read_phrases(ext)
     mood = mood if mood in KIND_NAMES else MOOD_MID
+    shift = time_offset(audio_path)         # the phrases in rekordbox's time, as its beats are
+    phrases = [replace(p, start=p.start + shift, end=p.end + shift) for p in phrases]
     entries, end_beat, losses, off = phrase_entries(phrases, beats, mood, mapping)
     if not entries:
         raise RekordboxError(tr("The track has no phrases to write."))

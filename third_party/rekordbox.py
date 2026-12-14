@@ -17,6 +17,7 @@ from analyzer.music.key_names import idx_to_labels
 from core.analysis_library.stored import StoredAnalysis
 from analyzer.music.tempo_rows import is_ramp_row, ramp_beat_times, segment_end_bpm
 from core.marks.colors import get_cue_point_color, jump_cue_colors
+from third_party.decoder_start import mp3_start, mp4_start
 
 ResolvePath = Callable[[str | None], Optional[Path]]
 
@@ -25,7 +26,34 @@ __all__ = [
     "build_rekordbox_track_element",
     "rekordbox_track_key_for_row",
     "sanitize_filename",
+    "time_offset",
 ]
+
+# rekordbox's time against Mixlyzer's (FFmpeg's decode), measured on click tracks (a click every 0.5 s from 1.000 s,
+# 44.1 and 48 kHz) rekordbox 7.2.3 analyzed, its beatgrid against the same clicks in WAV: rekordbox drops no encoder
+# delay and applies no MP4 edit list. AAC: what FFmpeg drops (the edit list's priming) later, and 33 samples more;
+# MP3: its Xing / Info frame played (a frame's samples later), what FFmpeg drops (a LAME tag's delay and 529) later,
+# and 48 samples earlier (an Info frame without a LAME tag played too); FLAC, ALAC, WAV, AIFF the same. Its grid is
+# in whole ms: each to about 1 ms. Not measured: an ALAC with an edit list.
+_AAC_EXTRA = 33
+_MP3_EXTRA = -48
+
+
+def time_offset(path) -> float:
+    """rekordbox's time minus Mixlyzer's in the file ``path`` (s): what is added to a time written for rekordbox."""
+    suffix = str(path).lower().rsplit(".", 1)[-1]
+    if suffix in ("m4a", "mp4", "aac", "m4b"):
+        start = mp4_start(path)
+        if start.timescale <= 0:
+            return 0.0
+        return (start.dropped + (_AAC_EXTRA if start.codec == b"mp4a" else 0)) / float(start.timescale)
+    if suffix == "mp3":
+        start = mp3_start(path)
+        if start.sample_rate <= 0:
+            return 0.0
+        played = start.frame_samples if start.info_frame else 0
+        return (played + start.dropped + _MP3_EXTRA) / float(start.sample_rate)
+    return 0.0
 
 
 def build_rekordbox_track_element(
@@ -65,6 +93,8 @@ def build_rekordbox_track_element(
     elif track.file_size:
         file_size = int(track.file_size)
 
+    offset = time_offset(resolved_audio) if resolved_audio else 0.0     # each time in rekordbox's
+    at = lambda t: f"{max(0.0, float(t) + offset):.3f}"     # noqa: E731
     sample_rate = int(analysis.sample_rate or 44100)
     tempo_global = analysis.main_tempo
     if not np.isfinite(average_bpm) or average_bpm <= 0:
@@ -122,7 +152,7 @@ def build_rekordbox_track_element(
         ET.SubElement(
             track_elem,
             "TEMPO",
-            Inizio=f"{tempo['start']:.3f}",
+            Inizio=at(tempo['start']),
             Bpm=f"{tempo['bpm']:.2f}",
             Metro=f"{ts_num}/4",
             Battito=str(int(tempo.get("battito", 1))),
@@ -143,7 +173,7 @@ def build_rekordbox_track_element(
             "POSITION_MARK",
             Name=label,
             Type="0",
-            Start=f"{mark['start']:.3f}",
+            Start=at(mark['start']),
             Num=str(num_value),
             Red=str(color[0]),
             Green=str(color[1]),
@@ -158,7 +188,7 @@ def build_rekordbox_track_element(
             "POSITION_MARK",
             Name=cue["name"],
             Type="0",
-            Start=f"{cue['start']:.3f}",
+            Start=at(cue['start']),
             Num="-1",
             Red=str(color[0]),
             Green=str(color[1]),
