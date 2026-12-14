@@ -131,6 +131,25 @@ class AnalysisQueueTests(unittest.TestCase):
         self.ask("deck.wav", deck=True)          # onto the deck: the one file is read
         self.assertEqual(read, [("art", "deck.wav"), ("tag", "deck.wav")])
 
+    def test_a_file_in_flight_is_found_by_any_spelling_until_it_ends(self):
+        """The requests in flight are looked up by the file's path_key (one lookup, not a pass over them): another
+        spelling of a file waiting is that request; ended, the file is asked anew."""
+        self.limit = 1
+        for name in ("a.wav", "b.wav", "c.wav"):
+            self.ask(name)
+        other = "B.WAV" if os.name == "nt" else "./b.wav"
+        waiting = self.flow._find_inflight_task("b.wav")
+        self.assertIsNotNone(waiting)
+        self.assertEqual(self.flow._find_inflight_task(os.path.abspath(other)), waiting)
+        self.ask(other)                         # the one waiting, not a second
+        self.assertEqual(len(self.flow._contexts), 3)
+        self.finish("a.wav")
+        self.assertIsNone(self.flow._find_inflight_task("a.wav"))
+        self.ask("a.wav")
+        self.assertEqual(len(self.flow._contexts), 3)     # b, c and a again
+        self.flow.cancel_all()
+        self.assertEqual(self.flow._by_path, {})
+
     def test_a_library_track_reanalyzed_is_named_by_its_title_unread(self):
         """Reanalyze on library tracks names each task by its stored title, the file not opened."""
         read = []

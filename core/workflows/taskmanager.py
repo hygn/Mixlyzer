@@ -16,18 +16,13 @@ class task():
 
 class taskmanager():
     def __init__(self, bus: EventBus):
-        self.tasks = {}
-        self.taskidlist = []
+        self.tasks = {}          # a task's id -> the task (an id is free while not in it: one lookup, not a list's walk)
         self.bus = bus
     def addtask(self, songname:str, status:str, progress:float, send_sig:bool=True,
                 kind: str = ANALYSIS) -> task:
-        while True:
+        tid = np.random.randint(low=0, high=int(2**31-1))
+        while tid in self.tasks:
             tid = np.random.randint(low=0, high=int(2**31-1))
-            try: 
-                self.taskidlist.index(tid)
-            except ValueError:
-                self.taskidlist.append(tid)
-                break
         tasktoadd = task(
             taskid=tid,
             songname=songname,
@@ -49,6 +44,5 @@ class taskmanager():
     
     def rmtask(self, tid:int, err:str = None, send_sig:bool=True) -> None:
         self.tasks.pop(tid)
-        self.taskidlist.remove(tid)
         if send_sig:
             self.bus.sig_task_finished.emit(tid, err)

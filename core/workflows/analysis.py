@@ -87,6 +87,9 @@ class AnalysisWorkflow(QtCore.QObject):
         self._contexts: dict[int, dict] = {}     # every request in flight, running or waiting
         self._waiting: deque[int] = deque()      # the requests waiting to start, in their order
         self._ids: dict[str, int] = {}           # an analysis in flight's id -> its request
+        # a file's path_key -> its requests in flight, in their order (_find_inflight_task: one lookup, not a pass over
+        # every request, which made a drop of N files N² path_keys)
+        self._by_path: dict[str, list[int]] = {}
 
     def analyze(self, path: str, listener: ResultCallback | None = None) -> Optional[str]:
         """The track's analysis: a library track's stored one, else a new one; to ``listener`` (a deck) and
@@ -264,13 +267,15 @@ class AnalysisWorkflow(QtCore.QObject):
             "analysis_id": analysis_id,
             "store": bool(store),
             "progress": 0.0,
+            "key": path_key(str(path).strip()),
         }
+        self._by_path.setdefault(self._contexts[taskid]["key"], []).append(taskid)
         if listener is not None:
             self._waiting.appendleft(taskid)
         else:
             self._waiting.append(taskid)
         self._start_waiting()
-        if taskid in self._waiting:
+        if taskid not in self._workers:        # not started: waiting (a deque's `in` walks it)
             self.taskmanager.updatetask(taskid, tr("Waiting for a free analysis slot"), 0.0)
             self._show_status(tr("Waiting to analyze: {file}").format(file=os.path.basename(path)))
         return analysis_id
@@ -324,12 +329,9 @@ class AnalysisWorkflow(QtCore.QObject):
         worker.start()
 
     def _find_inflight_task(self, path: str) -> int | None:
-        normalized = path_key(path)
-        for taskid, context in self._contexts.items():
-            context_path = str(context.get("path") or "").strip()
-            if context_path and path_key(context_path) == normalized:
-                return taskid
-        return None
+        path = str(path or "").strip()
+        tasks = self._by_path.get(path_key(path)) if path else None
+        return tasks[0] if tasks else None
 
     def _on_progress(self, taskid: int, status: str, progress: float) -> None:
         if taskid in self._workers:
@@ -405,6 +407,13 @@ class AnalysisWorkflow(QtCore.QObject):
     def _end(self, taskid: int, result: Optional[dict], error: str) -> None:
         """The request no longer in flight; its analysis's end told (``ended``)."""
         context = self._contexts.pop(taskid, None)
+        if context is not None:
+            key = context.get("key")
+            tasks = self._by_path.get(key)
+            if tasks is not None and taskid in tasks:
+                tasks.remove(taskid)
+                if not tasks:
+                    del self._by_path[key]
         analysis_id = context.get("analysis_id") if context else None
         if analysis_id is None:
             return
