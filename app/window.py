@@ -1017,8 +1017,7 @@ class AppWindow(QtWidgets.QMainWindow):
         """A backup unpacked: the settings made the package's on this device (config.restored_settings), saved, and
         the app started again on the new library."""
         new = restored_settings(self.cfg, result.settings, result.deck, libpath=result.unpacked.folder,
-                                local_music_directories=result.music_folders,
-                                rekordbox_xml_path=result.rekordbox_xml_path)
+                                local_music_directories=result.music_folders)
         self.settings.save(new)
         unpacked = result.unpacked
         text = tr_n("Restored {n} track into:\n{folder}", "Restored {n} tracks into:\n{folder}",

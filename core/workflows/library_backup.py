@@ -55,7 +55,6 @@ class RestoreResult:
     settings: dict                  # the package's config.json
     deck: dict                      # its deck.json
     music_folders: list             # its music folders on this device (joined by the mapping, those that exist)
-    rekordbox_xml_path: str
     kept_aside: list                # this device's files a restored one took the place of, where they were kept
 
 
@@ -132,7 +131,7 @@ class LibraryBackup(QtCore.QObject):
         settings, deck = package.read_json(info, package.CONFIG), package.read_json(info, package.DECK)
         lib = settings.get("libconfig") if isinstance(settings.get("libconfig"), dict) else {}
         return RestoreResult(unpacked, settings, deck, _music_folders(lib.get("local_music_directories"), mapping),
-                             _rekordbox_xml(str(lib.get("rekordbox_xml_path") or ""), mapping, cfg), kept)
+                             kept)
 
     def _run(self, work: Callable, done: Callable, failed: Callable) -> None:
         def body() -> None:
@@ -159,16 +158,6 @@ def _music_folders(folders, mapping: dict) -> list[str]:
         if os.path.isdir(here) and here not in out:
             out.append(here)
     return out
-
-
-def _rekordbox_xml(path: str, mapping: dict, cfg: config) -> str:
-    """The package's Rekordbox XML on this device: joined by the mapping, else as written, where its folder exists;
-    else this device's. One on another computer is taken only through the mapping, never looked for."""
-    mapped = package.remap_path(path, mapping) if path else None
-    for here in (mapped, path if mapped is not None or not os_support.network_path(path) else None):
-        if here and os.path.isdir(os.path.dirname(os.path.abspath(here))):
-            return here
-    return cfg.libconfig.rekordbox_xml_path
 
 
 def package_suffix() -> str:

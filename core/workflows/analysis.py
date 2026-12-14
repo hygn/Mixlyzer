@@ -33,6 +33,7 @@ from core.analysis_library.stored import StoredAnalysis
 from core.library import jobs
 from dataclasses import replace
 
+from core.settings.config import default_cfg
 from core.settings.store import current
 from core.workers.analysis import AnalysisWorker
 from system.i18n import tr, tr_n
@@ -430,9 +431,11 @@ class AnalysisWorkflow(QtCore.QObject):
         return analysis_id
 
     def _parallel_limit(self) -> int:
-        """The full analyses run at once (Settings > Analysis > Global), as the settings say now."""
+        """The full analyses run at once (Settings > Analysis > Global), as the settings say now: within what the
+        settings dialog lets it be (a settings file may say any number: each is a process)."""
         try:
-            return max(1, int(self._cfg_loader().analysisconfig.max_parallel_analyses))
+            most = max(os.cpu_count() or 1, default_cfg().analysisconfig.max_parallel_analyses)
+            return max(1, min(most, int(self._cfg_loader().analysisconfig.max_parallel_analyses)))
         except Exception:
             return 1
 

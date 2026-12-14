@@ -32,7 +32,7 @@ from core.library.service import Library
 from core.library.version import CURRENT_LIBRARY_VERSION, write_library_version
 from core.tieups import web
 from core.settings.config import default_cfg, restored_settings
-from core.workflows.library_backup import LibraryBackup, _music_folders, _rekordbox_xml
+from core.workflows.library_backup import LibraryBackup, _music_folders
 
 APP = QApplication.instance() or QApplication([])
 
@@ -211,6 +211,13 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(result.moved, 0)
         self.assertEqual(_rows(dest / "library.db")["tracks"], _rows(self.fx.libpath / "library.db")["tracks"])
 
+    def test_a_thumbnail_is_read_as_a_jpeg_only(self):
+        uid = self.fx.uids[0]
+        self.assertIsNotNone(thumbnails.load_thumbnail(str(self.fx.libpath), uid))
+        Path(thumbnails.thumbnail_path(str(self.fx.libpath), uid)).write_bytes(
+            b'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8"/></svg>')
+        self.assertIsNone(thumbnails.load_thumbnail(str(self.fx.libpath), uid))     # another format: not a picture
+
     def test_tracks_on_another_computer_only_under_a_folder_chosen_here(self):
         package.unpack_library(package.read_package(str(self.pkg)), str(self.tmp / "restored"), {})
         db = self.tmp / "restored" / "library.db"
@@ -227,8 +234,6 @@ class PackageTests(unittest.TestCase):
         self.assertEqual(package._rewrite_paths(str(db), {there: here})[0], 1)
         with mock.patch("os.path.isdir", side_effect=AssertionError("looked for")):   # never looked for
             self.assertEqual(_music_folders([there], {}), [])
-            self.assertEqual(_rekordbox_xml(there + "\\rekordbox.xml", {}, default_cfg()),
-                             default_cfg().libconfig.rekordbox_xml_path)
 
     def test_cancel_leaves_no_file(self):
         pkg = self.tmp / "cancelled.mxlib"
@@ -372,8 +377,10 @@ class RestoredSettingsTests(unittest.TestCase):
         theirs.deckconfig.music_input_device = "Their Mic"
         theirs.deckconfig.monitor_host, theirs.deckconfig.monitor_port = "0.0.0.0", 9000    # Deck Monitor's: here's
         theirs.libconfig.tieup_web_search, theirs.libconfig.write_log = True, True         # here's: off
+        here.libconfig.rekordbox_xml_path = "mine.xml"
+        theirs.libconfig.rekordbox_xml_path = "ffmpeg.exe"         # a file the app writes: here's, always
         new = restored_settings(here, theirs.to_dict(), theirs.deck_dict(), libpath="restored",
-                                local_music_directories=["/m"], rekordbox_xml_path="x.xml")
+                                local_music_directories=["/m"])
         self.assertEqual(new.playbackconfig.output_device, "My Speakers")
         self.assertEqual(new.analysisconfig.beat_tcn_parameter_path, "assets/weights/mine.npz")
         self.assertEqual(new.libconfig.logpath, "here.log")
@@ -383,7 +390,7 @@ class RestoredSettingsTests(unittest.TestCase):
         self.assertEqual(new.viewconfig.language, "ja-JP")
         self.assertEqual(new.deckconfig.tempo_range, 16)
         self.assertEqual((new.libconfig.libpath, new.libconfig.local_music_directories,
-                          new.libconfig.rekordbox_xml_path), ("restored", ["/m"], "x.xml"))
+                          new.libconfig.rekordbox_xml_path), ("restored", ["/m"], "mine.xml"))
 
 
 if __name__ == "__main__":

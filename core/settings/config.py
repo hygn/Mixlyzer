@@ -676,12 +676,13 @@ def _merge_defaults(default_dict: dict, loaded_dict: dict) -> dict:
 
 
 def restored_settings(current: config, payload: dict, deck: dict, *, libpath: str,
-                      local_music_directories: list[str], rekordbox_xml_path: str) -> config:
+                      local_music_directories: list[str]) -> config:
     """A library package's settings (config.json's and deck.json's content) on this device: the package's, but for
     what describes this device, kept as it is here: the audio (playbackconfig), the microphone, Deck Monitor, the
-    local API, whether tie-ups are looked up online and whether a log is written, and every file path (the log, the models, the metronome's sound, the record's image: a package
-    never names where a file is written). The library is ``libpath``; the music folders and the Rekordbox XML are
-    the restore's (joined to this device's folders by the user)."""
+    local API, whether tie-ups are looked up online and whether a log is written, and every file path (the log,
+    the Rekordbox XML, the models, the metronome's sound, the record's image: a package never names where a file
+    is written). The library is ``libpath``; the music folders are the restore's (joined to this device's folders
+    by the user)."""
     defaults = default_cfg()
     new = config.from_dict(_merge_defaults(defaults.to_dict(), _normalize_config_payload(payload)),
                            _merge_defaults(defaults.deck_dict(), deck if isinstance(deck, dict) else {}))
@@ -703,7 +704,7 @@ def restored_settings(current: config, payload: dict, deck: dict, *, libpath: st
     new.libconfig.libpath = libpath
     new.libconfig.logpath = current.libconfig.logpath
     new.libconfig.local_music_directories = list(local_music_directories)
-    new.libconfig.rekordbox_xml_path = rekordbox_xml_path
+    new.libconfig.rekordbox_xml_path = current.libconfig.rekordbox_xml_path
     return new
 
 
