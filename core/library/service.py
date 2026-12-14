@@ -98,14 +98,20 @@ class LibrarySnapshot:
     by_uid: dict = field(default_factory=dict)
     by_path: dict = field(default_factory=dict)
     by_key: dict = field(default_factory=dict)             # core.library.db.file_key(path) -> the track (find_file)
+    # a file size stored -> the places in ``tracks`` of the tracks of that size (find_file: the tracks a file of its
+    # size may be, without a pass over all of them for each file)
+    by_size: dict = field(default_factory=dict)
 
     @staticmethod
     def of_tracks(tracks) -> "LibrarySnapshot":
-        """A snapshot of ``tracks`` alone (their lookups by uid, path and file_key)."""
+        """A snapshot of ``tracks`` alone (their lookups by uid, path, file_key and size)."""
         tracks = tuple(tracks)
         keys = ((file_key(t.path), t) for t in tracks)
+        by_size: dict = {}
+        for i, t in enumerate(tracks):
+            by_size.setdefault(t.file_size, []).append(i)
         return LibrarySnapshot(tracks=tracks, by_uid={t.uid: t for t in tracks}, by_path={t.path: t for t in tracks},
-                               by_key={k: t for k, t in keys if k is not None})
+                               by_key={k: t for k, t in keys if k is not None}, by_size=by_size)
 
     @staticmethod
     def read(lib: Library, parts: frozenset = PARTS, old: Optional["LibrarySnapshot"] = None) -> "LibrarySnapshot":
@@ -116,7 +122,8 @@ class LibrarySnapshot:
         kept: dict = {}
         if TRACKS in parts:
             found = LibrarySnapshot.of_tracks(db.list_all())
-            kept.update(tracks=found.tracks, by_uid=found.by_uid, by_path=found.by_path, by_key=found.by_key)
+            kept.update(tracks=found.tracks, by_uid=found.by_uid, by_path=found.by_path, by_key=found.by_key,
+                        by_size=found.by_size)
         if READINGS in parts:
             kept.update(readings=db.all_readings())
         if TIEUPS in parts:
@@ -158,9 +165,9 @@ class LibrarySnapshot:
             st = os.stat(path)
         except (OSError, ValueError):
             return None
-        for t in self.tracks:
-            if t.file_size not in (None, st.st_size):
-                continue
+        # the tracks of its size or of none stored, in the library's order
+        for i in sorted(self.by_size.get(st.st_size, []) + self.by_size.get(None, [])):
+            t = self.tracks[i]
             try:
                 if os.path.samestat(st, os.stat(t.path)):
                     return t

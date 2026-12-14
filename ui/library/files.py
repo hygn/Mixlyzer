@@ -18,11 +18,6 @@ def is_audio_name(name: str) -> bool:
     return not hidden(name) and os.path.splitext(name)[1].lower() in AUDIO_EXTENSIONS
 
 
-def has_folder(paths) -> bool:
-    """Whether one of ``paths`` is a folder (walking it is file IO: off the GUI thread)."""
-    return any(os.path.isdir(path) for path in paths)
-
-
 def audio_files(paths) -> list[str]:
     """The audio files of ``paths``, in their order: a file as it is, a folder's files and then its folders', each in
     name order; hidden names left out, a link never followed into a folder, a folder that cannot be read skipped."""

@@ -391,6 +391,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.model.sig_loaded.connect(self._on_track_loaded)
         self.bus.sig_request_load_track.connect(self.load_track)
         self.bus.sig_request_analyze.connect(self.analyze_file)
+        self.bus.sig_request_analyze_files.connect(self.analyze_files)
         self.bus.sig_duration_changed.connect(self._on_duration)
         self.bus.sig_unload_track_requested.connect(self.unload_track)
         self.bus.sig_track_analysis_replaced.connect(self._on_analysis_replaced)
@@ -713,6 +714,10 @@ class AppWindow(QtWidgets.QMainWindow):
     def analyze_file(self, path: str) -> None:
         """The file into the library (analyzed), not loaded."""
         self.analysis_workflow.analyze(path)
+
+    def analyze_files(self, paths: list) -> None:
+        """A drop's files into the library (analyzed, not loaded), checked on a thread."""
+        self.analysis_workflow.analyze_files(paths)
 
     def _holds(self, path: str | None) -> bool:
         """The deck's track is the file ``path``."""

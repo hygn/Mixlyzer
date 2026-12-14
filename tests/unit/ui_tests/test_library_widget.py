@@ -5,6 +5,7 @@ track panel following the selection and the remove action asking first."""
 import json
 import os
 import tempfile
+import threading
 import unittest
 from dataclasses import replace
 from types import SimpleNamespace
@@ -117,6 +118,13 @@ class LibraryWidgetTests(unittest.TestCase):
 
     # ---- helpers ----
     def settle(self) -> None:
+        """A drop's or a playlist addition's thread done and its answer taken (the GUI's), then the owner's jobs."""
+        for _ in range(500):
+            QtCore.QCoreApplication.processEvents()
+            if not any(t.name in ("LibraryDrop", "PlaylistAdd") for t in threading.enumerate()):
+                break
+            QtCore.QThread.msleep(5)
+        QtCore.QCoreApplication.processEvents()
         for _ in range(4):
             self.library.wait()
 
@@ -730,7 +738,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_files_dropped_on_the_table_analyzed_not_loaded(self):
         analyzed, loaded = [], []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         self.bus.sig_request_load_track.connect(loaded.append)
         new = os.path.join(self.music, "dropped.wav")
         open(new, "wb").close()
@@ -739,6 +747,7 @@ class LibraryWidgetTests(unittest.TestCase):
         event = QtGui.QDropEvent(QtCore.QPointF(5, 5), QtCore.Qt.CopyAction, mime, QtCore.Qt.LeftButton,
                                  QtCore.Qt.NoModifier)
         self.w.table.dropEvent(event)
+        self.settle()                                  # the files looked at on a thread
         self.assertEqual([os.path.normcase(p) for p in analyzed], [os.path.normcase(new)])     # only a file there
         self.assertEqual(loaded, [])
 
@@ -753,7 +762,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_files_dropped_on_a_shown_playlist_go_into_it(self):
         analyzed = []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         self.w.table.dropEvent(self._drop([self.paths[1]]))       # already analyzed: added, not analyzed again
         self.settle()
@@ -775,7 +784,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_files_dropped_on_a_playlist_in_the_sources_panel_go_into_it(self):
         analyzed = []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         new = os.path.join(self.music, "dropped.wav")
         open(new, "wb").close()
@@ -807,7 +816,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_a_folder_dropped_on_the_table_analyzes_its_audio_files(self):
         analyzed = []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         top, expected = self._folder_to_drop()
         self.w.table.dropEvent(self._drop([top]))
         self._wait_for(lambda: analyzed)
@@ -815,7 +824,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_a_folder_dropped_on_a_playlist_goes_into_it(self):
         analyzed = []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         top, expected = self._folder_to_drop()
         with mock.patch.object(self.w.source_tree, "_playlist_at", return_value=pl):
@@ -844,7 +853,7 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_files_dropped_during_a_music_search_are_not_the_playlists(self):
         analyzed = []
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        self.bus.sig_request_analyze_files.connect(analyzed.extend)
         pl = self._new_playlist("Set")
         self.w._music_mode = True
         new = os.path.join(self.music, "dropped.wav")

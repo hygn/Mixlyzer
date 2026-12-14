@@ -1,6 +1,7 @@
 """The full analyses' queue (core.workflows.analysis): at most analysisconfig.max_parallel_analyses at once, the others
 waiting in their order, the deck's track ahead of them; a slot freed starts the next; a cancel drops the waiting."""
 import os
+import threading
 import unittest
 import zipfile
 from types import SimpleNamespace
@@ -149,6 +150,48 @@ class AnalysisQueueTests(unittest.TestCase):
         self.assertEqual(len(self.flow._contexts), 3)     # b, c and a again
         self.flow.cancel_all()
         self.assertEqual(self.flow._by_path, {})
+
+    def _drain(self, until) -> None:
+        """The event loop run (a batch's check thread answering, its rest queued turn by turn) until ``until()``."""
+        for _ in range(500):
+            QtCore.QCoreApplication.processEvents()
+            if until():
+                return
+            QtCore.QThread.msleep(5)
+        self.fail("the batch was not queued")
+
+    def test_a_drop_is_checked_on_a_thread_and_queued_in_order(self):
+        """analyze_files: the file system asked on a thread (never the GUI's), the files queued in their order, the
+        status bar told once for all (a file alone: its own line)."""
+        said, asked_on = [], []
+        self.flow._status_callback = said.append
+        real_check = self.flow._check
+        self.flow._check = lambda path: asked_on.append(threading.current_thread()) or real_check(path)
+        names = [f"{i:03d}.wav" for i in range(3)]
+        self.flow.analyze_files(names)
+        self._drain(lambda: len(self.flow._contexts) == 3)
+        self.assertNotIn(threading.main_thread(), asked_on)
+        self.assertEqual([self.flow._contexts[t]["path"] for t in self.flow._contexts], names)
+        # between them only the analyses started (at most the limit), never a line per file queued
+        self.assertEqual((said[0], said[-1]), ("Checking 3 files…", "3 files queued for analysis."))
+        self.assertNotIn("Waiting to analyze: 002.wav", said)
+        said.clear()
+        self.flow.analyze_files(["alone.wav"])
+        self._drain(lambda: len(self.flow._contexts) == 4)
+        self.assertEqual(said, ["Waiting to analyze: alone.wav"])
+
+    def test_a_checked_batch_is_queued_a_hundred_a_turn_and_dropped_when_canceled(self):
+        checked = [workflow._Checked(f"{i:03d}.wav") for i in range(250)]
+        self.flow._feed(self.flow._batch, checked)
+        self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)        # the rest at the next turns
+        self._drain(lambda: len(self.flow._contexts) == 250)
+        self.flow.cancel_all()
+        self.flow._feed(self.flow._batch, checked)
+        self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)
+        self.flow.cancel_all()                                                  # the rest not queued after it
+        for _ in range(20):
+            QtCore.QCoreApplication.processEvents()
+        self.assertEqual(len(self.flow._contexts), 0)
 
     def test_a_library_track_reanalyzed_is_named_by_its_title_unread(self):
         """Reanalyze on library tracks names each task by its stored title, the file not opened."""

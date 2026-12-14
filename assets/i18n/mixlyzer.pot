@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 22:37+0900\n"
+"POT-Creation-Date: 2026-12-14 22:52+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -201,76 +201,76 @@ msgstr ""
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:489
+#: app/window.py:490
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:491
+#: app/window.py:492
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:522 ui/pane.py:142
+#: app/window.py:523 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:537
+#: app/window.py:538
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:544
+#: app/window.py:545
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:544
+#: app/window.py:545
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:596
+#: app/window.py:597
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:598
+#: app/window.py:599
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:602
+#: app/window.py:603
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:603
+#: app/window.py:604
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:663
+#: app/window.py:664
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:664
+#: app/window.py:665
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:665
+#: app/window.py:666
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:678
+#: app/window.py:679
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:697 app/window.py:758
+#: app/window.py:698 app/window.py:763
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:739
+#: app/window.py:744
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:743
+#: app/window.py:748
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -281,15 +281,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:761
+#: app/window.py:766
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:775
+#: app/window.py:780
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:779
+#: app/window.py:784
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -298,78 +298,78 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:786
+#: app/window.py:791
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:810 app/window.py:828
+#: app/window.py:815 app/window.py:833
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:813
+#: app/window.py:818
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:824
+#: app/window.py:829
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:836
+#: app/window.py:841
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:842
+#: app/window.py:847
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:853
+#: app/window.py:858
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:859
+#: app/window.py:864
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:864
+#: app/window.py:869
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:905
+#: app/window.py:910
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:907
+#: app/window.py:912
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:915 ui/windows/library_backup.py:53
+#: app/window.py:920 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:916 app/window.py:932
+#: app/window.py:921 app/window.py:937
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:926
+#: app/window.py:931
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:928 app/window.py:931 app/window.py:938 app/window.py:945
-#: app/window.py:988 ui/windows/library_backup.py:133
+#: app/window.py:933 app/window.py:936 app/window.py:943 app/window.py:950
+#: app/window.py:993 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:969
+#: app/window.py:974
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -380,32 +380,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:972
+#: app/window.py:977
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:976
+#: app/window.py:981
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:980
+#: app/window.py:985
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:984
+#: app/window.py:989
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:986
+#: app/window.py:991
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -1287,75 +1287,96 @@ msgstr ""
 msgid "Phrases Updated"
 msgstr ""
 
-#: core/workflows/analysis.py:138
+#: core/workflows/analysis.py:123
+#, python-brace-format
+msgid "Checking {n} file…"
+msgid_plural "Checking {n} files…"
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/workflows/analysis.py:155
+#, python-brace-format
+msgid "{n} file queued for analysis."
+msgid_plural "{n} files queued for analysis."
+msgstr[0] ""
+msgstr[1] ""
+
+#: core/workflows/analysis.py:158
+#, python-brace-format
+msgid ""
+"{queued} of {total} files queued for analysis (the others are in the "
+"library already or could not be read)."
+msgstr ""
+
+#: core/workflows/analysis.py:205
 msgid "Analysis canceled"
 msgstr ""
 
-#: core/workflows/analysis.py:160
+#: core/workflows/analysis.py:245
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr ""
 
-#: core/workflows/analysis.py:164
+#: core/workflows/analysis.py:249
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr ""
 
-#: core/workflows/analysis.py:176 ui/library/actions.py:316
+#: core/workflows/analysis.py:261 ui/library/actions.py:316
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr ""
 
-#: core/workflows/analysis.py:188
+#: core/workflows/analysis.py:274
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr ""
 
-#: core/workflows/analysis.py:191 core/workflows/analysis.py:307
+#: core/workflows/analysis.py:277 core/workflows/analysis.py:395
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr ""
 
-#: core/workflows/analysis.py:194
+#: core/workflows/analysis.py:281
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr ""
 
-#: core/workflows/analysis.py:210
+#: core/workflows/analysis.py:297
 msgid "Loading Track"
 msgstr ""
 
-#: core/workflows/analysis.py:226
+#: core/workflows/analysis.py:313
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr ""
 
-#: core/workflows/analysis.py:279
+#: core/workflows/analysis.py:366
 msgid "Waiting for a free analysis slot"
 msgstr ""
 
-#: core/workflows/analysis.py:280
+#: core/workflows/analysis.py:368
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr ""
 
-#: core/workflows/analysis.py:353
+#: core/workflows/analysis.py:441
 #, python-brace-format
 msgid "Error ({file})"
 msgstr ""
 
-#: core/workflows/analysis.py:353 core/workflows/analysis.py:356
-#: core/workflows/analysis.py:422
+#: core/workflows/analysis.py:441 core/workflows/analysis.py:444
+#: core/workflows/analysis.py:510
 msgid "Error"
 msgstr ""
 
-#: core/workflows/analysis.py:370
+#: core/workflows/analysis.py:458
 msgid "Saving Result"
 msgstr ""
 
-#: core/workflows/analysis.py:373
+#: core/workflows/analysis.py:461
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr ""

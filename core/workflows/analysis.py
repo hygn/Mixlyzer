@@ -14,6 +14,7 @@ again meanwhile, by the app or another request that stores, is stored."""
 from __future__ import annotations
 
 import os
+import threading
 import uuid
 from collections import deque
 from dataclasses import dataclass
@@ -29,7 +30,7 @@ from dataclasses import replace
 
 from core.settings.store import current
 from core.workers.analysis import AnalysisWorker
-from system.i18n import tr
+from system.i18n import tr, tr_n
 from system.os_support import online_only, path_key, path_too_long
 
 
@@ -40,6 +41,18 @@ StatusCallback = Callable[[str], None]
 MissingFileCallback = Callable[[object, bool, Optional[dict], Optional[ResultCallback]], None]
 
 WAITING, RUNNING, SAVING = "waiting", "running", "saving"
+
+FEED_FILES = 100     # a drop's checked files queued a turn of the event loop (~0.15 ms each: the window answers)
+
+
+@dataclass(frozen=True)
+class _Checked:
+    """What the file system says of a file asked for (``AnalysisWorkflow._check``, on any thread)."""
+    path: str
+    too_long: bool = False        # its path is too long for Windows (long paths off)
+    online: bool = False          # a sync client's placeholder: downloaded when read
+    track: object = None          # the library's track of the file (core.library.records.TrackRow), or None
+    missing: bool = False         # the library's track's file is gone
 
 
 @dataclass(frozen=True)
@@ -58,6 +71,8 @@ class AnalysisWorkflow(QtCore.QObject):
 
     # an analysis ended: its id, its result (as the listeners get it) or None, the error ("" when done)
     ended = QtCore.Signal(str, object, str)
+    # a batch of files checked on its thread (analyze_files): its generation, the _Checked of each file
+    _checked = QtCore.Signal(int, object)
 
     def __init__(
         self,
@@ -90,6 +105,58 @@ class AnalysisWorkflow(QtCore.QObject):
         # a file's path_key -> its requests in flight, in their order (_find_inflight_task: one lookup, not a pass over
         # every request, which made a drop of N files N² path_keys)
         self._by_path: dict[str, list[int]] = {}
+        # the batches of analyze_files: a checked batch, or its rest still to queue, of an older one is dropped
+        # (cancel_all raises it)
+        self._batch = 0
+        self._checked.connect(self._feed)
+
+    def analyze_files(self, paths) -> None:
+        """Files into the library (analyzed, not loaded: a drop's), however many: checked on a thread of their own
+        (the file system's answers may block, a file alone too: a network drive, a sync client's placeholder, a
+        sleeping disk), then queued FEED_FILES a turn of the event loop, the status bar saying how many once (a file
+        alone: its own line, as ``analyze`` says it)."""
+        paths = [str(path) for path in paths if str(path)]
+        if not paths:
+            return
+        batch = self._batch
+        if len(paths) > 1:
+            self._show_status(tr_n("Checking {n} file…", "Checking {n} files…", len(paths)).format(n=len(paths)))
+
+        def check() -> None:
+            checked = []
+            for path in paths:
+                try:
+                    checked.append(self._check(path))
+                except Exception as exc:     # said by the analysis then (it opens the file), never the batch lost
+                    print(f"[AnalysisWorker] {os.path.basename(path)} could not be checked: {exc}")
+                    checked.append(_Checked(path))
+            try:
+                self._checked.emit(batch, checked)
+            except RuntimeError:             # the workflow gone meanwhile (the app quitting)
+                pass
+
+        threading.Thread(target=check, name="AnalysisCheck", daemon=True).start()
+
+    def _feed(self, batch: int, checked: list, start: int = 0, queued: int = 0) -> None:
+        """A checked batch queued from ``start``, FEED_FILES now and the rest at the next turn; dropped once another
+        batch's generation is current (canceled meanwhile)."""
+        if batch != self._batch:
+            return
+        alone = len(checked) == 1
+        for item in checked[start:start + FEED_FILES]:
+            if self._queue(item, force_analyze=False, quiet=not alone) is not None:
+                queued += 1
+        start += FEED_FILES
+        if start < len(checked):
+            QtCore.QTimer.singleShot(0, self, lambda: self._feed(batch, checked, start, queued))
+        elif alone:
+            pass
+        elif queued == len(checked):
+            self._show_status(tr_n("{n} file queued for analysis.", "{n} files queued for analysis.",
+                                   queued).format(n=queued))
+        else:
+            self._show_status(tr("{queued} of {total} files queued for analysis (the others are in the library "
+                                 "already or could not be read).").format(queued=queued, total=len(checked)))
 
     def analyze(self, path: str, listener: ResultCallback | None = None) -> Optional[str]:
         """The track's analysis: a library track's stored one, else a new one; to ``listener`` (a deck) and
@@ -136,6 +203,7 @@ class AnalysisWorkflow(QtCore.QObject):
 
     def cancel_all(self, reason: str | None = None) -> None:
         reason = reason or tr("Analysis canceled")
+        self._batch += 1                      # a batch being checked or queued: no more of it
         for taskid in list(self._waiting):    # not started: their tasks only
             self._waiting.remove(taskid)
             self._end(taskid, None, reason)
@@ -155,12 +223,29 @@ class AnalysisWorkflow(QtCore.QObject):
 
     def _start(self, path: str, *, force_analyze: bool, analysis: dict | None = None,
                listener: ResultCallback | None = None, store: bool = True) -> Optional[str]:
+        return self._queue(self._check(path), force_analyze=force_analyze, analysis=analysis, listener=listener,
+                           store=store)
+
+    def _check(self, path: str) -> _Checked:
+        """What the file system says of ``path``: all a request asks of it before it is queued (on any thread: the
+        library's snapshot is read as it is now, never changed)."""
         if path_too_long(path):
+            return _Checked(path, too_long=True)
+        online = online_only(path)
+        track = self.library_track(path)
+        return _Checked(path, online=online, track=track, missing=track is not None and not os.path.isfile(track.path))
+
+    def _queue(self, checked: _Checked, *, force_analyze: bool, analysis: dict | None = None,
+               listener: ResultCallback | None = None, store: bool = True, quiet: bool = False) -> Optional[str]:
+        """The request of a file checked (GUI thread); ``quiet``: the status bar not told of each file (a batch's:
+        said once for all), its trouble still."""
+        path = checked.path
+        if checked.too_long:
             # Python, soundfile and the tags would fail on it one by one: said once, before anything opens it
             self._show_status(tr("The path is too long for Windows ({count} characters) while Windows' long paths "
                                  "are off: {path}").format(count=len(os.path.abspath(path)), path=path))
             return None
-        if online_only(path):    # a sync client's placeholder: read anyway, said (its download takes a while)
+        if checked.online:    # a sync client's placeholder: read anyway, said (its download takes a while)
             self._show_status(tr("{file} is kept online only: it is downloaded before it is read.").format(
                 file=os.path.basename(path)))
         cfg = self._cfg_loader()
@@ -168,10 +253,10 @@ class AnalysisWorkflow(QtCore.QObject):
             cfg = replace(cfg, analysisconfig=replace(cfg.analysisconfig, **analysis))
         # a file in the library goes by the path it is stored under, however ``path`` spells it (a drop's
         # separators, another case, a link)
-        track = self.library_track(path)
+        track = checked.track
         if track is not None:
             path = track.path
-            if not os.path.isfile(path):
+            if checked.missing:
                 # the track's file is gone: no guessing, the user sets its new path
                 self._show_status(tr("File not found: {path}").format(path=path))
                 if self._missing_file_callback is not None:
@@ -185,13 +270,15 @@ class AnalysisWorkflow(QtCore.QObject):
                            and bool(track.uid) and bool(self._contexts[inflight].get("force")))
         if inflight is not None and not loads_meanwhile:
             if listener is None:
-                self._show_status(tr("Analysis already in progress: {file}").format(file=os.path.basename(path)))
+                if not quiet:
+                    self._show_status(tr("Analysis already in progress: {file}").format(file=os.path.basename(path)))
                 return self._contexts[inflight]["analysis_id"]
             # its result goes to this request's listener too (the file is on the deck meanwhile)
             self._show_status(tr("Analyzing: {file}").format(file=os.path.basename(path)))
             return self._join(inflight, listener)
         if track is not None and listener is None and not force_analyze:   # in the library: analyzed
-            self._show_status(tr("Already in the library: {file}").format(file=os.path.basename(path)))
+            if not quiet:
+                self._show_status(tr("Already in the library: {file}").format(file=os.path.basename(path)))
             return None
 
         # the task is named without opening the file: a library track by its title, the deck's new file by its tags,
@@ -238,7 +325,7 @@ class AnalysisWorkflow(QtCore.QObject):
 
             self._library.read(analysis_jobs.analysis, track.uid, done=loaded, failed=unread)
             return None
-        return self._analyze(path, cfg, taskid, thumbnail, force_analyze, listener, store=store)
+        return self._analyze(path, cfg, taskid, thumbnail, force_analyze, listener, store=store, quiet=quiet)
 
     def _join(self, taskid: int, listener: ResultCallback) -> str:
         """The analysis in flight's result goes to ``listener`` too (now the deck's: ahead of the others waiting;
@@ -252,7 +339,7 @@ class AnalysisWorkflow(QtCore.QObject):
         return context["analysis_id"]
 
     def _analyze(self, path: str, cfg, taskid: int, thumbnail, force_analyze: bool,
-                 listener: ResultCallback | None, *, store: bool = True) -> str:
+                 listener: ResultCallback | None, *, store: bool = True, quiet: bool = False) -> str:
         """A full analysis asked for, given its analysis id (returned): started now while fewer than
         analysisconfig.max_parallel_analyses run, else waiting its turn (the deck's track ahead of the files only
         going into the library)."""
@@ -277,7 +364,8 @@ class AnalysisWorkflow(QtCore.QObject):
         self._start_waiting()
         if taskid not in self._workers:        # not started: waiting (a deque's `in` walks it)
             self.taskmanager.updatetask(taskid, tr("Waiting for a free analysis slot"), 0.0, waiting=True)
-            self._show_status(tr("Waiting to analyze: {file}").format(file=os.path.basename(path)))
+            if not quiet:
+                self._show_status(tr("Waiting to analyze: {file}").format(file=os.path.basename(path)))
         return analysis_id
 
     def _parallel_limit(self) -> int:
