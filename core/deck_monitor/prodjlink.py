@@ -22,6 +22,7 @@ arguments, a string's and a blob's lengths bounded)."""
 from __future__ import annotations
 
 import bisect
+import ipaddress
 import math
 import select
 import socket
@@ -47,7 +48,10 @@ DEVICE_GONE_SEC = 5.0
 PITCH_UNITY = 0x100000
 DB_QUERY_PORT = 12523
 DB_TIMEOUT_SEC = 3.0
+DB_TOTAL_SEC = 15.0                               # a whole dbserver read at most (a player answers in well under 1 s)
 DB_RETRY_SEC = 10.0
+MAX_READS = 4                                     # dbserver reads running at once
+MAX_TRACKS = 32                                   # tracks read and kept (those on a player always)
 DB_MAGIC = 0x872349AE
 SETUP_TX = 0xFFFFFFFE
 SETUP, METADATA_REQ, RENDER_MENU, BEAT_GRID_REQ, TEARDOWN = 0x0000, 0x2002, 0x3000, 0x2204, 0x0100
@@ -174,6 +178,8 @@ class ProDjLinkReceiver:
         self._players: dict[int, _Player] = {}
         self._tracks: dict[TrackRef, TrackData] = {}
         self._asking: dict[TrackRef, float] = {}       # a dbserver read running or failed (when: asked again later)
+        self._reading = 0                              # dbserver reads running
+        self._network = None                           # the interface's network: a packet from outside it is refused
         self._sender, self._refused = "", 0
         self._last_keep_alive = 0.0
         self._sockets: list[socket.socket] = []
@@ -186,6 +192,10 @@ class ProDjLinkReceiver:
         if found is None:
             raise ValueError(f"no network interface {interface or ''}".strip())
         self.broadcast, self.mac, self.address = found.broadcast, found.mac, (found.address, ANNOUNCE_PORT)
+        try:
+            self._network = ipaddress.IPv4Network(found.network) if found.network else None
+        except ValueError:
+            self._network = None
         try:
             for port in (ANNOUNCE_PORT, BEAT_PORT, STATUS_PORT):
                 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -212,8 +222,21 @@ class ProDjLinkReceiver:
                     packet, sender = s.recvfrom(2048)
                 except OSError:
                     continue
+                if not self._local(sender[0]):
+                    with self._lock:
+                        self._refused += 1
+                    continue
                 self.take(packet, sender[0], time.monotonic())
             self.tick(time.monotonic())
+
+    def _local(self, address: str) -> bool:
+        """The sender is on the interface's network (the sockets hear every interface, as a broadcast needs)."""
+        if self._network is None:
+            return True
+        try:
+            return ipaddress.IPv4Address(address) in self._network
+        except ValueError:
+            return False
 
     def tick(self, now: float) -> None:
         """The keep-alive every 1.5 s; a dbserver read started for each track loaded and not read yet."""
@@ -227,29 +250,42 @@ class ProDjLinkReceiver:
         with self._lock:
             for number in [n for n, p in self._players.items() if now - p.seen > DEVICE_GONE_SEC]:
                 del self._players[number]
+            loaded = {p.track for p in self._players.values() if p.track is not None}
+            # what no player holds any more is let go: a failed read's time once it may be asked again, the tracks
+            # read beyond MAX_TRACKS
+            for ref in [r for r, when in self._asking.items() if r not in loaded and now - when >= DB_RETRY_SEC]:
+                del self._asking[ref]
+            if len(self._tracks) > MAX_TRACKS:
+                for ref in [r for r in self._tracks if r not in loaded]:
+                    del self._tracks[ref]
             wanted = []
             for player in self._players.values():
                 ref = player.track
                 if ref is None or ref in self._tracks or now - self._asking.get(ref, -1e9) < DB_RETRY_SEC:
                     continue
                 holder = self._players.get(ref.player)
-                if holder is None or not holder.address:
+                if holder is None or not holder.address or self._reading + len(wanted) >= MAX_READS:
                     continue
                 self._asking[ref] = now
                 in_use = set(self._players)
                 wanted.append((ref, holder.address, in_use))
+            self._reading += len(wanted)
         for ref, address, in_use in wanted:
             threading.Thread(target=self._read_track, args=(ref, address, in_use), daemon=True,
                              name="DeckMonitorDbServer").start()
 
     def _read_track(self, ref: TrackRef, address: str, in_use: set) -> None:
+        data = None
         try:
             data = read_track(address, ref, posing_as(ref.player, in_use))
         except (OSError, ValueError, struct.error):
-            return                                                    # asked again after DB_RETRY_SEC
-        with self._lock:
-            self._tracks[ref] = data
-            self._asking.pop(ref, None)
+            pass                                                      # asked again after DB_RETRY_SEC
+        finally:
+            with self._lock:
+                self._reading -= 1
+                if data is not None:
+                    self._tracks[ref] = data
+                    self._asking.pop(ref, None)
 
     # ---- what comes in ----
 
@@ -265,7 +301,8 @@ class ProDjLinkReceiver:
                 number = packet[0x24]
                 if number != DEVICE and 1 <= number <= 6:
                     player = self._players.setdefault(number, _Player(number))
-                    player.address, player.seen = socket.inet_ntoa(packet[0x2C:0x30]), now
+                    # the address it sent from, not the one it names: the dbserver is asked only of a sender
+                    player.address, player.seen = address, now
                 return
             number = packet[0x21]
             player = self._players.get(number)
@@ -416,11 +453,16 @@ def db_message(tx: int, kind: int, args: list[int]) -> bytes:
 class _Stream:
     """A socket read field by field (each length bounded)."""
 
-    def __init__(self, sock: socket.socket) -> None:
-        self.sock, self.buf = sock, b""
+    def __init__(self, sock: socket.socket, deadline: Optional[float] = None) -> None:
+        self.sock, self.buf, self.deadline = sock, b"", deadline     # deadline: time.monotonic()'s, for all of it
 
     def take(self, n: int) -> bytes:
         while len(self.buf) < n:
+            if self.deadline is not None:
+                left = self.deadline - time.monotonic()
+                if left <= 0.0:
+                    raise TimeoutError("dbserver too slow")
+                self.sock.settimeout(min(left, self.sock.gettimeout() or left))
             chunk = self.sock.recv(65536)
             if not chunk:
                 raise ValueError("dbserver closed the connection")
@@ -458,7 +500,9 @@ class _Stream:
 def read_track(address: str, ref: TrackRef, posing: int, timeout: float = DB_TIMEOUT_SEC,
                query_port: int = DB_QUERY_PORT) -> TrackData:
     """The track's title, artist, length, beat grid and cues, asked of the player at ``address`` (raises OSError,
-    ValueError when it cannot be read; cues that cannot be read: not known, None, the rest kept)."""
+    ValueError when it cannot be read; cues that cannot be read: not known, None, the rest kept). Each wait is
+    ``timeout`` at most and the whole read DB_TOTAL_SEC."""
+    deadline = time.monotonic() + DB_TOTAL_SEC
     with socket.create_connection((address, query_port), timeout=timeout) as s:
         s.sendall(b"\x00\x00\x00\x0fRemoteDBServer\x00")
         reply = b""
@@ -469,7 +513,7 @@ def read_track(address: str, ref: TrackRef, posing: int, timeout: float = DB_TIM
             reply += chunk
     port = int.from_bytes(reply, "big")
     with socket.create_connection((address, port), timeout=timeout) as s:
-        stream = _Stream(s)
+        stream = _Stream(s, deadline)
         s.sendall(_number(1, 4))
         if stream.field() != 1:
             raise ValueError("dbserver greeting")

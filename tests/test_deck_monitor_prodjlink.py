@@ -4,7 +4,9 @@ position from a CDJ-3000's packets or from the beat grid. Fakes only: nothing he
 import socket
 import struct
 import threading
+import time
 import unittest
+from unittest import mock
 
 from core.deck_monitor import prodjlink as pdl
 from core.deck_monitor.decks import DeckState
@@ -179,6 +181,32 @@ class ProDjLinkTests(unittest.TestCase):
         self.assertEqual(self.r.latest()[2], 1)
         self.r.take(_packet(pdl.CDJ_STATUS, 0x40, 2), "10.0.0.2", 1.2)   # too short
         self.assertEqual(self.r.latest()[2], 2)
+
+    def test_the_dbserver_is_asked_of_the_sender_a_few_at_a_time(self):
+        self.r.take(_keep_alive(2, "203.0.113.9"), "10.0.0.2", 1.0)       # the address it names: not used
+        self.assertEqual(self.r._players[2].address, "10.0.0.2")
+        started = []
+        with mock.patch.object(pdl.threading, "Thread", side_effect=lambda **kw: started.append(kw) or mock.Mock()):
+            for k in range(500):                                          # a track a packet: one read each tick
+                self.r.take(_status(2, 2, 100 + k, True, True, 1.0, 128.0, 1), "10.0.0.2", 1.0 + k / 1000)
+                self.r.tick(1.0 + k / 1000)
+        self.assertEqual((len(started), self.r._reading), (pdl.MAX_READS, pdl.MAX_READS))
+        self.r.tick(1.5 + pdl.DB_RETRY_SEC)                               # those no player holds: let go
+        self.assertLessEqual(len(self.r._asking), 1)
+        ref = pdl.TrackRef(2, 3, 1, 599)
+        with mock.patch.object(pdl, "read_track", side_effect=OSError("no answer")):
+            self.r._read_track(ref, "10.0.0.2", {2})                      # a failed read frees its place
+        self.assertEqual((self.r._reading, ref in self.r._tracks), (pdl.MAX_READS - 1, False))
+
+    def test_a_dbserver_answering_too_slowly_is_given_up(self):
+        a, b = socket.socketpair()
+        try:
+            a.settimeout(1.0)
+            with self.assertRaises(OSError):
+                pdl._Stream(a, deadline=time.monotonic() - 1.0).take(1)
+        finally:
+            a.close()
+            b.close()
 
     def test_a_track_read_from_the_dbserver_and_the_position_from_its_grid(self):
         grid = _grid_blob([((k % 4) + 1, 300 + int(k * 468.75)) for k in range(16)])

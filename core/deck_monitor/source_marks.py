@@ -25,6 +25,8 @@ from core.marks.jump_cues import SLOT_LETTERS
 METER = 4                     # the senders' grids are 4/4 (rekordbox's beat numbers 1 - 4)
 MAX_CHANGES = 20000           # a grid's tempo changes at most (a beat each: a long live set)
 MAX_BEATS = 20000             # a grid's beats at most, as a source sending each one gives them
+MAX_GRID_BEATS = 400000       # the beats a grid may make over its track (24 h at 277 BPM): beyond, shown without one
+MAX_DURATION_SEC = 86400.0    # a track's length at most: a longer one is a sender's error, shown without marks
 MAX_CUES = 1000
 MAX_BPM = 999.99
 # beats in a row are one tempo while their spacing stays this close to the first's (a source rounding beats to the
@@ -183,13 +185,18 @@ def grid_from_beats(times: Sequence[float], bar_beats: Sequence[int]) -> tuple[T
 
 
 def grid_rows(grid: Sequence[TempoChange], duration: float) -> np.ndarray:
-    """The app's tempo rows ``[start, end, bpm, inizio, ts, bpm_end]`` of a grid on a track ``duration`` long."""
+    """The app's tempo rows ``[start, end, bpm, inizio, ts, bpm_end]`` of a grid on a track ``duration`` long; none
+    for a grid of more than MAX_GRID_BEATS beats (the beats are made one by one from the rows)."""
     rows = []
     changes = [c for c in grid if math.isfinite(c.start) and 0.0 < c.bpm <= MAX_BPM and c.start < duration]
-    for i, change in enumerate(changes):
+    beats = 0.0
+    for i, change in enumerate(changes[:MAX_CHANGES]):
         end = changes[i + 1].start if i + 1 < len(changes) else duration
         if end <= change.start:
             continue
+        beats += (end - max(change.start, 0.0)) * change.bpm / 60.0
+        if beats > MAX_GRID_BEATS:
+            return np.empty((0, 6))
         period = 60.0 / change.bpm
         inizio = change.start + ((METER - change.beat + 1) % METER) * period     # its first downbeat
         rows.append([change.start, end, change.bpm, inizio, float(METER), change.bpm])
@@ -197,8 +204,9 @@ def grid_rows(grid: Sequence[TempoChange], duration: float) -> np.ndarray:
 
 
 def source_analysis(marks: SourceMarks, duration: float) -> Optional[StoredAnalysis]:
-    """The sender's marks as the app's analysis of a track ``duration`` long (None: its length not known)."""
-    if not duration or duration <= 0.0 or not math.isfinite(duration):
+    """The sender's marks as the app's analysis of a track ``duration`` long (None: its length not known,
+    or longer than MAX_DURATION_SEC)."""
+    if not duration or not math.isfinite(duration) or not 0.0 < duration <= MAX_DURATION_SEC:
         return None
     rows = grid_rows(marks.grid, duration)
     beats = rebuild_grid_from_segments(rows) if rows.size else np.empty(0)

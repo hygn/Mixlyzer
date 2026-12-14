@@ -30,6 +30,7 @@ class Interface:
     address: str          # IPv4
     broadcast: str        # its network's broadcast address
     mac: bytes = b""      # 6 bytes ("": not known)
+    network: str = ""     # its network (address/prefix; "": not known)
 
 
 def interfaces() -> list[Interface]:
@@ -55,7 +56,7 @@ def interfaces() -> list[Interface]:
             except ValueError:
                 continue
             found.append(Interface(name, a.address, str(net.broadcast_address),
-                                   mac_bytes if len(mac_bytes) == 6 else b""))
+                                   mac_bytes if len(mac_bytes) == 6 else b"", str(net)))
     rank = lambda i: (ipaddress.IPv4Address(i.address).is_loopback, ipaddress.IPv4Address(i.address).is_link_local)
     return sorted(found, key=rank)
 

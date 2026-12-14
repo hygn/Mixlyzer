@@ -170,6 +170,13 @@ class SourceMarksTests(unittest.TestCase):
                                                      JumpCue("C", "C", 12.0, 12.0, 12.0)), 1),))
         self.assertIsNone(source_analysis(marks, 0.0))                                # its length not known
 
+    def test_a_grid_or_length_beyond_any_track_makes_no_beats(self):
+        fast = SourceMarks(grid=(TempoChange(0.0, 999.99),))
+        self.assertIsNone(source_analysis(fast, 1e7))                                 # no track is that long
+        a = source_analysis(fast, 80000.0)                                            # 1.3 million beats: no grid
+        self.assertEqual((a.beats.size, a.tempo_segments.shape), (0, (0, 6)))
+        self.assertGreater(source_analysis(SourceMarks(grid=(TempoChange(0.0, 128.0),)), 7200.0).beats.size, 15000)
+
     def test_the_senders_cues_when_one_differs_as_chosen(self):
         own = StoredAnalysis(duration_sec=100.0, cue_points=(CuePoint(10.0, "a"),),
                              jump_cues=(JumpCueGroup((JumpCue("A", "A", 20.0, 20.0, 20.0),
@@ -292,6 +299,11 @@ class MatchTests(unittest.TestCase):
             with self.subTest(path):
                 self.assertTrue(network_path(path))
                 self.assertIsNone(TrackMatcher(_Snapshot((_row("n", path, "", "", 1.0),))).find(TrackInfo(path)))
+
+    def test_a_path_not_stored_as_sent_is_looked_for_by_its_file(self):
+        for path in ("C:\\m\\Song.FLAC", "/m/./song.flac", "song.flac"):
+            with self.subTest(path):
+                self.assertIsNone(self.matcher.find(TrackInfo(path=path)))        # the snapshot's find_file: none
 
     def test_position_from_samples(self):
         state = DeckState(1, True, True, samples=44100 * 60, rate=0, received_at=5.0)
