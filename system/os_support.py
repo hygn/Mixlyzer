@@ -355,7 +355,11 @@ def online_only(path: str | os.PathLike) -> bool:
 def reveal_file(path: str) -> None:
     """Show the file in the system's file manager: selected in Explorer / Finder, its folder elsewhere."""
     if IS_WINDOWS:
-        subprocess.Popen([_windows_program("explorer.exe"), "/select,", os.path.normpath(path)])
+        # one command line with the path in quotes: Explorer splits its options at commas, and a name holding one
+        # would otherwise be read as two. No file's path holds a quote: such a text names none, and is not shown
+        if '"' in path:
+            return
+        subprocess.Popen(f'"{_windows_program("explorer.exe")}" /select,"{os.path.normpath(path)}"')
     elif IS_MACOS:
         subprocess.Popen(["open", "-R", path])
     else:

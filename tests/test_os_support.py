@@ -17,6 +17,16 @@ class OsFlagTests(unittest.TestCase):
             with mock.patch.object(sys, "platform", platform):
                 self.assertEqual(os_support._detect(), expected)
 
+    @unittest.skipUnless(os_support.IS_WINDOWS, "Explorer's command line")
+    def test_a_file_shown_in_explorer_by_its_whole_path(self):
+        with mock.patch.object(os_support.subprocess, "Popen") as popen:
+            os_support.reveal_file("C:\\Music\\a, b,c.mp3")              # a comma is Explorer's own separator
+            os_support.reveal_file('C:\\Music\\a" /e,/root,C:\\ "b.mp3')    # no file: nothing run
+        self.assertEqual(popen.call_count, 1)
+        command = popen.call_args.args[0]
+        self.assertIsInstance(command, str)
+        self.assertTrue(command.endswith('explorer.exe" /select,"C:\\Music\\a, b,c.mp3"'), command)
+
     def test_hotkey_taken(self):
         self.assertFalse(os_support.hotkey_taken(""))
         self.assertFalse(os_support.hotkey_taken("Hyper+Q"))
