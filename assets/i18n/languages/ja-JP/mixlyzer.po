@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 22:21+0900\n"
+"POT-Creation-Date: 2026-12-14 22:37+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -192,7 +192,7 @@ msgstr ""
 msgid "Don't show this again for this folder"
 msgstr "このフォルダーについて今後表示しない"
 
-#: app/window.py:293 ui/windows/workers.py:29
+#: app/window.py:293 ui/windows/workers.py:31
 msgid "Workers"
 msgstr "タスク"
 
@@ -1448,79 +1448,79 @@ msgstr "JumpCUE を更新しました"
 msgid "Phrases Updated"
 msgstr "フレーズを更新しました"
 
-#: core/workflows/analysis.py:135
+#: core/workflows/analysis.py:138
 msgid "Analysis canceled"
 msgstr "解析をキャンセルしました"
 
-#: core/workflows/analysis.py:157
+#: core/workflows/analysis.py:160
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr "Windows で開くにはパスが長すぎます（{count} 文字）。Windows の長いパスのサポートがオフです: {path}"
 
-#: core/workflows/analysis.py:161
+#: core/workflows/analysis.py:164
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file} はオンラインのみのファイルです。ダウンロードしてから読み込みます。"
 
-#: core/workflows/analysis.py:173 ui/library/actions.py:316
+#: core/workflows/analysis.py:176 ui/library/actions.py:316
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "ファイルが見つかりません: {path}"
 
-#: core/workflows/analysis.py:185
+#: core/workflows/analysis.py:188
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr "すでに解析中です: {file}"
 
-#: core/workflows/analysis.py:188 core/workflows/analysis.py:302
+#: core/workflows/analysis.py:191 core/workflows/analysis.py:307
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "解析中: {file}"
 
 # | msgid "Reading the library"
-#: core/workflows/analysis.py:191
+#: core/workflows/analysis.py:194
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr "すでにライブラリにあります: {file}"
 
-#: core/workflows/analysis.py:207
+#: core/workflows/analysis.py:210
 msgid "Loading Track"
 msgstr "トラックを読み込み中"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:223
+#: core/workflows/analysis.py:226
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "ライブラリから読み込みました: {file}"
 
-#: core/workflows/analysis.py:274
+#: core/workflows/analysis.py:279
 msgid "Waiting for a free analysis slot"
 msgstr "解析の順番待ち"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:275
+#: core/workflows/analysis.py:280
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "解析待ち: {file}"
 
-#: core/workflows/analysis.py:351
+#: core/workflows/analysis.py:353
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "エラー ({file})"
 
-#: core/workflows/analysis.py:351 core/workflows/analysis.py:354
-#: core/workflows/analysis.py:413
+#: core/workflows/analysis.py:353 core/workflows/analysis.py:356
+#: core/workflows/analysis.py:422
 msgid "Error"
 msgstr "エラー"
 
-#: core/workflows/analysis.py:368
+#: core/workflows/analysis.py:370
 msgid "Saving Result"
 msgstr "結果を保存中"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:371
+#: core/workflows/analysis.py:373
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "解析結果を保存できませんでした: {error}"
@@ -9052,12 +9052,18 @@ msgstr[0] "「{title}」を削除しますか？{n} トラックにあるこの�
 msgid "Tie-up Lookup"
 msgstr "タイアップ調査"
 
-#: ui/windows/workers.py:57
+#: ui/windows/workers.py:71
 #, python-brace-format
 msgid "{name} ({n})"
 msgstr "{name} ({n})"
 
-#: ui/windows/workers.py:131
+#: ui/windows/workers.py:72
+#, python-brace-format
+msgid "{n} track left"
+msgid_plural "{n} tracks left"
+msgstr[0] "残り {n} 曲"
+
+#: ui/windows/workers.py:177
 #, python-brace-format
 msgid "Task {id}"
 msgstr "タスク {id}"

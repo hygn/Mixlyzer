@@ -44,7 +44,7 @@ class _Tasks:
         self.names.append(kw.get("songname"))
         return SimpleNamespace(taskid=self.next)
 
-    def updatetask(self, taskid, status, progress):
+    def updatetask(self, taskid, status, progress, waiting=False):
         self.status[taskid] = status
 
     def rmtask(self, taskid, reason=""):

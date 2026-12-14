@@ -276,7 +276,7 @@ class AnalysisWorkflow(QtCore.QObject):
             self._waiting.append(taskid)
         self._start_waiting()
         if taskid not in self._workers:        # not started: waiting (a deque's `in` walks it)
-            self.taskmanager.updatetask(taskid, tr("Waiting for a free analysis slot"), 0.0)
+            self.taskmanager.updatetask(taskid, tr("Waiting for a free analysis slot"), 0.0, waiting=True)
             self._show_status(tr("Waiting to analyze: {file}").format(file=os.path.basename(path)))
         return analysis_id
 

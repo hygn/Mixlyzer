@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox, QTabWidget
 )
 from core.workflows.event_bus import EventBus
-from system.i18n import tr, tr_mark
+from system.i18n import tr, tr_mark, tr_n
 from core.workflows.taskmanager import ANALYSIS, TIEUP_LOOKUP
 from ui.widgets.elided_label import ElidedLabel
 
@@ -23,6 +23,8 @@ class WorkersDialog(QDialog):
     sig_task_finished = Signal(int, str)    # task_id, error
 
     TABS = ((ANALYSIS, tr_mark("Analysis")), (TIEUP_LOOKUP, tr_mark("Tie-up Lookup")))
+    ROWS = 50       # a tab's rows made at most for the tasks waiting: the others counted under them (a folder's drop
+                    # made a row per file, ~1 ms and 36 KB each); a task being worked on always has its row
 
     def __init__(self):
         super().__init__()
@@ -32,14 +34,25 @@ class WorkersDialog(QDialog):
 
         self._items: Dict[int, QListWidgetItem] = {}
         self._lists: Dict[int, QListWidget] = {}     # a task's list (its tab's)
+        # each tab's tasks without a row, in their order (the task itself: its status and progress as updated)
+        self._unshown: Dict[str, Dict[int, object]] = {kind: {} for kind, _name in self.TABS}
         self._bus = None
 
-        # UI: a list per kind
+        # UI: a list per kind, the tasks without a row counted under it
         root = QVBoxLayout(self)
         self.tabs = QTabWidget()
         self.lists = {kind: QListWidget() for kind, _name in self.TABS}
+        self.left = {kind: QLabel() for kind, _name in self.TABS}
         for kind, _name in self.TABS:
-            self.tabs.addTab(self.lists[kind], "")
+            page = QWidget()
+            lay = QVBoxLayout(page)
+            lay.setContentsMargins(0, 0, 0, 0)
+            lay.addWidget(self.lists[kind], 1)
+            self.left[kind].setStyleSheet("color: gray;")
+            self.left[kind].setContentsMargins(8, 2, 8, 2)
+            self.left[kind].hide()
+            lay.addWidget(self.left[kind])
+            self.tabs.addTab(page, "")
         self._retitle()
 
         # Button box
@@ -51,10 +64,13 @@ class WorkersDialog(QDialog):
         root.addWidget(self.btn_box)
 
     def _retitle(self) -> None:
-        """Each tab's title with its tasks' count."""
+        """Each tab's title with its tasks' count, and the tasks without a row counted under its list."""
         for i, (kind, name) in enumerate(self.TABS):
-            n = self.lists[kind].count()
+            left = len(self._unshown[kind])
+            n = self.lists[kind].count() + left
             self.tabs.setTabText(i, tr("{name} ({n})").format(name=tr(name), n=n) if n else tr(name))
+            self.left[kind].setText(tr_n("{n} track left", "{n} tracks left", left).format(n=left))
+            self.left[kind].setVisible(left > 0)
 
     # EventBus wiring
     def set_bus(self, bus) -> None:
@@ -91,6 +107,12 @@ class WorkersDialog(QDialog):
         # Create UI entry and re-emit
         if task_id in self._items:
             return
+        kind = self._kind(metadata)
+        if self.lists[kind].count() >= self.ROWS:      # counted, its row made when it is worked on or room is made
+            self._unshown[kind][task_id] = metadata
+            self._retitle()
+            self.sig_task_started.emit(task_id, metadata)
+            return
         self._add_item(task_id, metadata)
         # Apply initial status/progress from task dataclass
         init_status = getattr(metadata, 'status', None)
@@ -102,6 +124,16 @@ class WorkersDialog(QDialog):
     def _on_progress(self, task_id: int, progress: float, message: str):
         item = self._items.get(task_id)
         if not item:
+            # a task without a row: being worked on now (a deck's track ahead of the others), its row at the top
+            for unshown in self._unshown.values():
+                metadata = unshown.get(task_id)
+                if metadata is not None and not getattr(metadata, "waiting", False):
+                    del unshown[task_id]
+                    self._add_item(task_id, metadata, at=0)
+                    item = self._items.get(task_id)
+                    break
+        if not item:
+            self.sig_task_progress.emit(task_id, float(progress), message or "")
             return
         data = item.data(Qt.UserRole) or {}
         bar: QProgressBar = data.get("bar")
@@ -118,11 +150,25 @@ class WorkersDialog(QDialog):
         tasks = self._lists.pop(task_id, None)
         if item is not None and tasks is not None:
             tasks.takeItem(tasks.row(item))
+            # its room to the next task without a row
+            kind = next(k for k, lst in self.lists.items() if lst is tasks)
+            unshown = self._unshown[kind]
+            while unshown and tasks.count() < self.ROWS:
+                next_id = next(iter(unshown))
+                self._add_item(next_id, unshown.pop(next_id))
+            self._retitle()
+        elif any(self._unshown[kind].pop(task_id, None) is not None for kind in self._unshown):
             self._retitle()
         self.sig_task_finished.emit(task_id, error or "")
 
+    def _kind(self, metadata: Optional[object]) -> str:
+        """The tab a task is listed in (an unknown kind: the analyses')."""
+        kind = getattr(metadata, "kind", ANALYSIS)
+        return kind if kind in self.lists else ANALYSIS
+
     # Internal UI build
-    def _add_item(self, task_id: int, metadata: Optional[object]):
+    def _add_item(self, task_id: int, metadata: Optional[object], at: Optional[int] = None):
+        """The task's row, last in its tab (``at``: in that place)."""
         w = QWidget()
         lay = QVBoxLayout(w)
         lay.setContentsMargins(8, 6, 8, 8)
@@ -158,8 +204,11 @@ class WorkersDialog(QDialog):
             "label_status": status_lbl,
             "bar": bar,
         })
-        tasks = self.lists.get(getattr(metadata, "kind", ANALYSIS), self.lists[ANALYSIS])
-        tasks.addItem(item)
+        tasks = self.lists[self._kind(metadata)]
+        if at is None:
+            tasks.addItem(item)
+        else:
+            tasks.insertItem(at, item)
         tasks.setItemWidget(item, w)
         self._items[task_id] = item
         self._lists[task_id] = tasks

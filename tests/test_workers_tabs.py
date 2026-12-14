@@ -8,6 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from core.library import jobs
@@ -36,6 +37,49 @@ class WorkersTabTests(unittest.TestCase):
         tasks.rmtask(a.taskid)
         self.assertEqual((dialog.lists[ANALYSIS].count(), dialog.lists[TIEUP_LOOKUP].count()), (0, 1))
         self.assertFalse(dialog.tabs.tabText(0).endswith(")"))
+
+    def test_rows_for_the_first_tasks_the_rest_counted(self):
+        """A tab makes rows for its first ROWS tasks and counts the rest under them; a task without a row gets one
+        at the top once it is worked on (a deck's track ahead of the queue), and a row ended gives its room to the
+        next; a waiting task's update makes none."""
+        bus = EventBus()
+        tasks = taskmanager(bus)
+        dialog = WorkersDialog()
+        dialog.set_bus(bus)
+        rows = dialog.ROWS
+        made = [tasks.addtask(f"song {i}", "Loading Track", 0.0) for i in range(rows + 5)]
+        for t in made:
+            tasks.updatetask(t.taskid, "Waiting for a free analysis slot", 0.0, waiting=True)
+        listed = dialog.lists[ANALYSIS]
+        self.assertEqual(listed.count(), rows)
+        self.assertFalse(dialog.left[ANALYSIS].isHidden())
+        self.assertEqual(dialog.left[ANALYSIS].text(), "5 tracks left")
+        self.assertTrue(dialog.tabs.tabText(0).endswith(f"({rows + 5})"))
+
+        deck = made[-1]                          # the deck's track, started ahead of the others
+        tasks.updatetask(deck.taskid, "Analyzing beats", 0.0)
+        self.assertEqual(listed.count(), rows + 1)
+        first = listed.item(0).data(Qt.UserRole)
+        self.assertEqual((first["label_name"].text(), first["label_status"].text()), (deck.songname, "Analyzing beats"))
+        self.assertEqual(dialog.left[ANALYSIS].text(), "4 tracks left")
+
+        tasks.rmtask(made[0].taskid)            # a row ended: no room yet (one over, the deck's)
+        self.assertEqual((listed.count(), dialog.left[ANALYSIS].text()), (rows, "4 tracks left"))
+        tasks.rmtask(made[1].taskid)            # room: the next task's row, its status as updated
+        self.assertEqual(listed.count(), rows)
+        last = listed.item(rows - 1).data(Qt.UserRole)
+        self.assertEqual((last["label_name"].text(), last["label_status"].text()),
+                         (made[rows].songname, "Waiting for a free analysis slot"))
+        self.assertEqual(dialog.left[ANALYSIS].text(), "3 tracks left")
+
+        tasks.rmtask(made[rows + 2].taskid)     # one without a row ended: counted no more
+        self.assertEqual(dialog.left[ANALYSIS].text(), "2 tracks left")
+        for t in made[2:rows + 4]:
+            if t.taskid in tasks.tasks and t is not deck:
+                tasks.rmtask(t.taskid)
+        tasks.rmtask(deck.taskid)
+        self.assertEqual(listed.count(), 0)
+        self.assertTrue(dialog.left[ANALYSIS].isHidden())
 
     def test_a_background_lookup_reported(self):
         class Owner:        # the library's owner: the song asked for, the tie-up given to write

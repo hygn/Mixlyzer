@@ -13,6 +13,7 @@ class task():
     status: str
     progress: float
     kind: str = ANALYSIS
+    waiting: bool = False    # its last update said it waits its turn (else it is being worked on: shown by Workers)
 
 class taskmanager():
     def __init__(self, bus: EventBus):
@@ -35,9 +36,11 @@ class taskmanager():
             self.bus.sig_task_created.emit(tid, tasktoadd)
         return tasktoadd
     
-    def updatetask(self, tid:int, status:str, progress:float, send_sig:bool=True) -> task:
+    def updatetask(self, tid:int, status:str, progress:float, send_sig:bool=True, waiting: bool = False) -> task:
+        """``waiting``: the task waits its turn (an update without it: the task is being worked on)."""
         self.tasks[tid].status = status
         self.tasks[tid].progress = progress
+        self.tasks[tid].waiting = waiting
         if send_sig:
             self.bus.sig_task_progress.emit(tid, progress, status)
         return self.tasks[tid]
