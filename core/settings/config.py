@@ -2,10 +2,12 @@ import copy
 from dataclasses import asdict, dataclass, field, fields, is_dataclass
 from datetime import datetime
 import json
+import math
 import os
 from pathlib import Path
 from typing import Literal, Tuple, get_args, get_origin
 
+from audioengine import controls
 from system.atomic_io import atomic_write_json
 
 
@@ -412,11 +414,84 @@ def _normalize_config_payload(payload: dict) -> dict:
     return normalized
 
 
+# Each number's range, (settings class, field) -> (least, most): the settings dialog's and the controls' own. A value
+# read outside it (a file edited by hand, another version's, a restored backup's) is the nearest one in it, and one
+# that is no number the default: the app starts on any settings file. A tuple's numbers each.
+RANGES: dict[tuple[str, str], tuple[float, float]] = {
+    ("analysisconfig", "bpm_min"): (60, 400),
+    ("analysisconfig", "jumpcue_section_margin_beats"): (0, 32),
+    ("analysisconfig", "jumpcue_min_score"): (0.0, 1.0),
+    ("analysisconfig", "jumpcue_min_gap_beats"): (8, 256),
+    ("analysisconfig", "jumpcue_first_sung_beats"): (0, 128),
+    ("analysisconfig", "max_parallel_analyses"): (1, 256),      # the device's cores bound it where it is used
+    ("libconfig", "rekordbox_ramp_tolerance_ms"): (0.0, 20.0),
+    ("libconfig", "local_api_port"): (1024, 65535),
+    ("viewconfig", "env_lo"): (20.0, 20000.0),
+    ("viewconfig", "env_mid"): (20.0, 20000.0),
+    ("viewconfig", "env_hi"): (20.0, 20000.0),
+    ("viewconfig", "mainview_wave_frame_ms_close"): (0.1, 10.0),
+    ("viewconfig", "mainview_wave_frame_ms_short"): (0.3, 10.0),
+    ("viewconfig", "mainview_wave_frame_ms_long"): (1.0, 10.0),
+    ("viewconfig", "mainview_wave_filter_order"): (1, 12),
+    ("viewconfig", "fps"): (1, 240),
+    ("playbackconfig", "native_buffer_ms"): controls.NATIVE_BUFFER_MS_RANGE,
+    ("playbackconfig", "python_buffer_ms"): controls.PYTHON_BUFFER_MS_RANGE,
+    ("playbackconfig", "native_exclusive_rate"): (0, 768000),   # 0: the device's
+    ("playbackconfig", "midi_jog_ticks"): (16, 8192),
+    ("searchconfig", "han_run_min"): (2, 10),
+    ("searchconfig", "music_listen_window"): (4.0, 30.0),
+    ("searchconfig", "music_listen_interval"): (1.0, 10.0),
+    ("deckconfig", "metronome_offset_msec"): (-500.0, 500.0),
+    ("deckconfig", "metronome_downbeat_volume_percent"): (0, 100),
+    ("deckconfig", "metronome_downbeat_pitch_semitones"): (-24.0, 24.0),
+    ("deckconfig", "metronome_beat_volume_percent"): (0, 100),
+    ("deckconfig", "metronome_beat_pitch_semitones"): (-24.0, 24.0),
+    ("deckconfig", "volume_trim_dbfs"): (-24.0, 9.0),           # audioengine.volume.TRIM_DB_RANGE
+    ("deckconfig", "master_level"): (0.0, 1.0),
+    ("deckconfig", "color_type"): (0, controls.COLOR_OFF),
+    ("deckconfig", "color_param"): (0.0, 1.0),
+    ("deckconfig", "mix_tempo_range"): (0.5, 50.0),
+    ("deckconfig", "volume_position"): (0.0, 1.0),
+    ("deckconfig", "monitor_port"): (1, 65535),
+}
+# a value that is one of a few: (settings class, field) -> them (another read as the default)
+CHOICES: dict[tuple[str, str], tuple] = {
+    ("deckconfig", "tempo_range"): controls.TEMPO_RANGES,
+}
+_defaults_cache: list = []
+
+
+def _default_of(cls_name: str, name: str):
+    if not _defaults_cache:
+        _defaults_cache.append(default_cfg())
+    return getattr(getattr(_defaults_cache[0], cls_name), name)
+
+
+def _in_range(cls_name: str, name: str, value):
+    """``value`` as the settings take it (RANGES, CHOICES)."""
+    key = (cls_name, name)
+    if key in CHOICES:
+        return value if value in CHOICES[key] else _default_of(cls_name, name)
+    if key not in RANGES:
+        return value
+    lo, hi = RANGES[key]
+
+    def held(number, default):
+        if isinstance(number, float) and not math.isfinite(number):
+            return default
+        return type(default)(min(max(number, lo), hi))
+
+    default = _default_of(cls_name, name)
+    if isinstance(value, tuple):
+        return tuple(held(v, d) for v, d in zip(value, default))
+    return held(value, default)
+
+
 def _coerce_dataclass(cls, payload: dict):
     src = payload if isinstance(payload, dict) else {}
     kwargs = {}
     for field in fields(cls):
-        kwargs[field.name] = _coerce_value(field.type, src.get(field.name))
+        kwargs[field.name] = _in_range(cls.__name__, field.name, _coerce_value(field.type, src.get(field.name)))
     return cls(**kwargs)
 
 

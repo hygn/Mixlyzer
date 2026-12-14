@@ -51,6 +51,7 @@ Only this file is loaded by itself. Each part's details are in an AGENTS.md besi
 - When changing config shape/defaults:
   - update dataclasses in `core/settings/config.py` (a value playing changes goes to `deckconfig`, deck.json; one the settings dialog sets to the others, config.json),
   - update `default_cfg()`,
+  - give a number its range in `RANGES` (a value of a few, `CHOICES`): a settings file's value outside it is held to it when read, so the app starts on any file (`tests/test_config.py` fails on a number without one),
   - keep `config.json` / `deck.json` compatibility in mind,
   - update `ui/config/` (only for a value no other place edits: every editable value has one place it is edited),
   - update any call sites assuming the old fields.
