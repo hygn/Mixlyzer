@@ -318,6 +318,9 @@ class LibraryServiceTests(unittest.TestCase):
             with lib.db.tx():       # rows of a track removed before every table followed it
                 lib.db.conn.execute("INSERT INTO track_tag_sources(track_uid, field, slot, source) VALUES(?, 'title', 0, '');", (gone,))
                 lib.db.conn.execute("INSERT INTO playlist_tracks(playlist_uid, position, track_uid) VALUES(?, 1, ?);", (playlist, gone))
+                # entries of a playlist that is gone, of a track that is gone and of one that is here
+                lib.db.conn.execute("INSERT INTO playlist_tracks(playlist_uid, position, track_uid) VALUES('none', 0, ?);", (gone,))
+                lib.db.conn.execute("INSERT INTO playlist_tracks(playlist_uid, position, track_uid) VALUES('none', 1, ?);", (kept.uid,))
             lib.db.conn.execute("PRAGMA foreign_keys=ON;")
             con = music_index.open_writer(music_index.path_for(lib.path))
             with con:
@@ -332,7 +335,7 @@ class LibraryServiceTests(unittest.TestCase):
         found = []
         self.library.write(jobs.check_stores, done=found.append)
         self.settle()
-        self.assertEqual(found, [jobs.StoreCheck(rows=2, music=1, variants=1, thumbnails=1, analyses=1)])
+        self.assertEqual(found, [jobs.StoreCheck(rows=4, music=1, variants=1, thumbnails=1, analyses=1)])
         lib = self.lib
         self.assertEqual(thumbnails.thumbnail_uids(lib), {kept.uid})
         self.assertEqual(music_index.stored_uids(music_index.path_for(lib)), set())

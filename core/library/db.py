@@ -568,6 +568,9 @@ class LibraryDB:
         with self.tx():
             for name in tables:
                 dropped += self.conn.execute(f'DELETE FROM "{name}" WHERE {gone};').rowcount
+            # the entries of a playlist that is not there (they cannot be written again: its key)
+            dropped += self.conn.execute(
+                "DELETE FROM playlist_tracks WHERE playlist_uid NOT IN (SELECT uid FROM playlists);").rowcount
             for (playlist_uid,) in self.conn.execute(
                     f"SELECT DISTINCT playlist_uid FROM playlist_tracks WHERE {gone};").fetchall():
                 entries = [uid for _position, uid in self._playlist_entries(playlist_uid)]
