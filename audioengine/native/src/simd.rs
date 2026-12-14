@@ -39,10 +39,6 @@ impl F4 {
         unsafe { F4(_mm_setr_ps(a, b, c, d)) }
     }
     #[inline(always)]
-    pub fn from_array(a: [f32; 4]) -> F4 {
-        unsafe { F4(_mm_loadu_ps(a.as_ptr())) }
-    }
-    #[inline(always)]
     pub fn to_array(self) -> [f32; 4] {
         let mut a = [0f32; 4];
         unsafe { _mm_storeu_ps(a.as_mut_ptr(), self.0) };
@@ -65,14 +61,6 @@ impl F4 {
     #[inline(always)]
     pub fn mul(self, o: F4) -> F4 {
         unsafe { F4(_mm_mul_ps(self.0, o.0)) }
-    }
-    #[inline(always)]
-    pub fn div(self, o: F4) -> F4 {
-        unsafe { F4(_mm_div_ps(self.0, o.0)) }
-    }
-    #[inline(always)]
-    pub fn min(self, o: F4) -> F4 {
-        unsafe { F4(_mm_min_ps(self.0, o.0)) }
     }
     #[inline(always)]
     pub fn max(self, o: F4) -> F4 {
@@ -122,14 +110,6 @@ impl F4 {
         unsafe { F4(vmulq_f32(self.0, o.0)) }
     }
     #[inline(always)]
-    pub fn div(self, o: F4) -> F4 {
-        unsafe { F4(vdivq_f32(self.0, o.0)) }
-    }
-    #[inline(always)]
-    pub fn min(self, o: F4) -> F4 {
-        unsafe { F4(vminq_f32(self.0, o.0)) }
-    }
-    #[inline(always)]
     pub fn max(self, o: F4) -> F4 {
         unsafe { F4(vmaxq_f32(self.0, o.0)) }
     }
@@ -148,10 +128,6 @@ impl F4 {
     #[inline(always)]
     pub fn new(a: f32, b: f32, c: f32, d: f32) -> F4 {
         F4([a, b, c, d])
-    }
-    #[inline(always)]
-    pub fn from_array(a: [f32; 4]) -> F4 {
-        F4(a)
     }
     #[inline(always)]
     pub fn to_array(self) -> [f32; 4] {
@@ -178,14 +154,6 @@ impl F4 {
         self.zip(o, |a, b| a * b)
     }
     #[inline(always)]
-    pub fn div(self, o: F4) -> F4 {
-        self.zip(o, |a, b| a / b)
-    }
-    #[inline(always)]
-    pub fn min(self, o: F4) -> F4 {
-        self.zip(o, f32::min)
-    }
-    #[inline(always)]
     pub fn max(self, o: F4) -> F4 {
         self.zip(o, f32::max)
     }
@@ -200,20 +168,6 @@ impl F4 {
     #[inline(always)]
     pub fn mul_add(self, a: F4, b: F4) -> F4 {
         self.mul(a).add(b)
-    }
-    #[inline(always)]
-    pub fn clamp(self, lo: F4, hi: F4) -> F4 {
-        self.max(lo).min(hi)
-    }
-    /// A soft saturation, x / (1 + |x|) shaped to stay near linear below ~0.5 (cheap: no tanh).
-    #[inline(always)]
-    pub fn soft_sat(self) -> F4 {
-        let x = self.clamp(F4::splat(-3.0), F4::splat(3.0));
-        // Pade approximant of tanh, exact enough inside +-3
-        let x2 = x.mul(x);
-        let num = x.mul(x2.add(F4::splat(27.0)));
-        let den = x2.mul(F4::splat(9.0)).add(F4::splat(27.0));
-        num.div(den)
     }
 }
 
@@ -264,8 +218,6 @@ mod tests {
         let b = F4::splat(2.0);
         assert_eq!((a * b + b).to_array(), [4.0, -2.0, 8.0, -6.0]);
         assert_eq!(a.abs().to_array(), [1.0, 2.0, 3.0, 4.0]);
-        let s = F4::splat(0.25).soft_sat().to_array()[0];
-        assert!((s - 0.25f32.tanh()).abs() < 1e-3, "{s}");
         assert_eq!(peak_abs(&[0.1, -0.9, 0.3, 0.2, 0.5, -0.95, 0.0]), 0.95);
         let buf = [0f32, 0.0, 1.0, -2.0, 3.0, -4.0];
         assert_eq!(F4::load(&buf, 2).to_array(), a.to_array());

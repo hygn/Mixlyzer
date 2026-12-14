@@ -1,5 +1,5 @@
-//! The mixer, as a DJM's channel and its master section, in the main device's callback (device.rs). The deck's
-//! channel strip, as the DJM-A9's block diagram (page 93): trim, a 3-band EQ (an isolator down to a kill, or an EQ
+//! The mixer, a DJ mixer's channel and its master section, in the main device's callback (device.rs). The deck's
+//! channel strip: trim, a 3-band EQ (an isolator down to a kill, or an EQ
 //! down to -26 dB: ipc::mix::EQ_MODE), the meter, the channel fader (its curve the mixer's), with three places for
 //! the effects (colorfx::Slot): after the trim, after the EQ, after the fader; Sound Color FX (colorfx.rs: the
 //! effect the mixer picks, the channel's COLOR knob) in its effect's place (ColorType::slot). Then the master (its
@@ -706,7 +706,7 @@ mod tests {
         assert!(flat.abs() < 1e-6);
     }
 
-    /// The effects in their places (the A9's block diagram): NOISE before the EQ (a kill takes its noise too), DUB
+    /// The effects in their places: NOISE before the EQ (a kill takes its noise too), DUB
     /// ECHO after the fader (its tail on with the fader down and the deck stopped).
     #[test]
     fn effects_in_their_places() {

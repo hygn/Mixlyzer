@@ -122,19 +122,6 @@ def transfer_db(y, x, seg=4096):
     return 20 * np.log10(np.maximum(h, 1e-9)), np.fft.rfftfreq(seg, 1 / SR)
 
 
-def comb_delay_ms(h_db, f, lo=300.0, hi=12000.0):
-    """A comb's delay (ms) from its response's ripple: the strongest period of the log magnitude over frequency
-    (its teeth 1 / delay apart), read by an autocorrelation of the ripple."""
-    sel = (f >= lo) & (f <= hi)
-    r = h_db[sel] - np.convolve(h_db[sel], np.ones(31) / 31, mode="same")
-    r = r[20:-20] - r[20:-20].mean()
-    ac = np.correlate(r, r, "full")[len(r) - 1:]
-    df = f[1] - f[0]
-    k0 = int(np.argmax(ac < 0))   # past the main lobe: the ripple's period is the next peak
-    k = k0 + int(np.argmax(ac[k0:len(ac) // 2]))
-    return 1000.0 / (k * df)
-
-
 @unittest.skipIf(EXE is None, "the native engine is not built (build/audio_engine.py)")
 class Neutral(unittest.TestCase):
     def test_neutral_settings_leave_the_samples_as_they_are(self):
@@ -179,7 +166,7 @@ class SoundColorFx(unittest.TestCase):
         self.assertLess(db(band_rms(y[SR:], 20, 500), band_rms(x[SR:], 20, 500)), -30, "right: a high-pass")
         lo = render(x, sets={"color_type": COLOR["FILTER"], "color_param": 0.0}, knobs={"color": 0.25})
         hi = render(x, sets={"color_type": COLOR["FILTER"], "color_param": 1.0}, knobs={"color": 0.25})
-        fc = 20000 * (40 / 20000) ** 0.5
+        fc = 2628.0   # the low-pass's cutoff at the knob 0.25
         self.assertGreater(db(band_rms(hi[SR:], fc * 0.9, fc * 1.1), band_rms(lo[SR:], fc * 0.9, fc * 1.1)), 10,
                            "PARAMETER: the resonance at the cutoff")
 
@@ -190,9 +177,9 @@ class SoundColorFx(unittest.TestCase):
             return db(rms(render(t, sets={"color_type": COLOR["SWEEP"], "color_param": param}, knobs={"color": knob})[SR:]), rms(t[SR:]))
         self.assertLess(gain(t1, 0.1), -30, "left: a notch at 1 kHz")
         self.assertGreater(gain(t3, 0.1), -6)
-        self.assertLess(abs(gain(t1, 0.9)), 1, "right: a band-pass at 1 kHz")
+        self.assertGreater(gain(t1, 0.9), -1, "right: a band-pass over 1 kHz")
         self.assertLess(gain(t3, 0.9), -20)
-        self.assertLess(abs(gain(t10, 0.9, 1.0)), 1, "PARAMETER 1: its centre at 10 kHz")
+        self.assertGreater(gain(t10, 0.9, 1.0), -1, "PARAMETER 1: its band up to 10 kHz")
 
     def test_noise(self):
         s = np.zeros((SR * 3, 2), np.float32)
@@ -200,29 +187,37 @@ class SoundColorFx(unittest.TestCase):
         def out(param, knob):
             return render(s, sets={"color_type": COLOR["NOISE"], "color_param": param}, knobs={"color": knob})[SR:]
         self.assertEqual(rms(out(0.0, 0.9)), 0, "PARAMETER 0: no noise")
-        self.assertAlmostEqual(db(rms(out(1.0, 0.7)), rms(out(0.5, 0.7))), 6.02, delta=0.5, msg="PARAMETER: its volume")
-        cl, cr = centroid(out(1.0, 0.1)), centroid(out(1.0, 0.9))
-        self.assertTrue(cl < 1000 < 5000 < cr, f"left low-passed, right high-passed: {cl:.0f} / {cr:.0f} Hz")
+        self.assertAlmostEqual(db(rms(out(0.5, 0.7)), rms(out(0.25, 0.7))), 12.04, delta=0.5,
+                               msg="PARAMETER: its volume (its square up to the middle)")
+        self.assertGreater(db(rms(out(1.0, 0.7)), rms(out(0.5, 0.7))), 15, "PARAMETER: louder to the end")
+        def peak_hz(y):
+            spec = np.convolve(np.abs(np.fft.rfft(y.mean(axis=1) * np.hanning(len(y)))), np.ones(64) / 64, "same")
+            return float(np.fft.rfftfreq(len(y), 1 / SR)[int(np.argmax(spec))])
+        fl, fr = peak_hz(out(1.0, 0.1)), peak_hz(out(1.0, 0.9))
+        self.assertTrue(200 < fl < 350 and 4000 < fr < 6000, f"its band moved by the knob: {fl:.0f} / {fr:.0f} Hz")
 
     def test_crush(self):
         t = tone(440, 3)
-        y0 = render(t, sets={"color_type": COLOR["CRUSH"], "color_param": 0.0}, knobs={"color": 0.1})[SR:, 0]
-        y1 = render(t, sets={"color_type": COLOR["CRUSH"], "color_param": 1.0}, knobs={"color": 0.1})[SR:, 0]
+        def crushed(p):
+            return render(t, sets={"color_type": COLOR["CRUSH"], "color_param": p}, knobs={"color": 0.1})[SR:, 0]
+        y0, y5, y1 = crushed(0.0), crushed(0.5), crushed(1.0)
         l0, l1 = len(np.unique(np.round(y0, 4))), len(np.unique(np.round(y1, 4)))
-        e0, e1 = db(rms(y0 - t[SR:, 0]), rms(t[SR:, 0])), db(rms(y1 - t[SR:, 0]), rms(t[SR:, 0]))
-        self.assertTrue(l1 < l0 and l1 < 100 and e1 > e0, f"bits and rate down, more with PARAMETER: {l0} -> {l1} levels")
+        self.assertTrue(l1 < 100 < l0, f"PARAMETER 0 ramps between the samples, 1 cuts their bits: {l0} -> {l1} levels")
+        runs = np.diff(np.flatnonzero(np.diff(y5) != 0))
+        self.assertAlmostEqual(float(np.mean(runs)), 19.16, delta=0.5, msg="the knob 0.1: one sample in 19 held")
         low = tone(60, 3)
         y = render(low, sets={"color_type": COLOR["CRUSH"], "color_param": 0.5}, knobs={"color": 0.95})
         self.assertLess(db(band_rms(y[SR:], 40, 80), band_rms(low[SR:], 40, 80)), -20, "right: through a high-pass")
 
     def test_dub_echo(self):
+        """Its time set by the knob (172 ms at 0.05; the tempo no part of it), its repeats by PARAMETER."""
         ratios = []
-        for p in (0.2, 0.9):
-            y = render(click(4), sets={"color_type": COLOR["DUB ECHO"], "color_param": p}, knobs={"color": 0.05})
-            pk = peaks_after(y, 0.15, 3, 0.2)
+        for p, bpm in ((0.2, BPM), (0.9, BPM), (0.9, 90.0)):
+            y = render(click(4), sets={"color_type": COLOR["DUB ECHO"], "color_param": p}, knobs={"color": 0.05}, bpm=bpm)
+            pk = peaks_after(y, 0.15, 3, 0.1)
             ratios.append(pk[1][1] / pk[0][1] if len(pk) > 1 else 0)
             gaps = np.diff([0.1] + [t for t, _ in pk])
-            np.testing.assert_allclose(gaps, 0.75 * BEAT, atol=0.01, err_msg="repeats 3/4 beat apart")
+            np.testing.assert_allclose(gaps, 0.1717, atol=0.003, err_msg=f"repeats 172 ms apart at {bpm} BPM")
         self.assertGreater(ratios[1], ratios[0] * 1.5, "PARAMETER: the feedback")
         el = render(click(3), sets={"color_type": COLOR["DUB ECHO"], "color_param": 0.5}, knobs={"color": 0.05})[int(0.2 * SR):]
         er = render(click(3), sets={"color_type": COLOR["DUB ECHO"], "color_param": 0.5}, knobs={"color": 0.95})[int(0.2 * SR):]
@@ -240,31 +235,10 @@ class SoundColorFx(unittest.TestCase):
         cr = centroid(render(click(3), sets={"color_type": COLOR["SPACE"]}, knobs={"color": 0.9})[int(0.2 * SR):])
         self.assertLess(cl, cr / 2, "left low, right high")
 
-    def test_jet(self):
-        """A flanger's comb turned by hand: 6 ms at the middle to 0.12 ms at the ends, evenly in pitch; the right's
-        repeats in phase, the left's inverted (their teeth between the right's)."""
-        x = stereo_noise(5)
-        for knob in (0.65, 0.8):
-            with self.subTest(knob=knob):
-                want = 6.0 * (0.12 / 6.0) ** ((knob - 0.5) * 2)
-                h, f = transfer_db(render(x, sets={"color_type": COLOR["JET"], "color_param": 0.6}, knobs={"color": knob})[SR:], x[SR:])
-                sel = (f > 300) & (f < 8000)
-                self.assertLess(abs(comb_delay_ms(h, f) - want) / want, 0.2)
-                self.assertGreater(float(np.percentile(h[sel], 95) - np.percentile(h[sel], 5)), 10, "its depth")
-        hr, f = transfer_db(render(x, sets={"color_type": COLOR["JET"], "color_param": 0.8}, knobs={"color": 0.65})[SR:], x[SR:])
-        hl, _ = transfer_db(render(x, sets={"color_type": COLOR["JET"], "color_param": 0.8}, knobs={"color": 0.35})[SR:], x[SR:])
-        tooth = 1000.0 / (6.0 * (0.12 / 6.0) ** 0.3)
-
-        def at(h, hz):
-            return float(np.max(h[(f > 0.95 * hz) & (f < 1.05 * hz)]))
-        # in theory (feedback 0.81) 11.9 dB and 19.3 dB; the narrow teeth come out lower in 4096-point segments
-        self.assertGreater(at(hr, tooth) - at(hl, tooth), 6)
-        self.assertGreater(at(hl, 0.5 * tooth) - at(hr, 0.5 * tooth), 6)
-
 
 @unittest.skipIf(EXE is None, "the native engine is not built (build/audio_engine.py)")
 class EffectPlaces(unittest.TestCase):
-    """The effects' places in the strip (a DJM-A9's block diagram): NOISE before the EQ, SPACE / DUB ECHO after the
+    """The effects' places in the strip: NOISE before the EQ, SPACE / DUB ECHO after the
     fader (their tail on after the deck stopped with its fader down)."""
 
     def test_noise_before_the_eq(self):

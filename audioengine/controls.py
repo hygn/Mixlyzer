@@ -28,11 +28,11 @@ def level_db_to_knob(db: float) -> float:
 
 
 # Sound Color FX (mix color_type; COLOR_OFF none)
-COLOR_TYPES = ("SPACE", "DUB ECHO", "SWEEP", "NOISE", "CRUSH", "FILTER", "JET")
-COLOR_OFF = 7
-# each effect's place in the channel's strip (src/colorfx.rs ColorType::slot, the A9's block diagram): before the EQ,
+COLOR_TYPES = ("SPACE", "DUB ECHO", "SWEEP", "NOISE", "CRUSH", "FILTER")
+COLOR_OFF = 6
+# each effect's place in the channel's strip (src/colorfx.rs ColorType::slot): before the EQ,
 # after it (before the fader), after the fader
-COLOR_SLOTS = ("post_fader", "post_fader", "post_eq", "pre_eq", "post_eq", "post_eq", "post_eq")
+COLOR_SLOTS = ("post_fader", "post_fader", "post_eq", "pre_eq", "post_eq", "post_eq")
 
 
 # ---- the deck's actions (ipc.rs act): the GUI's buttons and keys and the MIDI controller's ----

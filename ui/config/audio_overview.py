@@ -142,7 +142,7 @@ class SimulinkCanvas(ModelCanvas):
 
     def _paint_native(self, p, m):
         c1 = D1
-        # line 1: the deck, its time stretch, its channel strip (the A9's: trim, a Color FX place, EQ, a Color FX
+        # line 1: the deck, its time stretch, its channel strip (trim, a Color FX place, EQ, a Color FX
         # place, the fader, a Color FX place; the effect picked plays in its own place, the others idle)
         y = ROW_1
         deck = QtCore.QRectF(12, y - 27, 88, 54)
@@ -164,7 +164,7 @@ class SimulinkCanvas(ModelCanvas):
         eq = QtCore.QRectF(406, y - h / 2, 84, h)
         fader = QtCore.QRectF(690, y - 17, 44, h)
         self._gain(p, trim, "TRIM", m["trim_text"], c1)
-        idle = {"pre_eq": "NOISE", "post_eq": "SWEEP · CRUSH · FILTER · JET", "post_fader": "SPACE · DUB ECHO"}
+        idle = {"pre_eq": "NOISE", "post_eq": "SWEEP · CRUSH · FILTER", "post_fader": "SPACE · DUB ECHO"}
         names = {"pre_eq": tr("COLOR FX before EQ"), "post_eq": tr("COLOR FX after EQ"),
                  "post_fader": tr("COLOR FX after fader")}
         for slot, rect in slots.items():

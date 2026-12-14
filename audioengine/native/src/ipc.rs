@@ -265,7 +265,7 @@ pub mod act {
     pub const COLOR_KNOB: u32 = 47;
     pub const MASTER_LEVEL: u32 = 51;
     pub const COLOR_PARAM: u32 = 55;
-    /// COLOR_SELECT + k: Sound Color FX k picked (colorfx::ColorType's code: 0 - 6, up to 62)
+    /// COLOR_SELECT + k: Sound Color FX k picked (colorfx::ColorType's code: 0 - 5, up to 62)
     pub const COLOR_SELECT: u32 = 56;
     // the key shift (keyshift.rs): a semitone down / up (its fraction kept), back to 0; a fader (a value: -6 .. 6, the
     // middle 0); 5 cents down / up; KEY_SET + 6 + k: set to k (-6 .. 6)
