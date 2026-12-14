@@ -37,10 +37,11 @@ class _Worker(QtCore.QObject):
 
 class _Tasks:
     def __init__(self):
-        self.next, self.status, self.removed = 0, {}, {}
+        self.next, self.status, self.removed, self.names = 0, {}, {}, []
 
-    def addtask(self, **_kw):
+    def addtask(self, **kw):
         self.next += 1
+        self.names.append(kw.get("songname"))
         return SimpleNamespace(taskid=self.next)
 
     def updatetask(self, taskid, status, progress):
@@ -117,6 +118,18 @@ class AnalysisQueueTests(unittest.TestCase):
         self.assertEqual((self.flow._waiting, self.flow._contexts), (workflow.deque(), {}))
         self.ask("d.wav")
         self.assertEqual(_Worker.started, ["a.wav", "d.wav"])
+
+    def test_a_file_queued_for_the_library_is_not_read(self):
+        """A drop's files are queued without their tags or cover: that read, on the GUI thread, held the window."""
+        read = []
+        self.flow._albumart_provider = lambda path: read.append(("art", path))
+        self.flow._tag_extractor = lambda path: read.append(("tag", path)) or {"title": "T"}
+        self.ask("a.wav")
+        self.ask("b.wav")
+        self.assertEqual(read, [])
+        self.assertEqual(self.tasks.names, ["a", "b"])
+        self.ask("deck.wav", deck=True)          # onto the deck: the one file is read
+        self.assertEqual(read, [("art", "deck.wav"), ("tag", "deck.wav")])
 
     def test_a_new_file_being_analyzed_loads_without_saying_it_is_already(self):
         said = []

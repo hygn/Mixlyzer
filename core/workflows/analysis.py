@@ -191,8 +191,15 @@ class AnalysisWorkflow(QtCore.QObject):
             self._show_status(tr("Already in the library: {file}").format(file=os.path.basename(path)))
             return None
 
-        thumbnail = self._albumart_provider(path)
-        title = self._tag_extractor(path)["title"]
+        # the deck's one file: its title and cover, for the task and the result. A file only going into the library
+        # is named by its file name. Reading each dropped file's tags and decoding its cover here (on the GUI thread,
+        # one after another) held the window for a folder; the analysis reads them itself.
+        if listener is None:
+            thumbnail = None
+            title = os.path.splitext(os.path.basename(path))[0]
+        else:
+            thumbnail = self._albumart_provider(path)
+            title = self._tag_extractor(path)["title"]
         task_info = self.taskmanager.addtask(
             songname=title,
             thumbnail=thumbnail,
