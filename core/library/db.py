@@ -637,7 +637,8 @@ class LibraryDB:
 
     def set_path(self, uid: str, path: str) -> None:
         """Give the track ``uid`` the file ``path`` (a moved or renamed file); the file's
-        size and mtime follow. ValueError if another track already has that file."""
+        size and mtime follow (not read: not known, never the old file's, which find_file would match it by).
+        ValueError if another track already has that file."""
         uid = _canonical_uuid4(uid)
         path = str(path or "").strip()
         if not path:
@@ -652,8 +653,7 @@ class LibraryDB:
             stats = (None, None)
         with self.tx():
             self.conn.execute(
-                "UPDATE tracks SET path=?, file_mtime=COALESCE(?, file_mtime), "
-                "file_size=COALESCE(?, file_size) WHERE uid=?;",
+                "UPDATE tracks SET path=?, file_mtime=?, file_size=? WHERE uid=?;",
                 (path, *stats, uid),
             )
             # another file: where it holds the fields is found again when its tags are written

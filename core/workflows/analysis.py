@@ -22,7 +22,7 @@ import os
 import threading
 import uuid
 from collections import deque
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Callable, Optional
 
 from PySide6 import QtCore
@@ -44,8 +44,8 @@ ResultCallback = Callable[[dict], None]
 StatusCallback = Callable[[str], None]
 # what a request does once its file is in the library: the track's uid, None when it is not analyzed
 ThenCallback = Callable[[Optional[str]], None]
-# (the track, a reanalysis, its analysis settings for the run or None, the request's listener or None)
-MissingFileCallback = Callable[[object, bool, Optional[dict], Optional[ResultCallback]], None]
+# the library tracks asked for whose files are gone (MissingFile each), told once a request's files are all queued
+MissingFileCallback = Callable[[list], None]
 
 WAITING, RUNNING, SAVING = "waiting", "running", "saving"
 
@@ -63,13 +63,25 @@ class _Checked:
 
 
 @dataclass(frozen=True)
+class MissingFile:
+    """A library track asked for whose file is gone: not queued (nothing waits in the queue), what was asked kept
+    for the asker to ask again once the user sets its new path (AppWindow)."""
+    track: object                          # core.library.records.TrackRow
+    reanalyze: bool                        # analyzed again (Reanalyze), else into the library or onto the deck
+    analysis: Optional[dict] = None        # the reanalysis's settings for this run only
+    listener: Optional[Callable] = None    # the deck's load
+
+
+@dataclass(frozen=True)
 class _Batch:
     """A request of many files (``analyze_files``) as its thread hands it over: each file's _Checked, what follows
-    each, and whether they are analyzed again (with analysis settings for this run only)."""
+    each, and whether they are analyzed again (with analysis settings for this run only); the files found gone,
+    gathered as it is queued and told once at its end."""
     checked: list
     then: Optional[Callable] = None
     reanalyze: bool = False
     analysis: Optional[dict] = None
+    missing: list = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -159,7 +171,8 @@ class AnalysisWorkflow(QtCore.QObject):
 
     def _feed(self, batch: int, asked: _Batch, start: int = 0, queued: int = 0) -> None:
         """A checked batch queued from ``start``, FEED_FILES now and the rest at the next turn; dropped once another
-        batch's generation is current (canceled meanwhile: its files not queued told None)."""
+        batch's generation is current (canceled meanwhile: its files not queued told None, its gone files not
+        asked about). Its files found gone are told once it is all queued (never a box in the middle of it)."""
         checked, then = asked.checked, asked.then
         if batch != self._batch:
             for _item in checked[start:]:
@@ -168,12 +181,15 @@ class AnalysisWorkflow(QtCore.QObject):
         alone = len(checked) == 1 and then is None
         for item in checked[start:start + FEED_FILES]:
             if self._queue(item, force_analyze=asked.reanalyze, analysis=asked.analysis, quiet=not alone,
-                           then=then) is not None:
+                           then=then, missing=asked.missing) is not None:
                 queued += 1
         start += FEED_FILES
         if start < len(checked):
             QtCore.QTimer.singleShot(0, self, lambda: self._feed(batch, asked, start, queued))
-        elif alone or (then is not None and not queued):
+            return
+        if asked.missing:
+            self._tell_missing(asked.missing)
+        if alone or (then is not None and not queued):
             pass
         elif queued == len(checked):
             self._show_status(tr_n("{n} file queued for analysis.", "{n} files queued for analysis.",
@@ -261,9 +277,11 @@ class AnalysisWorkflow(QtCore.QObject):
 
     def _queue(self, checked: _Checked, *, force_analyze: bool, analysis: dict | None = None,
                listener: ResultCallback | None = None, store: bool = True, quiet: bool = False,
-               then: ThenCallback | None = None) -> Optional[str]:
+               then: ThenCallback | None = None, missing: list | None = None) -> Optional[str]:
         """The request of a file checked (GUI thread); ``quiet``: the status bar not told of each file (a batch's:
-        said once for all), its trouble still. ``then`` is called once, now or when the analysis ends."""
+        said once for all), its trouble still. ``then`` is called once, now or when the analysis ends. A library
+        track whose file is gone goes into ``missing`` (a batch's, told at its end), else is told at the next turn:
+        never a box here, in the middle of the queue."""
         path = checked.path
         if checked.too_long:
             # Python, soundfile and the tags would fail on it one by one: said once, before anything opens it
@@ -286,8 +304,11 @@ class AnalysisWorkflow(QtCore.QObject):
                 # the track's file is gone: no guessing, the user sets its new path
                 self._show_status(tr("File not found: {path}").format(path=path))
                 _call(then, track.uid or None)      # in the library all the same (its file to be found again)
-                if self._missing_file_callback is not None:
-                    self._missing_file_callback(track, force_analyze, analysis, listener)
+                gone = MissingFile(track, force_analyze, analysis, listener)
+                if missing is not None:
+                    missing.append(gone)
+                else:
+                    QtCore.QTimer.singleShot(0, self, lambda: self._tell_missing([gone]))
                 return None
 
         inflight = self._find_inflight_task(path)
@@ -560,6 +581,16 @@ class AnalysisWorkflow(QtCore.QObject):
             worker.deleteLater()
         self._end(taskid, result, error)
         self._start_waiting()      # its slot to the next waiting
+
+    def _tell_missing(self, gone: list) -> None:
+        """The library tracks asked for whose files are gone, to the asker (MissingFileCallback), once a request is
+        all queued."""
+        if self._missing_file_callback is None:
+            return
+        try:
+            self._missing_file_callback(list(gone))
+        except Exception as exc:
+            print(f"[AnalysisWorker] the files not found could not be asked about: {exc}")
 
     def _show_status(self, message: str) -> None:
         try:

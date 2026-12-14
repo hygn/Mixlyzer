@@ -69,6 +69,15 @@ class UidKeyedLibraryTests(unittest.TestCase):
             self.db.upsert(TrackRow(uid=self.b, path=str(moved), added_ts=2))
         self.assertEqual(self.db.get_by_uid(self.b).path, str(self.dir / "b.wav"))
 
+    def test_a_path_set_to_a_file_not_read_keeps_no_old_size(self):
+        """The new file's size and time, never the old file's (find_file would match the track by it)."""
+        moved = self.dir / "moved.wav"
+        moved.write_bytes(b"x" * 10)
+        self.db.set_path(self.a, str(moved))
+        self.db.set_path(self.a, str(self.dir / "not there.wav"))
+        row = self.db.get_by_uid(self.a)
+        self.assertEqual((row.file_size, row.file_mtime), (None, None))
+
     def test_playlists_by_uid(self):
         first = self.db.create_playlist("One")
         second = self.db.create_playlist("Two")

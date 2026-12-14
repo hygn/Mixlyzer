@@ -204,6 +204,33 @@ class AnalysisQueueTests(unittest.TestCase):
         self.assertEqual(read, [])
         self.assertEqual(self.tasks.names, ["Stored Title"])
 
+    def test_files_gone_are_told_once_the_batch_is_queued(self):
+        """A batch's library tracks whose files are gone: not queued, told once at its end (never a box in the
+        middle of the queue), each with what was asked."""
+        told = []
+        self.flow._missing_file_callback = told.append
+        tracks = {f"{i:03d}.wav": SimpleNamespace(path=f"gone{i:03d}.wav", uid=f"u{i}", title="T") for i in range(150)}
+        self.flow.library_track = tracks.get
+        checked = [self.flow._check(path) for path in tracks]
+        with mock.patch.object(workflow, "replace", lambda obj, **_kw: obj):     # the test's settings no dataclass
+            self.flow._feed(self.flow._batch, workflow._Batch(checked, reanalyze=True, analysis={"bpm_min": 90}))
+            self.assertEqual(told, [])                     # 100 queued: the rest at the next turn
+            self._drain(lambda: told)
+        self.assertEqual(len(told), 1)
+        self.assertEqual([g.track.uid for g in told[0]], [f"u{i}" for i in range(150)])
+        self.assertTrue(all(g.reanalyze and g.analysis == {"bpm_min": 90} for g in told[0]))
+        self.assertEqual(self.flow._contexts, {})          # nothing waits in the queue
+
+    def test_a_file_gone_asked_alone_is_told_after_the_call(self):
+        told = []
+        self.flow._missing_file_callback = told.append
+        self.flow.library_track = lambda _p: SimpleNamespace(path="gone.wav", uid="u", title="T")
+        deck = lambda r: None   # noqa: E731
+        self.flow.analyze("a.wav", listener=deck)
+        self.assertEqual(told, [])                         # not inside the deck's load
+        self._drain(lambda: told)
+        self.assertEqual(told[0][0].listener, deck)
+
     def test_library_tracks_reanalyzed_together_with_this_runs_settings(self):
         """Reanalyze on many tracks: one batch, checked on a thread, each analyzed again (not read from the library)
         with the settings for this run."""

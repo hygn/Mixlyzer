@@ -111,6 +111,9 @@ class AppWindow(QtWidgets.QMainWindow):
         self.model = DataModel()
         # edits not saved are asked about before they would be lost (_with_edits_resolved)
         self._edits = _Edits.IDLE
+        # library tracks whose files are gone, to be asked about (_on_track_files_missing), and whether that runs
+        self._missing_files: list = []
+        self._locating = False
         self.tl = TimelineCoordinator(self.bus)
         self._start_player()
         self._start_deck_monitor()
@@ -426,7 +429,7 @@ class AppWindow(QtWidgets.QMainWindow):
             result_callback=self._on_analysis_ready,
             reanalysis_result_callback=self._on_reanalysis_ready,
             status_callback=status_bar.showMessage,
-            missing_file_callback=self._on_track_file_missing,
+            missing_file_callback=self._on_track_files_missing,
             parent=self,
             cfg_loader=lambda: self.cfg,
         )
@@ -773,37 +776,84 @@ class AppWindow(QtWidgets.QMainWindow):
             self._with_edits_resolved(
                 lambda: self.analysis_workflow.analyze_files(held, reanalyze=True, analysis=analysis))
 
-    def _on_track_file_missing(self, track, force_analyze: bool, analysis: dict | None = None,
-                               listener=None) -> None:
-        """A library track whose file is gone: say so and let the user set its new path (then the analysis
-        asked for, with its settings for this run, or the deck's load that asked)."""
-        title = tr("Track File Not Found")
+    def _on_track_files_missing(self, gone: list) -> None:
+        """Library tracks asked for whose files are gone (core.workflows.analysis.MissingFile, told once a request's
+        files are all queued: nothing waits in the queue meanwhile): the user sets each one's new path, then the new
+        paths are written at once (their files' size and time read from them) and only then asked again, as they
+        were (a reanalysis with its settings for this run, the deck's load, into the library): asked before, the
+        queue would take a new path for a new track. Kept in ``_missing_files`` alone; more coming while asked about
+        join them."""
+        self._missing_files.extend(gone)
+        if self._locating:
+            return
+        self._locating = True
+        located: list = []         # (MissingFile, its new path)
+        try:
+            while self._missing_files:
+                item = self._missing_files.pop(0)
+                new_path = self._ask_new_path(item.track, more=len(self._missing_files))
+                if new_path is None:           # none for the rest
+                    self._missing_files.clear()
+                elif new_path:
+                    located.append((item, new_path))
+        finally:
+            self._locating = False
+        if located:
+            self._write_new_paths(located)
+
+    def _ask_new_path(self, track, *, more: int) -> str | None:
+        """The track's file's new path as the user picks it ("" skipped, None skip the rest too)."""
         name = track.title or os.path.basename(track.path)
-        answer = QtWidgets.QMessageBox.question(
-            self, title,
+        box = QtWidgets.QMessageBox(
+            QtWidgets.QMessageBox.Question, tr("Track File Not Found"),
             tr('Cannot load "{name}": its file is missing.\n{path}\n\nSet the file\'s new location?').format(
                 name=name, path=track.path),
-        )
+            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, self)
+        if more:
+            box.setInformativeText(tr_n("{n} more track's file is missing.", "{n} more tracks' files are missing.",
+                                        more).format(n=more))
+            box.addButton(QtWidgets.QMessageBox.NoToAll)
+        answer = box.exec()
+        if answer == QtWidgets.QMessageBox.NoToAll:
+            return None
         if answer != QtWidgets.QMessageBox.Yes:
-            return
+            return ""
         folder = os.path.dirname(track.path)
         new_path, _ = QtWidgets.QFileDialog.getOpenFileName(
             self, tr("Locate {name}").format(name=name), folder if os.path.isdir(folder) else "")
-        if not new_path:
-            return
-        new_path = os.path.normpath(new_path)
+        return os.path.normpath(new_path) if new_path else ""
 
-        def located(_result) -> None:
-            self._sync_rekordbox_track(track.uid)
-            if force_analyze:
-                self.reanalyze_files([new_path], analysis)
-            elif listener is not None:
-                self._load(new_path)
-            else:
-                self.analyze_files([new_path])
+    def _write_new_paths(self, located: list) -> None:
+        """The new paths written in one job; once written (the snapshot holds them), the Rekordbox XML synced and
+        each request asked again as it was, the reanalyses together by their settings."""
+        moves = {item.track.uid: path for item, path in located}
 
-        self.library.write(jobs.set_track_path, track.uid, new_path, done=located,
-                           failed=lambda exc: QtWidgets.QMessageBox.warning(self, title, str(exc)))
+        def written(refused: dict) -> None:
+            if refused:
+                QtWidgets.QMessageBox.warning(self, tr("Track File Not Found"), "\n".join(refused.values()))
+            done = [(item, path) for item, path in located if item.track.uid not in refused]
+            if len(done) == 1:
+                self._sync_rekordbox_track(done[0][0].track.uid)
+            elif done:
+                self.bus.sig_rekordbox_sync_requested.emit(False)
+            again: dict = {}       # a reanalysis's settings -> (them, the paths)
+            into_library = []
+            for item, path in done:
+                if item.reanalyze:
+                    key = repr(sorted((item.analysis or {}).items()))
+                    again.setdefault(key, (item.analysis, []))[1].append(path)
+                elif item.listener is not None:
+                    self._load(path)
+                else:
+                    into_library.append(path)
+            for analysis, paths in again.values():
+                self.reanalyze_files(paths, analysis)
+            if into_library:
+                self.analyze_files(into_library)
+
+        self.library.write(jobs.set_track_paths, moves, done=written,
+                           failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Track File Not Found"),
+                                                                            str(exc)))
 
     @QtCore.Slot(dict)
     def _on_analysis_ready(self, result: dict):

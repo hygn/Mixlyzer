@@ -46,9 +46,17 @@ def all_tracks(lib) -> list[TrackRow]:
 
 
 @changes(TRACKS)
-def set_track_path(lib, uid: str, path: str) -> None:
-    """The track's file moved: its new path (one file, one track: ValueError when another track has it)."""
-    lib.db.set_path(uid, path)
+def set_track_paths(lib, moves: dict) -> dict:
+    """Tracks' files moved: each its new path (``moves``: uid -> path; its file's size and mtime read from it). Each
+    written alone: one refused (one file, one track: another track has it) leaves the others written. The refused,
+    uid -> why."""
+    refused = {}
+    for uid, path in moves.items():
+        try:
+            lib.db.set_path(uid, path)
+        except ValueError as exc:
+            refused[uid] = str(exc)
+    return refused
 
 
 @changes(TRACKS, READINGS)

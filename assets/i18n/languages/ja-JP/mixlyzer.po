@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-14 23:12+0900\n"
+"POT-Creation-Date: 2026-12-15 00:01+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -153,23 +153,23 @@ msgstr "ウィンドウを作成中"
 msgid "Core objects and playback"
 msgstr "コアオブジェクトと再生"
 
-#: app/window.py:120
+#: app/window.py:123
 msgid "Main view, editor and library"
 msgstr "メインビュー、エディター、ライブラリ"
 
-#: app/window.py:126 app/window.py:292 ui/config/window.py:63
+#: app/window.py:129 app/window.py:295 ui/config/window.py:63
 msgid "Settings"
 msgstr "環境設定"
 
-#: app/window.py:128
+#: app/window.py:131
 msgid "Dialogs, workflows and metronome"
 msgstr "ダイアログ、ワークフロー、メトロノーム"
 
-#: app/window.py:175
+#: app/window.py:178
 msgid "Library in a Synced Folder"
 msgstr "同期フォルダー内のライブラリ"
 
-#: app/window.py:176
+#: app/window.py:179
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -188,56 +188,56 @@ msgstr ""
 "がライブラリに書き込んでいる最中に同期されると、データベース（library.db）が壊れることがあります。また、オンラインのみのトラックは開くたびにダウンロードされます。ライブラリは同期しないフォルダーに置くか（環境設定"
 " > ライブラリ > バックアップでコピーを作り、別の場所に復元できます）、Mixlyzer の使用中は同期を一時停止してください。"
 
-#: app/window.py:182
+#: app/window.py:185
 msgid "Don't show this again for this folder"
 msgstr "このフォルダーについて今後表示しない"
 
-#: app/window.py:293 ui/windows/workers.py:31
+#: app/window.py:296 ui/windows/workers.py:31
 msgid "Workers"
 msgstr "タスク"
 
 # | msgid "Tie-ups"
-#: app/window.py:294 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
+#: app/window.py:297 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
 #: ui/windows/tieup_works.py:204 ui/windows/tieup_works.py:259
 #: ui/windows/tieup_works.py:264 ui/windows/tieup_works.py:273
 #: ui/windows/tieup_works.py:336
 msgid "Tie-up Works"
 msgstr "タイアップ作品"
 
-#: app/window.py:295
+#: app/window.py:298
 msgid "Open Source"
 msgstr "オープンソース"
 
-#: app/window.py:296 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:299 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "診断情報"
 
-#: app/window.py:297
+#: app/window.py:300
 msgid "About"
 msgstr "情報"
 
-#: app/window.py:314 core/controls/midi.py:56
+#: app/window.py:317 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "ミキサー"
 
-#: app/window.py:354
+#: app/window.py:357
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示"
 
-#: app/window.py:490
+#: app/window.py:492
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "デッキには一度に 1 曲ずつロードします。複数のファイルを追加するには、下のライブラリにドロップしてください。"
 
-#: app/window.py:492
+#: app/window.py:494
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "デッキにロードできるオーディオファイルではありません。解析ファイルをインポートするには、下のライブラリのトラックにドロップしてください。"
 
 # | msgid "Unload track"
-#: app/window.py:523 ui/pane.py:142
+#: app/window.py:525 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "デッキにロード"
 
@@ -245,69 +245,69 @@ msgstr "デッキにロード"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:538
+#: app/window.py:540
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI は Native オーディオエンジンでのみ動作します（設定 > オーディオ > エンジン）。"
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:547
 msgid "MIDI input on."
 msgstr "MIDI 入力オン。"
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:547
 msgid "MIDI input off."
 msgstr "MIDI 入力オフ。"
 
-#: app/window.py:597
+#: app/window.py:599
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python オーディオエンジンで再生中です。再起動するネイティブエンジンがありません。"
 
 # | msgid "Starting the reading worker"
-#: app/window.py:599
+#: app/window.py:601
 msgid "Restarting the audio engine..."
 msgstr "オーディオエンジンを再起動中..."
 
 # | msgid "Audio engine"
-#: app/window.py:603
+#: app/window.py:605
 msgid "Audio engine restarted."
 msgstr "オーディオエンジンを再起動しました。"
 
-#: app/window.py:604
+#: app/window.py:606
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "オーディオエンジンが起動しませんでした。2 秒ごとに再試行します。"
 
 # | msgid "Save Edits"
-#: app/window.py:664
+#: app/window.py:666
 msgid "Unsaved Edits"
 msgstr "未保存の編集"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:665
+#: app/window.py:667
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
-#: app/window.py:666
+#: app/window.py:668
 msgid "Save them, discard them, or cancel?"
 msgstr "保存しますか、破棄しますか、それともキャンセルしますか？"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:679
+#: app/window.py:681
 msgid "The edits could not be saved now: nothing was done."
 msgstr "現在は編集を保存できないため、何も行いませんでした。"
 
-#: app/window.py:698 app/window.py:764
+#: app/window.py:700 app/window.py:762
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "区間の再解析をキャンセルしました (トラックが変わりました)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:745
+#: app/window.py:743
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "トラックの解析を読み込めませんでした: {file}"
 
-#: app/window.py:749
+#: app/window.py:747
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +317,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "スロットZを超えるJumpCUE {n}個は表示されません（{file}）。JumpCUEを編集するまでは保存されたまま残ります。"
 
-#: app/window.py:767
+#: app/window.py:765
 msgid "Track unloaded."
 msgstr "トラックをアンロードしました。"
 
-#: app/window.py:781
+#: app/window.py:808 app/window.py:833 app/window.py:855
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
-#: app/window.py:785
+#: app/window.py:809
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,81 +338,87 @@ msgstr ""
 "\n"
 "ファイルの新しい場所を指定しますか?"
 
-#: app/window.py:792
+#: app/window.py:813
+#, python-brace-format
+msgid "{n} more track's file is missing."
+msgid_plural "{n} more tracks' files are missing."
+msgstr[0] "ファイルが見つからないトラックがあと {n} 曲あります。"
+
+#: app/window.py:823
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} の場所を指定"
 
-#: app/window.py:816 app/window.py:834
+#: app/window.py:865 app/window.py:883
 msgid "Analysis saved to library."
 msgstr "解析をライブラリに保存しました。"
 
-#: app/window.py:819
+#: app/window.py:868
 msgid "Finished"
 msgstr "完了"
 
-#: app/window.py:830
+#: app/window.py:879
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "解析をライブラリに保存しました。エディターには未保存の編集が残っています。新しい解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:842
+#: app/window.py:891
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "解析をライブラリにインポートしました。エディターには未保存の編集が残っています。インポートした解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:848
+#: app/window.py:897
 msgid "Analysis imported to library."
 msgstr "解析をライブラリにインポートしました。"
 
-#: app/window.py:859
+#: app/window.py:908
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "Wikipediaでの調査待ち"
 
-#: app/window.py:865
+#: app/window.py:914
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "WikipediaとWikidataで調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:870
+#: app/window.py:919
 msgid "The lookup failed."
 msgstr "調査できませんでした。"
 
-#: app/window.py:911
+#: app/window.py:960
 msgid "Rebuilding the sort index..."
 msgstr "並び替えインデックスを作り直しています..."
 
-#: app/window.py:913
+#: app/window.py:962
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "並び替えインデックスを作り直しました: 名前 {count} 件。"
 
-#: app/window.py:921 ui/windows/library_backup.py:53
+#: app/window.py:970 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr "ライブラリのバックアップ"
 
-#: app/window.py:922 app/window.py:938
+#: app/window.py:971 app/window.py:987
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer ライブラリのバックアップ (*{suffix})"
 
-#: app/window.py:932
+#: app/window.py:981
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
-#: app/window.py:934 app/window.py:937 app/window.py:944 app/window.py:951
-#: app/window.py:994 ui/windows/library_backup.py:133
+#: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
+#: app/window.py:1043 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:975
+#: app/window.py:1024
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -424,29 +430,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:978
+#: app/window.py:1027
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:982
+#: app/window.py:1031
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:986
+#: app/window.py:1035
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:990
+#: app/window.py:1039
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:992
+#: app/window.py:1041
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -956,11 +962,11 @@ msgstr "回すと波形を拡大 / 縮小します。"
 msgid "Master: level"
 msgstr "マスター: レベル"
 
-#: core/library/db.py:644
+#: core/library/db.py:645
 msgid "The path cannot be empty."
 msgstr "パスを空にすることはできません。"
 
-#: core/library/db.py:647
+#: core/library/db.py:648
 #, python-brace-format
 msgid "This file is already in the library as \"{track}\"."
 msgstr "このファイルはすでにライブラリに「{track}」として登録されています。"
@@ -1448,98 +1454,98 @@ msgstr "JumpCUE を更新しました"
 msgid "Phrases Updated"
 msgstr "フレーズを更新しました"
 
-#: core/workflows/analysis.py:131
+#: core/workflows/analysis.py:155
 #, python-brace-format
 msgid "Checking {n} file…"
 msgid_plural "Checking {n} files…"
 msgstr[0] "{n} 個のファイルを確認中…"
 
-#: core/workflows/analysis.py:167
+#: core/workflows/analysis.py:195
 #, python-brace-format
 msgid "{n} file queued for analysis."
 msgid_plural "{n} files queued for analysis."
 msgstr[0] "{n} 個のファイルを解析待ちに追加しました。"
 
-#: core/workflows/analysis.py:170
+#: core/workflows/analysis.py:198
 #, python-brace-format
 msgid ""
 "{queued} of {total} files queued for analysis (the others are in the "
 "library already or could not be read)."
 msgstr "{total} 個のファイルのうち {queued} 個を解析待ちに追加しました（残りはライブラリにあるか、読み込めませんでした）。"
 
-#: core/workflows/analysis.py:217
+#: core/workflows/analysis.py:245
 msgid "Analysis canceled"
 msgstr "解析をキャンセルしました"
 
-#: core/workflows/analysis.py:258
+#: core/workflows/analysis.py:288
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr "Windows で開くにはパスが長すぎます（{count} 文字）。Windows の長いパスのサポートがオフです: {path}"
 
-#: core/workflows/analysis.py:263
+#: core/workflows/analysis.py:293
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file} はオンラインのみのファイルです。ダウンロードしてから読み込みます。"
 
-#: core/workflows/analysis.py:275 ui/library/actions.py:316
+#: core/workflows/analysis.py:305 ui/library/actions.py:318
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "ファイルが見つかりません: {path}"
 
-#: core/workflows/analysis.py:289
+#: core/workflows/analysis.py:322
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr "すでに解析中です: {file}"
 
-#: core/workflows/analysis.py:296 core/workflows/analysis.py:423
+#: core/workflows/analysis.py:329 core/workflows/analysis.py:456
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "解析中: {file}"
 
 # | msgid "Reading the library"
-#: core/workflows/analysis.py:300
+#: core/workflows/analysis.py:333
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr "すでにライブラリにあります: {file}"
 
-#: core/workflows/analysis.py:317
+#: core/workflows/analysis.py:350
 msgid "Loading Track"
 msgstr "トラックを読み込み中"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:333
+#: core/workflows/analysis.py:366
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "ライブラリから読み込みました: {file}"
 
-#: core/workflows/analysis.py:394
+#: core/workflows/analysis.py:427
 msgid "Waiting for a free analysis slot"
 msgstr "解析の順番待ち"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:396
+#: core/workflows/analysis.py:429
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "解析待ち: {file}"
 
-#: core/workflows/analysis.py:469
+#: core/workflows/analysis.py:502
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "エラー ({file})"
 
-#: core/workflows/analysis.py:469 core/workflows/analysis.py:472
-#: core/workflows/analysis.py:538
+#: core/workflows/analysis.py:502 core/workflows/analysis.py:505
+#: core/workflows/analysis.py:571
 msgid "Error"
 msgstr "エラー"
 
-#: core/workflows/analysis.py:486
+#: core/workflows/analysis.py:519
 msgid "Saving Result"
 msgstr "結果を保存中"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:489
+#: core/workflows/analysis.py:522
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "解析結果を保存できませんでした: {error}"
@@ -1552,7 +1558,7 @@ msgstr "解析結果を保存できませんでした: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "インポートしませんでした: {file} を解析できませんでした。"
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:346
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:348
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "ファイルをインポートできませんでした: {error}"
@@ -5395,17 +5401,17 @@ msgstr[0] ""
 "{count} 曲をライブラリから削除しますか?\n"
 "解析と編集の内容は削除されます。オーディオファイルはそのまま残ります。"
 
-#: ui/library/actions.py:254
+#: ui/library/actions.py:256
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] "{count} 個のファイルを読めませんでした。そのトラックはそのままです。"
 
-#: ui/library/actions.py:262
+#: ui/library/actions.py:264
 msgid "The library already holds what the files' tags hold."
 msgstr "ライブラリはすでにファイルのタグと同じです。"
 
-#: ui/library/actions.py:311 ui/library/tabs/export.py:471
+#: ui/library/actions.py:313 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:346
 #: ui/library/tabs/sync.py:545
 msgid "The track's analysis could not be read."
@@ -5413,12 +5419,12 @@ msgstr "トラックの解析を読み込めませんでした。"
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:314
+#: ui/library/actions.py:316
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "ライブラリに追加できるオーディオファイルではありません: {file}"
 
-#: ui/library/actions.py:345 ui/library/actions.py:365
+#: ui/library/actions.py:347 ui/library/actions.py:367
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "解析をインポート"
@@ -5784,7 +5790,7 @@ msgid "Name"
 msgstr "名前"
 
 #: ui/library/playlists.py:30 ui/library/playlists.py:35
-#: ui/library/sources.py:637
+#: ui/library/sources.py:673
 msgid "New Folder"
 msgstr "新規フォルダー"
 
@@ -5796,7 +5802,7 @@ msgstr "プレイリスト名を変更"
 msgid "Rename Folder"
 msgstr "フォルダー名を変更"
 
-#: ui/library/playlists.py:79 ui/library/sources.py:643
+#: ui/library/playlists.py:79 ui/library/sources.py:679
 msgid "Delete Playlist"
 msgstr "プレイリストを削除"
 
@@ -5809,7 +5815,7 @@ msgstr ""
 "プレイリスト「{name}」を削除しますか?\n"
 "トラックはライブラリに残ります。"
 
-#: ui/library/playlists.py:89 ui/library/sources.py:643
+#: ui/library/playlists.py:89 ui/library/sources.py:679
 msgid "Delete Folder"
 msgstr "フォルダーを削除"
 
@@ -5822,7 +5828,7 @@ msgstr ""
 "フォルダー「{name}」を、中のすべてのプレイリストとフォルダーとともに削除しますか？\n"
 "トラックはライブラリに残ります。"
 
-#: ui/library/playlists.py:116 ui/library/sources.py:327
+#: ui/library/playlists.py:116 ui/library/sources.py:363
 msgid "Playlists"
 msgstr "プレイリスト"
 
@@ -5953,32 +5959,32 @@ msgstr "有効な各変化の前後それぞれの最小の長さ"
 msgid "Min seg"
 msgstr "最小区間"
 
-#: ui/library/sources.py:305
+#: ui/library/sources.py:341
 msgid "Mix Candidates"
 msgstr "ミックス候補"
 
-#: ui/library/sources.py:306
+#: ui/library/sources.py:342
 msgid ""
 "<p>Tracks to play after or before the loaded one, the nearest tempo "
 "first.</p>"
 msgstr "<p>ロードした曲の前後にかける曲。テンポが最も近い曲から並びます。</p>"
 
 # | msgid "Unload track"
-#: ui/library/sources.py:308
+#: ui/library/sources.py:344
 msgid "Related Tracks"
 msgstr "関連する曲"
 
 # | msgid "" "<p>The versions of the track loaded on the deck, following each
 # | track " "loaded.</p>"
-#: ui/library/sources.py:309
+#: ui/library/sources.py:345
 msgid "<p>The library's tracks related to the track loaded on the deck.</p>"
 msgstr "<p>デッキにロード中の曲に関連するライブラリの曲です。</p>"
 
-#: ui/library/sources.py:312
+#: ui/library/sources.py:348
 msgid "Same Artist"
 msgstr "同じアーティスト"
 
-#: ui/library/sources.py:313
+#: ui/library/sources.py:349
 msgid ""
 "<p>The tracks crediting an artist the loaded track credits: in the artist"
 " field (each name of \"A feat. B\", \"A &amp; B\", a character and its "
@@ -5987,104 +5993,104 @@ msgstr ""
 "<p>ロード中の曲と同じアーティストが参加している曲です。アーティスト欄の各名前（\"A feat. B\"、\"A &amp; "
 "B\"、キャラクターとその声優）やタイトルの feat. で探します。</p>"
 
-#: ui/library/sources.py:315
+#: ui/library/sources.py:351
 msgid "Same Album"
 msgstr "同じアルバム"
 
-#: ui/library/sources.py:316
+#: ui/library/sources.py:352
 msgid "<p>The tracks of the loaded track's album (by its name).</p>"
 msgstr "<p>ロード中の曲とアルバム名が同じ曲です。</p>"
 
 # | msgid "Tie-ups"
-#: ui/library/sources.py:317
+#: ui/library/sources.py:353
 msgid "Same Tie-up Work"
 msgstr "同じタイアップ作品"
 
-#: ui/library/sources.py:318
+#: ui/library/sources.py:354
 msgid "<p>The tracks with a tie-up to a work the loaded track's tie-ups name.</p>"
 msgstr "<p>ロード中の曲のタイアップ作品にタイアップしている曲です。</p>"
 
 # | msgid "Alias"
-#: ui/library/sources.py:319 ui/library/tabs/track_search_index.py:102
+#: ui/library/sources.py:355 ui/library/tabs/track_search_index.py:102
 msgid "Variants"
 msgstr "バージョン違い"
 
 # | msgid "" "<p>The versions of the track loaded on the deck, following each
 # | track " "loaded.</p>"
-#: ui/library/sources.py:320
+#: ui/library/sources.py:356
 msgid "<p>The versions of the track loaded on the deck.</p>"
 msgstr "<p>デッキにロードした曲のバージョン違いを表示します。</p>"
 
-#: ui/library/sources.py:324
+#: ui/library/sources.py:360
 msgid "Tracks with Variants"
 msgstr "バージョン違いがある曲"
 
-#: ui/library/sources.py:325
+#: ui/library/sources.py:361
 msgid "<p>The library's tracks that are versions of one song. # is the song.</p>"
 msgstr "<p>同じ曲の別バージョンをまとめて表示します。# は曲の番号です。</p>"
 
-#: ui/library/sources.py:347
+#: ui/library/sources.py:383
 msgid "Local Folders"
 msgstr "ローカルフォルダー"
 
 # | msgid "Headphones: level"
 # | msgid "Headphones mix"
-#: ui/library/sources.py:579
+#: ui/library/sources.py:615
 msgid "the same mix"
 msgstr "同じミックス"
 
-#: ui/library/sources.py:581
+#: ui/library/sources.py:617
 #, python-brace-format
 msgid "{relation}, a shorter edit"
 msgstr "{relation}(短縮版)"
 
-#: ui/library/sources.py:583
+#: ui/library/sources.py:619
 #, python-brace-format
 msgid "{relation}, a longer version"
 msgstr "{relation}(長いバージョン)"
 
-#: ui/library/sources.py:585
+#: ui/library/sources.py:621
 #, python-brace-format
 msgid "{relation}, some sections differ"
 msgstr "{relation}(一部のセクションが異なる)"
 
 # | msgid "{relation}, a shorter edit"
-#: ui/library/sources.py:588
+#: ui/library/sources.py:624
 msgid "a shorter edit"
 msgstr "短縮版"
 
 # | msgid "{relation}, a longer version"
-#: ui/library/sources.py:590
+#: ui/library/sources.py:626
 msgid "a longer version"
 msgstr "長いバージョン"
 
 # | msgid "{relation}, some sections differ"
-#: ui/library/sources.py:592
+#: ui/library/sources.py:628
 msgid "some sections differ"
 msgstr "一部のセクションが異なる"
 
-#: ui/library/sources.py:609
+#: ui/library/sources.py:645
 #, python-brace-format
 msgid "{title}: {relation}"
 msgstr "{title}: {relation}"
 
-#: ui/library/sources.py:611
+#: ui/library/sources.py:647
 msgid "Variants of this track:"
 msgstr "この曲のバージョン違い:"
 
-#: ui/library/sources.py:640
+#: ui/library/sources.py:676
 msgid "Rename"
 msgstr "名前を変更"
 
-#: ui/library/sources.py:641
+#: ui/library/sources.py:677
 msgid "Move Up"
 msgstr "上へ移動"
 
-#: ui/library/sources.py:642
+#: ui/library/sources.py:678
 msgid "Move Down"
 msgstr "下へ移動"
 
-#: ui/library/sources.py:645
+#: ui/library/sources.py:681
 msgid "Refresh Folders"
 msgstr "フォルダーを更新"
 
@@ -7288,7 +7294,7 @@ msgstr "選択したトラック。開いているタブをクリックすると
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "「{title}」の変更を適用しますか? (いいえ: 破棄します)"
 
-#: ui/library/widget.py:495
+#: ui/library/widget.py:496
 msgid "The loaded track is not in the list shown."
 msgstr "ロードしたトラックは表示中のリストにありません。"
 
@@ -7331,7 +7337,7 @@ msgid "Playback"
 msgstr "再生"
 
 #: ui/config/library.py:128 ui/config/library.py:290 ui/config/view.py:212
-#: ui/library/sources.py:303 ui/shortcuts.py:33
+#: ui/library/sources.py:339 ui/shortcuts.py:33
 msgid "Library"
 msgstr "ライブラリ"
 
@@ -7815,8 +7821,8 @@ msgstr "ファイルにタグを書き込む"
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr "選択したトラックの保存済みの値をオーディオファイルのタグに書き込みます。"
 
-#: ui/library/actions.py:60 ui/library/actions.py:253 ui/library/actions.py:261
-#: ui/library/actions.py:280 ui/shortcuts.py:177
+#: ui/library/actions.py:60 ui/library/actions.py:255 ui/library/actions.py:263
+#: ui/library/actions.py:282 ui/shortcuts.py:177
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "タグを再読み込み"
@@ -7879,7 +7885,7 @@ msgid "Show in File Manager"
 msgstr "ファイルマネージャーで表示"
 
 #: ui/library/playlists.py:21 ui/library/playlists.py:26
-#: ui/library/sources.py:636 ui/shortcuts.py:190
+#: ui/library/sources.py:672 ui/shortcuts.py:190
 msgid "New Playlist"
 msgstr "新規プレイリスト"
 
