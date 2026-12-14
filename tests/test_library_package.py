@@ -41,7 +41,7 @@ class _Fixture:
     """A library in a folder of the test's own: three tracks whose music files are in ``music/``, a playlist, the
     analyses, two thumbnails, an orphaned analysis, a user file, a feature cache, a tie-up cache."""
 
-    def __init__(self, root: Path, *, trigger: bool = False) -> None:
+    def __init__(self, root: Path, *, trigger: bool = False, statements: tuple = ()) -> None:
         self.root = root
         self.libpath = root / "library"
         self.libpath.mkdir(parents=True)
@@ -74,6 +74,9 @@ class _Fixture:
         if trigger:
             db.conn.execute("CREATE TRIGGER evil AFTER UPDATE ON tracks BEGIN DELETE FROM playlists; END")
             db.conn.commit()
+        for statement in statements:
+            db.conn.execute(statement)
+        db.conn.commit()
         self.shortcuts = root / "shortcuts.json"
         self.shortcuts.write_text('{"deck.play": ["Z"]}', encoding="utf-8")
 
@@ -309,6 +312,21 @@ class PackageTests(unittest.TestCase):
         finally:
             fx.close()
         self._refused(pkg, PackageError.SCHEMA, unpack=True)
+
+    def test_database_with_a_value_of_another_type_refused(self):
+        """A text where the app stores a number, or no value where it always stores one: not the app's rows."""
+        for k, statement in enumerate(("UPDATE tracks SET bpm = 'fast'",
+                                       "UPDATE tracks SET duration = x'00ff'",
+                                       "UPDATE playlists SET sort_index = 'first'",
+                                       "UPDATE tracks SET title = x'ff00'")):
+            with self.subTest(statement):
+                fx = _Fixture(self.tmp / f"typed{k}", statements=(statement,))
+                try:
+                    pkg = self.tmp / f"typed{k}.mxlib"
+                    package.export(fx.lib, fx.plan(pkg))
+                finally:
+                    fx.close()
+                self._refused(pkg, PackageError.SCHEMA, unpack=True)
 
     def test_a_restore_failing_leaves_the_users_files_as_they_were(self):
         mine = self.tmp / "here" / "shortcuts.json"

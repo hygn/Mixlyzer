@@ -30,6 +30,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Callable, Iterable, Optional
 
 from core.library import music_index, thumbnails, variants
+from core.library.db import LibraryDB
 from core.library.version import CURRENT_LIBRARY_VERSION, VERSION_FILENAME, write_library_version
 from system import os_support
 from system.atomic_io import atomic_output_path
@@ -543,10 +544,42 @@ def _check_database(path: str, name: str) -> None:
             result = con.execute("PRAGMA integrity_check").fetchone()
             if not result or result[0] != "ok":
                 raise PackageError(PackageError.SCHEMA, f"{name}: {result}")
+            if name == LIBRARY_DB:
+                _check_values(con, name)
         finally:
             con.close()
     except sqlite3.Error as exc:
         raise PackageError(PackageError.SCHEMA, f"{name}: {exc}") from exc
+
+
+_STORED_AS = {"INTEGER": "'integer'", "REAL": "'real', 'integer'", "TEXT": "'text'"}     # a column's type -> typeof()
+
+
+def _app_columns() -> dict[str, list[tuple[str, str, bool]]]:
+    """The app's own tables: each column's (name, declared type, whether it must hold a value: NOT NULL or a key)."""
+    db = LibraryDB(":memory:")
+    db.connect()
+    try:
+        tables = [n for (n,) in db.conn.execute("SELECT name FROM sqlite_master WHERE type='table' "
+                                                "AND name NOT LIKE 'sqlite_%'")]
+        return {t: [(c[1], str(c[2]).upper(), bool(c[3] or c[5])) for c in db.conn.execute(f'PRAGMA table_info("{t}")')]
+                for t in tables}
+    finally:
+        db.close()
+
+
+def _check_values(con: sqlite3.Connection, name: str) -> None:
+    """Every value of the app's tables is of its column's type as the app declares it (SQLite stores any value in
+    any column, and a table as the package declares it may lack the app's NOT NULL): the app reads its own rows,
+    which never hold a text where a number is. A table or column the app does not have is not read: left."""
+    for table, columns in _app_columns().items():
+        have = {row[1] for row in con.execute(f'PRAGMA table_info("{table}")')}
+        wrong = []
+        for column, kind, needed in columns:
+            if column in have and kind in _STORED_AS:
+                wrong.append(f'typeof("{column}") NOT IN ({_STORED_AS[kind]}{"" if needed else ", " + repr("null")})')
+        if wrong and con.execute(f'SELECT EXISTS(SELECT 1 FROM "{table}" WHERE {" OR ".join(wrong)})').fetchone()[0]:
+            raise PackageError(PackageError.SCHEMA, f"{name}: a value of another type in {table}")
 
 
 def _rewrite_paths(path: str, mapping: dict) -> tuple[int, int, list[str]]:
