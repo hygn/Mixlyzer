@@ -34,7 +34,6 @@ class EventBus(QtCore.QObject):
     # Library
     sig_lib_updated = QtCore.Signal(object)
     sig_request_load_track = QtCore.Signal(str)   # loaded onto the deck (played at once, analyzed meanwhile)
-    sig_request_analyze = QtCore.Signal(str)      # analyzed into the library, not loaded
     # files analyzed into the library, not loaded (a drop's: AnalysisWorkflow.analyze_files checks many on a thread),
     # and what follows each once in the library (its uid, None when not analyzed; None: nothing)
     sig_request_analyze_files = QtCore.Signal(list, object)
@@ -44,9 +43,9 @@ class EventBus(QtCore.QObject):
     # Import Analysis to a file the library does not hold: its path, the marks (core.library.jobs.import_marks'),
     # written once it is analyzed (core.workflows.analysis_import)
     sig_import_analysis_requested = QtCore.Signal(str, object)
-    # a track's full reanalysis: its path and analysis settings for this run only (analysisconfig fields; None:
-    # the saved settings)
-    sig_reanalyze_requested = QtCore.Signal(str, object)
+    # tracks' full reanalysis: their paths and analysis settings for this run only (analysisconfig fields; None:
+    # the saved settings), checked on a thread (AnalysisWorkflow.analyze_files)
+    sig_reanalyze_requested = QtCore.Signal(list, object)
     sig_segment_reanalyze_requested = QtCore.Signal(object)
     sig_segment_reanalyze_state = QtCore.Signal(bool)
 

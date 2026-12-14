@@ -182,11 +182,11 @@ class AnalysisQueueTests(unittest.TestCase):
 
     def test_a_checked_batch_is_queued_a_hundred_a_turn_and_dropped_when_canceled(self):
         checked = [workflow._Checked(f"{i:03d}.wav") for i in range(250)]
-        self.flow._feed(self.flow._batch, (checked, None))
+        self.flow._feed(self.flow._batch, workflow._Batch(checked))
         self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)        # the rest at the next turns
         self._drain(lambda: len(self.flow._contexts) == 250)
         self.flow.cancel_all()
-        self.flow._feed(self.flow._batch, (checked, None))
+        self.flow._feed(self.flow._batch, workflow._Batch(checked))
         self.assertEqual(len(self.flow._contexts), workflow.FEED_FILES)
         self.flow.cancel_all()                                                  # the rest not queued after it
         for _ in range(20):
@@ -203,6 +203,24 @@ class AnalysisQueueTests(unittest.TestCase):
         self.flow.reanalyze(track.path)
         self.assertEqual(read, [])
         self.assertEqual(self.tasks.names, ["Stored Title"])
+
+    def test_library_tracks_reanalyzed_together_with_this_runs_settings(self):
+        """Reanalyze on many tracks: one batch, checked on a thread, each analyzed again (not read from the library)
+        with the settings for this run."""
+        tracks = {f"{i}.wav": SimpleNamespace(path=f"{i}.wav", uid=f"u{i}", title=f"T{i}") for i in range(3)}
+        self.flow.library_track = tracks.get
+        cfgs = []
+        real_cfg = self.flow._cfg_loader
+        self.flow._cfg_loader = lambda: SimpleNamespace(analysisconfig=SimpleNamespace(
+            max_parallel_analyses=self.limit, bpm_min=70))
+        with mock.patch.object(workflow, "replace", lambda obj, **kw: cfgs.append(kw) or obj), \
+                mock.patch.object(workflow.os.path, "isfile", return_value=True):
+            self.flow.analyze_files(list(tracks), reanalyze=True, analysis={"bpm_min": 90})
+            self._drain(lambda: len(self.flow._contexts) == 3)
+        self.flow._cfg_loader = real_cfg
+        self.assertTrue(all(c["force"] for c in self.flow._contexts.values()))
+        self.assertEqual(self.tasks.names, ["T0", "T1", "T2"])
+        self.assertIn({"bpm_min": 90}, cfgs)
 
     def test_a_new_file_being_analyzed_loads_without_saying_it_is_already(self):
         said = []
@@ -307,7 +325,7 @@ class AnalysisIdTests(unittest.TestCase):
 
     def feed(self, paths, then) -> None:
         """analyze_files' batch as its thread hands it over (checked), queued now."""
-        self.flow._feed(self.flow._batch, ([self.flow._check(p) for p in paths], then))
+        self.flow._feed(self.flow._batch, workflow._Batch([self.flow._check(p) for p in paths], then))
 
     def test_then_told_each_files_uid_once_in_the_library(self):
         """A request's then: a library track's uid at once, a new file's once stored (a request joining it too,
@@ -332,7 +350,7 @@ class AnalysisIdTests(unittest.TestCase):
     def test_then_told_none_for_files_canceled_queued_or_not(self):
         told = []
         checked = [workflow._Checked(f"{i:03d}.wav") for i in range(150)]
-        self.flow._feed(self.flow._batch, (checked, told.append))
+        self.flow._feed(self.flow._batch, workflow._Batch(checked, told.append))
         self.flow.cancel_all()                       # 100 queued, 50 still to queue at the next turn
         for _ in range(20):
             QtCore.QCoreApplication.processEvents()

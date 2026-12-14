@@ -390,7 +390,6 @@ class AppWindow(QtWidgets.QMainWindow):
         """The app's requests on the bus: loading and analyzing tracks, the settings saved, the background jobs asked for."""
         self.model.sig_loaded.connect(self._on_track_loaded)
         self.bus.sig_request_load_track.connect(self.load_track)
-        self.bus.sig_request_analyze.connect(self.analyze_file)
         self.bus.sig_request_analyze_files.connect(self.analyze_files)
         self.bus.sig_duration_changed.connect(self._on_duration)
         self.bus.sig_unload_track_requested.connect(self.unload_track)
@@ -401,7 +400,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.bus.sig_reading_refresh_requested.connect(self.reading_refresh.refresh_requested)
         self.bus.sig_name_keys_rebuild_requested.connect(self._rebuild_name_keys)
         self.bus.sig_music_index_requested.connect(self.music_index.index_requested)
-        self.bus.sig_reanalyze_requested.connect(self.reanalyze_file)
+        self.bus.sig_reanalyze_requested.connect(self.reanalyze_files)
 
     def _start_workflows(self) -> None:
         """The task list and the workflows (the analysis, the segment reanalysis)."""
@@ -711,10 +710,6 @@ class AppWindow(QtWidgets.QMainWindow):
         self.player.set_source(self._deck_path)
         self.analysis_workflow.analyze(self._deck_path, listener=self._on_deck_analysis)
 
-    def analyze_file(self, path: str) -> None:
-        """The file into the library (analyzed), not loaded."""
-        self.analysis_workflow.analyze(path)
-
     def analyze_files(self, paths: list, then=None) -> None:
         """A drop's files into the library (analyzed, not loaded), checked on a thread; ``then`` each one's uid once
         in the library (None: not analyzed)."""
@@ -766,13 +761,17 @@ class AppWindow(QtWidgets.QMainWindow):
         self.model.load(StoredAnalysis(), {}, 0.0)
         self.statusBar().showMessage(tr("Track unloaded."))
 
-    def reanalyze_file(self, path: str, analysis: dict | None = None):
-        """``analysis``: analysis settings for this reanalysis only (the saved ones stay). The deck's track: its result
-        replaces the editor's marks, so edits not saved are asked about first."""
-        if self._holds(path):
-            self._with_edits_resolved(lambda: self.analysis_workflow.reanalyze(path, analysis))
-        else:
-            self.analysis_workflow.reanalyze(path, analysis)
+    def reanalyze_files(self, paths: list, analysis: dict | None = None) -> None:
+        """The files analyzed again, checked on a thread; ``analysis``: analysis settings for this reanalysis only
+        (the saved ones stay). The deck's track: its result replaces the editor's marks, so edits not saved are asked
+        about first (the others queued meanwhile)."""
+        held = [path for path in paths if self._holds(path)]
+        others = [path for path in paths if not self._holds(path)]
+        if others:
+            self.analysis_workflow.analyze_files(others, reanalyze=True, analysis=analysis)
+        if held:
+            self._with_edits_resolved(
+                lambda: self.analysis_workflow.analyze_files(held, reanalyze=True, analysis=analysis))
 
     def _on_track_file_missing(self, track, force_analyze: bool, analysis: dict | None = None,
                                listener=None) -> None:
@@ -797,11 +796,11 @@ class AppWindow(QtWidgets.QMainWindow):
         def located(_result) -> None:
             self._sync_rekordbox_track(track.uid)
             if force_analyze:
-                self.reanalyze_file(new_path, analysis)
+                self.reanalyze_files([new_path], analysis)
             elif listener is not None:
                 self._load(new_path)
             else:
-                self.analyze_file(new_path)
+                self.analyze_files([new_path])
 
         self.library.write(jobs.set_track_path, track.uid, new_path, done=located,
                            failed=lambda exc: QtWidgets.QMessageBox.warning(self, title, str(exc)))

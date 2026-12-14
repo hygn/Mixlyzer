@@ -923,9 +923,8 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertTrue(self.w._playlist_shown())
 
     def test_reanalyze_asks_for_this_runs_settings(self):
-        asked, analyzed = [], []
-        self.bus.sig_reanalyze_requested.connect(lambda path, analysis: asked.append((path, analysis)))
-        self.bus.sig_request_analyze.connect(analyzed.append)
+        asked = []
+        self.bus.sig_reanalyze_requested.connect(lambda paths, analysis: asked.append((paths, analysis)))
         self.w._select_row(self.row_of(self.uids[1]))
         with mock.patch.object(ReanalyzeDialog, "exec", return_value=QDialog.Rejected):
             self.w._reanalyze_selected()
@@ -937,10 +936,15 @@ class LibraryWidgetTests(unittest.TestCase):
 
         with mock.patch.object(ReanalyzeDialog, "exec", accepted):
             self.w._reanalyze_selected()
-        self.assertEqual(asked, [(self.paths[1], {"bpm_min": 90})])       # only what differs from the saved
+        self.assertEqual(asked, [([self.paths[1]], {"bpm_min": 90})])     # only what differs from the saved
         with mock.patch.object(ReanalyzeDialog, "exec", return_value=QDialog.Accepted):
             self.w._reanalyze_selected()
-        self.assertEqual(asked[-1], (self.paths[1], None))
+        self.assertEqual(asked[-1], ([self.paths[1]], None))
+        self.w.table.selectAll()                                          # several: one request for them all
+        with mock.patch.object(ReanalyzeDialog, "exec", return_value=QDialog.Accepted):
+            self.w._reanalyze_selected()
+        self.assertEqual(sorted(asked[-1][0]), sorted(self.paths))
+        del asked[-1]
         # a file not analyzed yet: analyzed, nothing asked
         open(os.path.join(self.music, "new.wav"), "wb").close()
         self.w.source_tree.setCurrentItem(self.source("directory", self.music))
@@ -949,7 +953,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._select_row(next(r for r in range(self.w.table.rowCount())
                                 if self.w.table.item(r, TITLE).text() == "new"))
         self.w._reanalyze_selected()
-        self.assertEqual([os.path.basename(p) for p in analyzed], ["new.wav"])
+        self.assertEqual([os.path.basename(p) for p, _then in self.queued], ["new.wav"])
         self.assertEqual(len(asked), 2)
 
     def test_reload_tags_reads_the_fields_chosen_over_the_edits(self):

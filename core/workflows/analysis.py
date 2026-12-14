@@ -63,6 +63,16 @@ class _Checked:
 
 
 @dataclass(frozen=True)
+class _Batch:
+    """A request of many files (``analyze_files``) as its thread hands it over: each file's _Checked, what follows
+    each, and whether they are analyzed again (with analysis settings for this run only)."""
+    checked: list
+    then: Optional[Callable] = None
+    reanalyze: bool = False
+    analysis: Optional[dict] = None
+
+
+@dataclass(frozen=True)
 class AnalysisState:
     """An analysis in flight: waiting its turn (``position``: its place among the waiting, 1 the next), running
     (``progress`` 0 - 1, as the worker reports it) or saving (stored by the library's owner)."""
@@ -117,12 +127,14 @@ class AnalysisWorkflow(QtCore.QObject):
         self._batch = 0
         self._checked.connect(self._feed)
 
-    def analyze_files(self, paths, then: ThenCallback | None = None) -> None:
-        """Files into the library (analyzed, not loaded: a drop's), however many: checked on a thread of their own
-        (the file system's answers may block, a file alone too: a network drive, a sync client's placeholder, a
-        sleeping disk), then queued FEED_FILES a turn of the event loop, the status bar saying how many once (a file
-        alone: its own line, as ``analyze`` says it; with ``then`` only what was queued, the asker saying the rest).
-        ``then``: each file's uid once it is in the library, None when it is not analyzed (the module's docstring)."""
+    def analyze_files(self, paths, then: ThenCallback | None = None, *, reanalyze: bool = False,
+                      analysis: dict | None = None) -> None:
+        """Files into the library (analyzed, not loaded: a drop's, Reanalyze's), however many: checked on a thread of
+        their own (the file system's answers may block, a file alone too: a network drive, a sync client's
+        placeholder, a sleeping disk), then queued FEED_FILES a turn of the event loop, the status bar saying how many
+        once (a file alone: its own line, as ``analyze`` says it; with ``then`` only what was queued, the asker saying
+        the rest). ``then``: each file's uid once it is in the library, None when it is not analyzed (the module's
+        docstring). ``reanalyze``: each analyzed again, as ``reanalyze`` does, with ``analysis`` for this run only."""
         paths = [str(path) for path in paths if str(path)]
         if not paths:
             return
@@ -139,24 +151,24 @@ class AnalysisWorkflow(QtCore.QObject):
                     print(f"[AnalysisWorker] {os.path.basename(path)} could not be checked: {exc}")
                     checked.append(_Checked(path))
             try:
-                self._checked.emit(batch, (checked, then))
+                self._checked.emit(batch, _Batch(checked, then, reanalyze, analysis))
             except RuntimeError:             # the workflow gone meanwhile (the app quitting)
                 pass
 
         threading.Thread(target=check, name="AnalysisCheck", daemon=True).start()
 
-    def _feed(self, batch: int, asked: tuple, start: int = 0, queued: int = 0) -> None:
-        """A checked batch (its _Checked, its ``then``) queued from ``start``, FEED_FILES now and the rest at the next
-        turn; dropped once another batch's generation is current (canceled meanwhile: its files not queued told
-        None)."""
-        checked, then = asked
+    def _feed(self, batch: int, asked: _Batch, start: int = 0, queued: int = 0) -> None:
+        """A checked batch queued from ``start``, FEED_FILES now and the rest at the next turn; dropped once another
+        batch's generation is current (canceled meanwhile: its files not queued told None)."""
+        checked, then = asked.checked, asked.then
         if batch != self._batch:
             for _item in checked[start:]:
                 _call(then, None)
             return
         alone = len(checked) == 1 and then is None
         for item in checked[start:start + FEED_FILES]:
-            if self._queue(item, force_analyze=False, quiet=not alone, then=then) is not None:
+            if self._queue(item, force_analyze=asked.reanalyze, analysis=asked.analysis, quiet=not alone,
+                           then=then) is not None:
                 queued += 1
         start += FEED_FILES
         if start < len(checked):

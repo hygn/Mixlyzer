@@ -196,11 +196,13 @@ class ActionsMixin:
             if dlg.exec() != QtWidgets.QDialog.Accepted:
                 return
             analysis = {k: v for k, v in dlg.analysis().items() if getattr(saved, k) != v} or None
-        for path in paths:
-            if path in analyzed:
-                self.bus.sig_reanalyze_requested.emit(path, analysis)
-            else:
-                self.bus.sig_request_analyze.emit(path)
+        # each kind in one request, checked on a thread (one per file held the window for a large selection)
+        if analyzed:
+            self.bus.sig_reanalyze_requested.emit(analyzed, analysis)
+        again = set(analyzed)
+        not_analyzed = [p for p in paths if p not in again]
+        if not_analyzed:
+            self.bus.sig_request_analyze_files.emit(not_analyzed, None)
 
     # Reload Tags
     RELOAD_TAGS_THREADS = 8   # files read at once (FFmpeg's reads are processes of their own)
