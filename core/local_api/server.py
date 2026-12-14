@@ -1,17 +1,23 @@
 """The local API's HTTP server: on 127.0.0.1 alone (never another interface), on a thread of its own, a thread per
-connection (MAX_CONNECTIONS at once; more are closed unanswered). Before a route sees a request (core.local_api.
-protocol): the peer is this computer, the Host header names it at this port (a page whose site's name is made to point
+connection (MAX_CONNECTIONS at once; when all are taken, the one that has waited longest without sending its request
+is let go
+for the new one, and a new one is closed unanswered only while all are answering). Before a route sees a request
+(core.local_api.protocol): the peer is this computer, the Host header names it at this port (a page whose site's name is made to point
 here, DNS rebinding, names its own), no browser's headers (a web page's request), a POST's body a JSON object of
 MAX_BODY_BYTES at most with its length given. On Windows the port is the server's alone (SO_EXCLUSIVEADDRUSE: another
 program cannot listen on it beside the server and take its requests); a port taken refuses the server (OSError)."""
 from __future__ import annotations
 
 import http.server
+import io
 import ipaddress
 import json
+import select
 import socket
 import socketserver
+import sys
 import threading
+import time
 from typing import Callable, Optional
 from urllib.parse import urlsplit
 
@@ -22,6 +28,8 @@ from system.os_support import IS_WINDOWS
 HOST = "127.0.0.1"
 MAX_CONNECTIONS = 16
 SOCKET_TIMEOUT_SEC = 15.0        # a client silent this long is let go
+POLL_SEC = 0.1                   # a waiting read looks this often whether it goes on (_Reader)
+FULL_WAIT_SEC = 0.5              # every place taken: the wait for the one let go (_Server._let_go_of_one)
 
 Route = Callable[[Request], Response]
 
@@ -34,7 +42,33 @@ class _Server(http.server.ThreadingHTTPServer):
     def __init__(self, address, route: Route) -> None:
         self.route = route
         self._slots = threading.BoundedSemaphore(MAX_CONNECTIONS)
+        self._waiting: dict = {}         # the connections whose request is not read yet -> since when
+        self._waiting_lock = threading.Lock()
         super().__init__(address, _Handler)
+
+    def waiting(self, reader: "_Reader", on: bool) -> None:
+        """``reader``'s connection waits for its request (or has it whole: off)."""
+        with self._waiting_lock:
+            if on:
+                self._waiting[reader] = time.monotonic()
+            else:
+                self._waiting.pop(reader, None)
+
+    def _let_go_of_one(self) -> None:
+        """The connection that has waited longest for its request is told to end (its reader sees it within
+        POLL_SEC): every place taken by connections that send nothing (or a byte now and then) must not keep a
+        program with a request out."""
+        with self._waiting_lock:
+            oldest = min(self._waiting, key=self._waiting.get, default=None)
+            if oldest is not None:
+                del self._waiting[oldest]
+                oldest.let_go = True
+
+    def handle_error(self, request, client_address) -> None:
+        """A connection the other side dropped is no error to print; another failure is said in a line."""
+        exc = sys.exc_info()[1]
+        if not isinstance(exc, (ConnectionError, TimeoutError)):
+            print(f"[Local API] a connection failed: {exc!r}")
 
     def server_bind(self) -> None:
         if IS_WINDOWS and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
@@ -50,8 +84,10 @@ class _Server(http.server.ThreadingHTTPServer):
 
     def process_request(self, request, client_address) -> None:
         if not self._slots.acquire(blocking=False):
-            self.shutdown_request(request)
-            return
+            self._let_go_of_one()
+            if not self._slots.acquire(timeout=FULL_WAIT_SEC):     # every place answering a request: closed
+                self.shutdown_request(request)
+                return
         try:
             super().process_request(request, client_address)
         except Exception:
@@ -65,11 +101,53 @@ class _Server(http.server.ThreadingHTTPServer):
             self._slots.release()
 
 
+class _Reader(io.RawIOBase):
+    """A connection's bytes, read in waits of POLL_SEC: a read blocked in the socket is woken by nothing another
+    thread does (on Windows not even its shutdown), so the wait itself looks whether the server let the connection
+    go (``let_go``) and whether it was silent for SOCKET_TIMEOUT_SEC."""
+
+    def __init__(self, connection: socket.socket) -> None:
+        super().__init__()
+        self._connection = connection
+        self.let_go = False
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer) -> int:
+        until = time.monotonic() + SOCKET_TIMEOUT_SEC
+        while True:
+            if self.let_go:
+                raise ConnectionAbortedError("let go for another connection")
+            try:
+                ready = select.select([self._connection], [], [], POLL_SEC)[0]
+                if ready:
+                    return self._connection.recv_into(buffer)
+            except (BlockingIOError, InterruptedError):
+                continue
+            except ValueError:                           # the socket closed
+                raise ConnectionAbortedError("closed") from None
+            if time.monotonic() >= until:
+                raise TimeoutError("timed out")
+
+
 class _Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     server_version = "Mixlyzer"
     sys_version = ""
     timeout = SOCKET_TIMEOUT_SEC
+
+    def setup(self) -> None:
+        super().setup()
+        self._reader = _Reader(self.connection)
+        self.rfile = io.BufferedReader(self._reader)
+
+    def handle_one_request(self) -> None:
+        self.server.waiting(self._reader, True)          # until its request is read whole (_respond)
+        try:
+            super().handle_one_request()
+        finally:
+            self.server.waiting(self._reader, False)
 
     def do_GET(self) -> None:
         self._handle()
@@ -93,6 +171,7 @@ class _Handler(http.server.BaseHTTPRequestHandler):
     def _respond(self) -> Response:
         headers = {name.lower(): value for name, value in self.headers.items()}
         raw = self._read_body(headers)     # read before any refusal: a socket closed on unread bytes resets
+        self.server.waiting(self._reader, False)
         if not host_allowed(headers.get("host", ""), self.server.server_address[1]):
             raise self._refuse(403, "forbidden_host", "The Host header must name this computer (127.0.0.1) and "
                                                       "this port.")

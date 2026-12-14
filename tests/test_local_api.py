@@ -313,6 +313,22 @@ class LocalApiTests(unittest.TestCase):
         status, answer, _ = self.call("GET", f"progress/{analysis_id}", token=token)
         self.assertEqual((status, answer["code"], answer["detail"]), (422, "analysis_failed", "decoder said no"))
 
+    def test_connections_sending_nothing_do_not_keep_a_request_out(self):
+        from core.local_api.server import MAX_CONNECTIONS
+        token = self.paired()
+        held = []
+        try:
+            for _ in range(MAX_CONNECTIONS + 8):                 # every place taken, by half a request each
+                s = socket.create_connection(("127.0.0.1", self.port), timeout=5)
+                s.sendall(b"GET /api/v1/verify HTTP/1.1\r\nHost: ")
+                held.append(s)
+            for _ in range(3):
+                status, answer, _ = self.call("GET", "verify", token=token)
+                self.assertEqual(status, 200, answer)
+        finally:
+            for s in held:
+                s.close()
+
     def test_the_port_taken(self):
         taken = socket.socket()
         taken.bind(("127.0.0.1", 0))
