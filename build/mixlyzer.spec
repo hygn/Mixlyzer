@@ -73,9 +73,9 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    # the training group's (training/, never imported by the app): found through the analysis libraries' optional
-    # imports when it is installed beside them, 4 GB
-    excludes=['torch', 'torchaudio', 'torchvision', 'tensorboard'],
+    # the development groups' (training/'s torch, research/'s matplotlib, the docs' sphinx, the catalogs' babel; never
+    # imported by the app): found through the libraries' optional imports when installed beside them (torch 4 GB)
+    excludes=['torch', 'torchaudio', 'torchvision', 'tensorboard', 'matplotlib', 'sphinx', 'babel'],
     noarchive=False,
 )
 

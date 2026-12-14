@@ -6,7 +6,6 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "librosa>=0.11.0",
-    "matplotlib>=3.10.7",
     "pyinstaller>=6.16.0",
     "pyqtgraph>=0.13.7",
     "pyside6>=6.10.0",
@@ -31,6 +30,7 @@ dependencies = [
 dev = [
     "babel>=2.18.0",
     "fonttools>=4.60.1",
+    "matplotlib>=3.10.7",   # the developers' plots (research/); the app draws with pyqtgraph
     "pip-licenses>=5.5.0",
     "pycantonese>=5.0.0",   # build/cantonese.py: its tables written out (assets/readings/cantonese_*.tsv)
 ]
