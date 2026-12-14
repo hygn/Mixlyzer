@@ -23,6 +23,30 @@ class DecoderInputTests(unittest.TestCase):
         self.assertEqual(args[3], "file:" + os.path.abspath("pipe:1.mp3"))
 
 
+@unittest.skipUnless(APP_FFMPEG, "the app's FFmpeg reads the test file")
+class DecodedSampleTests(unittest.TestCase):
+    """A float file's samples that are no numbers, or far past full scale, are not handed on."""
+
+    def test_samples_that_are_no_numbers_are_silence(self):
+        import struct
+        import numpy as np
+        samples = np.zeros((4410, 2), dtype="<f4")
+        samples[:, 0] = 0.25
+        samples[100, 0], samples[200, 1], samples[300, 0], samples[400, 1] = np.nan, np.inf, -np.inf, 1e30
+        body = samples.tobytes()
+        head = b"fmt " + struct.pack("<IHHIIHH", 16, 3, 2, 44100, 44100 * 8, 8, 32)
+        data = b"data" + struct.pack("<I", len(body)) + body
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "float.wav"
+            path.write_bytes(b"RIFF" + struct.pack("<I", 4 + len(head) + len(data)) + b"WAVE" + head + data)
+            pcm = decoder.decode_to_memmap(str(path), 44100, 2)
+        self.assertEqual(pcm.shape, (4410, 2))
+        self.assertTrue(np.isfinite(pcm).all())
+        self.assertLessEqual(float(np.abs(pcm).max()), decoder.MAX_SAMPLE)
+        self.assertEqual((pcm[100, 0], pcm[200, 1], pcm[300, 0], pcm[400, 1]), (0.0, 0.0, 0.0, decoder.MAX_SAMPLE))
+        self.assertAlmostEqual(float(pcm[50, 0]), 0.25)
+
+
 @unittest.skipUnless(APP_FFMPEG and MAKER, "an FFmpeg makes the test file (ffmpeg_fixtures), the app's reads it")
 class DecoderPathTests(unittest.TestCase):
     @classmethod

@@ -149,8 +149,16 @@ def decode_to_memmap(path: str, sr: int, ch: int) -> np.ndarray:
     if data.size % ch != 0:
         data = data[: (data.size // ch) * ch]
 
-    pcm = data.reshape(-1, ch)
-    return np.ascontiguousarray(pcm, dtype=np.float32)
+    pcm = np.ascontiguousarray(data.reshape(-1, ch), dtype=np.float32)
+    # a float file may hold samples that are no numbers or far past full scale (a damaged or made-up file): out as
+    # silence and held to MAX_SAMPLE, as a filter or a limiter that took one would give none back after it. Two
+    # passes without a copy: a file's samples are left as they are (the usual case)
+    if not (float(pcm.max()) <= MAX_SAMPLE and float(pcm.min()) >= -MAX_SAMPLE):
+        pcm = np.clip(np.nan_to_num(pcm, nan=0.0, posinf=0.0, neginf=0.0), -MAX_SAMPLE, MAX_SAMPLE)
+    return pcm
+
+
+MAX_SAMPLE = 16.0            # a sample's size at most (1.0 full scale: 24 dB over it)
 
 
 COVER_MAX_BYTES = 32 << 20   # a cover larger than this is not read (no picture is that big)
