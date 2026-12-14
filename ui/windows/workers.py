@@ -1,5 +1,6 @@
+from collections import deque
 from typing import Optional, Dict
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Qt, Signal, QSize, QTimer
 from PySide6 import QtGui
 from PySide6.QtWidgets import (
     QDialog, QWidget, QVBoxLayout, QHBoxLayout,
@@ -11,10 +12,15 @@ from system.i18n import tr, tr_mark
 from core.workflows.taskmanager import ANALYSIS, TIEUP_LOOKUP
 from ui.widgets.elided_label import ElidedLabel
 
+# Rows built while the window is shown, this many per turn of the event loop. Queueing a file only records the task:
+# building the row here (setItemWidget polishes every label) held the window for a folder, closed or not.
+_ROWS_PER_TURN = 4
+
 
 class WorkersDialog(QDialog):
     """Subwindow showing the tasks in progress, a tab per kind (core.workflows.taskmanager): the analyses, and the tie-ups looked
-    up on the web in the background (core.workflows.tieup_web), each tab's title with its count."""
+    up on the web in the background (core.workflows.tieup_web), each tab's title with its count. A task is recorded when it is
+    created; its row is built while this window is shown."""
 
     # Public signals (Dialog re-emits with same payload)
     sig_task_started = Signal(int, object)          # task_id, metadata
@@ -31,6 +37,12 @@ class WorkersDialog(QDialog):
 
         self._items: Dict[int, QListWidgetItem] = {}
         self._lists: Dict[int, QListWidget] = {}     # a task's list (its tab's)
+        self._meta: Dict[int, object] = {}           # a task recorded, its row not built yet
+        self._pending: deque[int] = deque()
+        self._waiting: Dict[str, int] = {}           # of a kind, recorded and not yet a row
+        self._fill_armed = False
+        self._titles_due = False
+        self._fallback: Optional[QtGui.QImage] = None
         self._bus = None
 
         # UI: a list per kind
@@ -49,11 +61,59 @@ class WorkersDialog(QDialog):
         root.addWidget(self.tabs)
         root.addWidget(self.btn_box)
 
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        self._retitle()
+        self._arm_fill()
+
+    def hideEvent(self, event) -> None:
+        super().hideEvent(event)
+        self._fill_armed = False
+
     def _retitle(self) -> None:
-        """Each tab's title with its tasks' count."""
+        """Each tab's title with its tasks' count (rows and those recorded, waiting for a row)."""
         for i, (kind, name) in enumerate(self.TABS):
-            n = self.lists[kind].count()
+            n = self.lists[kind].count() + self._waiting.get(kind, 0)
             self.tabs.setTabText(i, tr("{name} ({n})").format(name=tr(name), n=n) if n else tr(name))
+
+    def _note_titles(self) -> None:
+        """The titles brought up to date on the next turn, once, and only while the window is shown."""
+        if not self.isVisible() or self._titles_due:
+            return
+        self._titles_due = True
+        QTimer.singleShot(0, self._apply_titles)
+
+    def _apply_titles(self) -> None:
+        self._titles_due = False
+        if self.isVisible():
+            self._retitle()
+
+    def _arm_fill(self) -> None:
+        """One turn builds the next few rows. A window that is closed builds none."""
+        if self._fill_armed or not self._pending or not self.isVisible():
+            return
+        self._fill_armed = True
+        QTimer.singleShot(0, self._fill_rows)
+
+    def _fill_rows(self) -> None:
+        self._fill_armed = False
+        if not self.isVisible():
+            return
+        built = 0
+        while self._pending and built < _ROWS_PER_TURN:
+            task_id = self._pending.popleft()
+            metadata = self._meta.get(task_id)
+            if metadata is None or task_id in self._items:
+                continue
+            self._add_item(task_id, metadata)
+            built += 1
+        if built:
+            self._retitle()
+        self._arm_fill()
+
+    def _kind(self, metadata: Optional[object]) -> str:
+        kind = getattr(metadata, "kind", ANALYSIS)
+        return kind if kind in self.lists else ANALYSIS
 
     # EventBus wiring
     def set_bus(self, bus) -> None:
@@ -87,16 +147,16 @@ class WorkersDialog(QDialog):
 
     # Bus handlers
     def _on_created(self, task_id: int, metadata: Optional[object]):
-        # Create UI entry and re-emit
-        if task_id in self._items:
+        # Record the task. Its row waits until the window is shown (a folder's files are queued in this same call).
+        if task_id in self._items or task_id in self._meta:
             return
-        self._add_item(task_id, metadata)
-        # Apply initial status/progress from task dataclass
-        init_status = getattr(metadata, 'status', None)
-        init_prog = getattr(metadata, 'progress', None)
-        if init_status is not None or init_prog is not None:
-            self._on_progress(task_id, float(init_prog or 0.0), str(init_status or ""))
+        kind = self._kind(metadata)
+        self._meta[task_id] = metadata
+        self._pending.append(task_id)
+        self._waiting[kind] = self._waiting.get(kind, 0) + 1
+        self._note_titles()
         self.sig_task_started.emit(task_id, metadata)
+        self._arm_fill()
 
     def _on_progress(self, task_id: int, progress: float, message: str):
         item = self._items.get(task_id)
@@ -113,11 +173,15 @@ class WorkersDialog(QDialog):
         self.sig_task_progress.emit(task_id, float(progress), message or "")
 
     def _on_finished(self, task_id: int, error: Optional[str] = None):
+        metadata = self._meta.pop(task_id, None)
         item = self._items.pop(task_id, None)
         tasks = self._lists.pop(task_id, None)
         if item is not None and tasks is not None:
             tasks.takeItem(tasks.row(item))
-            self._retitle()
+        elif metadata is not None:
+            kind = self._kind(metadata)
+            self._waiting[kind] = max(0, self._waiting.get(kind, 0) - 1)
+        self._note_titles()
         self.sig_task_finished.emit(task_id, error or "")
 
     # Internal UI build
@@ -181,12 +245,13 @@ class WorkersDialog(QDialog):
             "bar": bar,
             "thumb": thumb_lbl,
         })
-        tasks = self.lists.get(getattr(metadata, "kind", ANALYSIS), self.lists[ANALYSIS])
+        kind = self._kind(metadata)
+        self._waiting[kind] = max(0, self._waiting.get(kind, 0) - 1)
+        tasks = self.lists[kind]
         tasks.addItem(item)
         tasks.setItemWidget(item, w)
         self._items[task_id] = item
         self._lists[task_id] = tasks
-        self._retitle()
 
     def _extract_name(self, metadata: Optional[object]) -> Optional[str]:
         if metadata is None:
@@ -200,7 +265,9 @@ class WorkersDialog(QDialog):
             v = getattr(metadata, 'thumbnail', None)
             if isinstance(v, QtGui.QImage) and not v.isNull():
                 return v
-        return self._make_fallback_image(96, 96)
+        if self._fallback is None:
+            self._fallback = self._make_fallback_image(96, 96)
+        return self._fallback
 
     def _make_fallback_image(self, w: int, h: int) -> QtGui.QImage:
         img = QtGui.QImage(w, h, QtGui.QImage.Format_ARGB32)

@@ -21,6 +21,16 @@ from ui.windows.workers import WorkersDialog
 APP = QApplication.instance() or QApplication([])
 
 
+def _rows_ready(dialog, timeout=2.0) -> None:
+    """The window open: its recorded tasks given their rows (a few per turn)."""
+    dialog.show()
+    deadline = time.monotonic() + timeout
+    while dialog._pending and time.monotonic() < deadline:
+        APP.processEvents()
+        time.sleep(0.005)
+    APP.processEvents()
+
+
 class WorkersTabTests(unittest.TestCase):
     def test_a_tab_per_kind(self):
         bus = EventBus()
@@ -30,11 +40,25 @@ class WorkersTabTests(unittest.TestCase):
         a = tasks.addtask("song", None, "Decoding", 0.1)
         b = tasks.addtask("song 2", None, "Waiting", 0.0, kind=TIEUP_LOOKUP)
         tasks.addtask("song 3", None, "Waiting", 0.0, kind=TIEUP_LOOKUP)
+        self.assertEqual((dialog.lists[ANALYSIS].count(), dialog.lists[TIEUP_LOOKUP].count()), (0, 0))
+        _rows_ready(dialog)
         self.assertEqual((dialog.lists[ANALYSIS].count(), dialog.lists[TIEUP_LOOKUP].count()), (1, 2))
         self.assertTrue(dialog.tabs.tabText(1).endswith("(2)"))
         tasks.rmtask(b.taskid)
         tasks.rmtask(a.taskid)
+        APP.processEvents()
         self.assertEqual((dialog.lists[ANALYSIS].count(), dialog.lists[TIEUP_LOOKUP].count()), (0, 1))
+        self.assertFalse(dialog.tabs.tabText(0).endswith(")"))
+
+    def test_a_task_finished_while_hidden_is_not_built(self):
+        bus = EventBus()
+        tasks = taskmanager(bus)
+        dialog = WorkersDialog()
+        dialog.set_bus(bus)
+        task = tasks.addtask("song", None, "Decoding", 0.1)
+        tasks.rmtask(task.taskid)
+        _rows_ready(dialog)
+        self.assertEqual(dialog.lists[ANALYSIS].count(), 0)
         self.assertFalse(dialog.tabs.tabText(0).endswith(")"))
 
     def test_a_background_lookup_reported(self):
