@@ -12,6 +12,7 @@ from core.library.package import PackageError, PackageInfo, path_roots
 from core.workflows.library_backup import LibraryBackup, default_folder
 from system import os_support
 from system.i18n import tr, tr_n
+from ui.widgets import tooltips
 from ui.widgets.elided_label import ElidedLabel
 
 
@@ -33,6 +34,9 @@ def reason_text(exc: Exception) -> str:
         return tr("A database in the backup is damaged or holds code, so it was not restored.")
     if reason == PackageError.DESTINATION:
         return tr("The new library folder must be a new folder or an empty one.")
+    if reason == PackageError.NETWORK_PATHS:
+        return tr("The backup has tracks in a folder on another computer. Choose that folder on this device to "
+                  "restore it.")
     if reason == PackageError.CANCELLED:
         return tr("Cancelled.")
     return str(exc)
@@ -186,11 +190,12 @@ class RestoreDialog(QtWidgets.QDialog):
         for col in (self.COL_TRACKS, self.COL_FOUND):
             header.setSectionResizeMode(col, QtWidgets.QHeaderView.ResizeToContents)
         for r, root in enumerate(self._roots):
-            here = root.path if os.path.isdir(root.path) else ""
+            # a folder on another computer is the user's to choose: the backup's word for it is never looked for
+            here = root.path if not os_support.network_path(root.path) and os.path.isdir(root.path) else ""
             for col, text in ((self.COL_PACKAGE, root.path), (self.COL_TRACKS, f"{root.tracks:,}"),
                               (self.COL_HERE, here), (self.COL_FOUND, "")):
                 item = QtWidgets.QTableWidgetItem(text)
-                item.setToolTip(text)
+                item.setToolTip(tooltips.plain(text))
                 if col == self.COL_TRACKS:
                     item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
                 self.table.setItem(r, col, item)
@@ -253,7 +258,7 @@ class RestoreDialog(QtWidgets.QDialog):
     def _set_here(self, r: int, folder: str) -> None:
         item = self.table.item(r, self.COL_HERE)
         item.setText(folder)
-        item.setToolTip(folder)
+        item.setToolTip(tooltips.plain(folder))
         self._check()
 
     def _check(self) -> None:
@@ -292,6 +297,11 @@ class RestoreDialog(QtWidgets.QDialog):
                 os.path.exists(target) and (not os.path.isdir(target) or os.listdir(target))):
             QtWidgets.QMessageBox.warning(self, tr("Restore Library"), reason_text(
                 PackageError(PackageError.DESTINATION)))
+            return
+        mapping = self.mapping()
+        if any(os_support.network_path(root.path) and not mapping.get(root.path) for root in self._roots):
+            QtWidgets.QMessageBox.warning(self, tr("Restore Library"), reason_text(
+                PackageError(PackageError.NETWORK_PATHS)))
             return
         self._running = True
         for widget in self._inputs:

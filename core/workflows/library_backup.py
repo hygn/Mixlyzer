@@ -31,6 +31,7 @@ from core.library import jobs, package
 from core.settings.config import analysisconfig, config
 from core.settings.store import current
 from core.tieups import web
+from system import os_support
 from system.model_files import has_user_model, is_shipped
 from system.resource_paths import resource_path
 
@@ -146,13 +147,15 @@ class LibraryBackup(QtCore.QObject):
 
 def _music_folders(folders, mapping: dict) -> list[str]:
     """The package's music folders as this device has them: joined by the mapping, else as written, those that
-    exist here."""
+    exist here. One on another computer is taken only through the mapping (the user's choice), never looked for."""
     out: list[str] = []
     for folder in folders if isinstance(folders, list) else []:
         folder = str(folder or "").strip()
         if not folder:
             continue
         here = package.remap_path(folder, mapping) or folder
+        if here == folder and os_support.network_path(folder) and package.remap_path(folder, mapping) is None:
+            continue
         if os.path.isdir(here) and here not in out:
             out.append(here)
     return out
@@ -160,8 +163,9 @@ def _music_folders(folders, mapping: dict) -> list[str]:
 
 def _rekordbox_xml(path: str, mapping: dict, cfg: config) -> str:
     """The package's Rekordbox XML on this device: joined by the mapping, else as written, where its folder exists;
-    else this device's."""
-    for here in (package.remap_path(path, mapping) if path else None, path):
+    else this device's. One on another computer is taken only through the mapping, never looked for."""
+    mapped = package.remap_path(path, mapping) if path else None
+    for here in (mapped, path if mapped is not None or not os_support.network_path(path) else None):
         if here and os.path.isdir(os.path.dirname(os.path.abspath(here))):
             return here
     return cfg.libconfig.rekordbox_xml_path

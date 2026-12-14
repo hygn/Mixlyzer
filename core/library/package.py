@@ -84,6 +84,7 @@ class PackageError(Exception):
     UNEXPECTED = "unexpected"            # a name no package has
     SCHEMA = "schema"                    # a database not of the app's own schema, or damaged
     DESTINATION = "destination"          # the folder to unpack into is not new and empty
+    NETWORK_PATHS = "network_paths"      # tracks on another computer, their folder not chosen on this device
     CANCELLED = "cancelled"
 
     def __init__(self, reason: str, detail: str = "") -> None:
@@ -550,7 +551,8 @@ def _check_database(path: str, name: str) -> None:
 
 def _rewrite_paths(path: str, mapping: dict) -> tuple[int, int, list[str]]:
     """The tracks' paths under a mapped root rewritten (a path another track already has: left, counted); (moved,
-    clashes, every track's uid)."""
+    clashes, every track's uid). A path on another computer is kept only under a root the user mapped
+    (``os_support.network_path``: such a path is the user's to choose, never a package's)."""
     con = sqlite3.connect(path)
     try:
         con.execute("PRAGMA trusted_schema=OFF")
@@ -559,6 +561,8 @@ def _rewrite_paths(path: str, mapping: dict) -> tuple[int, int, list[str]]:
         with con:
             for uid, old in rows:
                 new = remap_path(str(old), mapping)
+                if new is None and os_support.network_path(str(old)):
+                    raise PackageError(PackageError.NETWORK_PATHS, str(old))
                 if new is None or new == old:
                     continue
                 try:

@@ -679,7 +679,7 @@ def restored_settings(current: config, payload: dict, deck: dict, *, libpath: st
                       local_music_directories: list[str], rekordbox_xml_path: str) -> config:
     """A library package's settings (config.json's and deck.json's content) on this device: the package's, but for
     what describes this device, kept as it is here: the audio (playbackconfig), the microphone, Deck Monitor, the
-    local API, and every file path (the log, the models, the metronome's sound, the record's image: a package
+    local API, whether tie-ups are looked up online and whether a log is written, and every file path (the log, the models, the metronome's sound, the record's image: a package
     never names where a file is written). The library is ``libpath``; the music folders and the Rekordbox XML are
     the restore's (joined to this device's folders by the user)."""
     defaults = default_cfg()
@@ -698,6 +698,8 @@ def restored_settings(current: config, payload: dict, deck: dict, *, libpath: st
     new.deckconfig.monitor_interface = current.deckconfig.monitor_interface
     new.libconfig.local_api = current.libconfig.local_api
     new.libconfig.local_api_port = current.libconfig.local_api_port
+    new.libconfig.tieup_web_search = current.libconfig.tieup_web_search    # going online is this device's choice
+    new.libconfig.write_log = current.libconfig.write_log
     new.libconfig.libpath = libpath
     new.libconfig.logpath = current.libconfig.logpath
     new.libconfig.local_music_directories = list(local_music_directories)

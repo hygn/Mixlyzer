@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 02:16+0900\n"
+"POT-Creation-Date: 2026-12-15 03:43+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -18,11 +18,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:66
+#: app/main.py:67
 msgid "Unsupported Operating System"
 msgstr "지원하지 않는 운영체제"
 
-#: app/main.py:67
+#: app/main.py:68
 #, python-brace-format
 msgid ""
 "Mixlyzer supports Windows, Linux and macOS; this system ({system}) is not"
@@ -32,11 +32,11 @@ msgstr ""
 "Mixlyzer는 Windows, Linux, macOS를 지원합니다. 이 시스템({system})은 그중 하나가 아닙니다.\n"
 "제대로 동작하지 않을 수 있습니다."
 
-#: app/main.py:73
+#: app/main.py:74
 msgid "Administrator Execution Blocked"
 msgstr "관리자 권한 실행 차단됨"
 
-#: app/main.py:74
+#: app/main.py:75
 msgid ""
 "Mixlyzer cannot run with administrator privileges.\n"
 "Close it and launch again as a normal user."
@@ -44,11 +44,11 @@ msgstr ""
 "Mixlyzer는 관리자 권한으로 실행할 수 없습니다.\n"
 "종료한 뒤 일반 사용자로 다시 실행하세요."
 
-#: app/main.py:86
+#: app/main.py:87
 msgid "Settings Reset"
 msgstr "설정 초기화"
 
-#: app/main.py:87
+#: app/main.py:88
 #, python-brace-format
 msgid ""
 "{name} could not be read, so its settings are back to their defaults.\n"
@@ -64,11 +64,11 @@ msgstr ""
 "\n"
 "설정을 되살리려면 Mixlyzer를 닫은 상태에서 그 파일을 고쳐 {name} 자리에 두세요."
 
-#: app/main.py:102
+#: app/main.py:103
 msgid "Incompatible Library Version"
 msgstr "호환되지 않는 라이브러리 버전"
 
-#: app/main.py:103
+#: app/main.py:104
 #, python-brace-format
 msgid ""
 "This library cannot be opened by the current app version.\n"
@@ -197,10 +197,10 @@ msgid "Workers"
 msgstr "작업"
 
 # | msgid "Tie-ups"
-#: app/window.py:297 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
-#: ui/windows/tieup_works.py:204 ui/windows/tieup_works.py:259
-#: ui/windows/tieup_works.py:264 ui/windows/tieup_works.py:273
-#: ui/windows/tieup_works.py:336
+#: app/window.py:297 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
+#: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
+#: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr "타이업 작품"
 
@@ -397,7 +397,7 @@ msgstr "정렬 색인 다시 만드는 중..."
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:970 ui/windows/library_backup.py:53
+#: app/window.py:970 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
@@ -413,8 +413,8 @@ msgid ""
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
 #: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
-#: app/window.py:1043 ui/windows/library_backup.py:133
-#: ui/windows/library_backup.py:293
+#: app/window.py:1043 ui/windows/library_backup.py:137
+#: ui/windows/library_backup.py:298 ui/windows/library_backup.py:303
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
@@ -986,8 +986,8 @@ msgstr "폴더 이름은 비워 둘 수 없습니다"
 msgid "A playlist named \"{name}\" is already in this folder."
 msgstr "이 폴더에 이미 \"{name}\" 플레이리스트가 있습니다."
 
-#: core/library/tieups.py:225 ui/library/tabs/tieup_editor.py:288
-#: ui/windows/tieup_works.py:265
+#: core/library/tieups.py:225 ui/library/tabs/tieup_editor.py:289
+#: ui/windows/tieup_works.py:266
 #, python-brace-format
 msgid "A language is written as ko-KR (language-REGION): {code}"
 msgstr "언어는 ko-KR(언어-지역) 형식으로 씁니다: {code}"
@@ -1075,7 +1075,7 @@ msgid "The written tags did not read back as written; the file is unchanged."
 msgstr "쓴 태그가 쓴 그대로 다시 읽히지 않았습니다. 파일은 바뀌지 않았습니다."
 
 #: core/tags/writer.py:282 core/tags/writer.py:315 core/tags/writer.py:397
-#: core/tags/writer.py:1566 ui/library/tabs/sync.py:515
+#: core/tags/writer.py:1566 ui/library/tabs/sync.py:516
 msgid "Tags cannot be written to this file's format."
 msgstr "이 파일 형식에는 태그를 쓸 수 없습니다."
 
@@ -1314,7 +1314,7 @@ msgid "Indexing for Search by Music"
 msgstr "음악으로 검색 색인 중"
 
 #: core/workers/analysis_texts.py:20 ui/config/search.py:163
-#: ui/library/tabs/track_search_index.py:103
+#: ui/library/tabs/track_search_index.py:104
 msgid "Search by Music"
 msgstr "음악으로 검색"
 
@@ -1742,7 +1742,7 @@ msgstr "상대 또는 절대 .npz 경로"
 msgid "relative or absolute .json path"
 msgstr "상대 또는 절대 .json 경로"
 
-#: ui/config/analysis.py:32 ui/config/analysis.py:144 ui/config/library.py:265
+#: ui/config/analysis.py:32 ui/config/analysis.py:144 ui/config/library.py:266
 #: ui/config/view.py:208
 msgid "General"
 msgstr "일반"
@@ -1865,7 +1865,7 @@ msgid "BPM min"
 msgstr "BPM 최소"
 
 #: ui/config/analysis.py:123 ui/config/analysis.py:153
-#: ui/config/analysis.py:167 ui/config/library.py:258 ui/config/library.py:275
+#: ui/config/analysis.py:167 ui/config/library.py:259 ui/config/library.py:276
 #: ui/config/playback.py:106 ui/config/view.py:203
 msgid "Advanced"
 msgstr "고급"
@@ -2311,20 +2311,20 @@ msgstr "MIDI: {port} (열 수 없음)"
 msgid "MIDI: {port} (closed)"
 msgstr "MIDI: {port} (닫힘)"
 
-#: ui/config/backups.py:21
+#: ui/config/backups.py:22
 msgid "File tags"
 msgstr "파일 태그"
 
-#: ui/config/backups.py:60 ui/config/backups.py:64
+#: ui/config/backups.py:61 ui/config/backups.py:65
 #, python-brace-format
 msgid "Not a backup of Mixlyzer's: {path}"
 msgstr "Mixlyzer의 백업이 아닙니다: {path}"
 
-#: ui/config/backups.py:81
+#: ui/config/backups.py:82
 msgid "Backups Before Writing"
 msgstr "쓰기 전 백업"
 
-#: ui/config/backups.py:83
+#: ui/config/backups.py:84
 msgid ""
 "<p>The copies made before the Sync tab writes a file's tags or "
 "rekordbox's analysis (as its confirmation asks). Restore from Backup "
@@ -2333,42 +2333,42 @@ msgstr ""
 "<p>동기화 탭이 파일 태그나 rekordbox 분석을 쓰기 전에 (확인 창에서 고른 대로) 만든 사본입니다. 동기화 탭의 백업에서"
 " 복원으로 되돌릴 수 있고, 필요 없는 것은 여기서 지우세요.</p>"
 
-#: ui/config/backups.py:89
+#: ui/config/backups.py:90
 msgid "Kind"
 msgstr "종류"
 
-#: ui/config/backups.py:89 ui/config/library.py:200
-#: ui/windows/library_backup.py:146
+#: ui/config/backups.py:90 ui/config/library.py:201
+#: ui/windows/library_backup.py:150
 msgid "Backup"
 msgstr "백업"
 
-#: ui/config/backups.py:89 ui/windows/library_backup.py:149
+#: ui/config/backups.py:90 ui/windows/library_backup.py:153
 msgid "Made"
 msgstr "만든 시각"
 
-#: ui/config/backups.py:89 ui/windows/library_backup.py:152
+#: ui/config/backups.py:90 ui/windows/library_backup.py:156
 msgid "Size"
 msgstr "크기"
 
-#: ui/config/backups.py:92
+#: ui/config/backups.py:93
 msgid "Delete Selected..."
 msgstr "선택 항목 삭제..."
 
-#: ui/config/backups.py:93
+#: ui/config/backups.py:94
 msgid "Open Folder"
 msgstr "폴더 열기"
 
-#: ui/config/backups.py:114
+#: ui/config/backups.py:115
 #, python-brace-format
 msgid "{count} backup, {size} in all"
 msgid_plural "{count} backups, {size} in all"
 msgstr[0] "백업 {count}개, 모두 {size}"
 
-#: ui/config/backups.py:123 ui/config/backups.py:137
+#: ui/config/backups.py:124 ui/config/backups.py:138
 msgid "Delete Backups"
 msgstr "백업 삭제"
 
-#: ui/config/backups.py:124
+#: ui/config/backups.py:125
 #, python-brace-format
 msgid "Delete {count} backup? It cannot be put back after this."
 msgid_plural "Delete {count} backups? They cannot be put back after this."
@@ -2517,48 +2517,48 @@ msgstr ""
 "Rekordbox XML 동기화 실패:\n"
 "{error}"
 
-#: ui/config/library.py:54
+#: ui/config/library.py:55
 #, python-brace-format
 msgid "{verses}, the next one each run of verses"
 msgstr "{verses}, 버스 묶음마다 다음 번호"
 
-#: ui/config/library.py:56
+#: ui/config/library.py:57
 msgid "Go on with the phrase before"
 msgstr "앞 프레이즈에 이어 붙임"
 
-#: ui/config/library.py:80
+#: ui/config/library.py:81
 msgid "Add Folder…"
 msgstr "폴더 추가…"
 
-#: ui/config/library.py:81 ui/library/tabs/tieup_editor.py:368
+#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:369
 msgid "Remove"
 msgstr "제거"
 
-#: ui/config/library.py:83
+#: ui/config/library.py:84
 msgid ""
 "When this list is empty, the operating system's default Music folder is "
 "used."
 msgstr "이 목록이 비어 있으면 운영체제의 기본 음악 폴더를 씁니다."
 
-#: ui/config/library.py:86
+#: ui/config/library.py:87
 msgid "Write log to file"
 msgstr "로그를 파일에 쓰기"
 
-#: ui/config/library.py:88
+#: ui/config/library.py:89
 msgid "Sync with Rekordbox XML"
 msgstr "Rekordbox XML과 동기화"
 
-#: ui/config/library.py:96
+#: ui/config/library.py:97
 msgid ""
 "<p>Rekordbox has no tempo ramps: a ramp is written as steps of steady "
 "tempo. Smaller makes the steps finer.</p>"
 msgstr "<p>Rekordbox에는 템포 램프가 없어 램프를 일정한 템포의 단계로 나누어 씁니다. 작을수록 단계가 잘게 나뉩니다.</p>"
 
-#: ui/config/library.py:99 ui/library/tabs/sync.py:108
+#: ui/config/library.py:100 ui/library/tabs/sync.py:109
 msgid "Tie-ups after the comment"
 msgstr "코멘트 뒤에 타이업 붙이기"
 
-#: ui/config/library.py:101
+#: ui/config/library.py:102
 msgid ""
 "<p>Each track's comment in the XML with its song's tie-ups after it, as "
 "[Title OP; Other ED]; the library's comment stays as it is.</p>"
@@ -2566,67 +2566,67 @@ msgstr ""
 "<p>XML의 각 트랙 코멘트 뒤에 곡의 타이업을 [제목 OP; 다른 작품 ED] 형식으로 붙입니다. 라이브러리의 코멘트는 그대로 "
 "둡니다.</p>"
 
-#: ui/config/library.py:103 ui/config/library.py:174
+#: ui/config/library.py:104 ui/config/library.py:175
 msgid "Sync Now"
 msgstr "지금 동기화"
 
-#: ui/config/library.py:104
+#: ui/config/library.py:105
 msgid "Logging settings apply on next app launch."
 msgstr "로그 설정은 다음에 앱을 실행할 때 적용됩니다."
 
-#: ui/config/library.py:105
+#: ui/config/library.py:106
 msgid "Use Sync Now to rebuild the whole XML explicitly."
 msgstr "XML 전체를 직접 다시 만들려면 지금 동기화를 누르세요."
 
 # | msgid "" "Folder holding library.db and the per-track feature files
 # | (.npz).\n" "Relative paths are resolved from the app folder."
-#: ui/config/library.py:109
+#: ui/config/library.py:110
 msgid "Folder holding library.db and the per-track feature files (.npz)."
 msgstr "library.db와 트랙별 특징 파일(.npz)을 두는 폴더."
 
-#: ui/config/library.py:112
+#: ui/config/library.py:113
 msgid "Root folders shown under Local Folders in the library browser."
 msgstr "라이브러리 브라우저의 로컬 폴더 아래에 보이는 최상위 폴더."
 
-#: ui/config/library.py:114
+#: ui/config/library.py:115
 msgid "Add a local music root folder."
 msgstr "로컬 음악 최상위 폴더를 추가합니다."
 
-#: ui/config/library.py:115
+#: ui/config/library.py:116
 msgid "Remove the selected root folders."
 msgstr "선택한 최상위 폴더를 제거합니다."
 
-#: ui/config/library.py:116
+#: ui/config/library.py:117
 msgid "Write console output to a log file."
 msgstr "콘솔 출력을 로그 파일에 씁니다."
 
-#: ui/config/library.py:117
+#: ui/config/library.py:118
 msgid "Log file written when 'Write log to file' is on."
 msgstr "'로그를 파일에 쓰기'가 켜져 있을 때 쓰는 로그 파일."
 
-#: ui/config/library.py:119
+#: ui/config/library.py:120
 msgid ""
 "Keep a Rekordbox XML file updated with the library's beat grids, keys and"
 " cues."
 msgstr "라이브러리의 비트그리드, 키, 큐를 Rekordbox XML 파일에 계속 반영합니다."
 
-#: ui/config/library.py:122
+#: ui/config/library.py:123
 msgid "Rekordbox XML file to write. Import it in Rekordbox to use the analysis."
 msgstr "쓸 Rekordbox XML 파일. Rekordbox에서 가져오면 분석을 쓸 수 있습니다."
 
-#: ui/config/library.py:125
+#: ui/config/library.py:126
 msgid "Save these settings and rebuild the whole XML from the library now."
 msgstr "이 설정을 저장하고 지금 라이브러리로 XML 전체를 다시 만듭니다."
 
-#: ui/config/library.py:130
+#: ui/config/library.py:131
 msgid "Library Path"
 msgstr "라이브러리 경로"
 
-#: ui/config/library.py:141
+#: ui/config/library.py:142
 msgid "Local Music Folders"
 msgstr "로컬 음악 폴더"
 
-#: ui/config/library.py:142
+#: ui/config/library.py:143
 msgid "Add a tie-up to the track's versions too"
 msgstr "타이업을 추가하면 다른 버전에도 추가"
 
@@ -2634,17 +2634,17 @@ msgstr "타이업을 추가하면 다른 버전에도 추가"
 # | (Settings > " "Library)."
 # | msgid_plural "" "A tie-up added here is added to its {n} other versions
 # too
-#: ui/config/library.py:144
+#: ui/config/library.py:145
 msgid ""
 "<p>A tie-up added in the Edit tab is added to the track's other versions "
 "as well.</p>"
 msgstr "<p>편집 탭에서 추가한 타이업을 이 트랙의 다른 버전에도 추가합니다.</p>"
 
-#: ui/config/library.py:146
+#: ui/config/library.py:147
 msgid "Look up a new track's tie-ups on Wikipedia"
 msgstr "새 트랙의 타이업을 위키백과에서 찾기"
 
-#: ui/config/library.py:148
+#: ui/config/library.py:149
 msgid ""
 "<p>After a new track's analysis, its tie-ups are looked up on Japanese "
 "Wikipedia and Wikidata and the ones found for certain are added. Its "
@@ -2653,11 +2653,11 @@ msgstr ""
 "<p>새 트랙을 분석한 뒤 일본어 위키백과와 Wikidata에서 타이업을 찾아 확실한 것을 추가합니다. 이때 트랙의 제목과 "
 "아티스트가 전송됩니다.</p>"
 
-#: ui/config/library.py:151
+#: ui/config/library.py:152
 msgid "Clear Web Lookup Cache"
 msgstr "웹 조회 캐시 삭제"
 
-#: ui/config/library.py:153
+#: ui/config/library.py:154
 msgid ""
 "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: "
 "each track is looked up again the next time. The tie-ups already added "
@@ -2666,39 +2666,39 @@ msgstr ""
 "<p>30일 동안 보관하는 위키백과와 Wikidata의 응답을 삭제합니다. 다음 조회 때 각 트랙을 다시 찾습니다. 이미 추가된 "
 "타이업은 그대로 둡니다.</p>"
 
-#: ui/config/library.py:160
+#: ui/config/library.py:161
 msgid "The interface's language"
 msgstr "인터페이스 언어"
 
-#: ui/config/library.py:162
+#: ui/config/library.py:163
 msgid ""
 "<p>The language a tie-up's work is shown in: its title in that language "
 "where the work has one, else another of its titles.</p>"
 msgstr "<p>타이업 작품을 보여 줄 언어입니다. 작품에 그 언어의 제목이 있으면 그것을, 없으면 다른 제목을 보여 줍니다.</p>"
 
-#: ui/config/library.py:164
+#: ui/config/library.py:165
 msgid "Tie-up Titles"
 msgstr "타이업 제목 언어"
 
-#: ui/config/library.py:165 ui/config/library.py:210
+#: ui/config/library.py:166 ui/config/library.py:211
 msgid "As the tie-up titles"
 msgstr "타이업 제목 언어와 같게"
 
-#: ui/config/library.py:167
+#: ui/config/library.py:168
 msgid ""
 "<p>The language of the tie-ups the Sync tab writes after a file's "
 "comment.</p>"
 msgstr "<p>동기화 탭이 파일 코멘트 뒤에 붙이는 타이업의 언어입니다.</p>"
 
-#: ui/config/library.py:168
+#: ui/config/library.py:169
 msgid "Exported Tie-ups"
 msgstr "내보내는 타이업 언어"
 
-#: ui/config/library.py:171
+#: ui/config/library.py:172
 msgid "Update the library database when the editor saves"
 msgstr "편집기에서 저장할 때 라이브러리 데이터베이스도 갱신"
 
-#: ui/config/library.py:173
+#: ui/config/library.py:174
 msgid ""
 "<p>The editor's save also writes the track's BPM, key and search tables "
 "into the library database.</p>"
@@ -2710,7 +2710,7 @@ msgstr "<p>편집기에서 저장할 때 트랙의 BPM, 키, 검색용 표를 �
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
 # | them), a BPM " "or key typed in the Edit Track tab replaced too. Titles,
 # | artists, ratings" " and comments are not touched.</p>"
-#: ui/config/library.py:176
+#: ui/config/library.py:177
 msgid ""
 "<p>Every track's BPM, key and search tables in the library database made "
 "again from its stored analysis. A BPM or key typed in the Edit Track tab "
@@ -2721,11 +2721,11 @@ msgstr ""
 "입력한 BPM과 키도 바뀝니다. 제목, 아티스트, 별점, 코멘트는 건드리지 않습니다.</p>"
 
 # | msgid "Library Path"
-#: ui/config/library.py:179
+#: ui/config/library.py:180
 msgid "Library Database"
 msgstr "라이브러리 데이터베이스"
 
-#: ui/config/library.py:185
+#: ui/config/library.py:186
 msgid "Back Up Library…"
 msgstr "라이브러리 백업…"
 
@@ -2734,7 +2734,7 @@ msgstr "라이브러리 백업…"
 # | indexes, the " "settings, your shortcuts, MIDI mapping and retrained
 # models.
 # | The music " "files themselves are not packed.</p>"
-#: ui/config/library.py:187
+#: ui/config/library.py:188
 msgid ""
 "<p>The library packed into one file: its database, every track's stored "
 "analysis, the thumbnails, the search indexes, the settings, your "
@@ -2744,7 +2744,7 @@ msgstr ""
 "<p>라이브러리를 파일 하나에 담습니다. 데이터베이스, 모든 트랙의 저장된 분석, 썸네일, 검색 색인, 설정, 단축키, MIDI "
 "매핑, 재학습한 모델이 들어갑니다. 음악 파일 자체는 담지 않습니다.</p>"
 
-#: ui/config/library.py:190
+#: ui/config/library.py:191
 msgid "Restore Library…"
 msgstr "라이브러리 복원…"
 
@@ -2752,39 +2752,39 @@ msgstr "라이브러리 복원…"
 # or
 # | " "another; its music folders joined to this device's, then Mixlyzer "
 # | "restarts on it. The library in use now is kept as it is.</p>"
-#: ui/config/library.py:192
+#: ui/config/library.py:193
 msgid ""
 "<p>A backup unpacked into a new library folder, then Mixlyzer restarts on"
 " it. The library in use now is kept as it is.</p>"
 msgstr "<p>백업을 새 라이브러리 폴더에 풀고 Mixlyzer가 그 라이브러리로 재시작합니다. 지금 쓰는 라이브러리는 그대로 둡니다.</p>"
 
-#: ui/config/library.py:204
+#: ui/config/library.py:205
 msgid "Rekordbox XML"
 msgstr "Rekordbox XML"
 
-#: ui/config/library.py:207
+#: ui/config/library.py:208
 msgid "XML Path"
 msgstr "XML 경로"
 
-#: ui/config/library.py:208
+#: ui/config/library.py:209
 msgid "Tempo ramp tolerance"
 msgstr "템포 램프 허용 오차"
 
-#: ui/config/library.py:212
+#: ui/config/library.py:213
 msgid ""
 "<p>The language of the tie-ups written after each track's comment in the "
 "XML.</p>"
 msgstr "<p>XML에서 각 트랙의 코멘트 뒤에 붙이는 타이업의 언어입니다.</p>"
 
-#: ui/config/library.py:214
+#: ui/config/library.py:215
 msgid "Tie-up Language"
 msgstr "타이업 언어"
 
-#: ui/config/library.py:218
+#: ui/config/library.py:219
 msgid "Rekordbox Phrases"
 msgstr "Rekordbox 프레이즈"
 
-#: ui/config/library.py:220
+#: ui/config/library.py:221
 msgid ""
 "<p>How the Sync tab writes the phrases into rekordbox's analysis: "
 "rekordbox's mood, and the phrase each label becomes. rekordbox's phrases "
@@ -2793,42 +2793,42 @@ msgstr ""
 "<p>동기화 탭이 rekordbox 분석에 프레이즈를 쓰는 방식: rekordbox의 mood와 각 라벨이 될 프레이즈. "
 "rekordbox의 프레이즈 이름은 mood마다 정해져 있습니다.</p>"
 
-#: ui/config/library.py:224
+#: ui/config/library.py:225
 msgid "High (Intro, Up, Down, Chorus, Outro)"
 msgstr "High (Intro, Up, Down, Chorus, Outro)"
 
-#: ui/config/library.py:225
+#: ui/config/library.py:226
 msgid "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 msgstr "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:226
+#: ui/config/library.py:227
 msgid "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 msgstr "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:228
+#: ui/config/library.py:229
 msgid "Mood"
 msgstr "Mood"
 
 # | msgid "Min seg"
-#: ui/config/library.py:237 ui/config/library.py:273
+#: ui/config/library.py:238 ui/config/library.py:274
 msgid "Serato"
 msgstr "Serato"
 
-#: ui/config/library.py:240
+#: ui/config/library.py:241
 msgid "JumpCUEs (A-H in their slots)"
 msgstr "JumpCUE (A-H를 같은 슬롯에)"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/config/library.py:241
+#: ui/config/library.py:242
 msgid "CUE points (in time order)"
 msgstr "CUE 포인트 (시간 순)"
 
-#: ui/config/library.py:242
+#: ui/config/library.py:243
 msgid "JumpCUEs, then CUE points in the slots left"
 msgstr "JumpCUE, 남은 슬롯에 CUE 포인트"
 
-#: ui/config/library.py:245
+#: ui/config/library.py:246
 msgid ""
 "<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato "
 "has no memory cues: CUE points written there become hot cues.</p>"
@@ -2836,11 +2836,11 @@ msgstr ""
 "<p>동기화 탭의 태그 쓰기가 Serato의 핫큐 8개를 무엇으로 채울지 정합니다. Serato에는 메모리 큐가 없어서, 여기 쓰는"
 " CUE 포인트는 핫큐가 됩니다.</p>"
 
-#: ui/config/library.py:247
+#: ui/config/library.py:248
 msgid "Keep the file's Serato hot cues in the slots left"
 msgstr "파일의 Serato 핫큐를 남은 슬롯에 유지"
 
-#: ui/config/library.py:249
+#: ui/config/library.py:250
 msgid ""
 "<p>Hot cues set in Serato stay in the slots the written ones leave, and "
 "so do those written before (a JumpCUE removed since stays in Serato); "
@@ -2849,57 +2849,57 @@ msgstr ""
 "<p>Serato에서 찍은 핫큐는 쓰는 핫큐가 비워 둔 슬롯에 남고, 전에 쓴 핫큐도 남습니다(그 뒤 지운 JumpCUE는 "
 "Serato에 그대로 있음). 끄면 핫큐를 모두 바꿉니다.</p>"
 
-#: ui/config/library.py:251
+#: ui/config/library.py:252
 msgid "Lock the beatgrid"
 msgstr "비트그리드 잠금"
 
-#: ui/config/library.py:253
+#: ui/config/library.py:254
 msgid ""
 "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it"
 " is.</p>"
 msgstr "<p>Serato의 BPM 잠금: Serato가 분석해도 쓴 비트그리드를 그대로 둡니다.</p>"
 
-#: ui/config/library.py:254
+#: ui/config/library.py:255
 msgid "Hot Cues"
 msgstr "핫큐"
 
-#: ui/config/library.py:261
+#: ui/config/library.py:262
 msgid "Log Path"
 msgstr "로그 경로"
 
 # | msgid "Library Path"
 # | msgid "Library Database"
-#: ui/config/library.py:266
+#: ui/config/library.py:267
 msgid "Database"
 msgstr "데이터베이스"
 
-#: ui/config/library.py:268
+#: ui/config/library.py:269
 msgid "Backups"
 msgstr "백업"
 
 # | msgid "Local Folders"
-#: ui/config/library.py:274 ui/config/local_api.py:29
+#: ui/config/library.py:275 ui/config/local_api.py:30
 msgid "Local Apps"
 msgstr "로컬 앱"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/library.py:317
+#: ui/config/library.py:318
 #, python-brace-format
 msgid "The cache could not be cleared: {error}"
 msgstr "캐시를 삭제할 수 없습니다: {error}"
 
-#: ui/config/library.py:318
+#: ui/config/library.py:319
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
 msgstr[0] "응답 {count}개를 삭제했습니다."
 
-#: ui/config/library.py:329
+#: ui/config/library.py:330
 msgid "Add Local Music Folder"
 msgstr "로컬 음악 폴더 추가"
 
 # | msgid "Library Path"
-#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:392
+#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:393
 msgid "Sync Library Database"
 msgstr "라이브러리 데이터베이스 동기화"
 
@@ -2907,7 +2907,7 @@ msgstr "라이브러리 데이터베이스 동기화"
 # | database made " "again from its stored analysis (as the editor's save
 # writes
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
-#: ui/config/library.py:393
+#: ui/config/library.py:394
 msgid ""
 "Every track's BPM, key and search tables in the library database will be "
 "made again from its stored analysis. A BPM or key typed in the Edit Track"
@@ -2920,25 +2920,25 @@ msgstr ""
 "\n"
 "지금 동기화할까요?"
 
-#: ui/config/library.py:438
+#: ui/config/library.py:439
 msgid "Enable Sync with Rekordbox XML first."
 msgstr "먼저 'Rekordbox XML과 동기화'를 켜세요."
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:438
-#: ui/config/library.py:443
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:439
+#: ui/config/library.py:444
 msgid "Sync Rekordbox XML"
 msgstr "Rekordbox XML 동기화"
 
-#: ui/config/library.py:443
+#: ui/config/library.py:444
 msgid "Rekordbox XML Path is empty."
 msgstr "Rekordbox XML 경로가 비어 있습니다."
 
-#: ui/config/library.py:477
+#: ui/config/library.py:478
 msgid "Rekordbox XML worker started"
 msgstr "Rekordbox XML 작업 시작됨"
 
 # | msgid "Analyze Track"
-#: ui/config/local_api.py:14
+#: ui/config/local_api.py:15
 msgid "Analyze and read"
 msgstr "분석·읽기"
 
@@ -2946,72 +2946,72 @@ msgstr "분석·읽기"
 # | msgid "Unload the track"
 # | msgid "Back to the tracks"
 # | msgid "Back to the library"
-#: ui/config/local_api.py:14
+#: ui/config/local_api.py:15
 msgid "Save to the library"
 msgstr "라이브러리에 저장"
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: ui/config/local_api.py:24
+#: ui/config/local_api.py:25
 msgid "Never"
 msgstr "없음"
 
-#: ui/config/local_api.py:31
+#: ui/config/local_api.py:32
 msgid "Let apps on this computer ask for analyses"
 msgstr "이 컴퓨터의 앱이 분석을 요청할 수 있게 하기"
 
-#: ui/config/local_api.py:33
+#: ui/config/local_api.py:34
 msgid ""
 "<p>A paired program on this computer sends a file's path over HTTP "
 "(127.0.0.1) and gets its analysis as JAMS.</p>"
 msgstr "<p>페어링한 이 컴퓨터의 프로그램이 HTTP(127.0.0.1)로 파일 경로를 보내고 분석 결과를 JAMS로 받습니다.</p>"
 
-#: ui/config/local_api.py:37
+#: ui/config/local_api.py:38
 msgid "<p>The port on 127.0.0.1 the apps connect to.</p>"
 msgstr "<p>앱이 접속하는 127.0.0.1의 포트입니다.</p>"
 
-#: ui/config/local_api.py:41
+#: ui/config/local_api.py:42
 msgid "Pair an App…"
 msgstr "앱 페어링…"
 
-#: ui/config/local_api.py:43
+#: ui/config/local_api.py:44
 msgid ""
 "<p>For two minutes an app may ask to pair: type the 4-digit code it "
 "shows.</p>"
 msgstr "<p>2분 동안 앱이 페어링을 요청할 수 있습니다. 앱에 표시된 4자리 코드를 입력하세요.</p>"
 
 # | msgid "TAP"
-#: ui/config/local_api.py:45
+#: ui/config/local_api.py:46
 msgid "App"
 msgstr "앱"
 
 # | msgid "Persian"
-#: ui/config/local_api.py:45
+#: ui/config/local_api.py:46
 msgid "Permissions"
 msgstr "권한"
 
 # | msgid "Shared"
-#: ui/config/local_api.py:45
+#: ui/config/local_api.py:46
 msgid "Paired"
 msgstr "페어링 시각"
 
 # | msgid "Shortcuts"
 # | msgid "Last CHORUS"
-#: ui/config/local_api.py:45
+#: ui/config/local_api.py:46
 msgid "Last Used"
 msgstr "마지막 사용"
 
 # | msgid "Untitled"
 # | msgid "Unit"
-#: ui/config/local_api.py:51 ui/config/local_api.py:252
+#: ui/config/local_api.py:52 ui/config/local_api.py:253
 msgid "Unpair"
 msgstr "페어링 해제"
 
-#: ui/config/local_api.py:52
+#: ui/config/local_api.py:53
 msgid "<p>The selected apps' tokens stop working at once.</p>"
 msgstr "<p>선택한 앱의 토큰이 즉시 무효가 됩니다.</p>"
 
-#: ui/config/local_api.py:53
+#: ui/config/local_api.py:54
 msgid ""
 "The apps reach Mixlyzer while it runs. Mixlyzer takes a full path to an "
 "audio file on this computer, never a network path."
@@ -3020,45 +3020,45 @@ msgstr ""
 "받지 않습니다."
 
 # | msgid "Export"
-#: ui/config/local_api.py:58 ui/windows/deck_monitor.py:669
+#: ui/config/local_api.py:59 ui/windows/deck_monitor.py:669
 msgid "Port"
 msgstr "포트"
 
-#: ui/config/local_api.py:82
+#: ui/config/local_api.py:83
 msgid "Pair an App"
 msgstr "앱 페어링"
 
-#: ui/config/local_api.py:88
+#: ui/config/local_api.py:89
 msgid "The name is the one the app gave: pair only an app you started."
 msgstr "이름은 앱이 스스로 밝힌 것입니다. 직접 실행한 앱만 페어링하세요."
 
-#: ui/config/local_api.py:100
+#: ui/config/local_api.py:101
 msgid "Pair"
 msgstr "페어링"
 
 # | msgid "CUE"
 # | msgid "Use"
-#: ui/config/local_api.py:103
+#: ui/config/local_api.py:104
 msgid "Refuse"
 msgstr "거부"
 
 #: ui/config/dialogs/library_sync.py:25 ui/config/dialogs/music_index.py:24
 #: ui/config/dialogs/readings.py:24 ui/config/dialogs/rekordbox.py:23
-#: ui/config/local_api.py:105 ui/edit_panel/jumpcue_editor.py:45
-#: ui/windows/library_backup.py:63
+#: ui/config/local_api.py:106 ui/edit_panel/jumpcue_editor.py:45
+#: ui/windows/library_backup.py:67
 msgid "Close"
 msgstr "닫기"
 
-#: ui/config/local_api.py:107
+#: ui/config/local_api.py:108
 msgid "Code shown in the app"
 msgstr "앱에 표시된 코드"
 
-#: ui/config/local_api.py:141
+#: ui/config/local_api.py:142
 #, python-brace-format
 msgid "Waiting for an app to ask to pair ({time} left)…"
 msgstr "앱의 페어링 요청을 기다리는 중… ({time} 남음)"
 
-#: ui/config/local_api.py:143
+#: ui/config/local_api.py:144
 #, python-brace-format
 msgid ""
 "{name} asks to pair, with these permissions: {permissions}. Type the code"
@@ -3067,24 +3067,24 @@ msgstr ""
 "{name}이(가) 다음 권한으로 페어링을 요청합니다: {permissions}. 앱에 표시된 코드를 입력하세요. ({time} "
 "남음)"
 
-#: ui/config/local_api.py:150
+#: ui/config/local_api.py:151
 #, python-brace-format
 msgid "{name} is paired."
 msgstr "{name}을(를) 페어링했습니다."
 
-#: ui/config/local_api.py:151
+#: ui/config/local_api.py:152
 msgid "The pairing was refused."
 msgstr "페어링을 거부했습니다."
 
-#: ui/config/local_api.py:152
+#: ui/config/local_api.py:153
 msgid "The time ran out: pair again to let an app ask."
 msgstr "시간이 지났습니다. 앱이 요청하게 하려면 다시 페어링을 여세요."
 
-#: ui/config/local_api.py:153
+#: ui/config/local_api.py:154
 msgid "Pairing is closed."
 msgstr "페어링이 닫혀 있습니다."
 
-#: ui/config/local_api.py:167
+#: ui/config/local_api.py:168
 #, python-brace-format
 msgid "Wrong code: {count} try left."
 msgid_plural "Wrong code: {count} tries left."
@@ -3093,7 +3093,7 @@ msgstr[0] "코드가 틀렸습니다. {count}번 남았습니다."
 # | msgid "Listening aid: tonic chord"
 # | msgid "Listening on {device} …"
 # | msgid "Listening on {device}"
-#: ui/config/local_api.py:206
+#: ui/config/local_api.py:207
 #, python-brace-format
 msgid "Listening on {address}."
 msgstr "{address}에서 대기 중입니다."
@@ -3101,22 +3101,22 @@ msgstr "{address}에서 대기 중입니다."
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
 # | msgid "The audio could not be rendered: {error}"
-#: ui/config/local_api.py:208
+#: ui/config/local_api.py:209
 #, python-brace-format
 msgid "Port {port} could not be opened: {error}"
 msgstr "포트 {port}를 열 수 없습니다: {error}"
 
-#: ui/config/local_api.py:210
+#: ui/config/local_api.py:211
 msgid "Off. Turn it on and apply to pair an app."
 msgstr "꺼져 있습니다. 켜고 적용하면 앱을 페어링할 수 있습니다."
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/config/local_api.py:212
+#: ui/config/local_api.py:213
 msgid "The paired apps' file could not be read: every app pairs again."
 msgstr "페어링한 앱 파일을 읽을 수 없습니다. 모든 앱을 다시 페어링해야 합니다."
 
-#: ui/config/local_api.py:253
+#: ui/config/local_api.py:254
 #, python-brace-format
 msgid "Unpair {names}? It pairs again to use Mixlyzer."
 msgid_plural "Unpair {count} apps ({names})? They pair again to use Mixlyzer."
@@ -3181,7 +3181,7 @@ msgid ""
 msgstr "그다음 컨트롤러의 조작부를 움직이거나 누르면, 그 메시지가 선택한 동작에 추가됩니다."
 
 #: ui/config/midi.py:134 ui/library/search.py:273
-#: ui/windows/library_backup.py:202
+#: ui/windows/library_backup.py:207
 msgid "Clear"
 msgstr "지우기"
 
@@ -3251,8 +3251,8 @@ msgstr ""
 "없습니다."
 
 # | msgid "none"
-#: ui/config/midi.py:213 ui/library/tabs/sync.py:1011
-#: ui/library/tabs/sync.py:1078
+#: ui/config/midi.py:213 ui/library/tabs/sync.py:1012
+#: ui/library/tabs/sync.py:1079
 msgid "None"
 msgstr "없음"
 
@@ -3288,7 +3288,7 @@ msgid "rekordbox MIDI mapping (*.csv)"
 msgstr "rekordbox MIDI 매핑 (*.csv)"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/midi.py:317 ui/library/tabs/sync.py:621
+#: ui/config/midi.py:317 ui/library/tabs/sync.py:622
 #, python-brace-format
 msgid "The file could not be read: {error}"
 msgstr "파일을 읽을 수 없습니다: {error}"
@@ -4461,8 +4461,8 @@ msgid "Image drawn as the spinning record when a track has no album art."
 msgstr "트랙에 앨범 아트가 없을 때 도는 레코드로 그릴 이미지."
 
 #: ui/config/view.py:139 ui/config/view.py:141
-#: ui/library/tabs/tieup_editor.py:140 ui/library/tabs/tieup_editor.py:143
-#: ui/windows/tieup_works.py:77 ui/windows/tieup_works.py:80
+#: ui/library/tabs/tieup_editor.py:141 ui/library/tabs/tieup_editor.py:144
+#: ui/windows/tieup_works.py:78 ui/windows/tieup_works.py:81
 msgid "Language"
 msgstr "언어"
 
@@ -4595,8 +4595,8 @@ msgstr "위로"
 msgid "Down"
 msgstr "아래로"
 
-#: ui/config/view.py:273 ui/library/tabs/tieup_editor.py:143
-#: ui/windows/tieup_works.py:80
+#: ui/config/view.py:273 ui/library/tabs/tieup_editor.py:144
+#: ui/windows/tieup_works.py:81
 msgid "Alias"
 msgstr "별칭"
 
@@ -4748,15 +4748,15 @@ msgstr "MIDI 입력 켜짐, {port} 아직 열리지 않음. 클릭: 끄기."
 
 # | msgid "" "The channel's level before its EQ and fader: -24 to +9 dB, the
 # | middle 0 " "dB."
-#: ui/deck/track_info_panel.py:183
+#: ui/deck/track_info_panel.py:184
 msgid "Channel level (before the fader): -30 to +12 dB."
 msgstr "채널 레벨(페이더 전): -30 ~ +12 dB."
 
-#: ui/deck/track_info_panel.py:380
+#: ui/deck/track_info_panel.py:381
 msgid "Unload track"
 msgstr "트랙 내리기"
 
-#: ui/deck/track_info_panel.py:576
+#: ui/deck/track_info_panel.py:577
 msgid "Click: elapsed / total, −remaining / total, elapsed / −remaining in turn."
 msgstr "클릭: 경과 시간 / 전체 시간, −남은 시간 / 전체 시간, 경과 시간 / −남은 시간 순으로 바뀝니다."
 
@@ -4764,11 +4764,11 @@ msgstr "클릭: 경과 시간 / 전체 시간, −남은 시간 / 전체 시간,
 # the
 # | " "middle), kept as Settings > Playback > Trim. Double-click: 0 dB."
 # | " "middle), kept as Settings > Audio > Mixer > Trim. Double-click: 0 dB."
-#: ui/deck/track_info_panel.py:798
+#: ui/deck/track_info_panel.py:799
 msgid "TRIM: the level before the volume fader, -24 to +9 dB. Double-click: 0 dB."
 msgstr "TRIM: 볼륨 페이더 앞의 레벨, -24 ~ +9 dB. 더블클릭: 0 dB."
 
-#: ui/deck/track_info_panel.py:802
+#: ui/deck/track_info_panel.py:803
 #, python-brace-format
 msgid ""
 "EQ {band}: the isolator's band, from a kill to +6 dB (0 dB in the "
@@ -4777,14 +4777,14 @@ msgstr "EQ {band}: 아이솔레이터 밴드, 차단부터 +6 dB까지(가운데
 
 # | msgid "" "EQ {band}: the native audio engine's mixer only (Settings >
 # | Playback > " "Audio engine)."
-#: ui/deck/track_info_panel.py:804
+#: ui/deck/track_info_panel.py:805
 #, python-brace-format
 msgid ""
 "EQ {band}: the native audio engine's mixer only (Settings > Audio > "
 "Engine)."
 msgstr "EQ {band}: Native 오디오 엔진의 믹서에서만 동작합니다(설정 > 오디오 > 엔진)."
 
-#: ui/deck/track_info_panel.py:815
+#: ui/deck/track_info_panel.py:816
 msgid "No Art"
 msgstr "아트 없음"
 
@@ -5018,12 +5018,12 @@ msgstr "다음 박에서 여기로 점프 (정지 중: 플레이헤드를 여기
 msgid "Two JumpCUEs cannot share a point."
 msgstr "두 JumpCUE가 같은 지점을 가질 수 없습니다."
 
-#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:589
+#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:590
 msgid "Invalid JumpCUE Label"
 msgstr "잘못된 JumpCUE 라벨"
 
 #: ui/edit_panel/jumpcue_editor.py:48 ui/library/common.py:25
-#: ui/library/tabs/edit_song.py:131 ui/library/tabs/sync.py:97
+#: ui/library/tabs/edit_song.py:131 ui/library/tabs/sync.py:98
 msgid "Comment"
 msgstr "코멘트"
 
@@ -5261,7 +5261,7 @@ msgid "Edit the JumpCUEs and CUE points"
 msgstr "JumpCUE와 CUE 포인트 편집"
 
 # | msgid "The file could not be written: {error}"
-#: ui/edit_panel/panel.py:607
+#: ui/edit_panel/panel.py:608
 #, python-brace-format
 msgid ""
 "The edits could not be saved:\n"
@@ -5271,41 +5271,41 @@ msgstr ""
 "{error}"
 
 # | msgid "Shared"
-#: ui/edit_panel/panel.py:607 ui/windows/tieup_works.py:88
+#: ui/edit_panel/panel.py:608 ui/windows/tieup_works.py:89
 msgid "Save"
 msgstr "저장"
 
-#: ui/edit_panel/panel.py:758
+#: ui/edit_panel/panel.py:759
 #, python-brace-format
 msgid "This shortcut does nothing on the {page} page."
 msgstr "이 단축키는 {page} 페이지에서는 아무것도 하지 않습니다."
 
 # | msgid "Segment reanalysis finished"
-#: ui/edit_panel/panel.py:766
+#: ui/edit_panel/panel.py:767
 msgid "Editing waits for the segment reanalysis to finish."
 msgstr "구간 재분석이 끝날 때까지 편집할 수 없습니다."
 
-#: ui/edit_panel/panel.py:793
+#: ui/edit_panel/panel.py:794
 msgid "No JumpCUE is open in the editor: click a JumpCUE's color square."
 msgstr "JumpCUE 편집 창에 열린 JumpCUE가 없습니다. JumpCUE의 색 사각형을 누르세요."
 
 # | msgid "Delete JumpCUE {letter}"
-#: ui/edit_panel/panel.py:806 ui/edit_panel/panel.py:819
+#: ui/edit_panel/panel.py:807 ui/edit_panel/panel.py:820
 #, python-brace-format
 msgid "JumpCUE {letter} is not set."
 msgstr "JumpCUE {letter}가 설정되어 있지 않습니다."
 
-#: ui/edit_panel/panel.py:815
+#: ui/edit_panel/panel.py:816
 #, python-brace-format
 msgid "JumpCUE {letter} is already set."
 msgstr "JumpCUE {letter}가 이미 설정되어 있습니다."
 
-#: ui/edit_panel/panel.py:835
+#: ui/edit_panel/panel.py:836
 msgid "CALL works while stopped."
 msgstr "CALL은 정지 중에만 동작합니다."
 
 # | msgid "Split the current segment at the playhead"
-#: ui/edit_panel/panel.py:851
+#: ui/edit_panel/panel.py:852
 msgid "No CUE point at the playhead."
 msgstr "플레이헤드에 CUE 포인트가 없습니다."
 
@@ -5421,8 +5421,8 @@ msgid "The library already holds what the files' tags hold."
 msgstr "라이브러리가 이미 파일의 태그와 같습니다."
 
 #: ui/library/actions.py:313 ui/library/tabs/export.py:471
-#: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:346
-#: ui/library/tabs/sync.py:545
+#: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:347
+#: ui/library/tabs/sync.py:546
 msgid "The track's analysis could not be read."
 msgstr "트랙의 분석을 읽을 수 없습니다."
 
@@ -5447,25 +5447,25 @@ msgid "Artwork"
 msgstr "아트워크"
 
 #: ui/library/common.py:22 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:101 ui/library/tabs/sync.py:81
-#: ui/library/tabs/sync.py:94 ui/library/tabs/tieup_editor.py:140
-#: ui/library/tabs/track_search_index.py:68 ui/windows/tieup_works.py:77
+#: ui/library/tabs/export.py:101 ui/library/tabs/sync.py:82
+#: ui/library/tabs/sync.py:95 ui/library/tabs/tieup_editor.py:141
+#: ui/library/tabs/track_search_index.py:69 ui/windows/tieup_works.py:78
 msgid "Title"
 msgstr "제목"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:102 ui/library/tabs/sync.py:82
-#: ui/library/tabs/sync.py:95 ui/library/tabs/track_search_index.py:68
+#: ui/library/tabs/export.py:102 ui/library/tabs/sync.py:83
+#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:69
 msgid "Artist"
 msgstr "아티스트"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:127
-#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:68
+#: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:69
 msgid "Album"
 msgstr "앨범"
 
-#: ui/library/common.py:23 ui/library/tabs/tieup_editor.py:123
-#: ui/library/tabs/tieup_editor.py:281 ui/library/tabs/tieup_editor.py:287
+#: ui/library/common.py:23 ui/library/tabs/tieup_editor.py:124
+#: ui/library/tabs/tieup_editor.py:282 ui/library/tabs/tieup_editor.py:288
 msgid "Tie-up"
 msgstr "타이업"
 
@@ -5530,7 +5530,7 @@ msgstr "레이블"
 msgid "Keys"
 msgstr "키"
 
-#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:150
+#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:151
 msgid "Phrases"
 msgstr "프레이즈"
 
@@ -5580,7 +5580,7 @@ msgstr "가져오기"
 msgid "Now"
 msgstr "현재"
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1096
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1097
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr "파일"
@@ -5797,7 +5797,7 @@ msgid "Name"
 msgstr "이름"
 
 #: ui/library/playlists.py:30 ui/library/playlists.py:35
-#: ui/library/sources.py:673
+#: ui/library/sources.py:674
 msgid "New Folder"
 msgstr "새 폴더"
 
@@ -5809,7 +5809,7 @@ msgstr "플레이리스트 이름 바꾸기"
 msgid "Rename Folder"
 msgstr "폴더 이름 바꾸기"
 
-#: ui/library/playlists.py:79 ui/library/sources.py:679
+#: ui/library/playlists.py:79 ui/library/sources.py:680
 msgid "Delete Playlist"
 msgstr "플레이리스트 삭제"
 
@@ -5822,7 +5822,7 @@ msgstr ""
 "플레이리스트 \"{name}\"을(를) 삭제할까요?\n"
 "트랙은 라이브러리에 남습니다."
 
-#: ui/library/playlists.py:89 ui/library/sources.py:679
+#: ui/library/playlists.py:89 ui/library/sources.py:680
 msgid "Delete Folder"
 msgstr "폴더 삭제"
 
@@ -5835,7 +5835,7 @@ msgstr ""
 "\"{name}\" 폴더를 그 안의 모든 플레이리스트와 폴더와 함께 삭제할까요?\n"
 "트랙은 라이브러리에 남습니다."
 
-#: ui/library/playlists.py:116 ui/library/sources.py:363
+#: ui/library/playlists.py:116 ui/library/sources.py:364
 msgid "Playlists"
 msgstr "플레이리스트"
 
@@ -5966,32 +5966,32 @@ msgstr "켜 둔 각 전환의 양쪽 최소 길이"
 msgid "Min seg"
 msgstr "최소 구간"
 
-#: ui/library/sources.py:341
+#: ui/library/sources.py:342
 msgid "Mix Candidates"
 msgstr "믹스 후보"
 
-#: ui/library/sources.py:342
+#: ui/library/sources.py:343
 msgid ""
 "<p>Tracks to play after or before the loaded one, the nearest tempo "
 "first.</p>"
 msgstr "<p>로드된 곡의 앞이나 뒤에 틀 곡. 템포가 가장 가까운 곡이 먼저 나옵니다.</p>"
 
 # | msgid "Unload track"
-#: ui/library/sources.py:344
+#: ui/library/sources.py:345
 msgid "Related Tracks"
 msgstr "연관된 트랙"
 
 # | msgid "" "<p>The versions of the track loaded on the deck, following each
 # | track " "loaded.</p>"
-#: ui/library/sources.py:345
+#: ui/library/sources.py:346
 msgid "<p>The library's tracks related to the track loaded on the deck.</p>"
 msgstr "<p>덱에 로드한 곡과 연관된 라이브러리의 곡입니다.</p>"
 
-#: ui/library/sources.py:348
+#: ui/library/sources.py:349
 msgid "Same Artist"
 msgstr "같은 아티스트"
 
-#: ui/library/sources.py:349
+#: ui/library/sources.py:350
 msgid ""
 "<p>The tracks crediting an artist the loaded track credits: in the artist"
 " field (each name of \"A feat. B\", \"A &amp; B\", a character and its "
@@ -6000,104 +6000,104 @@ msgstr ""
 "<p>로드한 곡과 같은 아티스트가 참여한 곡입니다. 아티스트 필드의 각 이름(\"A feat. B\", \"A &amp; B\", "
 "캐릭터와 그 성우)이나 제목의 feat. 아티스트로 찾습니다.</p>"
 
-#: ui/library/sources.py:351
+#: ui/library/sources.py:352
 msgid "Same Album"
 msgstr "같은 앨범"
 
-#: ui/library/sources.py:352
+#: ui/library/sources.py:353
 msgid "<p>The tracks of the loaded track's album (by its name).</p>"
 msgstr "<p>로드한 곡과 앨범 이름이 같은 곡입니다.</p>"
 
 # | msgid "Tie-ups"
-#: ui/library/sources.py:353
+#: ui/library/sources.py:354
 msgid "Same Tie-up Work"
 msgstr "같은 타이업 작품"
 
-#: ui/library/sources.py:354
+#: ui/library/sources.py:355
 msgid "<p>The tracks with a tie-up to a work the loaded track's tie-ups name.</p>"
 msgstr "<p>로드한 곡의 타이업 작품에 타이업된 곡입니다.</p>"
 
 # | msgid "Alias"
-#: ui/library/sources.py:355 ui/library/tabs/track_search_index.py:102
+#: ui/library/sources.py:356 ui/library/tabs/track_search_index.py:103
 msgid "Variants"
 msgstr "다른 버전"
 
 # | msgid "" "<p>The versions of the track loaded on the deck, following each
 # | track " "loaded.</p>"
-#: ui/library/sources.py:356
+#: ui/library/sources.py:357
 msgid "<p>The versions of the track loaded on the deck.</p>"
 msgstr "<p>덱에 로드한 곡의 다른 버전을 보여 줍니다.</p>"
 
-#: ui/library/sources.py:360
+#: ui/library/sources.py:361
 msgid "Tracks with Variants"
 msgstr "다른 버전이 있는 트랙"
 
-#: ui/library/sources.py:361
+#: ui/library/sources.py:362
 msgid "<p>The library's tracks that are versions of one song. # is the song.</p>"
 msgstr "<p>같은 곡의 여러 버전을 모아 보여 줍니다. #은 곡 번호입니다.</p>"
 
-#: ui/library/sources.py:383
+#: ui/library/sources.py:384
 msgid "Local Folders"
 msgstr "로컬 폴더"
 
 # | msgid "Headphones: level"
 # | msgid "Headphones mix"
-#: ui/library/sources.py:615
+#: ui/library/sources.py:616
 msgid "the same mix"
 msgstr "같은 믹스"
 
-#: ui/library/sources.py:617
+#: ui/library/sources.py:618
 #, python-brace-format
 msgid "{relation}, a shorter edit"
 msgstr "{relation} (짧게 편집한 버전)"
 
-#: ui/library/sources.py:619
+#: ui/library/sources.py:620
 #, python-brace-format
 msgid "{relation}, a longer version"
 msgstr "{relation} (더 긴 버전)"
 
-#: ui/library/sources.py:621
+#: ui/library/sources.py:622
 #, python-brace-format
 msgid "{relation}, some sections differ"
 msgstr "{relation} (일부 구간이 다름)"
 
 # | msgid "{relation}, a shorter edit"
-#: ui/library/sources.py:624
+#: ui/library/sources.py:625
 msgid "a shorter edit"
 msgstr "짧게 편집한 버전"
 
 # | msgid "{relation}, a longer version"
-#: ui/library/sources.py:626
+#: ui/library/sources.py:627
 msgid "a longer version"
 msgstr "더 긴 버전"
 
 # | msgid "{relation}, some sections differ"
-#: ui/library/sources.py:628
+#: ui/library/sources.py:629
 msgid "some sections differ"
 msgstr "일부 구간이 다름"
 
-#: ui/library/sources.py:645
+#: ui/library/sources.py:646
 #, python-brace-format
 msgid "{title}: {relation}"
 msgstr "{title}: {relation}"
 
-#: ui/library/sources.py:647
+#: ui/library/sources.py:648
 msgid "Variants of this track:"
 msgstr "이 곡의 다른 버전:"
 
-#: ui/library/sources.py:676
+#: ui/library/sources.py:677
 msgid "Rename"
 msgstr "이름 바꾸기"
 
-#: ui/library/sources.py:677
+#: ui/library/sources.py:678
 msgid "Move Up"
 msgstr "위로 이동"
 
-#: ui/library/sources.py:678
+#: ui/library/sources.py:679
 msgid "Move Down"
 msgstr "아래로 이동"
 
-#: ui/library/sources.py:681
+#: ui/library/sources.py:682
 msgid "Refresh Folders"
 msgstr "폴더 새로 고침"
 
@@ -6156,7 +6156,7 @@ msgstr ""
 "파일이 없습니다:\n"
 "{path}"
 
-#: ui/library/tabs/export.py:103 ui/library/tabs/sync.py:83
+#: ui/library/tabs/export.py:103 ui/library/tabs/sync.py:84
 msgid "Source"
 msgstr "원본"
 
@@ -6423,8 +6423,8 @@ msgid "The track has no beatgrid to write."
 msgstr "이 트랙에는 쓸 비트그리드가 없습니다."
 
 #: ui/library/tabs/export.py:510 ui/library/tabs/export.py:551
-#: ui/library/tabs/sync.py:739 ui/library/tabs/sync.py:742
-#: ui/library/tabs/sync.py:805 ui/library/tabs/sync.py:808
+#: ui/library/tabs/sync.py:740 ui/library/tabs/sync.py:743
+#: ui/library/tabs/sync.py:806 ui/library/tabs/sync.py:809
 #: ui/windows/diagnostics_dialog.py:59
 #, python-brace-format
 msgid "The file could not be written: {error}"
@@ -6490,7 +6490,7 @@ msgstr ""
 "내보내기 완료:\n"
 "{files}"
 
-#: ui/library/tabs/sync.py:85
+#: ui/library/tabs/sync.py:86
 msgid "File Tags"
 msgstr "파일 태그"
 
@@ -6499,7 +6499,7 @@ msgstr "파일 태그"
 # | the " "fields checked change; the file's other tags, its artwork and its
 # | audio " "stay as they are. FLAC, MP3, AAC, WAV, AIFF and MP4 / M4A
 # | files.</p>"
-#: ui/library/tabs/sync.py:87
+#: ui/library/tabs/sync.py:88
 msgid ""
 "<p>Write the library's values into the audio file's own tags: only the "
 "fields checked change; the file's other tags, its artwork and its audio "
@@ -6508,25 +6508,25 @@ msgstr ""
 "<p>라이브러리의 값을 오디오 파일 자체의 태그에 씁니다. 체크한 항목만 바뀌고, 파일의 다른 태그와 아트워크, 오디오는 그대로 "
 "둡니다.</p>"
 
-#: ui/library/tabs/sync.py:98
+#: ui/library/tabs/sync.py:99
 msgid "MP4 / M4A files hold a whole BPM only."
 msgstr "MP4 / M4A 파일에는 정수 BPM만 들어갑니다."
 
-#: ui/library/tabs/sync.py:99
+#: ui/library/tabs/sync.py:100
 msgid "Written as a musical key (Am, F#)."
 msgstr "일반 조성 표기(Am, F#)로 씁니다."
 
-#: ui/library/tabs/sync.py:110
+#: ui/library/tabs/sync.py:111
 msgid ""
 "<p>The comment written with the song's tie-ups after it, as [Title OP; "
 "Other ED]; the library's comment stays as it is.</p>"
 msgstr "<p>코멘트 뒤에 곡의 타이업을 [제목 OP; 다른 작품 ED] 형식으로 붙여서 씁니다. 라이브러리의 코멘트는 그대로 둡니다.</p>"
 
-#: ui/library/tabs/sync.py:115
+#: ui/library/tabs/sync.py:116
 msgid "Serato beatgrid and hot cues"
 msgstr "Serato 비트그리드와 핫큐"
 
-#: ui/library/tabs/sync.py:117
+#: ui/library/tabs/sync.py:118
 msgid ""
 "<p>Serato DJ's beatgrid and hot cues, in the file's tags where Serato "
 "reads them: the grid from the first downbeat (a ramp a marker a beat), "
@@ -6538,42 +6538,42 @@ msgstr ""
 "마커), 핫큐는 설정 > 라이브러리 > Serato에 따라 JumpCUE, CUE 포인트 또는 둘 다로 만듭니다. 파일의 "
 "Serato 루프와 트랙 색은 그대로 둡니다.</p>"
 
-#: ui/library/tabs/sync.py:121
+#: ui/library/tabs/sync.py:122
 msgid "Serato beatgrid"
 msgstr "Serato 비트그리드"
 
-#: ui/library/tabs/sync.py:121
+#: ui/library/tabs/sync.py:122
 msgid "Serato hot cues"
 msgstr "Serato 핫큐"
 
-#: ui/library/tabs/sync.py:122
+#: ui/library/tabs/sync.py:123
 msgid "Serato's old hot cues (A-E)"
 msgstr "Serato 구형 핫큐 (A-E)"
 
-#: ui/library/tabs/sync.py:123
+#: ui/library/tabs/sync.py:124
 msgid "Serato's tempo map"
 msgstr "Serato 템포 맵"
 
-#: ui/library/tabs/sync.py:126 ui/library/tabs/sync.py:553
-#: ui/library/tabs/sync.py:756 ui/library/tabs/sync.py:1095
+#: ui/library/tabs/sync.py:127 ui/library/tabs/sync.py:554
+#: ui/library/tabs/sync.py:757 ui/library/tabs/sync.py:1096
 msgid "Write Tags"
 msgstr "태그 쓰기"
 
-#: ui/library/tabs/sync.py:127
+#: ui/library/tabs/sync.py:128
 msgid "Write the checked fields' stored values into the file's tags."
 msgstr "체크한 항목의 저장된 값을 파일 태그에 씁니다."
 
-#: ui/library/tabs/sync.py:129 ui/library/tabs/sync.py:170
+#: ui/library/tabs/sync.py:130 ui/library/tabs/sync.py:171
 msgid "Restore from Backup..."
 msgstr "백업에서 복원..."
 
-#: ui/library/tabs/sync.py:131
+#: ui/library/tabs/sync.py:132
 msgid ""
 "<p>Put the track's file back as a backup made before writing its tags "
 "holds it: a tag backup (.mxtags) or a copy of the whole file.</p>"
 msgstr "<p>트랙의 파일을 태그를 쓰기 전에 만든 백업대로 되돌립니다: 태그 백업(.mxtags) 또는 파일 전체 사본.</p>"
 
-#: ui/library/tabs/sync.py:148
+#: ui/library/tabs/sync.py:149
 msgid ""
 "<p>The track written into the Rekordbox XML again, as saving an edit "
 "does: its beatgrid, CUE points, JumpCUEs and values as stored now. The "
@@ -6582,7 +6582,7 @@ msgstr ""
 "<p>편집을 저장할 때처럼 이 트랙을 Rekordbox XML에 다시 씁니다: 지금 저장된 비트그리드, CUE 포인트, "
 "JumpCUE와 값. XML 파일과 옵션은 설정 > 라이브러리에 있습니다.</p>"
 
-#: ui/library/tabs/sync.py:152
+#: ui/library/tabs/sync.py:153
 msgid ""
 "<p>The track's phrases written into rekordbox's own analysis of it (the "
 "XML has no phrases), on the beatgrid rekordbox holds: import the XML's "
@@ -6594,15 +6594,15 @@ msgstr ""
 "위에 쓰므로 XML의 비트그리드를 먼저 가져오세요. rekordbox는 닫혀 있어야 하고, 쓸 내용을 미리 보여 주며 분석 파일은 "
 "먼저 백업됩니다. 프레이즈의 mood와 이름: 설정 > 라이브러리 > Rekordbox.</p>"
 
-#: ui/library/tabs/sync.py:161
+#: ui/library/tabs/sync.py:162
 msgid "Sync"
 msgstr "동기화"
 
-#: ui/library/tabs/sync.py:162
+#: ui/library/tabs/sync.py:163
 msgid "Sync what is checked: the XML at once, the phrases after a preview."
 msgstr "체크한 항목을 동기화합니다: XML은 바로, 프레이즈는 미리보기 뒤에."
 
-#: ui/library/tabs/sync.py:172
+#: ui/library/tabs/sync.py:173
 msgid ""
 "<p>Put the track's rekordbox analysis back as a backup made before "
 "writing its phrases holds it (the track's backups, newest first). "
@@ -6611,17 +6611,17 @@ msgstr ""
 "<p>트랙의 rekordbox 분석을 프레이즈를 쓰기 전에 만든 백업대로 되돌립니다(이 트랙의 백업, 최신순). rekordbox는"
 " 닫혀 있어야 합니다.</p>"
 
-#: ui/library/tabs/sync.py:264
+#: ui/library/tabs/sync.py:265
 msgid ""
 "Sync with Rekordbox XML is off, or has no file: Settings > Library > "
 "Rekordbox."
 msgstr "Rekordbox XML 동기화가 꺼져 있거나 파일이 지정되지 않았습니다: 설정 > 라이브러리 > Rekordbox."
 
-#: ui/library/tabs/sync.py:294
+#: ui/library/tabs/sync.py:295
 msgid "Sync to Rekordbox XML"
 msgstr "Rekordbox XML에 동기화"
 
-#: ui/library/tabs/sync.py:295
+#: ui/library/tabs/sync.py:296
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
@@ -6630,31 +6630,31 @@ msgstr ""
 "편집 탭에 이 트랙의 적용하지 않은 변경이 있습니다. 저장된 값이 쓰입니다.\n"
 "그래도 동기화할까요?"
 
-#: ui/library/tabs/sync.py:301
+#: ui/library/tabs/sync.py:302
 msgid "Writing the track into the Rekordbox XML..."
 msgstr "트랙을 Rekordbox XML에 쓰는 중..."
 
-#: ui/library/tabs/sync.py:315
+#: ui/library/tabs/sync.py:316
 #, python-brace-format
 msgid "Written into {path}."
 msgstr "{path}에 썼습니다."
 
-#: ui/library/tabs/sync.py:321
+#: ui/library/tabs/sync.py:322
 #, python-brace-format
 msgid "The Rekordbox XML could not be written: {error}"
 msgstr "Rekordbox XML을 쓸 수 없습니다: {error}"
 
-#: ui/library/tabs/sync.py:361 ui/library/tabs/sync.py:433
+#: ui/library/tabs/sync.py:362 ui/library/tabs/sync.py:434
 msgid "Reading rekordbox's analysis of the track..."
 msgstr "이 트랙의 rekordbox 분석을 읽는 중..."
 
-#: ui/library/tabs/sync.py:371 ui/library/tabs/sync.py:375
-#: ui/library/tabs/sync.py:445
+#: ui/library/tabs/sync.py:372 ui/library/tabs/sync.py:376
+#: ui/library/tabs/sync.py:446
 #, python-brace-format
 msgid "rekordbox's analysis file could not be read: {error}"
 msgstr "rekordbox의 분석 파일을 읽을 수 없습니다: {error}"
 
-#: ui/library/tabs/sync.py:386
+#: ui/library/tabs/sync.py:387
 #, python-brace-format
 msgid ""
 "The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is "
@@ -6664,17 +6664,17 @@ msgstr ""
 "프레이즈가 rekordbox의 박에서 최대 {ms} ms 벗어납니다. rekordbox의 비트그리드가 이 트랙의 것이 아닙니다. "
 "rekordbox에서 XML의 비트그리드를 먼저 가져온 뒤 프레이즈를 다시 쓰세요."
 
-#: ui/library/tabs/sync.py:398
+#: ui/library/tabs/sync.py:399
 msgid "Writing the phrases..."
 msgstr "프레이즈를 쓰는 중..."
 
-#: ui/library/tabs/sync.py:408 ui/library/tabs/sync.py:412
-#: ui/library/tabs/sync.py:484 ui/library/tabs/sync.py:488
+#: ui/library/tabs/sync.py:409 ui/library/tabs/sync.py:413
+#: ui/library/tabs/sync.py:485 ui/library/tabs/sync.py:489
 #, python-brace-format
 msgid "rekordbox's analysis file could not be written: {error}"
 msgstr "rekordbox의 분석 파일을 쓸 수 없습니다: {error}"
 
-#: ui/library/tabs/sync.py:419
+#: ui/library/tabs/sync.py:420
 #, python-brace-format
 msgid ""
 "The phrases were written into rekordbox's analysis.\n"
@@ -6683,48 +6683,48 @@ msgstr ""
 "rekordbox의 분석에 프레이즈를 썼습니다.\n"
 "백업: {path}"
 
-#: ui/library/tabs/sync.py:420
+#: ui/library/tabs/sync.py:421
 msgid "The phrases were written into rekordbox's analysis."
 msgstr "rekordbox의 분석에 프레이즈를 썼습니다."
 
-#: ui/library/tabs/sync.py:423 ui/library/tabs/sync.py:975
+#: ui/library/tabs/sync.py:424 ui/library/tabs/sync.py:976
 msgid "Write Phrases to rekordbox"
 msgstr "rekordbox에 프레이즈 쓰기"
 
-#: ui/library/tabs/sync.py:460
+#: ui/library/tabs/sync.py:461
 msgid "There is no backup of the track's rekordbox analysis."
 msgstr "이 트랙의 rekordbox 분석 백업이 없습니다."
 
-#: ui/library/tabs/sync.py:463 ui/library/tabs/sync.py:470
-#: ui/library/tabs/sync.py:500 ui/library/tabs/sync.py:769
-#: ui/library/tabs/sync.py:775 ui/library/tabs/sync.py:782
-#: ui/library/tabs/sync.py:816
+#: ui/library/tabs/sync.py:464 ui/library/tabs/sync.py:471
+#: ui/library/tabs/sync.py:501 ui/library/tabs/sync.py:770
+#: ui/library/tabs/sync.py:776 ui/library/tabs/sync.py:783
+#: ui/library/tabs/sync.py:817
 msgid "Restore from Backup"
 msgstr "백업에서 복원"
 
-#: ui/library/tabs/sync.py:464 ui/library/tabs/sync.py:775
+#: ui/library/tabs/sync.py:465 ui/library/tabs/sync.py:776
 msgid "The backup to put back:"
 msgstr "되돌릴 백업:"
 
-#: ui/library/tabs/sync.py:471
+#: ui/library/tabs/sync.py:472
 #, python-brace-format
 msgid "Put the track's rekordbox analysis back as the backup of {when} holds it?"
 msgstr "트랙의 rekordbox 분석을 {when}의 백업대로 되돌릴까요?"
 
-#: ui/library/tabs/sync.py:476
+#: ui/library/tabs/sync.py:477
 msgid "Putting the files back..."
 msgstr "파일을 되돌리는 중..."
 
-#: ui/library/tabs/sync.py:496
+#: ui/library/tabs/sync.py:497
 #, python-brace-format
 msgid "Put back as the backup holds it: {files}"
 msgstr "백업대로 되돌렸습니다: {files}"
 
-#: ui/library/tabs/sync.py:536
+#: ui/library/tabs/sync.py:537
 msgid "Check the fields to write."
 msgstr "쓸 항목을 체크하세요."
 
-#: ui/library/tabs/sync.py:554
+#: ui/library/tabs/sync.py:555
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
@@ -6733,52 +6733,52 @@ msgstr ""
 "편집 탭에 이 트랙의 적용하지 않은 변경이 있습니다. 저장된 값이 쓰입니다.\n"
 "그래도 태그를 쓸까요?"
 
-#: ui/library/tabs/sync.py:562
+#: ui/library/tabs/sync.py:563
 msgid "Reading the file's tags..."
 msgstr "파일의 태그를 읽는 중..."
 
-#: ui/library/tabs/sync.py:583
+#: ui/library/tabs/sync.py:584
 msgid "The track is no longer in the library."
 msgstr "이 트랙은 더 이상 라이브러리에 없습니다."
 
-#: ui/library/tabs/sync.py:681
+#: ui/library/tabs/sync.py:682
 #, python-brace-format
 msgid ""
 "Also written to {place}, the field DJ software (rekordbox ...) reads. It "
 "holds now: {value}"
 msgstr "{place}에도 씁니다. DJ 소프트웨어(rekordbox 등)가 읽는 칸입니다. 지금 값: {value}"
 
-#: ui/library/tabs/sync.py:682 ui/windows/changes_dialog.py:114
+#: ui/library/tabs/sync.py:683 ui/windows/changes_dialog.py:115
 msgid "(empty)"
 msgstr "(비어 있음)"
 
-#: ui/library/tabs/sync.py:684
+#: ui/library/tabs/sync.py:685
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
 msgstr "Serato는 여기 쓰는 핫큐보다 이것을 먼저 읽습니다. 그래서 비웁니다(루프와 이름은 핫큐 태그에도 있습니다)."
 
-#: ui/library/tabs/sync.py:687
+#: ui/library/tabs/sync.py:688
 msgid ""
 "Older Serato versions read the hot cues from here: the first five (A-E), "
 "without names; the file's old loops kept."
 msgstr "이전 Serato 버전은 핫큐를 여기서 읽습니다: 처음 다섯 개(A-E), 이름 없이. 파일의 기존 루프는 유지됩니다."
 
-#: ui/library/tabs/sync.py:693
+#: ui/library/tabs/sync.py:694
 msgid "The file's tags already hold these values."
 msgstr "파일의 태그가 이미 이 값입니다."
 
-#: ui/library/tabs/sync.py:705
+#: ui/library/tabs/sync.py:706
 msgid "Writing the tags..."
 msgstr "태그를 쓰는 중..."
 
-#: ui/library/tabs/sync.py:736
+#: ui/library/tabs/sync.py:737
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "the tags were not written. Close it there, then write again."
 msgstr "다른 프로그램이 파일을 열고 있습니다(곡을 올려 둔 DJ 프로그램?). 태그를 쓰지 않았습니다. 그쪽에서 닫은 뒤 다시 쓰세요."
 
-#: ui/library/tabs/sync.py:751
+#: ui/library/tabs/sync.py:752
 #, python-brace-format
 msgid ""
 "The tags were written to the file.\n"
@@ -6787,148 +6787,148 @@ msgstr ""
 "파일에 태그를 썼습니다.\n"
 "백업: {path}"
 
-#: ui/library/tabs/sync.py:752
+#: ui/library/tabs/sync.py:753
 msgid "The tags were written to the file."
 msgstr "파일에 태그를 썼습니다."
 
-#: ui/library/tabs/sync.py:772
+#: ui/library/tabs/sync.py:773
 msgid "There is no backup of this file's tags."
 msgstr "이 파일의 태그 백업이 없습니다."
 
-#: ui/library/tabs/sync.py:780
+#: ui/library/tabs/sync.py:781
 #, python-brace-format
 msgid "Put '{file}' back as the backup of {when} holds it?"
 msgstr "'{file}'을(를) {when}의 백업대로 되돌릴까요?"
 
-#: ui/library/tabs/sync.py:790
+#: ui/library/tabs/sync.py:791
 msgid "Putting the file back..."
 msgstr "파일을 되돌리는 중..."
 
-#: ui/library/tabs/sync.py:802
+#: ui/library/tabs/sync.py:803
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "it was not put back. Close it there, then restore again."
 msgstr "다른 프로그램이 파일을 열고 있습니다(곡을 올려 둔 DJ 프로그램?). 되돌리지 않았습니다. 그쪽에서 닫은 뒤 다시 복원하세요."
 
-#: ui/library/tabs/sync.py:814
+#: ui/library/tabs/sync.py:815
 msgid "The file was put back as the backup holds it."
 msgstr "파일을 백업의 상태로 되돌렸습니다."
 
-#: ui/library/tabs/sync.py:828 ui/library/tabs/sync.py:840
+#: ui/library/tabs/sync.py:829 ui/library/tabs/sync.py:841
 msgid "(not read)"
 msgstr "(읽지 못함)"
 
-#: ui/library/tabs/sync.py:829
+#: ui/library/tabs/sync.py:830
 #, python-brace-format
 msgid "{count} grid marker from {start}, {bpm} BPM at the end"
 msgid_plural "{count} grid markers from {start}, {bpm} BPM at the end"
 msgstr[0] "그리드 마커 {count}개, {start}부터, 끝 {bpm} BPM"
 
-#: ui/library/tabs/sync.py:835 ui/library/tabs/sync.py:846
+#: ui/library/tabs/sync.py:836 ui/library/tabs/sync.py:847
 msgid "no hot cues"
 msgstr "핫큐 없음"
 
-#: ui/library/tabs/sync.py:836
+#: ui/library/tabs/sync.py:837
 msgid "BPM locked"
 msgstr "BPM 잠금"
 
-#: ui/library/tabs/sync.py:841
+#: ui/library/tabs/sync.py:842
 #, python-brace-format
 msgid "{count} tempo segment from {start}, {bpm} BPM at the end"
 msgid_plural "{count} tempo segments from {start}, {bpm} BPM at the end"
 msgstr[0] "템포 구간 {count}개, {start}부터, 끝 {bpm} BPM"
 
-#: ui/library/tabs/sync.py:858
+#: ui/library/tabs/sync.py:859
 msgid ""
 "Serato counts 4-beat bars from the first downbeat: the bars of another "
 "length here (a 3-beat bar, 7/4) are not kept."
 msgstr "Serato는 첫 다운비트부터 4박 마디로 셉니다. 길이가 다른 마디(3박 마디, 7/4)는 유지되지 않습니다."
 
-#: ui/library/tabs/sync.py:862
+#: ui/library/tabs/sync.py:863
 msgid "Serato has 8 hot cues: the JumpCUEs past H are left out."
 msgstr "Serato의 핫큐는 8개입니다. H 다음의 JumpCUE는 빠집니다."
 
-#: ui/library/tabs/sync.py:864
+#: ui/library/tabs/sync.py:865
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
 msgstr "Serato에는 메모리 큐가 없어서 CUE 포인트는 빠집니다(설정 > 라이브러리 > Serato에서 핫큐로 바꿀 수 있습니다)."
 
-#: ui/library/tabs/sync.py:867
+#: ui/library/tabs/sync.py:868
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr "Serato의 핫큐는 8개입니다. 남은 슬롯이 없는 CUE 포인트는 빠집니다."
 
-#: ui/library/tabs/sync.py:883 ui/library/tabs/sync.py:1012
+#: ui/library/tabs/sync.py:884 ui/library/tabs/sync.py:1013
 msgid "The analysis file (.EXT)"
 msgstr "분석 파일 (.EXT)"
 
-#: ui/library/tabs/sync.py:883 ui/library/tabs/sync.py:1013
+#: ui/library/tabs/sync.py:884 ui/library/tabs/sync.py:1014
 msgid "The track's analysis folder"
 msgstr "트랙의 분석 폴더 전체"
 
-#: ui/library/tabs/sync.py:890 ui/library/tabs/sync.py:1079
+#: ui/library/tabs/sync.py:891 ui/library/tabs/sync.py:1080
 msgid "The tags only"
 msgstr "태그만"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: ui/library/tabs/sync.py:890 ui/library/tabs/sync.py:1082
+#: ui/library/tabs/sync.py:891 ui/library/tabs/sync.py:1083
 msgid "The whole file"
 msgstr "파일 전체"
 
-#: ui/library/tabs/sync.py:901
+#: ui/library/tabs/sync.py:902
 #, python-brace-format
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
 msgstr "{label}은(는) 앞 프레이즈에 이어집니다(설정 > 라이브러리 > Rekordbox)."
 
-#: ui/library/tabs/sync.py:903
+#: ui/library/tabs/sync.py:904
 msgid ""
 "The mood has no more verses: the verse runs past its last verse are its "
 "last verse."
 msgstr "이 mood에는 버스가 더 없습니다. 마지막 버스 뒤의 버스 묶음은 마지막 버스가 됩니다."
 
-#: ui/library/tabs/sync.py:949 ui/library/tabs/sync.py:1000
+#: ui/library/tabs/sync.py:950 ui/library/tabs/sync.py:1001
 msgid "(none)"
 msgstr "(없음)"
 
-#: ui/library/tabs/sync.py:980
+#: ui/library/tabs/sync.py:981
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr "'{file}'의 rekordbox 프레이즈가 바뀝니다:"
 
-#: ui/library/tabs/sync.py:984
+#: ui/library/tabs/sync.py:985
 msgid "rekordbox now"
 msgstr "지금 rekordbox"
 
-#: ui/library/tabs/sync.py:985 ui/library/tabs/sync.py:1097
+#: ui/library/tabs/sync.py:986 ui/library/tabs/sync.py:1098
 msgid "Written"
 msgstr "쓸 값"
 
-#: ui/library/tabs/sync.py:1007 ui/library/tabs/sync.py:1074
+#: ui/library/tabs/sync.py:1008 ui/library/tabs/sync.py:1075
 msgid "Backup before writing"
 msgstr "쓰기 전 백업"
 
-#: ui/library/tabs/sync.py:1012
+#: ui/library/tabs/sync.py:1013
 msgid "The one file the phrases are written into."
 msgstr "프레이즈가 쓰이는 파일 하나입니다."
 
-#: ui/library/tabs/sync.py:1014
+#: ui/library/tabs/sync.py:1015
 msgid "All of rekordbox's analysis files of the track (.DAT, .EXT, .2EX, .3EX)."
 msgstr "이 트랙의 rekordbox 분석 파일 전부 (.DAT, .EXT, .2EX, .3EX)."
 
-#: ui/library/tabs/sync.py:1023
+#: ui/library/tabs/sync.py:1024
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr "{folder}에 보관됩니다. 되돌리려면 원래 자리에 다시 복사하세요."
 
-#: ui/library/tabs/sync.py:1031
+#: ui/library/tabs/sync.py:1032
 msgid "Write Phrases"
 msgstr "프레이즈 쓰기"
 
-#: ui/library/tabs/sync.py:1045
+#: ui/library/tabs/sync.py:1046
 #, python-brace-format
 msgid ""
 "The file's hot cues {slots} stay: Settings > Library > Serato keeps the "
@@ -6938,27 +6938,27 @@ msgstr ""
 "파일의 핫큐 {slots}이(가) 남습니다: 설정 > 라이브러리 > Serato가 비는 슬롯에 파일의 핫큐를 남기는데, 전에 여기서"
 " 쓴 핫큐(그 뒤 지운 JumpCUE)도 남습니다. 모두 바꾸려면 그 옵션을 끄세요."
 
-#: ui/library/tabs/sync.py:1072
+#: ui/library/tabs/sync.py:1073
 #, python-brace-format
 msgid "{field}: {warning}"
 msgstr "{field}: {warning}"
 
-#: ui/library/tabs/sync.py:1080
+#: ui/library/tabs/sync.py:1081
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr "쓰기로 바뀌는 부분의 바이트(수 KB, 커버 이미지가 있으면 더 큼): 오디오가 그대로인 동안 파일을 정확히 되돌릴 수 있습니다."
 
-#: ui/library/tabs/sync.py:1082
+#: ui/library/tabs/sync.py:1083
 msgid "A copy of the whole file, as large as it is."
 msgstr "파일 전체의 사본(파일 크기만큼 차지)."
 
-#: ui/library/tabs/sync.py:1090
+#: ui/library/tabs/sync.py:1091
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr "{folder}에 보관됩니다. 백업에서 복원으로 되돌릴 수 있습니다."
 
-#: ui/library/tabs/tieup_editor.py:132
+#: ui/library/tabs/tieup_editor.py:133
 msgid "Type a title in any language or script"
 msgstr "아무 언어·문자로 제목을 입력하세요"
 
@@ -6966,7 +6966,7 @@ msgstr "아무 언어·문자로 제목을 입력하세요"
 # by
 # | how " "they read (あのね by anone or 아노네). Pick one to use it, or New
 # | work.</p>"
-#: ui/library/tabs/tieup_editor.py:133
+#: ui/library/tabs/tieup_editor.py:134
 msgid ""
 "<p>Finds the works already entered by any of their titles. Pick one to "
 "use it, or New work.</p>"
@@ -6982,13 +6982,13 @@ msgstr "<p>이미 입력한 작품을 어느 제목으로든 찾습니다. 찾�
 # | language-REGION " "(ja-JP, ko-KR, en-US). The library and the comment show
 # | the first title " "in the interface's language, else the first of
 # all.</p>"
-#: ui/library/tabs/tieup_editor.py:141 ui/windows/tieup_works.py:78
+#: ui/library/tabs/tieup_editor.py:142 ui/windows/tieup_works.py:79
 msgid ""
 "<p>The work's official titles, each with its language. The library and "
 "the comment show the title in the interface's language.</p>"
 msgstr "<p>작품의 정식 제목과 그 언어입니다. 라이브러리와 코멘트에는 인터페이스 언어의 제목이 나옵니다.</p>"
 
-#: ui/library/tabs/tieup_editor.py:143 ui/windows/tieup_works.py:80
+#: ui/library/tabs/tieup_editor.py:144 ui/windows/tieup_works.py:81
 msgid "Type"
 msgstr "종류"
 
@@ -6998,150 +6998,150 @@ msgstr "종류"
 # | " "misspelling, a typing slip). The search finds the work by them, also by
 # "
 # | "how they read.</p>"
-#: ui/library/tabs/tieup_editor.py:145 ui/windows/tieup_works.py:82
+#: ui/library/tabs/tieup_editor.py:146 ui/windows/tieup_works.py:83
 msgid ""
 "<p>Other names the work is found by, never shown: a common name, an "
 "abbreviation or a search hint.</p>"
 msgstr "<p>화면에는 나오지 않고 검색에만 쓰이는 다른 이름: 흔히 부르는 이름, 약칭, 검색 힌트.</p>"
 
 # | msgid "Level"
-#: ui/library/tabs/tieup_editor.py:147 ui/windows/tieup_works.py:84
+#: ui/library/tabs/tieup_editor.py:148 ui/windows/tieup_works.py:85
 msgid "Label"
 msgstr "이름"
 
-#: ui/library/tabs/tieup_editor.py:147 ui/windows/tieup_works.py:84
+#: ui/library/tabs/tieup_editor.py:148 ui/windows/tieup_works.py:85
 msgid "URL"
 msgstr "URL"
 
-#: ui/library/tabs/tieup_editor.py:155
+#: ui/library/tabs/tieup_editor.py:156
 msgid "Which one, when the work has several (OP2: 2)."
 msgstr "작품에 여러 개가 있을 때 몇 번째인지(OP2면 2)."
 
 # | msgid "Season 2, episodes 1-12"
-#: ui/library/tabs/tieup_editor.py:157
+#: ui/library/tabs/tieup_editor.py:158
 msgid "Season 2, episodes 1-12; TV size"
 msgstr "2기 1~12화; TV 사이즈"
 
 # | msgid "" "Where and how it is used: the episodes, the version of the song
 # (a
 # | TV " "size, a character's version)."
-#: ui/library/tabs/tieup_editor.py:158
+#: ui/library/tabs/tieup_editor.py:159
 msgid "Where and how it is used: the episodes, the version of the song."
 msgstr "어디에 어떻게 쓰였는지: 사용 화수, 곡의 버전."
 
 # | msgid "Workers"
-#: ui/library/tabs/tieup_editor.py:160 ui/library/tabs/tieup_editor.py:356
-#: ui/windows/tieup_works.py:52
+#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:357
+#: ui/windows/tieup_works.py:53
 msgid "Work"
 msgstr "작품"
 
 # | msgid "Finished"
-#: ui/library/tabs/tieup_editor.py:162
+#: ui/library/tabs/tieup_editor.py:163
 msgid "Find"
 msgstr "찾기"
 
-#: ui/library/tabs/tieup_editor.py:164 ui/windows/tieup_works.py:52
-#: ui/windows/tieup_works.py:98
+#: ui/library/tabs/tieup_editor.py:165 ui/windows/tieup_works.py:53
+#: ui/windows/tieup_works.py:99
 msgid "Category"
 msgstr "분류"
 
 # | msgid "Title"
-#: ui/library/tabs/tieup_editor.py:165 ui/windows/tieup_works.py:99
+#: ui/library/tabs/tieup_editor.py:166 ui/windows/tieup_works.py:100
 msgid "Titles"
 msgstr "제목"
 
 # | msgid "Alias"
-#: ui/library/tabs/tieup_editor.py:166 ui/windows/tieup_works.py:100
+#: ui/library/tabs/tieup_editor.py:167 ui/windows/tieup_works.py:101
 msgid "Aliases"
 msgstr "별칭"
 
 # | msgid "Refresh"
-#: ui/library/tabs/tieup_editor.py:167 ui/windows/tieup_works.py:101
+#: ui/library/tabs/tieup_editor.py:168 ui/windows/tieup_works.py:102
 msgid "References"
 msgstr "참고 링크"
 
 # | msgid "CUE"
-#: ui/library/tabs/tieup_editor.py:172
+#: ui/library/tabs/tieup_editor.py:173
 msgid "Use"
 msgstr "용도"
 
-#: ui/library/tabs/tieup_editor.py:178
+#: ui/library/tabs/tieup_editor.py:179
 msgid "No."
 msgstr "번호"
 
-#: ui/library/tabs/tieup_editor.py:180 ui/library/tabs/tieup_editor.py:356
+#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:357
 msgid "Role"
 msgstr "역할"
 
 # | msgid "Default"
-#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:356
+#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:357
 msgid "Detail"
 msgstr "세부 사항"
 
-#: ui/library/tabs/tieup_editor.py:231
+#: ui/library/tabs/tieup_editor.py:232
 #, python-brace-format
 msgid "New work: “{title}”"
 msgstr "새 작품: “{title}”"
 
-#: ui/library/tabs/tieup_editor.py:231
+#: ui/library/tabs/tieup_editor.py:232
 msgid "New work"
 msgstr "새 작품"
 
 # | msgid "Changes to the work apply to every song using it ({n})."
-#: ui/library/tabs/tieup_editor.py:268
+#: ui/library/tabs/tieup_editor.py:269
 #, python-brace-format
 msgid "Changes to the work apply to the {n} track using it."
 msgid_plural "Changes to the work apply to the {n} tracks using it."
 msgstr[0] "작품을 고치면 이 작품을 쓰는 트랙 {n}개에 모두 적용됩니다."
 
-#: ui/library/tabs/tieup_editor.py:281 ui/windows/tieup_works.py:259
+#: ui/library/tabs/tieup_editor.py:282 ui/windows/tieup_works.py:260
 msgid "Give the work a title."
 msgstr "작품 제목을 입력하세요."
 
 # | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:308 ui/library/tabs/tieup_editor.py:477
-#: ui/library/tabs/tieup_editor.py:484
+#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:478
+#: ui/library/tabs/tieup_editor.py:485
 msgid "Tie-ups on the Web"
 msgstr "웹의 타이업"
 
 # | msgid "Redo Changes"
-#: ui/library/tabs/tieup_editor.py:318
+#: ui/library/tabs/tieup_editor.py:319
 #, python-brace-format
 msgid "Read on {page}"
 msgstr "출처: {page}"
 
 # | msgid "" "The selected track looked up on Japanese Wikipedia and Wikidata,
 # | the tie-" "ups found offered to add."
-#: ui/library/tabs/tieup_editor.py:320
+#: ui/library/tabs/tieup_editor.py:321
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 msgstr "일본어 위키백과와 Wikidata에서 찾았습니다. 체크한 타이업을 추가합니다."
 
-#: ui/library/tabs/tieup_editor.py:344
+#: ui/library/tabs/tieup_editor.py:345
 msgid "<p>The works this track is used in.</p>"
 msgstr "<p>이 트랙이 쓰인 작품입니다.</p>"
 
 # | msgid "Added"
-#: ui/library/tabs/tieup_editor.py:366
+#: ui/library/tabs/tieup_editor.py:367
 msgid "Add…"
 msgstr "추가…"
 
 # | msgid "Edit Track"
 # | msgid "Editor"
-#: ui/library/tabs/tieup_editor.py:367
+#: ui/library/tabs/tieup_editor.py:368
 msgid "Edit…"
 msgstr "편집…"
 
-#: ui/library/tabs/tieup_editor.py:369 ui/library/tabs/tieup_editor.py:471
+#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:472
 msgid "Find on the Web"
 msgstr "웹에서 찾기"
 
-#: ui/library/tabs/tieup_editor.py:370
+#: ui/library/tabs/tieup_editor.py:371
 msgid ""
 "<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr "<p>일본어 위키백과와 Wikidata에서 이 트랙을 찾아(제목과 아티스트가 전송됨) 추가할 타이업을 고릅니다.</p>"
 
-#: ui/library/tabs/tieup_editor.py:416
+#: ui/library/tabs/tieup_editor.py:417
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7153,19 +7153,19 @@ msgstr[0] "여기서 추가한 타이업은 이 트랙의 다른 버전 {n}개�
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:419
+#: ui/library/tabs/tieup_editor.py:420
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "이 트랙의 다른 버전 {n}개(Variants)."
 
-#: ui/library/tabs/tieup_editor.py:466
+#: ui/library/tabs/tieup_editor.py:467
 msgid "Looking up…"
 msgstr "찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:477
+#: ui/library/tabs/tieup_editor.py:478
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7174,11 +7174,11 @@ msgstr ""
 "찾지 못했습니다:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:484
+#: ui/library/tabs/tieup_editor.py:485
 msgid "Wikipedia has no tie-up for this track."
 msgstr "위키백과에 이 트랙의 타이업이 없습니다."
 
-#: ui/library/tabs/track_search_index.py:65
+#: ui/library/tabs/track_search_index.py:66
 msgid "Readings"
 msgstr "발음"
 
@@ -7188,7 +7188,7 @@ msgstr "발음"
 # | read " "from the text in Settings > Search's languages. Type in a cell to
 # | add a " "reading of yours; empty a cell (Delete) or type over it to remove
 # | its " "reading for good, and type it again to bring it back.</p>"
-#: ui/library/tabs/track_search_index.py:75
+#: ui/library/tabs/track_search_index.py:76
 msgid ""
 "<p>How the title, artist and album read in Latin letters: the search "
 "finds the track by them. Type in a cell to add a reading; empty it to "
@@ -7198,64 +7198,64 @@ msgstr ""
 " 칸을 비우면 지웁니다.</p>"
 
 # | msgid "Audio engine"
-#: ui/library/tabs/track_search_index.py:92
+#: ui/library/tabs/track_search_index.py:93
 msgid "Audio Fingerprints"
 msgstr "오디오 핑거프린트"
 
 # | msgid "" "The selected track's Variants fingerprint and Search by Music
 # | index made " "again (Index Now indexes it)."
-#: ui/library/tabs/track_search_index.py:98
+#: ui/library/tabs/track_search_index.py:99
 msgid ""
 "<p>The track's Variants fingerprint and its Search by Music index made "
 "again.</p>"
 msgstr "<p>이 트랙의 다른 버전 핑거프린트와 음악으로 검색 색인을 다시 만듭니다.</p>"
 
-#: ui/library/tabs/track_search_index.py:283
+#: ui/library/tabs/track_search_index.py:284
 msgid "Rebuilt."
 msgstr "다시 만들었습니다."
 
-#: ui/library/tabs/track_search_index.py:284
+#: ui/library/tabs/track_search_index.py:285
 msgid "Not rebuilt: Index Now could not index the track."
 msgstr "다시 만들지 못했습니다: 지금 색인이 이 트랙을 색인하지 못했습니다."
 
-#: ui/library/tabs/track_search_index.py:288
+#: ui/library/tabs/track_search_index.py:289
 msgid "Fingerprinted"
 msgstr "핑거프린트 있음"
 
 # | msgid "Not Loaded"
-#: ui/library/tabs/track_search_index.py:288
 #: ui/library/tabs/track_search_index.py:289
+#: ui/library/tabs/track_search_index.py:290
 msgid "Not indexed"
 msgstr "색인 안 됨"
 
 # | msgid "Index Now"
-#: ui/library/tabs/track_search_index.py:289
+#: ui/library/tabs/track_search_index.py:290
 msgid "Indexed"
 msgstr "색인됨"
 
-#: ui/library/tabs/track_search_index.py:297
+#: ui/library/tabs/track_search_index.py:298
 msgid "The audio file is not there: the fingerprints cannot be made again."
 msgstr "오디오 파일이 없어서 핑거프린트를 다시 만들 수 없습니다."
 
-#: ui/library/tabs/track_search_index.py:301
+#: ui/library/tabs/track_search_index.py:302
 msgid "Taking the track out of the indexes…"
 msgstr "색인에서 트랙을 빼는 중…"
 
-#: ui/library/tabs/track_search_index.py:309
-#: ui/library/tabs/track_search_index.py:333
+#: ui/library/tabs/track_search_index.py:310
+#: ui/library/tabs/track_search_index.py:334
 #, python-brace-format
 msgid "Not rebuilt: {error}"
 msgstr "다시 만들지 못했습니다: {error}"
 
 # | msgid "Index Now"
-#: ui/library/tabs/track_search_index.py:312
+#: ui/library/tabs/track_search_index.py:313
 msgid "Indexing…"
 msgstr "색인 중…"
 
 # | msgid "Loading Track"
 # | msgid "Indexing {n} track"
 # | msgid_plural "Indexing {n} tracks"
-#: ui/library/tabs/track_search_index.py:319
+#: ui/library/tabs/track_search_index.py:320
 #, python-brace-format
 msgid "Indexing… {percent}%"
 msgstr "색인 중… {percent}%"
@@ -7297,7 +7297,7 @@ msgstr "선택한 트랙. 열린 탭을 누르면 패널을 접습니다"
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "\"{title}\"의 변경 내용을 적용할까요? (아니요: 버립니다)"
 
-#: ui/library/widget.py:496
+#: ui/library/widget.py:509
 msgid "The loaded track is not in the list shown."
 msgstr "로드한 트랙이 지금 보이는 목록에 없습니다."
 
@@ -7339,8 +7339,8 @@ msgstr "불러온 트랙 없음"
 msgid "Playback"
 msgstr "재생"
 
-#: ui/config/library.py:128 ui/config/library.py:290 ui/config/view.py:212
-#: ui/library/sources.py:339 ui/shortcuts.py:33
+#: ui/config/library.py:129 ui/config/library.py:291 ui/config/view.py:212
+#: ui/library/sources.py:340 ui/shortcuts.py:33
 msgid "Library"
 msgstr "라이브러리"
 
@@ -7756,7 +7756,7 @@ msgstr "검색 색인"
 msgid "The track panel's Search Index tab with the selected track."
 msgstr "선택한 트랙을 트랙 패널의 검색 색인 탭에서 엽니다."
 
-#: ui/library/tabs/track_search_index.py:96 ui/shortcuts.py:162
+#: ui/library/tabs/track_search_index.py:97 ui/shortcuts.py:162
 msgid "Rebuild Audio Fingerprints"
 msgstr "오디오 핑거프린트 다시 만들기"
 
@@ -7768,7 +7768,7 @@ msgid ""
 "again."
 msgstr "선택한 트랙의 다른 버전 핑거프린트와 음악으로 검색 색인을 다시 만듭니다."
 
-#: ui/library/tabs/tieup_editor.py:343 ui/shortcuts.py:164
+#: ui/library/tabs/tieup_editor.py:344 ui/shortcuts.py:164
 msgid "Tie-ups"
 msgstr "타이업"
 
@@ -7890,7 +7890,7 @@ msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
 #: ui/library/playlists.py:21 ui/library/playlists.py:26
-#: ui/library/sources.py:672 ui/shortcuts.py:190
+#: ui/library/sources.py:673 ui/shortcuts.py:190
 msgid "New Playlist"
 msgstr "새 플레이리스트"
 
@@ -8562,11 +8562,11 @@ msgstr "제3자 라이선스"
 msgid "The notices file is missing ({path}); build/notices.py makes it."
 msgstr "고지 파일이 없습니다({path}). build/notices.py로 만듭니다."
 
-#: ui/windows/changes_dialog.py:51
+#: ui/windows/changes_dialog.py:52
 msgid "Field"
 msgstr "필드"
 
-#: ui/windows/changes_dialog.py:113
+#: ui/windows/changes_dialog.py:114
 #, python-brace-format
 msgid "{field} ({place})"
 msgstr "{field} ({place})"
@@ -8770,62 +8770,68 @@ msgstr "텍스트 파일 (*.txt)"
 msgid "Save Diagnostics"
 msgstr "진단 정보 저장"
 
-#: ui/windows/library_backup.py:22
+#: ui/windows/library_backup.py:23
 msgid "This file is not a Mixlyzer library backup."
 msgstr "이 파일은 Mixlyzer 라이브러리 백업이 아닙니다."
 
-#: ui/windows/library_backup.py:24
+#: ui/windows/library_backup.py:25
 msgid "The backup is damaged: its files do not match its list of contents."
 msgstr "백업이 손상되었습니다. 파일이 내용 목록과 맞지 않습니다."
 
-#: ui/windows/library_backup.py:26
+#: ui/windows/library_backup.py:27
 msgid ""
 "The backup was made by a later version of Mixlyzer. Update Mixlyzer to "
 "restore it."
 msgstr "더 새로운 버전의 Mixlyzer에서 만든 백업입니다. 복원하려면 Mixlyzer를 업데이트하세요."
 
-#: ui/windows/library_backup.py:28
+#: ui/windows/library_backup.py:29
 #, python-brace-format
 msgid ""
 "The backup's library is of another version than this Mixlyzer's "
 "({versions}), so it cannot be restored."
 msgstr "백업의 라이브러리가 이 Mixlyzer와 다른 버전이라({versions}) 복원할 수 없습니다."
 
-#: ui/windows/library_backup.py:31
+#: ui/windows/library_backup.py:32
 msgid "The backup holds files no Mixlyzer backup has, so it was not restored."
 msgstr "Mixlyzer 백업에는 없는 파일이 들어 있어 복원하지 않았습니다."
 
-#: ui/windows/library_backup.py:33
+#: ui/windows/library_backup.py:34
 msgid "A database in the backup is damaged or holds code, so it was not restored."
 msgstr "백업의 데이터베이스가 손상되었거나 코드를 담고 있어 복원하지 않았습니다."
 
-#: ui/windows/library_backup.py:35
+#: ui/windows/library_backup.py:36
 msgid "The new library folder must be a new folder or an empty one."
 msgstr "새 라이브러리 폴더는 새 폴더이거나 빈 폴더여야 합니다."
 
-#: ui/windows/library_backup.py:37
+#: ui/windows/library_backup.py:38
+msgid ""
+"The backup has tracks in a folder on another computer. Choose that folder"
+" on this device to restore it."
+msgstr "백업에 다른 컴퓨터의 폴더에 있는 트랙이 있습니다. 복원하려면 이 기기에서 그 폴더를 선택하세요."
+
+#: ui/windows/library_backup.py:41
 msgid "Cancelled."
 msgstr "취소했습니다."
 
-#: ui/windows/library_backup.py:56
+#: ui/windows/library_backup.py:60
 msgid "Packing the library into:"
 msgstr "라이브러리를 다음 파일에 담는 중:"
 
-#: ui/windows/library_backup.py:61 ui/windows/library_backup.py:217
+#: ui/windows/library_backup.py:65 ui/windows/library_backup.py:222
 msgid "Cancel"
 msgstr "취소"
 
-#: ui/windows/library_backup.py:111
+#: ui/windows/library_backup.py:115
 #, python-brace-format
 msgid "Backed up {n} track ({size}) to:"
 msgid_plural "Backed up {n} tracks ({size}) to:"
 msgstr[0] "트랙 {n}개({size})를 다음 파일에 백업했습니다:"
 
-#: ui/windows/library_backup.py:119
+#: ui/windows/library_backup.py:123
 msgid "The backup was cancelled; no file was left."
 msgstr "백업을 취소했습니다. 파일은 남지 않았습니다."
 
-#: ui/windows/library_backup.py:121
+#: ui/windows/library_backup.py:125
 #, python-brace-format
 msgid ""
 "The library could not be backed up:\n"
@@ -8834,29 +8840,29 @@ msgstr ""
 "라이브러리를 백업하지 못했습니다:\n"
 "{error}"
 
-#: ui/windows/library_backup.py:148
+#: ui/windows/library_backup.py:152
 msgid "File"
 msgstr "파일"
 
-#: ui/windows/library_backup.py:150
+#: ui/windows/library_backup.py:154
 msgid "On"
 msgstr "만든 OS"
 
 # | msgid "Track File"
-#: ui/windows/library_backup.py:151 ui/windows/library_backup.py:178
-#: ui/windows/tieup_works.py:52 ui/windows/tieup_works.py:102
+#: ui/windows/library_backup.py:155 ui/windows/library_backup.py:182
+#: ui/windows/tieup_works.py:53 ui/windows/tieup_works.py:103
 msgid "Tracks"
 msgstr "트랙"
 
-#: ui/windows/library_backup.py:154 ui/windows/library_backup.py:352
+#: ui/windows/library_backup.py:158 ui/windows/library_backup.py:362
 msgid "New Library Folder"
 msgstr "새 라이브러리 폴더"
 
-#: ui/windows/library_backup.py:158
+#: ui/windows/library_backup.py:162
 msgid "Browse…"
 msgstr "찾아보기…"
 
-#: ui/windows/library_backup.py:164
+#: ui/windows/library_backup.py:168
 msgid ""
 "The backup's library is unpacked into this new folder and Mixlyzer "
 "restarts on it. The library in use now stays as it is in its folder. Your"
@@ -8868,7 +8874,7 @@ msgstr ""
 "남습니다. 단축키, MIDI 매핑, 재학습한 모델은 백업의 것으로 바뀌고, 이 기기의 것은 옆에 남겨 둡니다. 오디오와 파일 경로는"
 " 이 기기의 설정을 그대로 씁니다."
 
-#: ui/windows/library_backup.py:170
+#: ui/windows/library_backup.py:174
 msgid "Music Folders"
 msgstr "음악 폴더"
 
@@ -8876,64 +8882,64 @@ msgstr "음악 폴더"
 # | No file " "is moved or looked for: a folder left empty keeps its tracks'
 # | paths as " "they were, and Mixlyzer asks for a track's file when it is not
 # | found."
-#: ui/windows/library_backup.py:173
+#: ui/windows/library_backup.py:177
 msgid ""
 "Where each folder of the backup's music files is on this device. A folder"
 " left empty keeps its tracks' paths as they were."
 msgstr "백업의 음악 파일 폴더가 이 기기에서는 각각 어디인지 지정합니다. 비워 둔 폴더의 트랙은 경로가 그대로 남습니다."
 
-#: ui/windows/library_backup.py:178
+#: ui/windows/library_backup.py:182
 msgid "In the Backup"
 msgstr "백업의 폴더"
 
-#: ui/windows/library_backup.py:178
+#: ui/windows/library_backup.py:182
 msgid "On This Device"
 msgstr "이 기기의 폴더"
 
-#: ui/windows/library_backup.py:178
+#: ui/windows/library_backup.py:182
 msgid "Found"
 msgstr "찾은 파일"
 
-#: ui/windows/library_backup.py:200
+#: ui/windows/library_backup.py:205
 msgid "Choose Folder…"
 msgstr "폴더 선택…"
 
-#: ui/windows/library_backup.py:214
+#: ui/windows/library_backup.py:219
 msgid "Restore"
 msgstr "복원"
 
-#: ui/windows/library_backup.py:244
+#: ui/windows/library_backup.py:249
 msgid "Choose the Folder on This Device"
 msgstr "이 기기의 폴더 선택"
 
-#: ui/windows/library_backup.py:274
+#: ui/windows/library_backup.py:279
 msgid "Not joined"
 msgstr "지정 안 함"
 
-#: ui/windows/library_backup.py:275
+#: ui/windows/library_backup.py:280
 msgid "Its tracks keep their paths as they were."
 msgstr "이 폴더의 트랙은 경로가 그대로 남습니다."
 
-#: ui/windows/library_backup.py:277
+#: ui/windows/library_backup.py:282
 #, python-brace-format
 msgid "{n} found"
 msgstr "{n}개 찾음"
 
-#: ui/windows/library_backup.py:279
+#: ui/windows/library_backup.py:284
 #, python-brace-format
 msgid "{n} of another size"
 msgstr "{n}개 크기 다름"
 
-#: ui/windows/library_backup.py:281
+#: ui/windows/library_backup.py:286
 #, python-brace-format
 msgid "{n} missing"
 msgstr "{n}개 없음"
 
-#: ui/windows/library_backup.py:301
+#: ui/windows/library_backup.py:311
 msgid "Unpacking the library…"
 msgstr "라이브러리를 푸는 중…"
 
-#: ui/windows/library_backup.py:345
+#: ui/windows/library_backup.py:355
 #, python-brace-format
 msgid ""
 "The library could not be restored:\n"
@@ -8993,21 +8999,21 @@ msgstr "재분석"
 msgid "In the library"
 msgstr "라이브러리"
 
-#: ui/windows/tieup_works.py:45
+#: ui/windows/tieup_works.py:46
 msgid "Find a work by any of its names"
 msgstr "작품의 아무 이름으로나 찾기"
 
 # | msgid "Category"
-#: ui/windows/tieup_works.py:48
+#: ui/windows/tieup_works.py:49
 msgid "All categories"
 msgstr "모든 분류"
 
-#: ui/windows/tieup_works.py:87
+#: ui/windows/tieup_works.py:88
 msgid "The tracks with a tie-up to this work: a change to the work is theirs."
 msgstr "이 작품의 타이업이 있는 트랙: 작품을 바꾸면 이 트랙들에 모두 적용됩니다."
 
 # | msgid "Redo Changes"
-#: ui/windows/tieup_works.py:89
+#: ui/windows/tieup_works.py:90
 msgid "Discard Changes"
 msgstr "변경 취소"
 
@@ -9015,12 +9021,12 @@ msgstr "변경 취소"
 # | msgid "CUE / MASTER"
 # | msgid "Master"
 # | msgid "master in"
-#: ui/windows/tieup_works.py:90 ui/windows/tieup_works.py:285
-#: ui/windows/tieup_works.py:303
+#: ui/windows/tieup_works.py:91 ui/windows/tieup_works.py:286
+#: ui/windows/tieup_works.py:304
 msgid "Merge Into…"
 msgstr "다른 작품에 합치기…"
 
-#: ui/windows/tieup_works.py:91
+#: ui/windows/tieup_works.py:92
 msgid ""
 "<p>The same work entered twice: this one's names and references are added"
 " to the one picked, its tracks' tie-ups moved there, and this one "
@@ -9030,33 +9036,33 @@ msgstr ""
 "작품을 삭제합니다.</p>"
 
 # | msgid "New work"
-#: ui/windows/tieup_works.py:93 ui/windows/tieup_works.py:319
+#: ui/windows/tieup_works.py:94 ui/windows/tieup_works.py:320
 msgid "Delete Work"
 msgstr "작품 삭제"
 
-#: ui/windows/tieup_works.py:94
+#: ui/windows/tieup_works.py:95
 msgid "The work deleted with every track's tie-up to it."
 msgstr "작품을 삭제합니다. 모든 트랙에서 이 작품의 타이업도 삭제됩니다."
 
 # | msgid "New work"
-#: ui/windows/tieup_works.py:185
+#: ui/windows/tieup_works.py:186
 #, python-brace-format
 msgid "{n} work"
 msgid_plural "{n} works"
 msgstr[0] "작품 {n}개"
 
 # | msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
-#: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:337
+#: ui/windows/tieup_works.py:206 ui/windows/tieup_works.py:338
 #, python-brace-format
 msgid "Save the changes to \"{title}\"? (No: they are dropped)"
 msgstr "\"{title}\"의 변경 사항을 저장할까요? (아니요: 버립니다)"
 
-#: ui/windows/tieup_works.py:295
+#: ui/windows/tieup_works.py:296
 #, python-brace-format
 msgid "Merge \"{title}\" into:"
 msgstr "\"{title}\"을(를) 합칠 작품:"
 
-#: ui/windows/tieup_works.py:304
+#: ui/windows/tieup_works.py:305
 #, python-brace-format
 msgid ""
 "Merge \"{title}\" into \"{into}\"? Its {n} track's tie-up moves there and"
@@ -9068,7 +9074,7 @@ msgstr[0] ""
 "\"{title}\"을(를) \"{into}\"에 합칠까요? 트랙 {n}개의 타이업이 그쪽으로 옮겨지고 \"{title}\"은(는)"
 " 삭제됩니다."
 
-#: ui/windows/tieup_works.py:320
+#: ui/windows/tieup_works.py:321
 #, python-brace-format
 msgid "Delete \"{title}\"? Its tie-up on {n} track is deleted too."
 msgid_plural "Delete \"{title}\"? Its tie-ups on {n} tracks are deleted too."
