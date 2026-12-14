@@ -4,53 +4,51 @@ Languages: [한국어](docs/README.ko.md) | [日本語](docs/README.ja.md)
 
 ## About
 
-Mixlyzer is a track-analysis and editing companion built for DJs and producers who want precise control over beatgrids, keys, and cues. It scans each song, highlights tempo changes, detects key modulations, proposes JumpCUE pairs for seamless jumps, and lets you polish everything through an interactive editor before exporting to external platforms.
+Mixlyzer is a track analysis and editing tool for DJs and producers.
+It analyzes, stores and manages each song's beatgrid, keys, structure and jump points.
+You can refine the results by hand and take them to rekordbox, Serato and other tools.
 
 ## Features
 
-- **Static Beatgrid Analysis** - Detect a track’s global BPM and phase to generate a solid starting grid.  
-- **Dynamic Beatgrid Analysis** - Split songs into multiple segments so shifting BPM and phase changes are mapped accurately.  
-- **Dynamic Key Analysis** - Trace musical key changes over time so mixing stays in key.  
-- **JumpCUE Analysis** - Find compatible cue pairs for clean forward/backward jumps or creative mashups.  
-- **Fast, Interactive Editing** - Segment-based beatgrid tools, partial reanalysis, and undo/redo so you can move quickly.  
-- **Export** - Rekordbox XML export with corrected tempo segments, downbeats, and JumpCUE entries.  
-- **Search by Music** - Hum, sing or whistle a melody, or play the song from a phone, and the microphone finds it in your library (indexed while analyzing).
+- **High-precision beatgrid analysis** - Accurately analyzes songs whose tempo, bar structure or time signature changes. ([Benchmark](Benchmark.md))
+- **Key and modulation analysis** - Analyzes a song's key and follows its key changes when it modulates.
+- **Song structure analysis** - Analyzes the structure of a song: intro, verse, chorus, bridge, outro and more.
+- **JumpCUE analysis** - Finds points within a song that connect naturally and stores them as JumpCUEs.
+- **Editing the analysis** - An editor in which the beatgrid, keys, structure, CUE points and JumpCUEs can be corrected on the spot.
+- **CJK library search** - Full search support for Korean, Japanese and Chinese titles and artists. Find them as they are written, or by typing how they are read in Hangul, kana or Latin letters, or even by Korean initial consonants alone.
+- **Related tracks** - Find other versions of a song (instrumental, TV size ...), tracks that mix well by BPM and key, and the anime or game a song comes from.
+- **Search by Music** - Hum, sing or whistle a melody, or play a song from your phone, and Mixlyzer finds it in your library through the microphone.
+- **DJ software sync** - Send the analysis to rekordbox and Serato, or write it into the files' tags.
+- **Export** - Take the tempo map to your DAW as a MIDI file, and render the audio to WAV at another tempo or key, or with a JumpCUE's jump.
+- **Playback** - Play tracks while changing their tempo and key, from keyboard shortcuts or a DJ controller.
+- **Deck Monitor** - Shows what your DJ software is playing, with Mixlyzer's analysis beside it.
+- **Languages** - Available in English, Korean and Japanese.
 
 ## Made For
 
-- DJs who play energetic, rhythmically complex tracks without wanting drifting grids.  
-- DJs from animation OST, doujin, game-music, Vocaloid, VTuber, and other otaku scenes that often involve tempo/key shifts and jumps.  
-- Producers/remixers who need reliable analysis data before rebuilding a track.
+- DJs who want to play tracks with shifting tempos or complex rhythms without drifting grids.
+- DJs who make the most of anime, doujin, game music, Vocaloid, VTuber and other songs full of tempo and key changes.
+- Producers and remixers who need reliable analysis data before rebuilding a track.
 
 ## Getting Started
 
-### Option A: Using uv (recommended for development)
-1. [Install uv](https://github.com/astral-sh/uv) if it’s not already on your system.  
-2. Clone this repository and open the project folder.  
-3. Run `uv sync` to install dependencies and set up the virtual environment (Python 3.12+).  
-4. Launch Mixlyzer with `uv run python -m app.main`.
+### Option A: Using a released binary
+1. Download the latest Mixlyzer build from the Releases page.
+2. Extract it wherever you like.
+3. Run the executable (`Mixlyzer.exe` on Windows).
+4. Set your music library path on first launch, and start analyzing right away.
 
-#### Building the native audio engine (optional)
-Without it Mixlyzer plays on its Python engine. The native engine is developed and tested on Windows; on Linux and macOS it is experimental (it builds there, but has not been tested on them yet). To build it into `audioengine/native/bin`:
-1. Install git and [Rust](https://rustup.rs), plus a C compiler:
-   - **Windows**: [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (no Visual Studio needed; its `bin` folder on `PATH`, or the folder named by `LLVM_MINGW`) and the Rust toolchain `rustup toolchain install stable-x86_64-pc-windows-gnullvm`.
-   - **Linux**: gcc or clang, and the ALSA and JACK headers (`libasound2-dev libjack-jackd2-dev` / `alsa-lib-devel pipewire-jack-audio-connection-kit-devel`).
-   - **macOS**: Xcode's command line tools.
-2. Run `uv sync --group native`, then `uv run --group native python build/audio_engine.py` (it builds VOLK from its source, then the engine). Close Mixlyzer first when rebuilding: a running app holds the engine.
+### Option B: From the source
+1. [Install uv](https://github.com/astral-sh/uv).
+2. Clone this repository and open the project folder.
+3. Run `uv sync`, then launch Mixlyzer with `uv run python -m app.main`.
+4. (Optional) Build the native audio engine (`uv run --group native python build/audio_engine.py`) and FFmpeg (`uv run python build/ffmpeg.py`). See [build/README.md](build/README.md) for the tools they need. Without them, Mixlyzer plays on its Python engine and uses the FFmpeg on your PATH.
 
-Settings > Audio picks the engine (**Native first**, which falls back to Python, or **Python**; applied at the next start), the output device, and each engine's buffer size. The native engine's audio API: **WASAPI** (Windows: a low-latency shared stream, or exclusive mode with a sample rate of its own, applied from the next track loaded), **WASAPI (cpal)**, **ALSA** / **JACK** (Linux) or **CoreAudio** (macOS). Under the buffer meter, the measured response (a command to its sound) and the device's latency. The native engine's priority (High by default; Windows: the process's priority class, Linux: its threads' real-time scheduling or nice, through rtkit where the user may not set them, macOS: a real-time thread) and power throttling (off by default; Windows: EcoQoS, Linux: timer slack and uclamp, macOS: App Nap and timer coalescing) can be set there too; what the engine got is shown under the meter.
-
-A MIDI controller (Settings > MIDI) works on the native engine only (the Python engine, the compatibility mode, has no MIDI): the engine reads it itself, never through the app's Python, so its deck controls answer at once whatever the app is doing. Deck 1's controls and mixer channel 1's fader and EQ (a 3-band isolator) are supported: PLAY, CUE (as rekordbox's), the tempo fader with its range (±6 / 10 / 16 % or WIDE), the jog wheel (scratch, pitch bend, search), JumpCUEs on the pads, CUE point CALL and beat jumps; the browser knob, and the library's and editor's actions a controller commonly has. Learn a control, or import a mapping exported from rekordbox (CSV, such as the DDJ-400's). The mapping is kept as JSON in `assets/midi/midi.json`, as the keyboard shortcuts are. Settings > Audio routes the master to a channel pair of the output device (a DJ controller's or an audio interface's outputs).
-
-### Option B: Using a released binary
-1. Download the latest Mixlyzer build from the Releases page.  
-2. Extract it to your preferred location.  
-3. Start the executable (e.g., `Mixlyzer.exe` on Windows).  
-4. Set your music library path on first launch, then start analyzing and exporting right away.  
+To build the whole package yourself, see [build/README.md](build/README.md).
 
 ## Typical Workflow
 
-1. **Load a track** - Drag a file into Mixlyzer or pick one from the library pane.  
-2. **Let the analyzer work** - Tempo segments, keys, and JumpCUE pairs are detected automatically.  
-3. **Fine-tune the grid** - Use the Beatgrid editor to adjust BPM, shift segments, or reanalyze specific sections.  
-4. **Export** - Save your edits and export a Rekordbox XML so the refined beatgrid travels with you.  
+1. **Load a track** - Drag a file in or pick one from the library.
+2. **Automatic analysis** - The beatgrid, keys, structure and JumpCUEs are analyzed automatically.
+3. **Refine** - Fix anything that needs it in the editor.
+4. **Take it with you** - Sync to rekordbox or Serato and play.
