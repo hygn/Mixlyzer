@@ -103,6 +103,63 @@ def _scalar(value: Any, default: Optional[float] = 0.0) -> Optional[float]:
             return default
 
 
+# what a stored analysis holds at most: a file read may be damaged or another's (a restored backup's), and the views
+# and the player take its numbers as they are
+MAX_DURATION_SEC = 24 * 3600.0
+MAX_BEATS = 400_000
+MAX_ROWS = 100_000            # tempo and key rows, a block's marks
+MAX_WAVE_FRAMES = 4_000_000
+_TIME_SLACK_SEC = 60.0        # a mark's time before the start or past the end
+
+
+def _number(name: str, value: float, most: float) -> float:
+    if not (math.isfinite(value) and 0.0 <= value <= most):
+        raise ValueError(f"{name}: {value}")
+    return value
+
+
+def _times(name: str, array: np.ndarray, most: int) -> None:
+    """``array`` holds times: numbers, each one a time of a track (not NaN, within a day), ``most`` at most."""
+    if array.dtype.kind not in "fiu" or array.size > most * max(1, array.shape[-1] if array.ndim == 2 else 1):
+        raise ValueError(f"{name}: {array.dtype}, {array.shape}")
+    if array.size and not (np.isfinite(array).all() and float(np.abs(array).max()) <= MAX_DURATION_SEC + _TIME_SLACK_SEC):
+        raise ValueError(f"{name}: a time that is none")
+
+
+def _rows(name: str, array: np.ndarray, columns: int, times: tuple[int, ...], whole: bool = False) -> np.ndarray:
+    """Rows of ``columns`` numbers at least, their ``times`` columns times; ``whole``: no value that is no number
+    (a key's pitch and mode are read as integers)."""
+    if array.size == 0:
+        return array
+    if array.ndim != 2 or array.shape[1] < columns or array.dtype.kind not in "fiu" or len(array) > MAX_ROWS:
+        raise ValueError(f"{name}: {array.dtype}, {array.shape}")
+    _times(name, array[:, list(times)], MAX_ROWS)
+    if whole and not np.isfinite(array).all():
+        raise ValueError(f"{name}: a value that is no number")
+    return array
+
+
+def _beats(array: np.ndarray) -> np.ndarray:
+    if array.ndim != 1:
+        raise ValueError(f"{BEATS}: {array.shape}")
+    _times(BEATS, array, MAX_BEATS)
+    return array
+
+
+def _wave(a: Mapping) -> Optional[WaveOverview]:
+    """The overview waveform stored, None when it is not one the views draw (not stored, or of another form)."""
+    if not all(k in a for k in WAVE):
+        return None
+    minmax, minmax_ref, bands, bands_ref = (np.asarray(a[k]) for k in WAVE)
+    if (minmax.ndim != 2 or minmax.shape[1] != 2 or not 0 < len(minmax) <= MAX_WAVE_FRAMES or minmax.dtype.kind not in "iu"
+            or bands.ndim != 2 or not 0 < len(bands) <= MAX_WAVE_FRAMES or bands.dtype.kind not in "iu"
+            or minmax_ref.ndim != 1 or minmax_ref.size < 1 or minmax_ref.dtype.kind != "f"
+            or bands_ref.ndim != 1 or bands_ref.size != bands.shape[1] or bands_ref.dtype.kind != "f"
+            or not np.isfinite(minmax_ref).all() or not np.isfinite(bands_ref).all()):
+        return None
+    return WaveOverview(minmax, minmax_ref, bands, bands_ref)
+
+
 def _has_block(arrays: Mapping, name: str) -> bool:
     return isinstance(arrays.get(name), dict) or any(isinstance(k, str) and k.startswith(name + ".") for k in arrays)
 
@@ -136,24 +193,25 @@ class StoredAnalysis:
     @classmethod
     def from_arrays(cls, arrays: Optional[Mapping]) -> "StoredAnalysis":
         """The stored analysis of a {uid}.npz's arrays (flattened keys, or blocks as dicts); a part not stored is
-        empty (or None where it says so)."""
+        empty (or None where it says so). ValueError: its numbers are not a track's (a length or a time that is no
+        number or past a day, arrays of another form): not read, as a file that cannot be opened."""
         a = dict(arrays or {})
-        wave = None
-        if all(k in a for k in WAVE):
-            wave = WaveOverview(*(np.asarray(a[k]) for k in WAVE))
+        for name, value in a.items():      # the blocks' times (phrases, CUE points, JumpCUEs)
+            if isinstance(name, str) and "." in name and isinstance(value, np.ndarray) and value.dtype.kind == "f":
+                _times(name, value, MAX_ROWS)
         return cls(
-            duration_sec=_scalar(a.get(DURATION)),
-            sample_rate=int(_scalar(a.get(SAMPLE_RATE))),
-            main_tempo=_scalar(a.get(TEMPO)),
-            beats=np.asarray(a[BEATS]) if BEATS in a else np.empty(0),
-            tempo_segments=np.asarray(a[TEMPO_ROWS]) if TEMPO_ROWS in a else np.empty((0, 6)),
-            key_segments=np.asarray(a[KEYS]) if KEYS in a else np.empty((0, 4)),
-            key_segments_auto=np.asarray(a[KEYS_AUTO]) if KEYS_AUTO in a else None,
+            duration_sec=_number(DURATION, _scalar(a.get(DURATION)), MAX_DURATION_SEC),
+            sample_rate=int(_number(SAMPLE_RATE, _scalar(a.get(SAMPLE_RATE)), 768000.0)),
+            main_tempo=_number(TEMPO, _scalar(a.get(TEMPO)), 100000.0),
+            beats=_beats(np.asarray(a[BEATS])) if BEATS in a else np.empty(0),
+            tempo_segments=_rows(TEMPO_ROWS, np.asarray(a[TEMPO_ROWS]), 5, (0, 1)) if TEMPO_ROWS in a else np.empty((0, 6)),
+            key_segments=_rows(KEYS, np.asarray(a[KEYS]), 4, (2, 3), whole=True) if KEYS in a else np.empty((0, 4)),
+            key_segments_auto=_rows(KEYS_AUTO, np.asarray(a[KEYS_AUTO]), 4, (2, 3), whole=True) if KEYS_AUTO in a else None,
             phrases=tuple(stored_phrase_rows(a)),
             cue_points=tuple(extract_cue_points(a)),
             jump_cues=tuple(extract_jump_cue_groups(a, JUMP_CUES)),
             jump_cues_auto=tuple(extract_jump_cue_groups(a, JUMP_CUES_AUTO)) if _has_block(a, JUMP_CUES_AUTO) else None,
-            wave=wave,
+            wave=_wave(a),
             loudness_lufs=_scalar(a.get(LOUDNESS), None) if LOUDNESS in a and np.isfinite(_scalar(a[LOUDNESS])) else None,
             peak=_scalar(a.get(PEAK), None) if PEAK in a else None,
             schema=schema_of(a),
