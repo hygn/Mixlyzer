@@ -7,7 +7,6 @@ from typing import Callable, Optional
 import numpy as np
 from PySide6 import QtCore
 
-from core.tags.reader import getAlbumArt
 from core.settings.store import current
 from core.track.reanalysis import JUMPCUE, KEY_DYNAMIC, PHRASE, ReanalysisRequest, ReanalysisResult
 from core.workers.segment_reanalysis import SegmentReanalysisWorker
@@ -34,7 +33,6 @@ class SegmentReanalysisWorkflow(QtCore.QObject):
         status_callback: Optional[StatusCallback] = None,
         parent: QtCore.QObject | None = None,
         cfg_loader=current,
-        albumart_provider=getAlbumArt,
     ) -> None:
         super().__init__(parent)
         self.bus = bus
@@ -43,7 +41,6 @@ class SegmentReanalysisWorkflow(QtCore.QObject):
         self._get_current_path = get_current_path
         self._status_callback = status_callback or (lambda _msg: None)
         self._cfg_loader = cfg_loader
-        self._albumart_provider = albumart_provider
         self._workers: dict[int, SegmentReanalysisWorker] = {}
         self._contexts: dict[int, dict] = {}
 
@@ -98,7 +95,6 @@ class SegmentReanalysisWorkflow(QtCore.QObject):
             return
 
         cfg = self._cfg_loader()
-        thumb = self._albumart_provider(path)
         props = getattr(self.model, "properties", {}) or {}
         songname = props.get("title") or os.path.basename(path)
         if kind == JUMPCUE:
@@ -115,7 +111,6 @@ class SegmentReanalysisWorkflow(QtCore.QObject):
             task_status = tr("Segment reanalyze")
         task = self.taskmanager.addtask(
             songname=task_song,
-            thumbnail=thumb,
             status=task_status,
             progress=0.0,
         )

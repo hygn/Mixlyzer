@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 15:08+0900\n"
+"POT-Creation-Date: 2026-12-14 22:21+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -157,7 +157,7 @@ msgstr "コアオブジェクトと再生"
 msgid "Main view, editor and library"
 msgstr "メインビュー、エディター、ライブラリ"
 
-#: app/window.py:126 app/window.py:293 ui/config/window.py:63
+#: app/window.py:126 app/window.py:292 ui/config/window.py:63
 msgid "Settings"
 msgstr "環境設定"
 
@@ -192,52 +192,52 @@ msgstr ""
 msgid "Don't show this again for this folder"
 msgstr "このフォルダーについて今後表示しない"
 
-#: app/window.py:294 ui/windows/workers.py:28
+#: app/window.py:293 ui/windows/workers.py:29
 msgid "Workers"
 msgstr "タスク"
 
 # | msgid "Tie-ups"
-#: app/window.py:295 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
+#: app/window.py:294 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
 #: ui/windows/tieup_works.py:204 ui/windows/tieup_works.py:259
 #: ui/windows/tieup_works.py:264 ui/windows/tieup_works.py:273
 #: ui/windows/tieup_works.py:336
 msgid "Tie-up Works"
 msgstr "タイアップ作品"
 
-#: app/window.py:296
+#: app/window.py:295
 msgid "Open Source"
 msgstr "オープンソース"
 
-#: app/window.py:297 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:296 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "診断情報"
 
-#: app/window.py:298
+#: app/window.py:297
 msgid "About"
 msgstr "情報"
 
-#: app/window.py:315 core/controls/midi.py:56
+#: app/window.py:314 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "ミキサー"
 
-#: app/window.py:355
+#: app/window.py:354
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示"
 
-#: app/window.py:490
+#: app/window.py:489
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "デッキには一度に 1 曲ずつロードします。複数のファイルを追加するには、下のライブラリにドロップしてください。"
 
-#: app/window.py:492
+#: app/window.py:491
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "デッキにロードできるオーディオファイルではありません。解析ファイルをインポートするには、下のライブラリのトラックにドロップしてください。"
 
 # | msgid "Unload track"
-#: app/window.py:523 ui/pane.py:142
+#: app/window.py:522 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "デッキにロード"
 
@@ -245,69 +245,69 @@ msgstr "デッキにロード"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:538
+#: app/window.py:537
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI は Native オーディオエンジンでのみ動作します（設定 > オーディオ > エンジン）。"
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:544
 msgid "MIDI input on."
 msgstr "MIDI 入力オン。"
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:544
 msgid "MIDI input off."
 msgstr "MIDI 入力オフ。"
 
-#: app/window.py:597
+#: app/window.py:596
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python オーディオエンジンで再生中です。再起動するネイティブエンジンがありません。"
 
 # | msgid "Starting the reading worker"
-#: app/window.py:599
+#: app/window.py:598
 msgid "Restarting the audio engine..."
 msgstr "オーディオエンジンを再起動中..."
 
 # | msgid "Audio engine"
-#: app/window.py:603
+#: app/window.py:602
 msgid "Audio engine restarted."
 msgstr "オーディオエンジンを再起動しました。"
 
-#: app/window.py:604
+#: app/window.py:603
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "オーディオエンジンが起動しませんでした。2 秒ごとに再試行します。"
 
 # | msgid "Save Edits"
-#: app/window.py:664
+#: app/window.py:663
 msgid "Unsaved Edits"
 msgstr "未保存の編集"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:665
+#: app/window.py:664
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
-#: app/window.py:666
+#: app/window.py:665
 msgid "Save them, discard them, or cancel?"
 msgstr "保存しますか、破棄しますか、それともキャンセルしますか？"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:679
+#: app/window.py:678
 msgid "The edits could not be saved now: nothing was done."
 msgstr "現在は編集を保存できないため、何も行いませんでした。"
 
-#: app/window.py:698 app/window.py:759
+#: app/window.py:697 app/window.py:758
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "区間の再解析をキャンセルしました (トラックが変わりました)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:740
+#: app/window.py:739
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "トラックの解析を読み込めませんでした: {file}"
 
-#: app/window.py:744
+#: app/window.py:743
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +317,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "スロットZを超えるJumpCUE {n}個は表示されません（{file}）。JumpCUEを編集するまでは保存されたまま残ります。"
 
-#: app/window.py:762
+#: app/window.py:761
 msgid "Track unloaded."
 msgstr "トラックをアンロードしました。"
 
-#: app/window.py:776
+#: app/window.py:775
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
-#: app/window.py:780
+#: app/window.py:779
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,81 +338,81 @@ msgstr ""
 "\n"
 "ファイルの新しい場所を指定しますか?"
 
-#: app/window.py:787
+#: app/window.py:786
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} の場所を指定"
 
-#: app/window.py:811 app/window.py:833
+#: app/window.py:810 app/window.py:828
 msgid "Analysis saved to library."
 msgstr "解析をライブラリに保存しました。"
 
-#: app/window.py:818
+#: app/window.py:813
 msgid "Finished"
 msgstr "完了"
 
-#: app/window.py:829
+#: app/window.py:824
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "解析をライブラリに保存しました。エディターには未保存の編集が残っています。新しい解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:841
+#: app/window.py:836
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "解析をライブラリにインポートしました。エディターには未保存の編集が残っています。インポートした解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:847
+#: app/window.py:842
 msgid "Analysis imported to library."
 msgstr "解析をライブラリにインポートしました。"
 
-#: app/window.py:859
+#: app/window.py:853
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "Wikipediaでの調査待ち"
 
-#: app/window.py:865
+#: app/window.py:859
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "WikipediaとWikidataで調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:870
+#: app/window.py:864
 msgid "The lookup failed."
 msgstr "調査できませんでした。"
 
-#: app/window.py:911
+#: app/window.py:905
 msgid "Rebuilding the sort index..."
 msgstr "並び替えインデックスを作り直しています..."
 
-#: app/window.py:913
+#: app/window.py:907
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "並び替えインデックスを作り直しました: 名前 {count} 件。"
 
-#: app/window.py:921 ui/windows/library_backup.py:53
+#: app/window.py:915 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr "ライブラリのバックアップ"
 
-#: app/window.py:922 app/window.py:938
+#: app/window.py:916 app/window.py:932
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer ライブラリのバックアップ (*{suffix})"
 
-#: app/window.py:932
+#: app/window.py:926
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
-#: app/window.py:934 app/window.py:937 app/window.py:944 app/window.py:951
-#: app/window.py:994 ui/windows/library_backup.py:133
+#: app/window.py:928 app/window.py:931 app/window.py:938 app/window.py:945
+#: app/window.py:988 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:975
+#: app/window.py:969
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -424,29 +424,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:978
+#: app/window.py:972
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:982
+#: app/window.py:976
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:986
+#: app/window.py:980
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:990
+#: app/window.py:984
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:992
+#: app/window.py:986
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -1474,7 +1474,7 @@ msgstr "ファイルが見つかりません: {path}"
 msgid "Analysis already in progress: {file}"
 msgstr "すでに解析中です: {file}"
 
-#: core/workflows/analysis.py:188 core/workflows/analysis.py:294
+#: core/workflows/analysis.py:188 core/workflows/analysis.py:302
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "解析中: {file}"
@@ -1485,42 +1485,42 @@ msgstr "解析中: {file}"
 msgid "Already in the library: {file}"
 msgstr "すでにライブラリにあります: {file}"
 
-#: core/workflows/analysis.py:199
+#: core/workflows/analysis.py:207
 msgid "Loading Track"
 msgstr "トラックを読み込み中"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:215
+#: core/workflows/analysis.py:223
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "ライブラリから読み込みました: {file}"
 
-#: core/workflows/analysis.py:266
+#: core/workflows/analysis.py:274
 msgid "Waiting for a free analysis slot"
 msgstr "解析の順番待ち"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:267
+#: core/workflows/analysis.py:275
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "解析待ち: {file}"
 
-#: core/workflows/analysis.py:343
+#: core/workflows/analysis.py:351
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "エラー ({file})"
 
-#: core/workflows/analysis.py:343 core/workflows/analysis.py:346
-#: core/workflows/analysis.py:405
+#: core/workflows/analysis.py:351 core/workflows/analysis.py:354
+#: core/workflows/analysis.py:413
 msgid "Error"
 msgstr "エラー"
 
-#: core/workflows/analysis.py:360
+#: core/workflows/analysis.py:368
 msgid "Saving Result"
 msgstr "結果を保存中"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:363
+#: core/workflows/analysis.py:371
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "解析結果を保存できませんでした: {error}"
@@ -1556,107 +1556,107 @@ msgstr "音楽で検索・バージョン違いのインデックスを作成中
 msgid "Reading the library: {done} / {total} tracks"
 msgstr "ライブラリを読み込み中: トラック {done} / {total}"
 
-#: core/workflows/segment_reanalysis.py:55
+#: core/workflows/segment_reanalysis.py:52
 msgid "Segment reanalysis canceled"
 msgstr "区間の再解析をキャンセルしました"
 
-#: core/workflows/segment_reanalysis.py:75
+#: core/workflows/segment_reanalysis.py:72
 msgid "Load a track before segment reanalysis"
 msgstr "区間を再解析する前にトラックを読み込んでください"
 
-#: core/workflows/segment_reanalysis.py:106
+#: core/workflows/segment_reanalysis.py:102
 msgid "JumpCUE reanalyze"
 msgstr "JumpCUE の再解析"
 
-#: core/workflows/segment_reanalysis.py:108
+#: core/workflows/segment_reanalysis.py:104
 #, python-brace-format
 msgid "{song} (Phrase)"
 msgstr "{song} (フレーズ)"
 
-#: core/workflows/segment_reanalysis.py:109
+#: core/workflows/segment_reanalysis.py:105
 msgid "Phrase reanalyze"
 msgstr "フレーズの再解析"
 
-#: core/workflows/segment_reanalysis.py:111
+#: core/workflows/segment_reanalysis.py:107
 #, python-brace-format
 msgid "{song} (Key)"
 msgstr "{song} (キー)"
 
-#: core/workflows/segment_reanalysis.py:112
+#: core/workflows/segment_reanalysis.py:108
 msgid "Key reanalyze"
 msgstr "キーの再解析"
 
-#: core/workflows/segment_reanalysis.py:114
+#: core/workflows/segment_reanalysis.py:110
 #, python-brace-format
 msgid "{song} (Seg {index})"
 msgstr "{song} (区間 {index})"
 
-#: core/workflows/segment_reanalysis.py:115
+#: core/workflows/segment_reanalysis.py:111
 msgid "Segment reanalyze"
 msgstr "区間の再解析"
 
-#: core/workflows/segment_reanalysis.py:157
+#: core/workflows/segment_reanalysis.py:152
 msgid "No beatgrid available for JumpCUE reanalysis"
 msgstr "JumpCUE を再解析するためのビートグリッドがありません"
 
-#: core/workflows/segment_reanalysis.py:162
+#: core/workflows/segment_reanalysis.py:157
 msgid "No beatgrid available for phrase reanalysis"
 msgstr "フレーズを再解析するためのビートグリッドがありません"
 
-#: core/workflows/segment_reanalysis.py:165
+#: core/workflows/segment_reanalysis.py:160
 msgid "No tempo segments available for phrase reanalysis"
 msgstr "フレーズを再解析するためのテンポ区間がありません"
 
-#: core/workflows/segment_reanalysis.py:170
+#: core/workflows/segment_reanalysis.py:165
 msgid "No tempo segments available for key reanalysis"
 msgstr "キーを再解析するためのテンポ区間がありません"
 
-#: core/workflows/segment_reanalysis.py:174
+#: core/workflows/segment_reanalysis.py:169
 msgid "No key segments available for reanalysis"
 msgstr "再解析するキー区間がありません"
 
-#: core/workflows/segment_reanalysis.py:182
+#: core/workflows/segment_reanalysis.py:177
 msgid "Invalid key selection"
 msgstr "無効なキーの選択"
 
-#: core/workflows/segment_reanalysis.py:211
+#: core/workflows/segment_reanalysis.py:206
 msgid "Key reanalysis completed"
 msgstr "キーの再解析が完了しました"
 
-#: core/workflows/segment_reanalysis.py:214
+#: core/workflows/segment_reanalysis.py:209
 msgid "JumpCUE reanalysis completed"
 msgstr "JumpCUE の再解析が完了しました"
 
-#: core/workflows/segment_reanalysis.py:217
+#: core/workflows/segment_reanalysis.py:212
 msgid "Phrase reanalysis completed"
 msgstr "フレーズの再解析が完了しました"
 
-#: core/workflows/segment_reanalysis.py:220
+#: core/workflows/segment_reanalysis.py:215
 msgid "Segment reanalysis completed"
 msgstr "区間の再解析が完了しました"
 
-#: core/workflows/segment_reanalysis.py:234
+#: core/workflows/segment_reanalysis.py:229
 #, python-brace-format
 msgid "JumpCUE reanalysis failed: {error}"
 msgstr "JumpCUE の再解析に失敗しました: {error}"
 
-#: core/workflows/segment_reanalysis.py:235
+#: core/workflows/segment_reanalysis.py:230
 msgid "JumpCUE reanalysis finished"
 msgstr "JumpCUE の再解析が終了しました"
 
-#: core/workflows/segment_reanalysis.py:243
+#: core/workflows/segment_reanalysis.py:238
 msgid "Phrase reanalysis finished"
 msgstr "フレーズの再解析が終了しました"
 
-#: core/workflows/segment_reanalysis.py:253
+#: core/workflows/segment_reanalysis.py:248
 msgid "Key reanalysis finished"
 msgstr "キーの再解析が終了しました"
 
-#: core/workflows/segment_reanalysis.py:261
+#: core/workflows/segment_reanalysis.py:256
 msgid "Segment reanalysis finished"
 msgstr "区間の再解析が終了しました"
 
-#: core/workflows/segment_reanalysis.py:271
+#: core/workflows/segment_reanalysis.py:266
 #, python-brace-format
 msgid "Segment reanalysis failed: {error}"
 msgstr "区間の再解析に失敗しました: {error}"
@@ -2029,7 +2029,7 @@ msgstr "ビート"
 msgid "CUE"
 msgstr "CUE"
 
-#: ui/config/analysis.py:263 ui/windows/workers.py:24
+#: ui/config/analysis.py:263 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr "解析"
 
@@ -4755,7 +4755,7 @@ msgid ""
 "Engine)."
 msgstr "EQ {band}: Native オーディオエンジンのミキサーでのみ動作します（設定 > オーディオ > エンジン）。"
 
-#: ui/deck/track_info_panel.py:815 ui/windows/workers.py:213
+#: ui/deck/track_info_panel.py:815
 msgid "No Art"
 msgstr "アートワークなし"
 
@@ -9048,16 +9048,16 @@ msgstr[0] "「{title}」を削除しますか？{n} トラックにあるこの�
 
 # | msgid "Tie-ups"
 # | msgid "Tie-up Works"
-#: ui/windows/workers.py:24
+#: ui/windows/workers.py:25
 msgid "Tie-up Lookup"
 msgstr "タイアップ調査"
 
-#: ui/windows/workers.py:56
+#: ui/windows/workers.py:57
 #, python-brace-format
 msgid "{name} ({n})"
 msgstr "{name} ({n})"
 
-#: ui/windows/workers.py:151
+#: ui/windows/workers.py:131
 #, python-brace-format
 msgid "Task {id}"
 msgstr "タスク {id}"

@@ -131,6 +131,17 @@ class AnalysisQueueTests(unittest.TestCase):
         self.ask("deck.wav", deck=True)          # onto the deck: the one file is read
         self.assertEqual(read, [("art", "deck.wav"), ("tag", "deck.wav")])
 
+    def test_a_library_track_reanalyzed_is_named_by_its_title_unread(self):
+        """Reanalyze on library tracks names each task by its stored title, the file not opened."""
+        read = []
+        self.flow._albumart_provider = lambda path: read.append(("art", path))
+        self.flow._tag_extractor = lambda path: read.append(("tag", path)) or {"title": "T"}
+        track = SimpleNamespace(path=os.path.abspath(__file__), uid="u1", title="Stored Title")
+        self.flow.library_track = lambda _path: track
+        self.flow.reanalyze(track.path)
+        self.assertEqual(read, [])
+        self.assertEqual(self.tasks.names, ["Stored Title"])
+
     def test_a_new_file_being_analyzed_loads_without_saying_it_is_already(self):
         said = []
         self.flow._status_callback = said.append
@@ -241,7 +252,7 @@ class LoadedWhileReanalyzedTests(unittest.TestCase):
         self.tasks = _Tasks()
         self.stored = "the stored analysis"
         self.said, self.results, self.reanalyzed = [], [], []
-        track = SimpleNamespace(uid="u", path="a.wav", to_meta=lambda: {"path": "a.wav"})
+        track = SimpleNamespace(uid="u", path="a.wav", title="A", to_meta=lambda: {"path": "a.wav"})
         self.read_error = None     # the read's exception (a damaged NPZ), else the stored analysis answered
         library = SimpleNamespace(snapshot=SimpleNamespace(find_file=lambda _p: track),
                                   read=lambda _job, _uid, done, failed=None:

@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from PySide6 import QtGui
 import numpy as np
 from core.workflows.event_bus import EventBus
 
@@ -11,7 +10,6 @@ TIEUP_LOOKUP = "tieup_lookup"
 class task():
     taskid: int
     songname: str
-    thumbnail: QtGui.QImage
     status: str
     progress: float
     kind: str = ANALYSIS
@@ -21,7 +19,7 @@ class taskmanager():
         self.tasks = {}
         self.taskidlist = []
         self.bus = bus
-    def addtask(self, songname:str, thumbnail:QtGui.QImage, status:str, progress:float, send_sig:bool=True,
+    def addtask(self, songname:str, status:str, progress:float, send_sig:bool=True,
                 kind: str = ANALYSIS) -> task:
         while True:
             tid = np.random.randint(low=0, high=int(2**31-1))
@@ -33,7 +31,6 @@ class taskmanager():
         tasktoadd = task(
             taskid=tid,
             songname=songname,
-            thumbnail=thumbnail,
             status=status,
             progress=progress,
             kind=kind,

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-13 15:08+0900\n"
+"POT-Creation-Date: 2026-12-14 22:21+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -157,7 +157,7 @@ msgstr "핵심 객체와 재생"
 msgid "Main view, editor and library"
 msgstr "메인 뷰, 편집기, 라이브러리"
 
-#: app/window.py:126 app/window.py:293 ui/config/window.py:63
+#: app/window.py:126 app/window.py:292 ui/config/window.py:63
 msgid "Settings"
 msgstr "설정"
 
@@ -192,52 +192,52 @@ msgstr ""
 msgid "Don't show this again for this folder"
 msgstr "이 폴더에 대해 다시 표시하지 않음"
 
-#: app/window.py:294 ui/windows/workers.py:28
+#: app/window.py:293 ui/windows/workers.py:29
 msgid "Workers"
 msgstr "작업"
 
 # | msgid "Tie-ups"
-#: app/window.py:295 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
+#: app/window.py:294 ui/shortcuts.py:169 ui/windows/tieup_works.py:33
 #: ui/windows/tieup_works.py:204 ui/windows/tieup_works.py:259
 #: ui/windows/tieup_works.py:264 ui/windows/tieup_works.py:273
 #: ui/windows/tieup_works.py:336
 msgid "Tie-up Works"
 msgstr "타이업 작품"
 
-#: app/window.py:296
+#: app/window.py:295
 msgid "Open Source"
 msgstr "오픈 소스"
 
-#: app/window.py:297 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:296 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "진단 정보"
 
-#: app/window.py:298
+#: app/window.py:297
 msgid "About"
 msgstr "정보"
 
-#: app/window.py:315 core/controls/midi.py:56
+#: app/window.py:314 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "믹서"
 
-#: app/window.py:355
+#: app/window.py:354
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "덱 모니터: 다른 DJ 프로그램의 덱을 Mixlyzer의 분석과 함께 봅니다"
 
-#: app/window.py:490
+#: app/window.py:489
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "덱에는 한 번에 한 곡만 로드합니다. 여러 파일을 추가하려면 아래 라이브러리에 드롭하세요."
 
-#: app/window.py:492
+#: app/window.py:491
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "덱에 로드할 수 있는 오디오 파일이 아닙니다. 분석 파일을 가져오려면 아래 라이브러리의 트랙에 드롭하세요."
 
 # | msgid "Unload track"
-#: app/window.py:523 ui/pane.py:142
+#: app/window.py:522 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "덱에 로드"
 
@@ -245,69 +245,69 @@ msgstr "덱에 로드"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:538
+#: app/window.py:537
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI는 Native 오디오 엔진에서만 동작합니다(설정 > 오디오 > 엔진)."
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:544
 msgid "MIDI input on."
 msgstr "MIDI 입력 켬."
 
 # | msgid "MIDI input"
-#: app/window.py:545
+#: app/window.py:544
 msgid "MIDI input off."
 msgstr "MIDI 입력 끔."
 
-#: app/window.py:597
+#: app/window.py:596
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python 오디오 엔진으로 재생 중입니다. 재시작할 네이티브 엔진이 없습니다."
 
 # | msgid "Starting the reading worker"
-#: app/window.py:599
+#: app/window.py:598
 msgid "Restarting the audio engine..."
 msgstr "오디오 엔진 재시작 중..."
 
 # | msgid "Audio engine"
-#: app/window.py:603
+#: app/window.py:602
 msgid "Audio engine restarted."
 msgstr "오디오 엔진을 재시작했습니다."
 
-#: app/window.py:604
+#: app/window.py:603
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "오디오 엔진이 시작되지 않았습니다. 2초마다 다시 시도합니다."
 
 # | msgid "Save Edits"
-#: app/window.py:664
+#: app/window.py:663
 msgid "Unsaved Edits"
 msgstr "저장하지 않은 편집"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:665
+#: app/window.py:664
 msgid "The loaded track has edits not saved."
 msgstr "로드된 트랙에 저장하지 않은 편집이 있습니다."
 
-#: app/window.py:666
+#: app/window.py:665
 msgid "Save them, discard them, or cancel?"
 msgstr "저장할까요, 버릴까요, 아니면 취소할까요?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:679
+#: app/window.py:678
 msgid "The edits could not be saved now: nothing was done."
 msgstr "지금은 편집을 저장할 수 없어 아무것도 하지 않았습니다."
 
-#: app/window.py:698 app/window.py:759
+#: app/window.py:697 app/window.py:758
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "구간 재분석 취소됨 (트랙이 바뀜)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:740
+#: app/window.py:739
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "트랙의 분석을 읽을 수 없습니다: {file}"
 
-#: app/window.py:744
+#: app/window.py:743
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +317,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "슬롯 Z를 넘는 JumpCUE {n}개는 표시되지 않습니다({file}). JumpCUE를 편집하기 전까지는 저장된 그대로 남습니다."
 
-#: app/window.py:762
+#: app/window.py:761
 msgid "Track unloaded."
 msgstr "트랙을 내렸습니다."
 
-#: app/window.py:776
+#: app/window.py:775
 msgid "Track File Not Found"
 msgstr "트랙 파일을 찾을 수 없음"
 
-#: app/window.py:780
+#: app/window.py:779
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,81 +338,81 @@ msgstr ""
 "\n"
 "파일의 새 위치를 지정할까요?"
 
-#: app/window.py:787
+#: app/window.py:786
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} 찾기"
 
-#: app/window.py:811 app/window.py:833
+#: app/window.py:810 app/window.py:828
 msgid "Analysis saved to library."
 msgstr "분석을 라이브러리에 저장했습니다."
 
-#: app/window.py:818
+#: app/window.py:813
 msgid "Finished"
 msgstr "완료"
 
-#: app/window.py:829
+#: app/window.py:824
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "분석을 라이브러리에 저장했습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 새 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:841
+#: app/window.py:836
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "분석을 라이브러리로 가져왔습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 가져온 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:847
+#: app/window.py:842
 msgid "Analysis imported to library."
 msgstr "분석을 라이브러리로 가져왔습니다."
 
-#: app/window.py:859
+#: app/window.py:853
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "위키백과 조사 대기 중"
 
-#: app/window.py:865
+#: app/window.py:859
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "위키백과와 위키데이터에서 찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:870
+#: app/window.py:864
 msgid "The lookup failed."
 msgstr "조사하지 못했습니다."
 
-#: app/window.py:911
+#: app/window.py:905
 msgid "Rebuilding the sort index..."
 msgstr "정렬 색인 다시 만드는 중..."
 
-#: app/window.py:913
+#: app/window.py:907
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:921 ui/windows/library_backup.py:53
+#: app/window.py:915 ui/windows/library_backup.py:53
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
-#: app/window.py:922 app/window.py:938
+#: app/window.py:916 app/window.py:932
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer 라이브러리 백업 (*{suffix})"
 
-#: app/window.py:932
+#: app/window.py:926
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
-#: app/window.py:934 app/window.py:937 app/window.py:944 app/window.py:951
-#: app/window.py:994 ui/windows/library_backup.py:133
+#: app/window.py:928 app/window.py:931 app/window.py:938 app/window.py:945
+#: app/window.py:988 ui/windows/library_backup.py:133
 #: ui/windows/library_backup.py:293
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:975
+#: app/window.py:969
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -424,29 +424,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:978
+#: app/window.py:972
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:982
+#: app/window.py:976
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:986
+#: app/window.py:980
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:990
+#: app/window.py:984
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:992
+#: app/window.py:986
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -1476,7 +1476,7 @@ msgstr "파일을 찾을 수 없습니다: {path}"
 msgid "Analysis already in progress: {file}"
 msgstr "이미 분석 중입니다: {file}"
 
-#: core/workflows/analysis.py:188 core/workflows/analysis.py:294
+#: core/workflows/analysis.py:188 core/workflows/analysis.py:302
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "분석 중: {file}"
@@ -1487,42 +1487,42 @@ msgstr "분석 중: {file}"
 msgid "Already in the library: {file}"
 msgstr "이미 라이브러리에 있음: {file}"
 
-#: core/workflows/analysis.py:199
+#: core/workflows/analysis.py:207
 msgid "Loading Track"
 msgstr "트랙 불러오는 중"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:215
+#: core/workflows/analysis.py:223
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "라이브러리에서 불러옴: {file}"
 
-#: core/workflows/analysis.py:266
+#: core/workflows/analysis.py:274
 msgid "Waiting for a free analysis slot"
 msgstr "분석 차례를 기다리는 중"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:267
+#: core/workflows/analysis.py:275
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "분석 대기 중: {file}"
 
-#: core/workflows/analysis.py:343
+#: core/workflows/analysis.py:351
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "오류 ({file})"
 
-#: core/workflows/analysis.py:343 core/workflows/analysis.py:346
-#: core/workflows/analysis.py:405
+#: core/workflows/analysis.py:351 core/workflows/analysis.py:354
+#: core/workflows/analysis.py:413
 msgid "Error"
 msgstr "오류"
 
-#: core/workflows/analysis.py:360
+#: core/workflows/analysis.py:368
 msgid "Saving Result"
 msgstr "결과 저장 중"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:363
+#: core/workflows/analysis.py:371
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "분석 결과를 저장할 수 없습니다: {error}"
@@ -1558,107 +1558,107 @@ msgstr "음악으로 검색·다른 버전 색인 중: {done} / {total} 트랙"
 msgid "Reading the library: {done} / {total} tracks"
 msgstr "라이브러리 읽는 중: 트랙 {done} / {total}"
 
-#: core/workflows/segment_reanalysis.py:55
+#: core/workflows/segment_reanalysis.py:52
 msgid "Segment reanalysis canceled"
 msgstr "구간 재분석 취소됨"
 
-#: core/workflows/segment_reanalysis.py:75
+#: core/workflows/segment_reanalysis.py:72
 msgid "Load a track before segment reanalysis"
 msgstr "구간을 재분석하기 전에 트랙을 불러오세요"
 
-#: core/workflows/segment_reanalysis.py:106
+#: core/workflows/segment_reanalysis.py:102
 msgid "JumpCUE reanalyze"
 msgstr "JumpCUE 재분석"
 
-#: core/workflows/segment_reanalysis.py:108
+#: core/workflows/segment_reanalysis.py:104
 #, python-brace-format
 msgid "{song} (Phrase)"
 msgstr "{song} (프레이즈)"
 
-#: core/workflows/segment_reanalysis.py:109
+#: core/workflows/segment_reanalysis.py:105
 msgid "Phrase reanalyze"
 msgstr "프레이즈 재분석"
 
-#: core/workflows/segment_reanalysis.py:111
+#: core/workflows/segment_reanalysis.py:107
 #, python-brace-format
 msgid "{song} (Key)"
 msgstr "{song} (키)"
 
-#: core/workflows/segment_reanalysis.py:112
+#: core/workflows/segment_reanalysis.py:108
 msgid "Key reanalyze"
 msgstr "키 재분석"
 
-#: core/workflows/segment_reanalysis.py:114
+#: core/workflows/segment_reanalysis.py:110
 #, python-brace-format
 msgid "{song} (Seg {index})"
 msgstr "{song} (구간 {index})"
 
-#: core/workflows/segment_reanalysis.py:115
+#: core/workflows/segment_reanalysis.py:111
 msgid "Segment reanalyze"
 msgstr "구간 재분석"
 
-#: core/workflows/segment_reanalysis.py:157
+#: core/workflows/segment_reanalysis.py:152
 msgid "No beatgrid available for JumpCUE reanalysis"
 msgstr "JumpCUE를 재분석할 비트그리드가 없습니다"
 
-#: core/workflows/segment_reanalysis.py:162
+#: core/workflows/segment_reanalysis.py:157
 msgid "No beatgrid available for phrase reanalysis"
 msgstr "프레이즈를 재분석할 비트그리드가 없습니다"
 
-#: core/workflows/segment_reanalysis.py:165
+#: core/workflows/segment_reanalysis.py:160
 msgid "No tempo segments available for phrase reanalysis"
 msgstr "프레이즈를 재분석할 템포 구간이 없습니다"
 
-#: core/workflows/segment_reanalysis.py:170
+#: core/workflows/segment_reanalysis.py:165
 msgid "No tempo segments available for key reanalysis"
 msgstr "키를 재분석할 템포 구간이 없습니다"
 
-#: core/workflows/segment_reanalysis.py:174
+#: core/workflows/segment_reanalysis.py:169
 msgid "No key segments available for reanalysis"
 msgstr "재분석할 키 구간이 없습니다"
 
-#: core/workflows/segment_reanalysis.py:182
+#: core/workflows/segment_reanalysis.py:177
 msgid "Invalid key selection"
 msgstr "잘못된 키 선택"
 
-#: core/workflows/segment_reanalysis.py:211
+#: core/workflows/segment_reanalysis.py:206
 msgid "Key reanalysis completed"
 msgstr "키 재분석 완료"
 
-#: core/workflows/segment_reanalysis.py:214
+#: core/workflows/segment_reanalysis.py:209
 msgid "JumpCUE reanalysis completed"
 msgstr "JumpCUE 재분석 완료"
 
-#: core/workflows/segment_reanalysis.py:217
+#: core/workflows/segment_reanalysis.py:212
 msgid "Phrase reanalysis completed"
 msgstr "프레이즈 재분석 완료"
 
-#: core/workflows/segment_reanalysis.py:220
+#: core/workflows/segment_reanalysis.py:215
 msgid "Segment reanalysis completed"
 msgstr "구간 재분석 완료"
 
-#: core/workflows/segment_reanalysis.py:234
+#: core/workflows/segment_reanalysis.py:229
 #, python-brace-format
 msgid "JumpCUE reanalysis failed: {error}"
 msgstr "JumpCUE 재분석 실패: {error}"
 
-#: core/workflows/segment_reanalysis.py:235
+#: core/workflows/segment_reanalysis.py:230
 msgid "JumpCUE reanalysis finished"
 msgstr "JumpCUE 재분석 끝남"
 
-#: core/workflows/segment_reanalysis.py:243
+#: core/workflows/segment_reanalysis.py:238
 msgid "Phrase reanalysis finished"
 msgstr "프레이즈 재분석 끝남"
 
-#: core/workflows/segment_reanalysis.py:253
+#: core/workflows/segment_reanalysis.py:248
 msgid "Key reanalysis finished"
 msgstr "키 재분석 끝남"
 
-#: core/workflows/segment_reanalysis.py:261
+#: core/workflows/segment_reanalysis.py:256
 msgid "Segment reanalysis finished"
 msgstr "구간 재분석 끝남"
 
-#: core/workflows/segment_reanalysis.py:271
+#: core/workflows/segment_reanalysis.py:266
 #, python-brace-format
 msgid "Segment reanalysis failed: {error}"
 msgstr "구간 재분석 실패: {error}"
@@ -2033,7 +2033,7 @@ msgstr "비트"
 msgid "CUE"
 msgstr "CUE"
 
-#: ui/config/analysis.py:263 ui/windows/workers.py:24
+#: ui/config/analysis.py:263 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr "분석"
 
@@ -4756,7 +4756,7 @@ msgid ""
 "Engine)."
 msgstr "EQ {band}: Native 오디오 엔진의 믹서에서만 동작합니다(설정 > 오디오 > 엔진)."
 
-#: ui/deck/track_info_panel.py:815 ui/windows/workers.py:213
+#: ui/deck/track_info_panel.py:815
 msgid "No Art"
 msgstr "아트 없음"
 
@@ -9048,16 +9048,16 @@ msgstr[0] "\"{title}\"을(를) 삭제할까요? 트랙 {n}개에 있는 이 작�
 
 # | msgid "Tie-ups"
 # | msgid "Tie-up Works"
-#: ui/windows/workers.py:24
+#: ui/windows/workers.py:25
 msgid "Tie-up Lookup"
 msgstr "타이업 조사"
 
-#: ui/windows/workers.py:56
+#: ui/windows/workers.py:57
 #, python-brace-format
 msgid "{name} ({n})"
 msgstr "{name} ({n})"
 
-#: ui/windows/workers.py:151
+#: ui/windows/workers.py:131
 #, python-brace-format
 msgid "Task {id}"
 msgstr "작업 {id}"

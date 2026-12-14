@@ -267,7 +267,6 @@ class AppWindow(QtWidgets.QMainWindow):
                                         enabled=lambda: bool(self.cfg.libconfig.tieup_web_search), parent=self)
         self.tieup_web.tagged.connect(self._on_tieups_tagged)
         self._tieup_tasks: dict[str, int] = {}      # a track looked up in the background -> its task
-        self._tieup_art: dict = {}                  # a track about to be looked up -> its cover (its task's)
         self.tieup_web.queued.connect(self._on_tieup_lookup_queued)
         self.tieup_web.started.connect(self._on_tieup_lookup_started)
         self.tieup_web.done.connect(self._on_tieup_lookup_done)
@@ -810,11 +809,7 @@ class AppWindow(QtWidgets.QMainWindow):
             self._sync_rekordbox_track(properties.get("uid"))
             self.statusBar().showMessage(tr("Analysis saved to library."))
             if result.get("new_track") and not result.get("tieups"):   # a new track its versions gave none: the web
-                uid = str(properties.get("uid") or "")
-                self._tieup_art[uid] = result.get("album_art")       # its task's picture (the file's cover)
-                self.tieup_web.new_track(uid, str(properties.get("title") or ""))
-                # taken by its task as it was queued (at once, in new_track); not queued (the option off): let go
-                self._tieup_art.pop(uid, None)
+                self.tieup_web.new_track(str(properties.get("uid") or ""), str(properties.get("title") or ""))
         self.taskmanager.updatetask(result["taskid"], tr("Finished"), 1)
         self.taskmanager.rmtask(result["taskid"])
 
@@ -854,9 +849,8 @@ class AppWindow(QtWidgets.QMainWindow):
 
     # a new track's background lookup as a task of the Workers window's Tie-up Lookup tab
     def _on_tieup_lookup_queued(self, uid: str, title: str) -> None:
-        art = self._tieup_art.pop(uid, None)
         if uid not in self._tieup_tasks:
-            task = self.taskmanager.addtask(title or uid, art, tr("Waiting to be looked up on Wikipedia"), 0.0,
+            task = self.taskmanager.addtask(title or uid, tr("Waiting to be looked up on Wikipedia"), 0.0,
                                             kind=TIEUP_LOOKUP)
             self._tieup_tasks[uid] = task.taskid
 

@@ -1,8 +1,7 @@
 from typing import Optional, Dict
 from PySide6.QtCore import Qt, Signal, QSize
-from PySide6 import QtGui
 from PySide6.QtWidgets import (
-    QDialog, QWidget, QVBoxLayout, QHBoxLayout,
+    QDialog, QWidget, QVBoxLayout,
     QLabel, QListWidget, QListWidgetItem, QProgressBar,
     QDialogButtonBox, QTabWidget
 )
@@ -10,6 +9,8 @@ from core.workflows.event_bus import EventBus
 from system.i18n import tr, tr_mark
 from core.workflows.taskmanager import ANALYSIS, TIEUP_LOOKUP
 from ui.widgets.elided_label import ElidedLabel
+
+BAR_HEIGHT = 6      # a task's progress bar: a line under its title and status
 
 
 class WorkersDialog(QDialog):
@@ -124,29 +125,8 @@ class WorkersDialog(QDialog):
     def _add_item(self, task_id: int, metadata: Optional[object]):
         w = QWidget()
         lay = QVBoxLayout(w)
-        lay.setContentsMargins(8, 10, 8, 10)
-        lay.setSpacing(8)
-
-        # Top row: thumbnail + text (title, status)
-        row = QWidget()
-        row_lay = QHBoxLayout(row)
-        row_lay.setContentsMargins(0, 0, 0, 0)
-        row_lay.setSpacing(10)
-
-        # Thumbnail
-        thumb_lbl = QLabel()
-        thumb_lbl.setFixedSize(64, 64)
-        thumb_lbl.setScaledContents(True)
-        img = self._extract_pixmap(metadata)
-        if img is not None:
-            scaled_img = img.scaled(64, 64, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-            thumb_lbl.setPixmap(QtGui.QPixmap.fromImage(scaled_img))
-
-        # Text area (title, status)
-        text_box = QWidget()
-        text_lay = QVBoxLayout(text_box)
-        text_lay.setContentsMargins(0, 0, 0, 0)
-        text_lay.setSpacing(2)
+        lay.setContentsMargins(8, 6, 8, 8)
+        lay.setSpacing(2)
 
         name = self._extract_name(metadata) or tr("Task {id}").format(id=task_id)
         # a long title or message is cut to the row (ElidedLabel), never widening it
@@ -155,31 +135,28 @@ class WorkersDialog(QDialog):
         init_status = getattr(metadata, 'status', '')
         status_lbl = ElidedLabel(str(init_status) if init_status is not None else '')
         status_lbl.setStyleSheet("color: gray;")
-        text_lay.addWidget(name_lbl)
-        text_lay.addWidget(status_lbl)
 
-        row_lay.addWidget(thumb_lbl)
-        row_lay.addWidget(text_box, 1)
-
-        # Progress bar
+        # Progress bar: a thin line under the text, no percent (the status says what is done)
         bar = QProgressBar(); bar.setRange(0, 100); bar.setValue(0)
-        bar.setFixedHeight(16)
+        bar.setTextVisible(False)
+        bar.setFixedHeight(BAR_HEIGHT)
         # Initial progress (task.progress)
         pv = getattr(metadata, 'progress', None)
         if pv is not None:
             p = max(0.0, min(1.0, float(pv)))
             bar.setValue(int(p * 100))
 
-        lay.addWidget(row)
+        lay.addWidget(name_lbl)
+        lay.addWidget(status_lbl)
+        lay.addSpacing(4)
         lay.addWidget(bar)
 
         item = QListWidgetItem()
-        item.setSizeHint(QSize(0, 96))
+        item.setSizeHint(QSize(0, w.sizeHint().height()))
         item.setData(Qt.UserRole, {
             "label_name": name_lbl,
             "label_status": status_lbl,
             "bar": bar,
-            "thumb": thumb_lbl,
         })
         tasks = self.lists.get(getattr(metadata, "kind", ANALYSIS), self.lists[ANALYSIS])
         tasks.addItem(item)
@@ -194,24 +171,4 @@ class WorkersDialog(QDialog):
         v = getattr(metadata, 'songname', None)
         return str(v) if v is not None else None
 
-    def _extract_pixmap(self, metadata: Optional[object]) -> Optional[QtGui.QImage]:
-        # If no QImage, generate a simple fallback thumbnail
-        if metadata is not None:
-            v = getattr(metadata, 'thumbnail', None)
-            if isinstance(v, QtGui.QImage) and not v.isNull():
-                return v
-        return self._make_fallback_image(96, 96)
-
-    def _make_fallback_image(self, w: int, h: int) -> QtGui.QImage:
-        img = QtGui.QImage(w, h, QtGui.QImage.Format_ARGB32)
-        img.fill(QtGui.QColor("#333"))
-        painter = QtGui.QPainter(img)
-        try:
-            painter.setPen(QtGui.QPen(QtGui.QColor("#666")))
-            painter.drawRect(0, 0, w - 1, h - 1)
-            painter.setPen(QtGui.QPen(QtGui.QColor("#aaa")))
-            painter.drawText(0, 0, w, h, Qt.AlignCenter, tr("No Art"))
-        finally:
-            painter.end()
-        return img
 
