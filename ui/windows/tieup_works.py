@@ -20,6 +20,7 @@ from system.i18n import tr, tr_n
 from core.library import jobs
 from core.library.service import LibraryService
 from ui.library.tabs.tieup_editor import FIND_PAUSE_MS, LANG, _TextTable
+from ui.widgets import tooltips
 
 ALL = ""    # the category filter's "all"
 
@@ -175,7 +176,7 @@ class WorksWindow(QDialog):
         for r, w in enumerate(shown):
             title = QTableWidgetItem(w.title())
             title.setData(Qt.UserRole, w.id)
-            title.setToolTip(" / ".join(w.names()))
+            title.setToolTip(tooltips.plain(" / ".join(w.names())))
             uses = QTableWidgetItem()
             uses.setData(Qt.DisplayRole, self._uses.get(w.id, 0))
             for c, item in enumerate((title, QTableWidgetItem(tr(names.get(w.category, "Other"))), uses)):

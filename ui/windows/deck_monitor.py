@@ -1116,6 +1116,8 @@ def run(settings: dict, commands, messages) -> None:
     apply_theme(app)
     load_fonts_and_set_global(app)
     i18n.install_qt(app)
+    from ui.widgets import plain_text
+    plain_text.install()     # a sender's title or name is shown as it is, never as rich text
     from core.marks.phrases import set_phrase_label_names
     from core.settings import store as settings_store
     global _STORE

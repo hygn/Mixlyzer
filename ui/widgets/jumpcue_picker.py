@@ -9,6 +9,7 @@ from typing import Optional
 from PySide6 import QtCore, QtWidgets
 
 from analyzer.music.marks import JumpCue
+from ui.widgets import tooltips
 
 Entry = tuple[JumpCue, tuple[int, int, int]]    # a cue and its group's colour (core.marks.colors.jump_cue_colors)
 
@@ -67,7 +68,8 @@ class JumpCuePickerPopup(QtWidgets.QFrame):
             cell = QtWidgets.QToolButton()
             cell.setText(f"{cue.label}\n{cue_time(cue.point)}")
             name = cue.comment.strip()
-            cell.setToolTip(f"{cue.label}  {cue_time(cue.point)}" + (f"  {name}" if name and name != cue.label else ""))
+            cell.setToolTip(tooltips.plain(f"{cue.label}  {cue_time(cue.point)}"
+                                           + (f"  {name}" if name and name != cue.label else "")))
             cell.setFixedSize(self.CELL_W, self.CELL_H)
             bg, fg = "rgb({}, {}, {})".format(*rgb), text_on(rgb)
             ring = fg if cue == current else bg

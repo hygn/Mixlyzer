@@ -2,7 +2,9 @@
 MAX_WIDTH when it would be wider (a plain text's lines are never wrapped by Qt itself, so a long one ran across
 the screen), with the shortcut of the action the widget works (``tag``: ui.shortcuts' action ids, its keys as
 they are now: Settings > Shortcuts' changes too) after it in parentheses. A tooltip a widget draws itself (a
-table's cells, a plot's items) is left as it is."""
+table's cells, a plot's items) is left as it is. A tooltip is rich text wherever its text holds a tag (Qt's own
+reading, an item's tooltip too), and rich text opens the files it names: a tooltip showing data is set through
+``plain``, data inside a written tooltip is escaped."""
 from __future__ import annotations
 
 import html
@@ -28,6 +30,13 @@ def set_shortcut_keys(keys_of: Optional[Callable[[str], list[QtGui.QKeySequence]
     """Where an action's keys are read (ui.shortcuts.ShortcutManager.keys_of: the keys in use; None: no keys)."""
     global _keys_of
     _keys_of = keys_of
+
+
+def plain(text) -> str:
+    """A tooltip showing ``text`` as it is (a title, a name, a path: data, which may hold a tag): escaped and said
+    to be rich text, so neither Qt nor ``formatted`` reads it as markup; "" for none."""
+    text = str(text or "")
+    return f"<qt>{html.escape(text).replace(chr(10), '<br>')}</qt>" if text else ""
 
 
 def formatted(text: str, keys: list[QtGui.QKeySequence] = ()) -> str:

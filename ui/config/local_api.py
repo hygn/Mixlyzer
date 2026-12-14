@@ -10,6 +10,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from core.local_api.pairings import Phase, Verdict
 from core.local_api.tokens import READ, WRITE
 from system.i18n import tr, tr_mark, tr_n
+from ui.widgets import tooltips
 
 SCOPE_NAMES = {READ: tr_mark("Analyze and read"), WRITE: tr_mark("Save to the library")}
 REFRESH_MS = 500
@@ -221,7 +222,7 @@ class LocalApiSettingsMixin:
                      _time_text(pairing.last_used))
             for column, text in enumerate(cells):
                 item = QtWidgets.QTableWidgetItem(text)
-                item.setToolTip(text)
+                item.setToolTip(tooltips.plain(text))      # an app's name is its own text
                 if column == 0:
                     item.setData(QtCore.Qt.UserRole, pairing.token_id)
                 self.tbl_paired_apps.setItem(row, column, item)

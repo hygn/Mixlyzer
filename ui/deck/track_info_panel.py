@@ -89,6 +89,7 @@ class MarqueeLabel(QtWidgets.QLabel):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.setTextFormat(QtCore.Qt.PlainText)      # a title, an artist: a file's or a sender's text, never markup
         self._timer = QtCore.QTimer(self)
         self._timer.setInterval(self.STEP_MS)
         self._timer.timeout.connect(self._on_tick)

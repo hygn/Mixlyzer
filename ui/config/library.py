@@ -24,6 +24,7 @@ from ui.config.backups import build_backups_group
 from ui.config.dialogs import LibrarySyncProgressDialog, RekordboxSyncProgressDialog
 from ui.config.local_api import build_local_apps_page
 from ui.config.scroll import groups_page
+from ui.widgets import tooltips
 from system.i18n import tr, tr_n
 from system.os_support import path_key
 
@@ -338,7 +339,7 @@ class LibrarySettingsMixin:
             }
             if identity not in existing:
                 item = QtWidgets.QListWidgetItem(directory)
-                item.setToolTip(directory)
+                item.setToolTip(tooltips.plain(directory))
                 self.list_local_music_directories.addItem(item)
 
     def _remove_local_music_directories(self) -> None:
@@ -354,7 +355,7 @@ class LibrarySettingsMixin:
             if not text:
                 continue
             item = QtWidgets.QListWidgetItem(text)
-            item.setToolTip(text)
+            item.setToolTip(tooltips.plain(text))
             self.list_local_music_directories.addItem(item)
 
     def _get_local_music_directories(self) -> list[str]:

@@ -12,6 +12,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from system.i18n import tr
 from system.resource_paths import resource_path
 from ui.theme import current_theme
+from ui.widgets import tooltips
 
 _FIELD_ROLE = QtCore.Qt.UserRole
 _UID_ROLE = QtCore.Qt.UserRole + 1
@@ -119,7 +120,7 @@ class ChangesDialog(QtWidgets.QDialog):
                 item.setData(0, _PLACE_ROLE, place)
                 item.setIcon(2, self._arrow)
                 for column, text in ((1, now), (3, after)):
-                    item.setToolTip(column, text)
+                    item.setToolTip(column, tooltips.plain(text))
                     if not text:
                         item.setForeground(column, self._dim)
                 top.addChild(item)

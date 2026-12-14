@@ -14,6 +14,7 @@ from core.search import reading, related
 from ui.edit_panel.icons import folder_icon
 from ui.library.files import hidden, is_audio_name
 from ui.theme import current_theme
+from ui.widgets import tooltips
 from analyzer.search import variants as variant_fp
 from core.search import variants as variant_relations
 from system.i18n import tr
@@ -425,7 +426,7 @@ class SourcesMixin:
             directories = []
         for entry in directories:
             child = QtWidgets.QTreeWidgetItem([entry.name])
-            child.setToolTip(0, entry.path)
+            child.setToolTip(0, tooltips.plain(entry.path))
             set_source(child, Source(SourceKind.DIRECTORY, entry.path))
             child.setChildIndicatorPolicy(QtWidgets.QTreeWidgetItem.ShowIndicator)
             item.addChild(child)

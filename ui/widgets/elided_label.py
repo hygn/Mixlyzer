@@ -5,6 +5,8 @@ from __future__ import annotations
 
 from PySide6 import QtCore, QtWidgets
 
+from ui.widgets import tooltips
+
 
 class ElidedLabel(QtWidgets.QLabel):
     def __init__(self, text: str = "", parent: QtWidgets.QWidget | None = None, *,
@@ -13,6 +15,7 @@ class ElidedLabel(QtWidgets.QLabel):
         super().__init__(parent)
         self._full = ""
         self._mode = mode
+        self.setTextFormat(QtCore.Qt.PlainText)      # a title, a path: never read as rich text
         self.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
         self.setText(text)
 
@@ -33,4 +36,4 @@ class ElidedLabel(QtWidgets.QLabel):
     def _elide(self) -> None:
         shown = self.fontMetrics().elidedText(self._full, self._mode, max(0, self.contentsRect().width()))
         super().setText(shown)
-        self.setToolTip(self._full if shown != self._full else "")
+        self.setToolTip(tooltips.plain(self._full) if shown != self._full else "")

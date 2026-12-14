@@ -27,6 +27,7 @@ from ui.library.tabs.export import model_holds, track_source
 from ui.widgets.elided_label import ElidedLabel
 from analyzer.music.key_names import idx_to_labels
 from ui.theme import current_theme
+from ui.widgets import tooltips
 from ui.windows.changes_dialog import ChangesDialog
 from system.i18n import tr, tr_n
 
@@ -751,7 +752,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             note = error or (tr("The tags were written to the file.\nIts backup: {path}").format(
                 path=breakable_path(backup)) if backup else tr("The tags were written to the file."))
             self._set_tag_note(note, error=bool(error))
-            self.tag_note.setToolTip(backup if backup and not error else "")
+            self.tag_note.setToolTip(tooltips.plain(backup) if backup and not error else "")
         elif error:
             QtWidgets.QMessageBox.warning(self, tr("Write Tags"), error)
         self._update_tag_controls()
@@ -996,7 +997,7 @@ class PhraseWriteDialog(QtWidgets.QDialog):
             layout.addWidget(heading)
             strip = PhraseStrip(image, span, rows, end)
             # each phrase with its start, as a list (the strip's names are cut where a phrase is short)
-            strip.setToolTip("<p>" + ", ".join(f"{name} {_mmss(t)[:-2]}" for name, t in rows) + "</p>"
+            strip.setToolTip(tooltips.plain(", ".join(f"{name} {_mmss(t)[:-2]}" for name, t in rows))
                              if rows else tr("(none)"))
             layout.addWidget(strip)
         for text in notes:
@@ -1023,7 +1024,7 @@ class PhraseWriteDialog(QtWidgets.QDialog):
         where = QtWidgets.QLabel(tr("Kept in {folder}; copy it back to undo the write.").format(
             folder=breakable_path(str(folder))))
         where.setWordWrap(True)
-        where.setToolTip(str(folder))
+        where.setToolTip(tooltips.plain(folder))
         column.addWidget(where)
         layout.addWidget(box)
         layout.addStretch(1)
@@ -1090,7 +1091,7 @@ class TagWriteDialog(ChangesDialog):
         where = QtWidgets.QLabel(tr("Kept in {folder}; Restore from Backup puts one back.").format(
             folder=breakable_path(str(tag_backup.folder()))))
         where.setWordWrap(True)
-        where.setToolTip(str(tag_backup.folder()))
+        where.setToolTip(tooltips.plain(tag_backup.folder()))
         row.addWidget(where)
         super().__init__([(file_name, file_name, rows)], title=tr("Write Tags"), action=tr("Write Tags"),
                          fields=[(field, name) for field, name, *_rest in changes], now_header=tr("In the file"),

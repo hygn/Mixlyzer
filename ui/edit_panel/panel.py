@@ -449,6 +449,7 @@ class EditPanel(
                 if count == 2:
                     # the names in a label: the current page's lit, the other's dimmed (_mark_context)
                     label = QtWidgets.QLabel(names, btn)
+                    label.setTextFormat(QtCore.Qt.RichText)      # _mark_context dims a name with a span
                     label.setFont(btn.font())
                     label.setAlignment(QtCore.Qt.AlignCenter)
                     label.setAttribute(QtCore.Qt.WA_TransparentForMouseEvents)

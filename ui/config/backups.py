@@ -15,6 +15,7 @@ from core.tags import backup as tag_backup
 from system.i18n import tr, tr_n
 from system.os_support import path_key
 from third_party import rekordbox_phrases
+from ui.widgets import tooltips
 
 
 def _roots() -> list[tuple[str, Path]]:
@@ -106,7 +107,7 @@ def build_backups_group(dialog) -> QtWidgets.QGroupBox:
             item = QtWidgets.QTreeWidgetItem([kind, path.name, datetime.fromtimestamp(made).strftime("%Y-%m-%d %H:%M"),
                                               _megabytes(size)])
             item.setData(0, QtCore.Qt.UserRole, str(path))
-            item.setToolTip(1, str(path))
+            item.setToolTip(1, tooltips.plain(path))
             item.setTextAlignment(3, QtCore.Qt.AlignRight | QtCore.Qt.AlignVCenter)
             tree.addTopLevelItem(item)
         for i in range(4):

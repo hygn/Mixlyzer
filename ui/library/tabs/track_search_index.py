@@ -25,6 +25,7 @@ from core.library.records import READING_FIELDS, USER_SOURCE, TrackRow, field_re
 from core.library.service import LibraryService
 from ui.config.scroll import scroll_page
 from ui.theme import current_theme
+from ui.widgets import tooltips
 
 
 class _Stage(enum.Enum):
@@ -181,7 +182,7 @@ class SearchIndexPanel(QWidget):
             item = QTableWidgetItem(text)
             item.setData(self._SOURCE_ROLE, source)
             item.setData(self._SHOWN_ROLE, text)
-            item.setToolTip(f"{text}  ({tr(reading.SOURCES.get(source, source))})" if text else "")
+            item.setToolTip(tooltips.plain(f"{text}  ({tr(reading.SOURCES.get(source, source))})" if text else ""))
             if source != USER_SOURCE:
                 item.setForeground(dim)
             self.tbl_readings.setItem(r, c, item)

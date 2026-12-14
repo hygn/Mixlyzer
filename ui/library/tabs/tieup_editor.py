@@ -21,6 +21,7 @@ from core.library import jobs
 from core.library.service import LibraryService
 from core.workflows.tieup_web import TieupWebLookup
 from ui.config.scroll import scroll_page
+from ui.widgets import tooltips
 from ui.widgets.language_picker import LanguageCombo
 
 MATCHES_SHOWN = 30
@@ -408,7 +409,7 @@ class TieupBox(QGroupBox):
             role = tr(roles.get(t.role, "Other")) + (f" {t.seq}" if t.seq else "")
             for c, text in enumerate((t.work.title(), role, t.detail)):
                 item = QTableWidgetItem(text)
-                item.setToolTip(text)
+                item.setToolTip(tooltips.plain(text))
                 self.table.setItem(r, c, item)
         n = len(self._versions)
         self.lbl_versions.setText(

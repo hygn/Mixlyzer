@@ -30,6 +30,7 @@ from core.tags.writer import read_tags
 from ui.library.tabs import sync as sync_tab
 from ui.library.tabs.sync import SyncTrackPanel
 from ui.theme import current_theme
+from ui.widgets import tooltips
 
 _ISOLATION = None
 UID = "0f8fad5b-d9cb-469f-a165-70867728950e"
@@ -127,7 +128,7 @@ class WriteTagsTests(unittest.TestCase):
         note = self.panel.tag_note.text()
         self.assertTrue(note.replace("​", "").endswith(f"\nIts backup: {saved}"))     # on a line of its own
         self.assertIn(f"\\​{saved.name}", note)                                    # breakable at its separators
-        self.assertEqual(self.panel.tag_note.toolTip(), str(saved))
+        self.assertEqual(self.panel.tag_note.toolTip(), tooltips.plain(str(saved)))   # a path: shown as it is
         listed = []
 
         def choose(_parent, _title, _label, names, *_rest):     # the file's backups, newest first: the first
