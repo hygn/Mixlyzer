@@ -8,6 +8,8 @@ __pycache__/
 *.egg
 *.log
 *.npz
+# the CQT approximation's gains the Fast analysis profile reads (shipped, fixed: not the user's)
+!assets/analysis/stft_cqt_gains.npz
 # the learned models: the shipped ones (default_*) only; a user's retrained file beside them (the same name without
 # default_, npz or json) stays local
 assets/weights/*

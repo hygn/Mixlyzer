@@ -16,6 +16,19 @@ from system import os_support
 TITLE = "ロキ"
 
 
+def refuses_ircam() -> bool:
+    """The decoder's FFmpeg has no IRCAM demuxer, as the app's build (build/ffmpeg.py: the library's formats alone);
+    a full build (a system's package) reads an IRCAM file."""
+    if not APP_FFMPEG:
+        return False
+    try:
+        out = subprocess.run([decoder._ffmpeg_command(), "-hide_banner", "-demuxers"], capture_output=True,
+                             timeout=30).stdout.decode("utf-8", "replace")
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return " ircam " not in out
+
+
 class DecoderInputTests(unittest.TestCase):
     def test_the_file_protocol_alone(self):
         args = decoder._input("pipe:1.mp3")
@@ -63,7 +76,7 @@ class OneReaderTests(unittest.TestCase):
         for call in ("sf.read", "sf.info", "sf.SoundFile", "sf.blocks"):
             self.assertNotIn(call, text)
 
-    @unittest.skipUnless(APP_FFMPEG, "the app's FFmpeg refuses the test file")
+    @unittest.skipUnless(refuses_ircam(), "the app's FFmpeg refuses the test file (a full build reads it)")
     def test_a_file_ffmpeg_refuses_is_not_read(self):
         import numpy as np
         import soundfile as sf

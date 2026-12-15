@@ -23,6 +23,7 @@ running program's file can be renamed) and the new ones put in; the engine start
 """
 from __future__ import annotations
 
+import glob
 import os
 import re
 import shutil
@@ -166,8 +167,22 @@ def build_volk(env: dict) -> Path:
     return install
 
 
+SYSTEM_PKGCONFIG = ("/usr/local/lib/*/pkgconfig", "/usr/local/lib/pkgconfig", "/usr/local/share/pkgconfig",
+                    "/usr/lib/*/pkgconfig", "/usr/lib64/pkgconfig", "/usr/lib/pkgconfig", "/usr/share/pkgconfig")
+
+
+def system_pkgconfig() -> list[str]:
+    """Linux: the system's pkg-config folders (ALSA's and JACK's .pc files, which cpal links to), after the ones
+    PKG_CONFIG_PATH names: the native group's pkgconf searches its own prefix alone."""
+    if not os_support.IS_LINUX:
+        return []
+    named = [p for p in os.environ.get("PKG_CONFIG_PATH", "").split(os.pathsep) if p]
+    return named + [p for pattern in SYSTEM_PKGCONFIG for p in sorted(glob.glob(pattern)) if os.path.isdir(p)]
+
+
 def build_engine(env: dict, volk: Path) -> Path:
     pkgconfig = [p.as_posix() for p in (volk / "lib" / "pkgconfig", volk / "lib64" / "pkgconfig") if p.is_dir()]
+    pkgconfig += system_pkgconfig()
     env = dict(env)
     env["PKG_CONFIG"] = python_tool("pkgconf")
     env["PKG_CONFIG_PATH"] = os.pathsep.join(pkgconfig)

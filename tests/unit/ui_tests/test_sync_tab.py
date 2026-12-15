@@ -2,6 +2,7 @@
 written), nothing written when cancelled, the backup asked for made before the write and put back by Restore from
 Backup, no confirmation when the file already holds the values. A real file in a temporary folder; the backups in
 another (never the app folder's)."""
+import os
 import shutil
 import struct
 import tempfile
@@ -127,7 +128,7 @@ class WriteTagsTests(unittest.TestCase):
         (saved,) = list((self.app / "backups" / "tags").rglob("*.mxtags"))
         note = self.panel.tag_note.text()
         self.assertTrue(note.replace("​", "").endswith(f"\nIts backup: {saved}"))     # on a line of its own
-        self.assertIn(f"\\​{saved.name}", note)                                    # breakable at its separators
+        self.assertIn(f"{os.sep}​{saved.name}", note)                                # breakable at its separators
         self.assertEqual(self.panel.tag_note.toolTip(), tooltips.plain(str(saved)))   # a path: shown as it is
         listed = []
 

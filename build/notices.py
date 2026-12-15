@@ -144,6 +144,15 @@ def ffmpeg_entry() -> tuple[str, str, str, list[Path]] | None:
     return f"FFmpeg {version}", licence, note, []
 
 
+def python_license() -> Path:
+    """The Python runtime's licence: in the installation's folder on Windows, in its standard library's elsewhere
+    (lib/python3.X/LICENSE.txt); the first path when neither is there (said missing)."""
+    base = Path(sys.base_prefix)
+    places = [base / "LICENSE.txt",
+              base / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "LICENSE.txt"]
+    return next((p for p in places if p.is_file()), places[0])
+
+
 def bundled() -> str:
     """Part 1: what the package carries beside its Python packages and crates."""
     import PyInstaller
@@ -153,7 +162,7 @@ def bundled() -> str:
     volk = ENGINE / "third_party" / "volk-src"
     entries = [
         ("Python", "PSF-2.0", "The Python runtime the package is built with.",
-         [Path(sys.base_prefix) / "LICENSE.txt"]),
+         [python_license()]),
         (f"Qt {PySide6.__version__}, PySide6 and Shiboken6", "LGPL-3.0-only",
          "Used under the GNU LGPL v3 (its text with VOLK's below; the GNU GPL v3 it supplements at this part's end): "
          "their wheels carry only a reference to Qt's commercial licence, not the LGPL's text. The libraries are "

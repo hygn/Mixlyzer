@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Literal, Tuple, get_args, get_origin
 
 from audioengine import controls
+from system import os_support
 from system.atomic_io import atomic_write_json
 
 
@@ -662,7 +663,7 @@ def default_cfg():
         native_buffer_ms=20,
         python_buffer_ms=80,
         output_device="",
-        native_audio_api="wasapi",
+        native_audio_api="wasapi" if os_support.IS_WINDOWS else "cpal",   # each system's own (ALSA, CoreAudio)
         native_exclusive=False,
         native_exclusive_rate=0,
         native_priority="high",
