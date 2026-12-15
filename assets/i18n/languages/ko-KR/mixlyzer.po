@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 22:15+0900\n"
+"POT-Creation-Date: 2026-12-16 00:21+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -414,7 +414,7 @@ msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장�
 
 #: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
 #: app/window.py:1042 ui/windows/library_backup.py:137
-#: ui/windows/library_backup.py:298 ui/windows/library_backup.py:303
+#: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
@@ -1491,7 +1491,7 @@ msgstr "Windows에서 열기에는 경로가 너무 깁니다({count}자). Windo
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file}은(는) 온라인 전용 파일입니다. 내려받은 뒤에 읽습니다."
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:318
+#: core/workflows/analysis.py:306 ui/library/actions.py:311
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "파일을 찾을 수 없습니다: {path}"
@@ -1560,7 +1560,7 @@ msgstr "분석 결과를 저장할 수 없습니다: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "가져오지 않았습니다: {file}을(를) 분석하지 못했습니다."
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:348
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:341
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "파일을 가져올 수 없습니다: {error}"
@@ -1866,7 +1866,7 @@ msgstr "BPM 최소"
 
 #: ui/config/analysis.py:123 ui/config/analysis.py:153
 #: ui/config/analysis.py:167 ui/config/library.py:259 ui/config/library.py:276
-#: ui/config/playback.py:106 ui/config/view.py:203
+#: ui/config/playback.py:109 ui/config/view.py:203
 msgid "Advanced"
 msgstr "고급"
 
@@ -1916,7 +1916,7 @@ msgstr "파라미터 (NPZ)"
 msgid "CUE point"
 msgstr "CUE 포인트"
 
-#: ui/config/analysis.py:181 ui/config/playback.py:69
+#: ui/config/analysis.py:181 ui/config/playback.py:72
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr "끔"
@@ -2152,7 +2152,7 @@ msgstr "페이더"
 
 # | msgid "Headphones: CUE / MASTER"
 # | msgid "CUE / MASTER"
-#: ui/config/audio_overview.py:191 ui/config/playback.py:186
+#: ui/config/audio_overview.py:191 ui/config/playback.py:189
 msgid "Master"
 msgstr "마스터"
 
@@ -2205,12 +2205,12 @@ msgid "not opened: retried every second"
 msgstr "열리지 않음: 1초마다 다시 시도"
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:137
+#: ui/config/playback.py:140
 msgid "Shared"
 msgstr "공유"
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:138
+#: ui/config/playback.py:141
 msgid "Exclusive"
 msgstr "배타"
 
@@ -3181,7 +3181,7 @@ msgid ""
 msgstr "그다음 컨트롤러의 조작부를 움직이거나 누르면, 그 메시지가 선택한 동작에 추가됩니다."
 
 #: ui/config/midi.py:134 ui/library/search.py:273
-#: ui/windows/library_backup.py:207
+#: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr "지우기"
 
@@ -3523,7 +3523,7 @@ msgstr "디코딩, HPSS"
 msgid "overview levels"
 msgstr "전체 파형 레벨"
 
-#: ui/config/pipeline_map.py:32 ui/config/playback.py:270
+#: ui/config/pipeline_map.py:32 ui/config/playback.py:273
 msgid "Audio"
 msgstr "오디오"
 
@@ -3588,34 +3588,34 @@ msgstr "{name}: {tab} 설정 열기"
 
 # | msgid "Active"
 # | msgid "Native"
-#: ui/config/playback.py:45
+#: ui/config/playback.py:48
 msgid "Native first"
 msgstr "Native 우선"
 
 # | msgid "Path"
-#: ui/config/playback.py:46 ui/config/playback.py:345
+#: ui/config/playback.py:49 ui/config/playback.py:352
 msgid "Python"
 msgstr "Python"
 
 # | msgid "General"
-#: ui/config/playback.py:49
+#: ui/config/playback.py:52
 msgctxt "process priority"
 msgid "Normal"
 msgstr "보통"
 
 # | msgid "Waveform"
-#: ui/config/playback.py:50
+#: ui/config/playback.py:53
 msgctxt "process priority"
 msgid "Above normal"
 msgstr "보통 초과"
 
 # | msgid "High"
-#: ui/config/playback.py:51
+#: ui/config/playback.py:54
 msgctxt "process priority"
 msgid "High"
 msgstr "높음"
 
-#: ui/config/playback.py:54
+#: ui/config/playback.py:57
 msgid ""
 "<p>The priority class of the native engine's process. High: its threads "
 "run ahead of the analysis and other apps, so it wakes on time when the "
@@ -3624,7 +3624,7 @@ msgstr ""
 "<p>네이티브 엔진 프로세스의 우선순위 클래스입니다. 높음: 엔진의 스레드가 분석과 다른 앱보다 먼저 실행되어, 컴퓨터가 바쁠 때도"
 " 제때 깨어납니다(작은 버퍼에서 드롭아웃 감소). 바로 적용됩니다.</p>"
 
-#: ui/config/playback.py:59
+#: ui/config/playback.py:62
 msgid ""
 "<p>The priority of the native engine's threads (its own and the ALSA "
 "output's; JACK's is the server's). High: real-time, else nice -10; Above "
@@ -3636,7 +3636,7 @@ msgstr ""
 "-10. 보통 초과: nice -5. 사용자가 직접 설정할 수 없으면(audio 그룹 한도가 없을 때) rtkit에 요청합니다. "
 "바로 적용되며, 실제로 적용된 상태는 미터 아래에 표시됩니다.</p>"
 
-#: ui/config/playback.py:65
+#: ui/config/playback.py:68
 msgid ""
 "<p>The priority of the native engine's thread. High: real-time (a time "
 "constraint, as CoreAudio's own output thread); Above normal: QoS user-"
@@ -3645,11 +3645,11 @@ msgstr ""
 "<p>네이티브 엔진 스레드의 우선순위입니다. 높음: 실시간(CoreAudio 출력 스레드와 같은 time constraint), "
 "보통 초과: QoS user-interactive, 보통: QoS default. 바로 적용됩니다.</p>"
 
-#: ui/config/playback.py:70
+#: ui/config/playback.py:73
 msgid "The system's choice"
 msgstr "시스템에 맡김"
 
-#: ui/config/playback.py:73
+#: ui/config/playback.py:76
 msgid ""
 "<p>Whether Windows may power-throttle the native engine's process "
 "(EcoQoS: efficiency cores, lower clocks, coarser timers) to save power. "
@@ -3659,7 +3659,7 @@ msgstr ""
 "<p>Windows가 전력을 아끼려고 네이티브 엔진 프로세스를 제한할 수 있는지(EcoQoS, 효율성 모드: 효율 코어, 낮은 "
 "클럭, 거친 타이머) 정합니다. 끔: 최고 속도와 1 ms 타이머로 실행되어 제때 깨어납니다. 바로 적용됩니다.</p>"
 
-#: ui/config/playback.py:78
+#: ui/config/playback.py:81
 msgid ""
 "<p>Whether Linux may save power on the native engine's threads. Off: a 1 "
 "ns timer slack, and uclamp keeping the CPU clock up while they run (Linux"
@@ -3669,7 +3669,7 @@ msgstr ""
 "스레드가 도는 동안 CPU 클럭을 높게 유지합니다(Linux 5.3 이상, schedutil governor). 바로 "
 "적용됩니다.</p>"
 
-#: ui/config/playback.py:83
+#: ui/config/playback.py:86
 msgid ""
 "<p>Whether macOS may save power on the native engine (App Nap, timer "
 "coalescing). Off: a latency-critical activity keeps both off (the "
@@ -3679,35 +3679,35 @@ msgstr ""
 "표시해 둘 다 끕니다(유휴 시 잠자기는 그대로). 바로 적용됩니다.</p>"
 
 # | msgid "Audio engine"
-#: ui/config/playback.py:88 ui/config/playback.py:265
+#: ui/config/playback.py:91 ui/config/playback.py:268
 msgid "Engine"
 msgstr "엔진"
 
-#: ui/config/playback.py:90
+#: ui/config/playback.py:93
 msgid "Audio engine"
 msgstr "오디오 엔진"
 
 # | msgid "Process"
-#: ui/config/playback.py:91
+#: ui/config/playback.py:94
 msgid "Process priority"
 msgstr "프로세스 우선순위"
 
 # | msgid "Process"
 # | msgid "Process priority"
-#: ui/config/playback.py:91
+#: ui/config/playback.py:94
 msgid "Thread priority"
 msgstr "스레드 우선순위"
 
-#: ui/config/playback.py:93
+#: ui/config/playback.py:96
 msgid "Power throttling"
 msgstr "전원 제한"
 
 # | msgid "Audio engine"
-#: ui/config/playback.py:95
+#: ui/config/playback.py:98
 msgid "Restart Audio Engine"
 msgstr "오디오 엔진 재시작"
 
-#: ui/config/playback.py:97
+#: ui/config/playback.py:100
 msgid ""
 "<p>Stops the native audio engine and starts it again on the same outputs."
 " For when playback goes wrong.</p>"
@@ -3715,35 +3715,35 @@ msgstr ""
 "<p>네이티브 오디오 엔진을 멈추고 같은 출력에서 다시 시작합니다. 재생 문제가 발생했을 경우 해결을 위해 사용할 수 "
 "있습니다.</p>"
 
-#: ui/config/playback.py:111
+#: ui/config/playback.py:114
 msgid "Show or hide the settings of the audio engine not playing."
 msgstr "재생하고 있지 않은 오디오 엔진의 설정을 보이거나 숨깁니다."
 
 # | msgid "<p>The device's channels the master plays on.</p>"
-#: ui/config/playback.py:132
+#: ui/config/playback.py:135
 msgid "<p>The device the player plays on.</p>"
 msgstr "<p>플레이어가 소리를 내는 장치입니다.</p>"
 
 # | msgid "Output buffer"
 # | msgid "Output device"
-#: ui/config/playback.py:141
+#: ui/config/playback.py:144
 msgid "The device's"
 msgstr "장치 기본값"
 
 # | msgid "" "<p>The sample rate the device runs at in exclusive mode (the
 # | tracks are " "decoded for it). Applied from the next track loaded; a rate
 # | the device " "does not take falls back to the usual shared stream.</p>"
-#: ui/config/playback.py:145
+#: ui/config/playback.py:148
 msgid ""
 "<p>The sample rate the device runs at in exclusive mode. Applied from the"
 " next track loaded.</p>"
 msgstr "<p>배타 모드에서 장치가 동작할 샘플레이트입니다. 다음에 로드하는 곡부터 적용됩니다.</p>"
 
-#: ui/config/playback.py:151
+#: ui/config/playback.py:154
 msgid "<p>The device's channels the master plays on.</p>"
 msgstr "<p>마스터가 나가는 장치의 채널.</p>"
 
-#: ui/config/playback.py:155
+#: ui/config/playback.py:158
 msgid ""
 "<p>The native engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
@@ -3751,147 +3751,147 @@ msgstr "<p>Native 엔진이 출력 장치 앞에 쌓아 두는 오디오입니�
 
 # | msgid "" "<p>The native engine's audio queued ahead of the output device.
 # | Smaller " "answers sooner.</p>"
-#: ui/config/playback.py:159
+#: ui/config/playback.py:162
 msgid ""
 "<p>The Python engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr "<p>Python 엔진이 출력 장치 앞에 쌓아 두는 오디오입니다. 작을수록 반응이 빠릅니다.</p>"
 
-#: ui/config/playback.py:172 ui/config/playback.py:266
+#: ui/config/playback.py:175 ui/config/playback.py:269
 msgid "Main output"
 msgstr "메인 출력"
 
 # | msgid "Output buffer"
-#: ui/config/playback.py:174
+#: ui/config/playback.py:177
 msgid "Output device"
 msgstr "출력 장치"
 
 # | msgid "Audio"
-#: ui/config/playback.py:177
+#: ui/config/playback.py:180
 msgid "Audio API"
 msgstr "오디오 API"
 
 # | msgid "Output buffer"
 # | msgid "Output device"
-#: ui/config/playback.py:177
+#: ui/config/playback.py:180
 msgid "Output mode"
 msgstr "출력 방식"
 
-#: ui/config/playback.py:178
+#: ui/config/playback.py:181
 msgid "Sample rate (exclusive)"
 msgstr "샘플레이트 (배타)"
 
 # | msgid "Cantonese"
-#: ui/config/playback.py:179
+#: ui/config/playback.py:182
 msgid "Channels"
 msgstr "채널"
 
-#: ui/config/playback.py:183
+#: ui/config/playback.py:186
 msgid "Buffer size"
 msgstr "버퍼 크기"
 
-#: ui/config/playback.py:188
+#: ui/config/playback.py:191
 msgid "Output limiting"
 msgstr "출력 레벨 관리"
 
-#: ui/config/playback.py:200
+#: ui/config/playback.py:203
 msgid "Shift metronome clicks relative to the beat (positive = earlier)"
 msgstr "메트로놈 클릭을 비트에 대해 옮깁니다 (양수 = 더 이르게)"
 
-#: ui/config/playback.py:215
+#: ui/config/playback.py:218
 msgid "Duck music under metronome clicks"
 msgstr "메트로놈 클릭 아래로 음악 줄이기"
 
-#: ui/config/playback.py:218
+#: ui/config/playback.py:221
 msgid "Lowers the music by up to 6 dB, following each click"
 msgstr "클릭마다 음악을 최대 6 dB 낮춥니다"
 
-#: ui/config/playback.py:221
+#: ui/config/playback.py:224
 msgid "WAV file used as the metronome click."
 msgstr "메트로놈 클릭으로 쓸 WAV 파일."
 
-#: ui/config/playback.py:222
+#: ui/config/playback.py:225
 msgid "Click volume on the first beat of each bar."
 msgstr "각 마디 첫 박의 클릭 볼륨."
 
-#: ui/config/playback.py:224
+#: ui/config/playback.py:227
 msgid "Pitch shift of the click on the first beat of each bar."
 msgstr "각 마디 첫 박 클릭의 피치 이동."
 
-#: ui/config/playback.py:226
+#: ui/config/playback.py:229
 msgid "Click volume on the other beats."
 msgstr "나머지 박의 클릭 볼륨."
 
-#: ui/config/playback.py:227
+#: ui/config/playback.py:230
 msgid "Pitch shift of the click on the other beats."
 msgstr "나머지 박 클릭의 피치 이동."
 
-#: ui/config/playback.py:229 ui/config/playback.py:267
+#: ui/config/playback.py:232 ui/config/playback.py:270
 msgid "Metronome"
 msgstr "메트로놈"
 
-#: ui/config/playback.py:231
+#: ui/config/playback.py:234
 msgid "On / off: the editor's metronome button."
 msgstr "켜기 / 끄기: 편집 패널의 메트로놈 버튼."
 
-#: ui/config/playback.py:237
+#: ui/config/playback.py:240
 msgid "WAV path"
 msgstr "WAV 경로"
 
-#: ui/config/playback.py:238
+#: ui/config/playback.py:241
 msgid "Offset (ms)"
 msgstr "오프셋 (ms)"
 
-#: ui/config/playback.py:240
+#: ui/config/playback.py:243
 msgid "Downbeat volume (%)"
 msgstr "다운비트 볼륨 (%)"
 
-#: ui/config/playback.py:243
+#: ui/config/playback.py:246
 msgid "Downbeat pitch (semitones)"
 msgstr "다운비트 피치 (반음)"
 
-#: ui/config/playback.py:245
+#: ui/config/playback.py:248
 msgid "Beat volume (%)"
 msgstr "박 볼륨 (%)"
 
-#: ui/config/playback.py:247
+#: ui/config/playback.py:250
 msgid "Beat pitch (semitones)"
 msgstr "박 피치 (반음)"
 
 # | msgid "Overview"
-#: ui/config/playback.py:264
+#: ui/config/playback.py:267
 msgctxt "settings page"
 msgid "Overview"
 msgstr "개요"
 
 # | msgid "Starting"
-#: ui/config/playback.py:289
+#: ui/config/playback.py:296
 msgid "Restarting..."
 msgstr "재시작 중..."
 
 # | msgid "Start"
-#: ui/config/playback.py:294
+#: ui/config/playback.py:301
 msgid "Restarted."
 msgstr "재시작했습니다."
 
-#: ui/config/playback.py:295
+#: ui/config/playback.py:302
 msgid "The engine did not start; it is tried again every 2 seconds."
 msgstr "엔진이 시작되지 않았습니다. 2초마다 다시 시도합니다."
 
-#: ui/config/playback.py:343
+#: ui/config/playback.py:350
 msgid "Buffer size, Python engine"
 msgstr "버퍼 크기, Python 엔진"
 
-#: ui/config/playback.py:344
+#: ui/config/playback.py:351
 msgid "Buffer size, native engine"
 msgstr "버퍼 크기, Native 엔진"
 
 # | msgid "Active"
-#: ui/config/playback.py:345
+#: ui/config/playback.py:352
 msgid "Native"
 msgstr "Native"
 
-#: ui/config/playback.py:347
+#: ui/config/playback.py:354
 #, python-brace-format
 msgid ""
 "<p>Native: the audio engine in a process of its own (no dropouts when the"
@@ -3903,40 +3903,40 @@ msgstr ""
 "빌드되어 있지 않거나 시작할 수 없으면 Python 엔진을 씁니다. Python: Python 엔진만 씁니다. 다음 시작부터 "
 "적용됩니다.</p><p>지금 재생 중: {engine}.</p>"
 
-#: ui/config/playback.py:353
+#: ui/config/playback.py:360
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
 msgstr "<p>Linux와 macOS의 네이티브 엔진은 실험적 기능입니다.</p>"
 
-#: ui/config/playback.py:416
+#: ui/config/playback.py:455
 msgid ""
 "The output device could not be opened (another app may hold it in "
 "exclusive mode); it is tried again every second."
 msgstr "출력 장치를 열 수 없습니다(다른 앱이 배타 모드로 쓰고 있을 수 있습니다). 1초마다 다시 시도합니다."
 
-#: ui/config/playback.py:434
+#: ui/config/playback.py:473
 #, python-brace-format
 msgid "Late output wake-ups: {count} (longest gap {gap} ms)"
 msgstr "출력 스레드 늦은 깨어남: {count}회 (최장 간격 {gap} ms)"
 
-#: ui/config/playback.py:437
+#: ui/config/playback.py:476
 #, python-brace-format
 msgid "Engine thread: {engine}   Output thread: {output}"
 msgstr "엔진 스레드: {engine}   출력 스레드: {output}"
 
-#: ui/config/playback.py:441
+#: ui/config/playback.py:480
 msgid "Power throttling could be turned off only in part."
 msgstr "전원 제한을 일부만 끌 수 있었습니다."
 
-#: ui/config/playback.py:443
+#: ui/config/playback.py:482
 msgid "Power throttling could not be turned off."
 msgstr "전원 제한을 끌 수 없었습니다."
 
-#: ui/config/playback.py:448
+#: ui/config/playback.py:487
 #, python-brace-format
 msgid "Response measured: play {play} ms   pause {pause} ms   seek {seek} ms"
 msgstr "실측 응답: 재생 {play} ms   일시정지 {pause} ms   탐색 {seek} ms"
 
-#: ui/config/playback.py:451
+#: ui/config/playback.py:490
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} ms   1% low {low} ms   lowest {lowest} ms "
@@ -5018,7 +5018,7 @@ msgstr "다음 박에서 여기로 점프 (정지 중: 플레이헤드를 여기
 msgid "Two JumpCUEs cannot share a point."
 msgstr "두 JumpCUE가 같은 지점을 가질 수 없습니다."
 
-#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:590
+#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:597
 msgid "Invalid JumpCUE Label"
 msgstr "잘못된 JumpCUE 라벨"
 
@@ -5261,7 +5261,7 @@ msgid "Edit the JumpCUEs and CUE points"
 msgstr "JumpCUE와 CUE 포인트 편집"
 
 # | msgid "The file could not be written: {error}"
-#: ui/edit_panel/panel.py:608
+#: ui/edit_panel/panel.py:615
 #, python-brace-format
 msgid ""
 "The edits could not be saved:\n"
@@ -5271,41 +5271,41 @@ msgstr ""
 "{error}"
 
 # | msgid "Shared"
-#: ui/edit_panel/panel.py:608 ui/windows/tieup_works.py:89
+#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:89
 msgid "Save"
 msgstr "저장"
 
-#: ui/edit_panel/panel.py:759
+#: ui/edit_panel/panel.py:766
 #, python-brace-format
 msgid "This shortcut does nothing on the {page} page."
 msgstr "이 단축키는 {page} 페이지에서는 아무것도 하지 않습니다."
 
 # | msgid "Segment reanalysis finished"
-#: ui/edit_panel/panel.py:767
+#: ui/edit_panel/panel.py:774
 msgid "Editing waits for the segment reanalysis to finish."
 msgstr "구간 재분석이 끝날 때까지 편집할 수 없습니다."
 
-#: ui/edit_panel/panel.py:794
+#: ui/edit_panel/panel.py:801
 msgid "No JumpCUE is open in the editor: click a JumpCUE's color square."
 msgstr "JumpCUE 편집 창에 열린 JumpCUE가 없습니다. JumpCUE의 색 사각형을 누르세요."
 
 # | msgid "Delete JumpCUE {letter}"
-#: ui/edit_panel/panel.py:807 ui/edit_panel/panel.py:820
+#: ui/edit_panel/panel.py:814 ui/edit_panel/panel.py:827
 #, python-brace-format
 msgid "JumpCUE {letter} is not set."
 msgstr "JumpCUE {letter}가 설정되어 있지 않습니다."
 
-#: ui/edit_panel/panel.py:816
+#: ui/edit_panel/panel.py:823
 #, python-brace-format
 msgid "JumpCUE {letter} is already set."
 msgstr "JumpCUE {letter}가 이미 설정되어 있습니다."
 
-#: ui/edit_panel/panel.py:836
+#: ui/edit_panel/panel.py:843
 msgid "CALL works while stopped."
 msgstr "CALL은 정지 중에만 동작합니다."
 
 # | msgid "Split the current segment at the playhead"
-#: ui/edit_panel/panel.py:852
+#: ui/edit_panel/panel.py:859
 msgid "No CUE point at the playhead."
 msgstr "플레이헤드에 CUE 포인트가 없습니다."
 
@@ -5381,15 +5381,15 @@ msgstr "-- | 구간 -- | +0박 | 남음: 00:00.00"
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr "{label} | 구간 {index} | +{beats}박 | 남음: {left}"
 
-#: ui/library/actions.py:58
+#: ui/library/actions.py:51
 msgid "Analyze Track"
 msgstr "트랙 분석"
 
-#: ui/library/actions.py:65
+#: ui/library/actions.py:58
 msgid "Add to Playlist"
 msgstr "플레이리스트에 추가"
 
-#: ui/library/actions.py:125
+#: ui/library/actions.py:118
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
@@ -5398,7 +5398,7 @@ msgstr ""
 "\"{title}\"을(를) 라이브러리에서 제거할까요?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:128
+#: ui/library/actions.py:121
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -5410,17 +5410,17 @@ msgstr[0] ""
 "트랙 {count}개를 라이브러리에서 제거할까요?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:256
+#: ui/library/actions.py:249
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] "{count}개 파일을 읽지 못했습니다. 그 트랙은 그대로 둡니다."
 
-#: ui/library/actions.py:264
+#: ui/library/actions.py:257
 msgid "The library already holds what the files' tags hold."
 msgstr "라이브러리가 이미 파일의 태그와 같습니다."
 
-#: ui/library/actions.py:313 ui/library/tabs/export.py:471
+#: ui/library/actions.py:306 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:347
 #: ui/library/tabs/sync.py:546
 msgid "The track's analysis could not be read."
@@ -5428,12 +5428,12 @@ msgstr "트랙의 분석을 읽을 수 없습니다."
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:316
+#: ui/library/actions.py:309
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "라이브러리에 넣을 수 있는 오디오 파일이 아닙니다: {file}"
 
-#: ui/library/actions.py:347 ui/library/actions.py:367
+#: ui/library/actions.py:340 ui/library/actions.py:360
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "분석 가져오기"
@@ -5661,33 +5661,33 @@ msgstr "<p>두 곡이 만나는 지점의 키가 같거나, 나란한조이거�
 msgid "Mix"
 msgstr "믹스"
 
-#: ui/library/mix.py:167
+#: ui/library/mix.py:161
 #, python-brace-format
 msgid "This track leaves at {a_from}, the loaded track comes in at {b_from}"
 msgstr "이 곡은 {a_from}에서 빠지고, 로드된 곡이 {b_from}에서 들어옴"
 
-#: ui/library/mix.py:170
+#: ui/library/mix.py:164
 #, python-brace-format
 msgid "The loaded track leaves at {a_from}, this track comes in at {b_from}"
 msgstr "로드된 곡은 {a_from}에서 빠지고, 이 곡이 {b_from}에서 들어옴"
 
-#: ui/library/mix.py:173
+#: ui/library/mix.py:167
 #, python-brace-format
 msgid "BPM {a:.1f} → {b:.1f} ({offset:+.1f} %)"
 msgstr "BPM {a:.1f} → {b:.1f} ({offset:+.1f} %)"
 
 # | msgid "Merge the same keys"
-#: ui/library/mix.py:175
+#: ui/library/mix.py:169
 msgid "the same key"
 msgstr "같은 키"
 
-#: ui/library/mix.py:175
+#: ui/library/mix.py:169
 msgid "the relative key"
 msgstr "나란한조"
 
 # | msgid "Pick the key (Camelot wheel)"
 # | msgid "Pick the key (Alphanumeric wheel)"
-#: ui/library/mix.py:176
+#: ui/library/mix.py:170
 msgid "±1 on the Alphanumeric wheel"
 msgstr "Alphanumeric 휠에서 ±1"
 
@@ -5695,28 +5695,28 @@ msgstr "Alphanumeric 휠에서 ±1"
 # | msgid "Booth"
 # | msgid "Booth EQ"
 # | msgid "Other"
-#: ui/library/mix.py:177
+#: ui/library/mix.py:171
 msgid "another key"
 msgstr "다른 키"
 
-#: ui/library/mix.py:178
+#: ui/library/mix.py:172
 #, python-brace-format
 msgid "Key {a} → {b}"
 msgstr "Key {a} → {b}"
 
 # | msgid "{title}: {relation}"
-#: ui/library/mix.py:179
+#: ui/library/mix.py:173
 #, python-brace-format
 msgid "{key}: {relation}"
 msgstr "{key}: {relation}"
 
-#: ui/library/mix.py:181
+#: ui/library/mix.py:175
 #, python-brace-format
 msgid "Meets: {criteria}"
 msgstr "만족: {criteria}"
 
 # | msgid "Metronome critic"
-#: ui/library/mix.py:181
+#: ui/library/mix.py:175
 msgid "Meets no criterion"
 msgstr "만족하는 조건 없음"
 
@@ -5732,12 +5732,12 @@ msgid "Back to the library"
 msgstr "라이브러리로 돌아가기"
 
 # | msgid "Found by the sound of the recording ({n} matches)"
-#: ui/library/music.py:141
+#: ui/library/music.py:138
 #, python-brace-format
 msgid "Matched at {start} - {end}, by the sound of the recording ({n} matches)"
 msgstr "{start} - {end}에서 일치, 녹음된 소리로 찾음 (일치 {n}개)"
 
-#: ui/library/music.py:144
+#: ui/library/music.py:141
 #, python-brace-format
 msgid "Matched at {start} - {end}, by the melody"
 msgstr "{start} - {end}에서 일치, 멜로디로 찾음"
@@ -6042,46 +6042,46 @@ msgstr "로컬 폴더"
 
 # | msgid "Headphones: level"
 # | msgid "Headphones mix"
-#: ui/library/sources.py:616
+#: ui/library/sources.py:618
 msgid "the same mix"
 msgstr "같은 믹스"
 
-#: ui/library/sources.py:618
+#: ui/library/sources.py:620
 #, python-brace-format
 msgid "{relation}, a shorter edit"
 msgstr "{relation} (짧게 편집한 버전)"
 
-#: ui/library/sources.py:620
+#: ui/library/sources.py:622
 #, python-brace-format
 msgid "{relation}, a longer version"
 msgstr "{relation} (더 긴 버전)"
 
-#: ui/library/sources.py:622
+#: ui/library/sources.py:624
 #, python-brace-format
 msgid "{relation}, some sections differ"
 msgstr "{relation} (일부 구간이 다름)"
 
 # | msgid "{relation}, a shorter edit"
-#: ui/library/sources.py:625
+#: ui/library/sources.py:627
 msgid "a shorter edit"
 msgstr "짧게 편집한 버전"
 
 # | msgid "{relation}, a longer version"
-#: ui/library/sources.py:627
+#: ui/library/sources.py:629
 msgid "a longer version"
 msgstr "더 긴 버전"
 
 # | msgid "{relation}, some sections differ"
-#: ui/library/sources.py:629
+#: ui/library/sources.py:631
 msgid "some sections differ"
 msgstr "일부 구간이 다름"
 
-#: ui/library/sources.py:646
+#: ui/library/sources.py:649
 #, python-brace-format
 msgid "{title}: {relation}"
 msgstr "{title}: {relation}"
 
-#: ui/library/sources.py:648
+#: ui/library/sources.py:651
 msgid "Variants of this track:"
 msgstr "이 곡의 다른 버전:"
 
@@ -7297,7 +7297,7 @@ msgstr "선택한 트랙. 열린 탭을 누르면 패널을 접습니다"
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "\"{title}\"의 변경 내용을 적용할까요? (아니요: 버립니다)"
 
-#: ui/library/widget.py:509
+#: ui/library/widget.py:397
 msgid "The loaded track is not in the list shown."
 msgstr "로드한 트랙이 지금 보이는 목록에 없습니다."
 
@@ -7733,7 +7733,7 @@ msgstr "검색 칸, 소스 패널, 트랙 패널에서 트랙 목록으로 돌�
 msgid "Select the loaded track"
 msgstr "로드한 트랙 선택"
 
-#: ui/library/actions.py:56 ui/library/tabs/edit_song.py:249
+#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:249
 #: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:158
 msgid "Edit Track"
 msgstr "트랙 편집"
@@ -7793,7 +7793,7 @@ msgstr "선택한 트랙을 일본어 위키백과와 위키데이터에서 찾�
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr "작품 창: 타이업에 쓰인 모든 작품을 편집하거나 합치거나 삭제합니다."
 
-#: ui/library/actions.py:61 ui/library/tabs/export.py:431
+#: ui/library/actions.py:54 ui/library/tabs/export.py:431
 #: ui/library/tabs/export.py:435 ui/library/tabs/export.py:441
 #: ui/library/tabs/export.py:451 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:524 ui/library/tabs/export.py:567
@@ -7826,8 +7826,8 @@ msgstr "파일에 태그 쓰기"
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr "선택한 트랙의 저장된 값을 오디오 파일 태그에 씁니다."
 
-#: ui/library/actions.py:60 ui/library/actions.py:255 ui/library/actions.py:263
-#: ui/library/actions.py:282 ui/shortcuts.py:177
+#: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
+#: ui/library/actions.py:275 ui/shortcuts.py:177
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "태그 다시 읽기"
@@ -7877,15 +7877,15 @@ msgid ""
 " jump, the tempo changed) into its folder."
 msgstr "선택한 트랙의 오디오를 내보내기 탭의 설정(JumpCUE 점프, 템포 변경)대로 그 폴더에 렌더링합니다."
 
-#: ui/library/actions.py:53 ui/shortcuts.py:188
+#: ui/library/actions.py:46 ui/shortcuts.py:188
 msgid "Show in Explorer"
 msgstr "탐색기에서 보기"
 
-#: ui/library/actions.py:54 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:189
 msgid "Show in Finder"
 msgstr "Finder에서 보기"
 
-#: ui/library/actions.py:54 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:189
 msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
@@ -7910,7 +7910,7 @@ msgstr "새 플레이리스트 폴더"
 msgid "A new playlist folder in the folder shown."
 msgstr "표시 중인 폴더에 새 플레이리스트 폴더를 만듭니다."
 
-#: ui/library/actions.py:58 ui/shortcuts.py:194
+#: ui/library/actions.py:51 ui/shortcuts.py:194
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr "트랙 재분석"
@@ -7921,11 +7921,11 @@ msgid ""
 "are replaced."
 msgstr "선택한 트랙의 전체 분석: 저장된 분석과 편집이 바뀝니다."
 
-#: ui/library/actions.py:55 ui/library/actions.py:133 ui/shortcuts.py:196
+#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:196
 msgid "Remove from Library"
 msgstr "라이브러리에서 제거"
 
-#: ui/library/actions.py:64 ui/shortcuts.py:197
+#: ui/library/actions.py:57 ui/shortcuts.py:197
 msgid "Remove from Playlist"
 msgstr "플레이리스트에서 제거"
 
@@ -8817,7 +8817,7 @@ msgstr "취소했습니다."
 msgid "Packing the library into:"
 msgstr "라이브러리를 다음 파일에 담는 중:"
 
-#: ui/windows/library_backup.py:65 ui/windows/library_backup.py:222
+#: ui/windows/library_backup.py:65 ui/windows/library_backup.py:223
 msgid "Cancel"
 msgstr "취소"
 
@@ -8849,12 +8849,12 @@ msgid "On"
 msgstr "만든 OS"
 
 # | msgid "Track File"
-#: ui/windows/library_backup.py:155 ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:155 ui/windows/library_backup.py:183
 #: ui/windows/tieup_works.py:53 ui/windows/tieup_works.py:103
 msgid "Tracks"
 msgstr "트랙"
 
-#: ui/windows/library_backup.py:158 ui/windows/library_backup.py:362
+#: ui/windows/library_backup.py:158 ui/windows/library_backup.py:363
 msgid "New Library Folder"
 msgstr "새 라이브러리 폴더"
 
@@ -8864,17 +8864,17 @@ msgstr "찾아보기…"
 
 #: ui/windows/library_backup.py:168
 msgid ""
-"The backup's library is unpacked into this new folder and Mixlyzer "
-"restarts on it. The library in use now stays as it is in its folder. Your"
-" shortcuts, MIDI mapping and retrained models are replaced by the "
-"backup's; the ones here are kept beside them. Audio and file paths stay "
-"this device's settings."
+"Restore only a backup you made yourself. The backup's library is unpacked"
+" into this new folder and Mixlyzer restarts on it. The library in use now"
+" stays as it is in its folder. Your shortcuts, MIDI mapping and retrained"
+" models are replaced by the backup's; the ones here are kept beside them."
+" Audio and file paths stay this device's settings."
 msgstr ""
-"백업의 라이브러리를 이 새 폴더에 풀고 Mixlyzer가 그 라이브러리로 재시작합니다. 지금 쓰는 라이브러리는 원래 폴더에 그대로 "
-"남습니다. 단축키, MIDI 매핑, 재학습한 모델은 백업의 것으로 바뀌고, 이 기기의 것은 옆에 남겨 둡니다. 오디오와 파일 경로는"
-" 이 기기의 설정을 그대로 씁니다."
+"직접 만든 백업만 복원하세요. 백업의 라이브러리를 이 새 폴더에 풀고 Mixlyzer가 그 라이브러리로 재시작합니다. 지금 쓰는 "
+"라이브러리는 원래 폴더에 그대로 남습니다. 단축키, MIDI 매핑, 재학습한 모델은 백업의 것으로 바뀌고, 이 기기의 것은 옆에 "
+"남겨 둡니다. 오디오와 파일 경로는 이 기기의 설정을 그대로 씁니다."
 
-#: ui/windows/library_backup.py:174
+#: ui/windows/library_backup.py:175
 msgid "Music Folders"
 msgstr "음악 폴더"
 
@@ -8882,64 +8882,64 @@ msgstr "음악 폴더"
 # | No file " "is moved or looked for: a folder left empty keeps its tracks'
 # | paths as " "they were, and Mixlyzer asks for a track's file when it is not
 # | found."
-#: ui/windows/library_backup.py:177
+#: ui/windows/library_backup.py:178
 msgid ""
 "Where each folder of the backup's music files is on this device. A folder"
 " left empty keeps its tracks' paths as they were."
 msgstr "백업의 음악 파일 폴더가 이 기기에서는 각각 어디인지 지정합니다. 비워 둔 폴더의 트랙은 경로가 그대로 남습니다."
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "In the Backup"
 msgstr "백업의 폴더"
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "On This Device"
 msgstr "이 기기의 폴더"
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "Found"
 msgstr "찾은 파일"
 
-#: ui/windows/library_backup.py:205
+#: ui/windows/library_backup.py:206
 msgid "Choose Folder…"
 msgstr "폴더 선택…"
 
-#: ui/windows/library_backup.py:219
+#: ui/windows/library_backup.py:220
 msgid "Restore"
 msgstr "복원"
 
-#: ui/windows/library_backup.py:249
+#: ui/windows/library_backup.py:250
 msgid "Choose the Folder on This Device"
 msgstr "이 기기의 폴더 선택"
 
-#: ui/windows/library_backup.py:279
+#: ui/windows/library_backup.py:280
 msgid "Not joined"
 msgstr "지정 안 함"
 
-#: ui/windows/library_backup.py:280
+#: ui/windows/library_backup.py:281
 msgid "Its tracks keep their paths as they were."
 msgstr "이 폴더의 트랙은 경로가 그대로 남습니다."
 
-#: ui/windows/library_backup.py:282
+#: ui/windows/library_backup.py:283
 #, python-brace-format
 msgid "{n} found"
 msgstr "{n}개 찾음"
 
-#: ui/windows/library_backup.py:284
+#: ui/windows/library_backup.py:285
 #, python-brace-format
 msgid "{n} of another size"
 msgstr "{n}개 크기 다름"
 
-#: ui/windows/library_backup.py:286
+#: ui/windows/library_backup.py:287
 #, python-brace-format
 msgid "{n} missing"
 msgstr "{n}개 없음"
 
-#: ui/windows/library_backup.py:311
+#: ui/windows/library_backup.py:312
 msgid "Unpacking the library…"
 msgstr "라이브러리를 푸는 중…"
 
-#: ui/windows/library_backup.py:355
+#: ui/windows/library_backup.py:356
 #, python-brace-format
 msgid ""
 "The library could not be restored:\n"
@@ -9086,18 +9086,18 @@ msgstr[0] "\"{title}\"을(를) 삭제할까요? 트랙 {n}개에 있는 이 작�
 msgid "Tie-up Lookup"
 msgstr "타이업 조사"
 
-#: ui/windows/workers.py:71
+#: ui/windows/workers.py:74
 #, python-brace-format
 msgid "{name} ({n})"
 msgstr "{name} ({n})"
 
-#: ui/windows/workers.py:72
+#: ui/windows/workers.py:75
 #, python-brace-format
 msgid "{n} track left"
 msgid_plural "{n} tracks left"
 msgstr[0] "{n}곡 남음"
 
-#: ui/windows/workers.py:177
+#: ui/windows/workers.py:179
 #, python-brace-format
 msgid "Task {id}"
 msgstr "작업 {id}"

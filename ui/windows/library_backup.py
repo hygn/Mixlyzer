@@ -165,6 +165,7 @@ class RestoreDialog(QtWidgets.QDialog):
         row.addWidget(btn_folder)
         v_folder.addLayout(row)
         note = QtWidgets.QLabel(tr(
+            "Restore only a backup you made yourself. "
             "The backup's library is unpacked into this new folder and Mixlyzer restarts on it. The library in use "
             "now stays as it is in its folder. Your shortcuts, MIDI mapping and retrained models are replaced by the "
             "backup's; the ones here are kept beside them. Audio and file paths stay this device's settings."))

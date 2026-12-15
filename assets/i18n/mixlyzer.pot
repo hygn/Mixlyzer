@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 22:15+0900\n"
+"POT-Creation-Date: 2026-12-16 00:21+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -372,7 +372,7 @@ msgstr ""
 
 #: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
 #: app/window.py:1042 ui/windows/library_backup.py:137
-#: ui/windows/library_backup.py:298 ui/windows/library_backup.py:303
+#: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
@@ -1331,7 +1331,7 @@ msgstr ""
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr ""
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:318
+#: core/workflows/analysis.py:306 ui/library/actions.py:311
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr ""
@@ -1393,7 +1393,7 @@ msgstr ""
 msgid "Not imported: {file} could not be analyzed."
 msgstr ""
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:348
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:341
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr ""
@@ -1671,7 +1671,7 @@ msgstr ""
 
 #: ui/config/analysis.py:123 ui/config/analysis.py:153
 #: ui/config/analysis.py:167 ui/config/library.py:259 ui/config/library.py:276
-#: ui/config/playback.py:106 ui/config/view.py:203
+#: ui/config/playback.py:109 ui/config/view.py:203
 msgid "Advanced"
 msgstr ""
 
@@ -1721,7 +1721,7 @@ msgstr ""
 msgid "CUE point"
 msgstr ""
 
-#: ui/config/analysis.py:181 ui/config/playback.py:69
+#: ui/config/analysis.py:181 ui/config/playback.py:72
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr ""
@@ -1927,7 +1927,7 @@ msgstr ""
 msgid "Fader"
 msgstr ""
 
-#: ui/config/audio_overview.py:191 ui/config/playback.py:186
+#: ui/config/audio_overview.py:191 ui/config/playback.py:189
 msgid "Master"
 msgstr ""
 
@@ -1975,12 +1975,12 @@ msgid "not opened: retried every second"
 msgstr ""
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:137
+#: ui/config/playback.py:140
 msgid "Shared"
 msgstr ""
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:138
+#: ui/config/playback.py:141
 msgid "Exclusive"
 msgstr ""
 
@@ -2828,7 +2828,7 @@ msgid ""
 msgstr ""
 
 #: ui/config/midi.py:134 ui/library/search.py:273
-#: ui/windows/library_backup.py:207
+#: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr ""
 
@@ -3100,7 +3100,7 @@ msgstr ""
 msgid "overview levels"
 msgstr ""
 
-#: ui/config/pipeline_map.py:32 ui/config/playback.py:270
+#: ui/config/pipeline_map.py:32 ui/config/playback.py:273
 msgid "Audio"
 msgstr ""
 
@@ -3143,37 +3143,37 @@ msgstr ""
 msgid "{name}: open the {tab} settings"
 msgstr ""
 
-#: ui/config/playback.py:45
+#: ui/config/playback.py:48
 msgid "Native first"
 msgstr ""
 
-#: ui/config/playback.py:46 ui/config/playback.py:345
+#: ui/config/playback.py:49 ui/config/playback.py:352
 msgid "Python"
 msgstr ""
 
-#: ui/config/playback.py:49
+#: ui/config/playback.py:52
 msgctxt "process priority"
 msgid "Normal"
 msgstr ""
 
-#: ui/config/playback.py:50
+#: ui/config/playback.py:53
 msgctxt "process priority"
 msgid "Above normal"
 msgstr ""
 
-#: ui/config/playback.py:51
+#: ui/config/playback.py:54
 msgctxt "process priority"
 msgid "High"
 msgstr ""
 
-#: ui/config/playback.py:54
+#: ui/config/playback.py:57
 msgid ""
 "<p>The priority class of the native engine's process. High: its threads "
 "run ahead of the analysis and other apps, so it wakes on time when the "
 "computer is busy (fewer dropouts at small buffers). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:59
+#: ui/config/playback.py:62
 msgid ""
 "<p>The priority of the native engine's threads (its own and the ALSA "
 "output's; JACK's is the server's). High: real-time, else nice -10; Above "
@@ -3182,18 +3182,18 @@ msgid ""
 "the meter.</p>"
 msgstr ""
 
-#: ui/config/playback.py:65
+#: ui/config/playback.py:68
 msgid ""
 "<p>The priority of the native engine's thread. High: real-time (a time "
 "constraint, as CoreAudio's own output thread); Above normal: QoS user-"
 "interactive; Normal: QoS default. Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:70
+#: ui/config/playback.py:73
 msgid "The system's choice"
 msgstr ""
 
-#: ui/config/playback.py:73
+#: ui/config/playback.py:76
 msgid ""
 "<p>Whether Windows may power-throttle the native engine's process "
 "(EcoQoS: efficiency cores, lower clocks, coarser timers) to save power. "
@@ -3201,210 +3201,210 @@ msgid ""
 "Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:78
+#: ui/config/playback.py:81
 msgid ""
 "<p>Whether Linux may save power on the native engine's threads. Off: a 1 "
 "ns timer slack, and uclamp keeping the CPU clock up while they run (Linux"
 " 5.3 and later, with the schedutil governor). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:83
+#: ui/config/playback.py:86
 msgid ""
 "<p>Whether macOS may save power on the native engine (App Nap, timer "
 "coalescing). Off: a latency-critical activity keeps both off (the "
 "computer may still sleep when idle). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:88 ui/config/playback.py:265
+#: ui/config/playback.py:91 ui/config/playback.py:268
 msgid "Engine"
 msgstr ""
 
-#: ui/config/playback.py:90
+#: ui/config/playback.py:93
 msgid "Audio engine"
 msgstr ""
 
-#: ui/config/playback.py:91
+#: ui/config/playback.py:94
 msgid "Process priority"
 msgstr ""
 
-#: ui/config/playback.py:91
+#: ui/config/playback.py:94
 msgid "Thread priority"
 msgstr ""
 
-#: ui/config/playback.py:93
+#: ui/config/playback.py:96
 msgid "Power throttling"
 msgstr ""
 
-#: ui/config/playback.py:95
+#: ui/config/playback.py:98
 msgid "Restart Audio Engine"
 msgstr ""
 
-#: ui/config/playback.py:97
+#: ui/config/playback.py:100
 msgid ""
 "<p>Stops the native audio engine and starts it again on the same outputs."
 " For when playback goes wrong.</p>"
 msgstr ""
 
-#: ui/config/playback.py:111
+#: ui/config/playback.py:114
 msgid "Show or hide the settings of the audio engine not playing."
 msgstr ""
 
-#: ui/config/playback.py:132
+#: ui/config/playback.py:135
 msgid "<p>The device the player plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:141
+#: ui/config/playback.py:144
 msgid "The device's"
 msgstr ""
 
-#: ui/config/playback.py:145
+#: ui/config/playback.py:148
 msgid ""
 "<p>The sample rate the device runs at in exclusive mode. Applied from the"
 " next track loaded.</p>"
 msgstr ""
 
-#: ui/config/playback.py:151
+#: ui/config/playback.py:154
 msgid "<p>The device's channels the master plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:155
+#: ui/config/playback.py:158
 msgid ""
 "<p>The native engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:159
+#: ui/config/playback.py:162
 msgid ""
 "<p>The Python engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:172 ui/config/playback.py:266
+#: ui/config/playback.py:175 ui/config/playback.py:269
 msgid "Main output"
 msgstr ""
 
-#: ui/config/playback.py:174
+#: ui/config/playback.py:177
 msgid "Output device"
 msgstr ""
 
-#: ui/config/playback.py:177
+#: ui/config/playback.py:180
 msgid "Audio API"
 msgstr ""
 
-#: ui/config/playback.py:177
+#: ui/config/playback.py:180
 msgid "Output mode"
 msgstr ""
 
-#: ui/config/playback.py:178
+#: ui/config/playback.py:181
 msgid "Sample rate (exclusive)"
 msgstr ""
 
-#: ui/config/playback.py:179
+#: ui/config/playback.py:182
 msgid "Channels"
 msgstr ""
 
-#: ui/config/playback.py:183
+#: ui/config/playback.py:186
 msgid "Buffer size"
 msgstr ""
 
-#: ui/config/playback.py:188
+#: ui/config/playback.py:191
 msgid "Output limiting"
 msgstr ""
 
-#: ui/config/playback.py:200
+#: ui/config/playback.py:203
 msgid "Shift metronome clicks relative to the beat (positive = earlier)"
 msgstr ""
 
-#: ui/config/playback.py:215
+#: ui/config/playback.py:218
 msgid "Duck music under metronome clicks"
 msgstr ""
 
-#: ui/config/playback.py:218
+#: ui/config/playback.py:221
 msgid "Lowers the music by up to 6 dB, following each click"
 msgstr ""
 
-#: ui/config/playback.py:221
+#: ui/config/playback.py:224
 msgid "WAV file used as the metronome click."
 msgstr ""
 
-#: ui/config/playback.py:222
+#: ui/config/playback.py:225
 msgid "Click volume on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:224
+#: ui/config/playback.py:227
 msgid "Pitch shift of the click on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:226
+#: ui/config/playback.py:229
 msgid "Click volume on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:227
+#: ui/config/playback.py:230
 msgid "Pitch shift of the click on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:229 ui/config/playback.py:267
+#: ui/config/playback.py:232 ui/config/playback.py:270
 msgid "Metronome"
 msgstr ""
 
-#: ui/config/playback.py:231
+#: ui/config/playback.py:234
 msgid "On / off: the editor's metronome button."
 msgstr ""
 
-#: ui/config/playback.py:237
+#: ui/config/playback.py:240
 msgid "WAV path"
 msgstr ""
 
-#: ui/config/playback.py:238
+#: ui/config/playback.py:241
 msgid "Offset (ms)"
 msgstr ""
 
-#: ui/config/playback.py:240
+#: ui/config/playback.py:243
 msgid "Downbeat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:243
+#: ui/config/playback.py:246
 msgid "Downbeat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:245
+#: ui/config/playback.py:248
 msgid "Beat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:247
+#: ui/config/playback.py:250
 msgid "Beat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:264
+#: ui/config/playback.py:267
 msgctxt "settings page"
 msgid "Overview"
 msgstr ""
 
-#: ui/config/playback.py:289
+#: ui/config/playback.py:296
 msgid "Restarting..."
 msgstr ""
 
-#: ui/config/playback.py:294
+#: ui/config/playback.py:301
 msgid "Restarted."
 msgstr ""
 
-#: ui/config/playback.py:295
+#: ui/config/playback.py:302
 msgid "The engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: ui/config/playback.py:343
+#: ui/config/playback.py:350
 msgid "Buffer size, Python engine"
 msgstr ""
 
-#: ui/config/playback.py:344
+#: ui/config/playback.py:351
 msgid "Buffer size, native engine"
 msgstr ""
 
-#: ui/config/playback.py:345
+#: ui/config/playback.py:352
 msgid "Native"
 msgstr ""
 
-#: ui/config/playback.py:347
+#: ui/config/playback.py:354
 #, python-brace-format
 msgid ""
 "<p>Native: the audio engine in a process of its own (no dropouts when the"
@@ -3413,40 +3413,40 @@ msgid ""
 "next start.</p><p>Playing now: {engine}.</p>"
 msgstr ""
 
-#: ui/config/playback.py:353
+#: ui/config/playback.py:360
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
 msgstr ""
 
-#: ui/config/playback.py:416
+#: ui/config/playback.py:455
 msgid ""
 "The output device could not be opened (another app may hold it in "
 "exclusive mode); it is tried again every second."
 msgstr ""
 
-#: ui/config/playback.py:434
+#: ui/config/playback.py:473
 #, python-brace-format
 msgid "Late output wake-ups: {count} (longest gap {gap} ms)"
 msgstr ""
 
-#: ui/config/playback.py:437
+#: ui/config/playback.py:476
 #, python-brace-format
 msgid "Engine thread: {engine}   Output thread: {output}"
 msgstr ""
 
-#: ui/config/playback.py:441
+#: ui/config/playback.py:480
 msgid "Power throttling could be turned off only in part."
 msgstr ""
 
-#: ui/config/playback.py:443
+#: ui/config/playback.py:482
 msgid "Power throttling could not be turned off."
 msgstr ""
 
-#: ui/config/playback.py:448
+#: ui/config/playback.py:487
 #, python-brace-format
 msgid "Response measured: play {play} ms   pause {pause} ms   seek {seek} ms"
 msgstr ""
 
-#: ui/config/playback.py:451
+#: ui/config/playback.py:490
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} ms   1% low {low} ms   lowest {lowest} ms "
@@ -4417,7 +4417,7 @@ msgstr ""
 msgid "Two JumpCUEs cannot share a point."
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:590
+#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:597
 msgid "Invalid JumpCUE Label"
 msgstr ""
 
@@ -4637,45 +4637,45 @@ msgstr ""
 msgid "Edit the JumpCUEs and CUE points"
 msgstr ""
 
-#: ui/edit_panel/panel.py:608
+#: ui/edit_panel/panel.py:615
 #, python-brace-format
 msgid ""
 "The edits could not be saved:\n"
 "{error}"
 msgstr ""
 
-#: ui/edit_panel/panel.py:608 ui/windows/tieup_works.py:89
+#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:89
 msgid "Save"
 msgstr ""
 
-#: ui/edit_panel/panel.py:759
+#: ui/edit_panel/panel.py:766
 #, python-brace-format
 msgid "This shortcut does nothing on the {page} page."
 msgstr ""
 
-#: ui/edit_panel/panel.py:767
+#: ui/edit_panel/panel.py:774
 msgid "Editing waits for the segment reanalysis to finish."
 msgstr ""
 
-#: ui/edit_panel/panel.py:794
+#: ui/edit_panel/panel.py:801
 msgid "No JumpCUE is open in the editor: click a JumpCUE's color square."
 msgstr ""
 
-#: ui/edit_panel/panel.py:807 ui/edit_panel/panel.py:820
+#: ui/edit_panel/panel.py:814 ui/edit_panel/panel.py:827
 #, python-brace-format
 msgid "JumpCUE {letter} is not set."
 msgstr ""
 
-#: ui/edit_panel/panel.py:816
+#: ui/edit_panel/panel.py:823
 #, python-brace-format
 msgid "JumpCUE {letter} is already set."
 msgstr ""
 
-#: ui/edit_panel/panel.py:836
+#: ui/edit_panel/panel.py:843
 msgid "CALL works while stopped."
 msgstr ""
 
-#: ui/edit_panel/panel.py:852
+#: ui/edit_panel/panel.py:859
 msgid "No CUE point at the playhead."
 msgstr ""
 
@@ -4749,22 +4749,22 @@ msgstr ""
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr ""
 
-#: ui/library/actions.py:58
+#: ui/library/actions.py:51
 msgid "Analyze Track"
 msgstr ""
 
-#: ui/library/actions.py:65
+#: ui/library/actions.py:58
 msgid "Add to Playlist"
 msgstr ""
 
-#: ui/library/actions.py:125
+#: ui/library/actions.py:118
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
 "Its analysis and edits are deleted; the audio file stays."
 msgstr ""
 
-#: ui/library/actions.py:128
+#: ui/library/actions.py:121
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -4775,29 +4775,29 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:256
+#: ui/library/actions.py:249
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:264
+#: ui/library/actions.py:257
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:313 ui/library/tabs/export.py:471
+#: ui/library/actions.py:306 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:347
 #: ui/library/tabs/sync.py:546
 msgid "The track's analysis could not be read."
 msgstr ""
 
-#: ui/library/actions.py:316
+#: ui/library/actions.py:309
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr ""
 
-#: ui/library/actions.py:347 ui/library/actions.py:367
+#: ui/library/actions.py:340 ui/library/actions.py:360
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr ""
@@ -5009,53 +5009,53 @@ msgstr ""
 msgid "Mix"
 msgstr ""
 
-#: ui/library/mix.py:167
+#: ui/library/mix.py:161
 #, python-brace-format
 msgid "This track leaves at {a_from}, the loaded track comes in at {b_from}"
 msgstr ""
 
-#: ui/library/mix.py:170
+#: ui/library/mix.py:164
 #, python-brace-format
 msgid "The loaded track leaves at {a_from}, this track comes in at {b_from}"
 msgstr ""
 
-#: ui/library/mix.py:173
+#: ui/library/mix.py:167
 #, python-brace-format
 msgid "BPM {a:.1f} → {b:.1f} ({offset:+.1f} %)"
 msgstr ""
 
-#: ui/library/mix.py:175
+#: ui/library/mix.py:169
 msgid "the same key"
 msgstr ""
 
-#: ui/library/mix.py:175
+#: ui/library/mix.py:169
 msgid "the relative key"
 msgstr ""
 
-#: ui/library/mix.py:176
+#: ui/library/mix.py:170
 msgid "±1 on the Alphanumeric wheel"
 msgstr ""
 
-#: ui/library/mix.py:177
+#: ui/library/mix.py:171
 msgid "another key"
 msgstr ""
 
-#: ui/library/mix.py:178
+#: ui/library/mix.py:172
 #, python-brace-format
 msgid "Key {a} → {b}"
 msgstr ""
 
-#: ui/library/mix.py:179
+#: ui/library/mix.py:173
 #, python-brace-format
 msgid "{key}: {relation}"
 msgstr ""
 
-#: ui/library/mix.py:181
+#: ui/library/mix.py:175
 #, python-brace-format
 msgid "Meets: {criteria}"
 msgstr ""
 
-#: ui/library/mix.py:181
+#: ui/library/mix.py:175
 msgid "Meets no criterion"
 msgstr ""
 
@@ -5067,12 +5067,12 @@ msgstr ""
 msgid "Back to the library"
 msgstr ""
 
-#: ui/library/music.py:141
+#: ui/library/music.py:138
 #, python-brace-format
 msgid "Matched at {start} - {end}, by the sound of the recording ({n} matches)"
 msgstr ""
 
-#: ui/library/music.py:144
+#: ui/library/music.py:141
 #, python-brace-format
 msgid "Matched at {start} - {end}, by the melody"
 msgstr ""
@@ -5341,43 +5341,43 @@ msgstr ""
 msgid "Local Folders"
 msgstr ""
 
-#: ui/library/sources.py:616
-msgid "the same mix"
-msgstr ""
-
 #: ui/library/sources.py:618
-#, python-brace-format
-msgid "{relation}, a shorter edit"
+msgid "the same mix"
 msgstr ""
 
 #: ui/library/sources.py:620
 #, python-brace-format
-msgid "{relation}, a longer version"
+msgid "{relation}, a shorter edit"
 msgstr ""
 
 #: ui/library/sources.py:622
 #, python-brace-format
+msgid "{relation}, a longer version"
+msgstr ""
+
+#: ui/library/sources.py:624
+#, python-brace-format
 msgid "{relation}, some sections differ"
 msgstr ""
 
-#: ui/library/sources.py:625
+#: ui/library/sources.py:627
 msgid "a shorter edit"
 msgstr ""
 
-#: ui/library/sources.py:627
+#: ui/library/sources.py:629
 msgid "a longer version"
 msgstr ""
 
-#: ui/library/sources.py:629
+#: ui/library/sources.py:631
 msgid "some sections differ"
 msgstr ""
 
-#: ui/library/sources.py:646
+#: ui/library/sources.py:649
 #, python-brace-format
 msgid "{title}: {relation}"
 msgstr ""
 
-#: ui/library/sources.py:648
+#: ui/library/sources.py:651
 msgid "Variants of this track:"
 msgstr ""
 
@@ -6426,7 +6426,7 @@ msgstr ""
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
 
-#: ui/library/widget.py:509
+#: ui/library/widget.py:397
 msgid "The loaded track is not in the list shown."
 msgstr ""
 
@@ -6786,7 +6786,7 @@ msgstr ""
 msgid "Select the loaded track"
 msgstr ""
 
-#: ui/library/actions.py:56 ui/library/tabs/edit_song.py:249
+#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:249
 #: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:158
 msgid "Edit Track"
 msgstr ""
@@ -6835,7 +6835,7 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:61 ui/library/tabs/export.py:431
+#: ui/library/actions.py:54 ui/library/tabs/export.py:431
 #: ui/library/tabs/export.py:435 ui/library/tabs/export.py:441
 #: ui/library/tabs/export.py:451 ui/library/tabs/export.py:471
 #: ui/library/tabs/export.py:524 ui/library/tabs/export.py:567
@@ -6865,8 +6865,8 @@ msgstr ""
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr ""
 
-#: ui/library/actions.py:60 ui/library/actions.py:255 ui/library/actions.py:263
-#: ui/library/actions.py:282 ui/shortcuts.py:177
+#: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
+#: ui/library/actions.py:275 ui/shortcuts.py:177
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr ""
@@ -6915,15 +6915,15 @@ msgid ""
 " jump, the tempo changed) into its folder."
 msgstr ""
 
-#: ui/library/actions.py:53 ui/shortcuts.py:188
+#: ui/library/actions.py:46 ui/shortcuts.py:188
 msgid "Show in Explorer"
 msgstr ""
 
-#: ui/library/actions.py:54 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:189
 msgid "Show in Finder"
 msgstr ""
 
-#: ui/library/actions.py:54 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:189
 msgid "Show in File Manager"
 msgstr ""
 
@@ -6944,7 +6944,7 @@ msgstr ""
 msgid "A new playlist folder in the folder shown."
 msgstr ""
 
-#: ui/library/actions.py:58 ui/shortcuts.py:194
+#: ui/library/actions.py:51 ui/shortcuts.py:194
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr ""
@@ -6955,11 +6955,11 @@ msgid ""
 "are replaced."
 msgstr ""
 
-#: ui/library/actions.py:55 ui/library/actions.py:133 ui/shortcuts.py:196
+#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:196
 msgid "Remove from Library"
 msgstr ""
 
-#: ui/library/actions.py:64 ui/shortcuts.py:197
+#: ui/library/actions.py:57 ui/shortcuts.py:197
 msgid "Remove from Playlist"
 msgstr ""
 
@@ -7697,7 +7697,7 @@ msgstr ""
 msgid "Packing the library into:"
 msgstr ""
 
-#: ui/windows/library_backup.py:65 ui/windows/library_backup.py:222
+#: ui/windows/library_backup.py:65 ui/windows/library_backup.py:223
 msgid "Cancel"
 msgstr ""
 
@@ -7727,12 +7727,12 @@ msgstr ""
 msgid "On"
 msgstr ""
 
-#: ui/windows/library_backup.py:155 ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:155 ui/windows/library_backup.py:183
 #: ui/windows/tieup_works.py:53 ui/windows/tieup_works.py:103
 msgid "Tracks"
 msgstr ""
 
-#: ui/windows/library_backup.py:158 ui/windows/library_backup.py:362
+#: ui/windows/library_backup.py:158 ui/windows/library_backup.py:363
 msgid "New Library Folder"
 msgstr ""
 
@@ -7742,75 +7742,75 @@ msgstr ""
 
 #: ui/windows/library_backup.py:168
 msgid ""
-"The backup's library is unpacked into this new folder and Mixlyzer "
-"restarts on it. The library in use now stays as it is in its folder. Your"
-" shortcuts, MIDI mapping and retrained models are replaced by the "
-"backup's; the ones here are kept beside them. Audio and file paths stay "
-"this device's settings."
+"Restore only a backup you made yourself. The backup's library is unpacked"
+" into this new folder and Mixlyzer restarts on it. The library in use now"
+" stays as it is in its folder. Your shortcuts, MIDI mapping and retrained"
+" models are replaced by the backup's; the ones here are kept beside them."
+" Audio and file paths stay this device's settings."
 msgstr ""
 
-#: ui/windows/library_backup.py:174
+#: ui/windows/library_backup.py:175
 msgid "Music Folders"
 msgstr ""
 
-#: ui/windows/library_backup.py:177
+#: ui/windows/library_backup.py:178
 msgid ""
 "Where each folder of the backup's music files is on this device. A folder"
 " left empty keeps its tracks' paths as they were."
 msgstr ""
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "In the Backup"
 msgstr ""
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "On This Device"
 msgstr ""
 
-#: ui/windows/library_backup.py:182
+#: ui/windows/library_backup.py:183
 msgid "Found"
 msgstr ""
 
-#: ui/windows/library_backup.py:205
+#: ui/windows/library_backup.py:206
 msgid "Choose Folder…"
 msgstr ""
 
-#: ui/windows/library_backup.py:219
+#: ui/windows/library_backup.py:220
 msgid "Restore"
 msgstr ""
 
-#: ui/windows/library_backup.py:249
+#: ui/windows/library_backup.py:250
 msgid "Choose the Folder on This Device"
 msgstr ""
 
-#: ui/windows/library_backup.py:279
+#: ui/windows/library_backup.py:280
 msgid "Not joined"
 msgstr ""
 
-#: ui/windows/library_backup.py:280
+#: ui/windows/library_backup.py:281
 msgid "Its tracks keep their paths as they were."
 msgstr ""
 
-#: ui/windows/library_backup.py:282
+#: ui/windows/library_backup.py:283
 #, python-brace-format
 msgid "{n} found"
 msgstr ""
 
-#: ui/windows/library_backup.py:284
+#: ui/windows/library_backup.py:285
 #, python-brace-format
 msgid "{n} of another size"
 msgstr ""
 
-#: ui/windows/library_backup.py:286
+#: ui/windows/library_backup.py:287
 #, python-brace-format
 msgid "{n} missing"
 msgstr ""
 
-#: ui/windows/library_backup.py:311
+#: ui/windows/library_backup.py:312
 msgid "Unpacking the library…"
 msgstr ""
 
-#: ui/windows/library_backup.py:355
+#: ui/windows/library_backup.py:356
 #, python-brace-format
 msgid ""
 "The library could not be restored:\n"
@@ -7935,19 +7935,19 @@ msgstr[1] ""
 msgid "Tie-up Lookup"
 msgstr ""
 
-#: ui/windows/workers.py:71
+#: ui/windows/workers.py:74
 #, python-brace-format
 msgid "{name} ({n})"
 msgstr ""
 
-#: ui/windows/workers.py:72
+#: ui/windows/workers.py:75
 #, python-brace-format
 msgid "{n} track left"
 msgid_plural "{n} tracks left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/windows/workers.py:177
+#: ui/windows/workers.py:179
 #, python-brace-format
 msgid "Task {id}"
 msgstr ""
