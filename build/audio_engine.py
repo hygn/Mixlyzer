@@ -3,11 +3,11 @@
 
     uv run --group native python build/audio_engine.py
 
-(the native group: cmake, ninja, mako for VOLK's generated sources, pkgconf). Also needed: git, Rust (rustup), and
-per system
+(the native group: cmake, ninja, mako for VOLK's generated sources, pkgconf). Also needed: git, Rust (rustup: the
+release RUST_VERSION, installed here when missing; the crates as Cargo.lock names them), and per system
 - Windows (x64): Visual Studio 2022 or its Build Tools with "Desktop development with C++" (MSVC and the Windows
-  SDK, found by vswhere: build/msvc.py); the Rust toolchain stable-x86_64-pc-windows-msvc (installed here when
-  missing). The C runtime is linked in (VOLK /MT, the engine +crt-static): nothing to install beside the program.
+  SDK, found by vswhere: build/msvc.py); Rust's x86_64-pc-windows-msvc toolchain. The C runtime is linked in (VOLK
+  /MT, the engine +crt-static): nothing to install beside the program.
 - Linux: gcc or clang, and the ALSA and JACK headers for the audio output (libasound2-dev libjack-jackd2-dev /
   alsa-lib-devel pipewire-jack-audio-connection-kit-devel).
 - macOS: Xcode's command line tools.
@@ -42,7 +42,12 @@ BIN = NATIVE / "bin"
 REPLACED = NATIVE / "target" / "replaced"
 VOLK_URL = "https://github.com/gnuradio/volk.git"
 VOLK_TAG = "v3.3.0"
-WINDOWS_TOOLCHAIN = "stable-x86_64-pc-windows-msvc"
+# the commits the tag and its cpu_features submodule name: a checkout of others is not built (a tag can be moved)
+VOLK_COMMIT = "511fff053e190316919733fb148b70946f139a9e"
+CPU_FEATURES_COMMIT = "ba4bffa86cbb5456bdb34426ad22b9551278e2c0"
+# the Rust release the engine is built with (a new one: here, then build/notices.py again), the crates as
+# Cargo.lock names them (--locked)
+RUST_VERSION = "1.99.1"
 # VOLK's text as its tag has it -> as MSVC needs it (patch_volk_for_msvc)
 MSVC_PATCHES = {
     Path("include/volk/volk_common.h"): [("#if defined(__cplusplus) && (__GNUC__)\n", "#if defined(__cplusplus)\n")],
@@ -70,22 +75,39 @@ def python_tool(name: str) -> str:
     return found
 
 
+def rust_toolchain() -> str:
+    """rustup's name of the toolchain the engine is built with: RUST_VERSION, on Windows the MSVC one."""
+    return f"{RUST_VERSION}-x86_64-pc-windows-msvc" if os_support.IS_WINDOWS else RUST_VERSION
+
+
 def cargo() -> list[str]:
-    """cargo (from PATH, else rustup's folder), with the Windows toolchain installed and named there."""
+    """rustup's cargo (from PATH, else rustup's folder) at the engine's toolchain, installed when missing."""
+    suffix = ".exe" if os_support.IS_WINDOWS else ""
     found = shutil.which("cargo")
     if not found:
         home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "bin"
-        candidate = home / ("cargo.exe" if os_support.IS_WINDOWS else "cargo")
-        if not candidate.is_file():
+        if not (home / f"cargo{suffix}").is_file():
             sys.exit("Rust not found: install it with rustup (https://rustup.rs)")
-        found = str(candidate)
-    if not os_support.IS_WINDOWS:
-        return [found]
-    rustup = str(Path(found).with_name("rustup.exe"))
-    listed = subprocess.run([rustup, "toolchain", "list"], capture_output=True, text=True, check=True).stdout
-    if WINDOWS_TOOLCHAIN not in listed:
-        run([rustup, "toolchain", "install", WINDOWS_TOOLCHAIN, "--profile", "minimal"])
-    return [found, f"+{WINDOWS_TOOLCHAIN}"]
+        found = str(home / f"cargo{suffix}")
+    rustup = Path(found).with_name(f"rustup{suffix}")
+    if not rustup.is_file():
+        sys.exit(f"{found} is not rustup's cargo: the engine is built with Rust {RUST_VERSION}, which rustup "
+                 "installs (https://rustup.rs)")
+    toolchain = rust_toolchain()
+    listed = subprocess.run([str(rustup), "toolchain", "list"], capture_output=True, text=True, check=True).stdout
+    if not any(line.split()[0] == toolchain for line in listed.splitlines() if line.strip()):
+        run([rustup, "toolchain", "install", toolchain, "--profile", "minimal"])
+    return [found, f"+{toolchain}"]
+
+
+def checked_out(src: Path) -> None:
+    """Ends the build unless VOLK's checkout and its cpu_features are at the commits named here."""
+    for folder, commit, name in ((src, VOLK_COMMIT, "VOLK"), (src / "cpu_features", CPU_FEATURES_COMMIT, "cpu_features")):
+        found = subprocess.run(["git", "-C", str(folder), "rev-parse", "HEAD"], capture_output=True, text=True,
+                               check=True).stdout.strip()
+        if found != commit:
+            sys.exit(f"{name}'s checkout ({folder}) is at {found}, not {commit} as {VOLK_TAG} had it: nothing was "
+                     "built (delete audioengine/native/third_party/volk-src to clone it again)")
 
 
 def build_env() -> dict:
@@ -109,10 +131,10 @@ def patch_volk_for_msvc(src: Path) -> None:
 
 
 def build_volk(env: dict) -> Path:
-    """VOLK's source (git, at VOLK_TAG, with its cpu_features), built and installed under third_party (again when
-    its tag or the compiler changes)."""
+    """VOLK's source (git, at VOLK_TAG, with its cpu_features: the commits named here, else nothing is built), built
+    and installed under third_party (again when its commit or the compiler changes)."""
     src, build, install = THIRD / "volk-src", THIRD / "volk-build", THIRD / "volk-install"
-    made = f"{VOLK_TAG} {'msvc' if os_support.IS_WINDOWS else 'cc'}"
+    made = f"{VOLK_TAG} {VOLK_COMMIT} {'msvc' if os_support.IS_WINDOWS else 'cc'}"
     stamp = install / "VERSION"
     if stamp.is_file() and stamp.read_text().strip() == made:
         return install
@@ -122,6 +144,7 @@ def build_volk(env: dict) -> Path:
         THIRD.mkdir(parents=True, exist_ok=True)
         run(["git", "clone", "--depth", "1", "--branch", VOLK_TAG, "--recurse-submodules", "--shallow-submodules",
              VOLK_URL, src])
+    checked_out(src)
     configure = [
         python_tool("cmake"), "-S", src, "-B", build, "-G", "Ninja",
         f"-DCMAKE_MAKE_PROGRAM={python_tool('ninja')}",
@@ -151,7 +174,7 @@ def build_engine(env: dict, volk: Path) -> Path:
     env["CARGO_TARGET_DIR"] = str(NATIVE / "target")
     # from the crate's folder: cargo reads .cargo/config.toml (the static C runtime, the rpath) from the current
     # folder, not the manifest's
-    run(cargo() + ["build", "--release"], env, cwd=NATIVE)
+    run(cargo() + ["build", "--release", "--locked"], env, cwd=NATIVE)
     name = "mixlyzer-audio.exe" if os_support.IS_WINDOWS else "mixlyzer-audio"
     return NATIVE / "target" / "release" / name
 

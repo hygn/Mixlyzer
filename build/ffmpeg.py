@@ -8,8 +8,9 @@ start's warm-up (a short silence from lavfi to null).
 
     uv run python build/ffmpeg.py
 
-FFmpeg's source is the commit FFMPEG_COMMIT (the one the app's decoder offsets were measured on), downloaded from
-GitHub into build/_ffmpeg (git-ignored). Also needed:
+FFmpeg's source is the commit FFMPEG_COMMIT (a release of the branch the app's decoder offsets were measured on:
+each format's decoded audio the same, byte for byte, as the build they were measured with), downloaded from GitHub
+into build/_ffmpeg (git-ignored) and built only when the archive is the one named here (FFMPEG_SHA256). Also needed:
 - nasm (https://www.nasm.us: the x86 SIMD code, as the builds the decoder was checked with have it), its folder on
   PATH or named by NASM;
 - Windows (x64): Visual Studio's C++ tools (as build/audio_engine.py: build/msvc.py), FFmpeg's MSVC toolchain with
@@ -19,6 +20,7 @@ GitHub into build/_ffmpeg (git-ignored). Also needed:
 The result is written over the repository root's FFmpeg; then run build/notices.py (its notice names this build)."""
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -33,11 +35,14 @@ sys.path.insert(0, str(ROOT))
 from system import os_support  # noqa: E402
 import msvc  # noqa: E402  (build/msvc.py)
 
-FFMPEG_COMMIT = "dac2a1116d72423b577311e84c65cacf516e6aed"
-# its version as git describe gives it (release/7.1), written into the source's VERSION: an archive has no history,
-# and FFmpeg's version.sh would read the repository around it (this one) instead
-FFMPEG_VERSION = "n7.1.3-19-gdac2a1116d"
+FFMPEG_COMMIT = "bfc1195a2bc9b3d88cd4d1fddfb23193a6ef08ee"
+# its version as git describe gives it (release/7.1's tag), written into the source's VERSION: an archive has no
+# history, and FFmpeg's version.sh would read the repository around it (this one) instead
+FFMPEG_VERSION = "n7.1.6"
 SOURCE_URL = f"https://github.com/FFmpeg/FFmpeg/archive/{FFMPEG_COMMIT}.tar.gz"
+# the archive's SHA-256: one that is not this is not built (a new FFMPEG_COMMIT has its own: sha256sum of the
+# archive, after the decoded audio of each format was compared with the build before)
+FFMPEG_SHA256 = "f8202df32ea5d4aa072231ca84c68cb89a6e8f001c516b5e30578cf539b32f94"
 WORK = ROOT / "build" / "_ffmpeg"
 EXE = "ffmpeg.exe" if os_support.IS_WINDOWS else "ffmpeg"
 EXTRA_VERSION = "mixlyzer"      # build/notices.py knows this build (its recipe: this file) by it
@@ -127,7 +132,8 @@ def git_bash() -> Path:
 
 def source() -> Path:
     """FFmpeg's source at FFMPEG_COMMIT, unpacked anew for each build (built inside it: a Windows make reads no MSYS
-    path, which a build beside it would give it) from its archive, downloaded once."""
+    path, which a build beside it would give it) from its archive, downloaded once and checked each time
+    (FFMPEG_SHA256)."""
     src = WORK / f"FFmpeg-{FFMPEG_COMMIT}"
     archive = WORK / f"{FFMPEG_COMMIT}.tar.gz"
     if not archive.is_file():
@@ -136,6 +142,11 @@ def source() -> Path:
         with urllib.request.urlopen(SOURCE_URL, timeout=120) as resp, open(archive.with_suffix(".part"), "wb") as out:
             shutil.copyfileobj(resp, out)
         archive.with_suffix(".part").replace(archive)
+    with open(archive, "rb") as file:
+        found = hashlib.file_digest(file, "sha256").hexdigest()
+    if found != FFMPEG_SHA256:
+        sys.exit(f"{archive} is not FFmpeg's source at {FFMPEG_COMMIT}: its SHA-256 is {found}, not {FFMPEG_SHA256} "
+                 "(delete it to download it again; nothing was built)")
     shutil.rmtree(src, ignore_errors=True)
     with tarfile.open(archive) as tar:
         tar.extractall(WORK, filter="data")

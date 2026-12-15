@@ -50,7 +50,10 @@ FFMPEG_SWITCHES = {"cross-compile", "static", "shared", "pic", "lto", "small", "
 # the recipe of the app's own build (build/ffmpeg.py), known by its --extra-version
 FFMPEG_OWN_BUILD = ("--extra-version=mixlyzer", "https://github.com/hygn/Mixlyzer/blob/main/build/ffmpeg.py")
 ENGINE = ROOT / "audioengine" / "native"
-TOOLCHAIN = "stable"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audio_engine  # noqa: E402  (build/audio_engine.py)
+
+TOOLCHAIN = audio_engine.rust_toolchain()    # the one the engine is built with
 TARGETS = ("x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu", "aarch64-apple-darwin", "x86_64-apple-darwin")
 LICENSE_FILES = ("LICENSE", "LICENCE", "COPYING", "NOTICE", "COPYRIGHT", "UNLICENSE")
 RULE = "=" * 79
@@ -170,7 +173,8 @@ def bundled() -> str:
         ("VOLK 3.3.0 (Vector-Optimized Library of Kernels)", "LGPL-3.0-or-later",
          "In the native audio engine (audioengine/native/bin), linked as a shared library (volk.dll / libvolk.so / "
          "libvolk.dylib beside the engine) that can be replaced. Its source: https://github.com/gnuradio/volk "
-         "(tag v3.3.0); the engine's source and its build (build/audio_engine.py): "
+         f"(tag {audio_engine.VOLK_TAG}, commit {audio_engine.VOLK_COMMIT}); the engine's source and its build "
+         "(build/audio_engine.py): "
          "https://github.com/hygn/Mixlyzer", [volk / "COPYING"]),
         ("cpu_features", "Apache-2.0", "In VOLK.", [volk / "cpu_features" / "LICENSE"]),
         ("The Rust standard library", "MIT OR Apache-2.0", "In the native audio engine.",
