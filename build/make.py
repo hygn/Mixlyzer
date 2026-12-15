@@ -6,7 +6,8 @@
 2. the native audio engine and its VOLK (build/audio_engine.py: VOLK when its tag or compiler changed, the engine as
    cargo finds it changed);
 3. the third-party notices (build/notices.py), which name the FFmpeg and the crates built;
-4. the package (build/mixlyzer.spec, PyInstaller) in dist/Mixlyzer.
+4. the package (build/mixlyzer.spec, PyInstaller) in dist/Mixlyzer; on macOS also the app bundle
+   dist/Mixlyzer.app, the one handed out (its data in ~/Library/Application Support/Mixlyzer).
 
 Each system with its own compilers: Windows MSVC (Visual Studio 2022 or its Build Tools with "Desktop development
 with C++"; build/msvc.py), macOS clang (Xcode's command line tools), Linux the system's cc (gcc); what else each step

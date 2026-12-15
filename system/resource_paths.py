@@ -3,6 +3,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+from system import os_support
+
 # Single source of truth for locating read-only resources that ship with the
 # application (the models, icons, catalogs).
 #
@@ -23,10 +25,21 @@ def project_root() -> Path:
     return _PROJECT_ROOT
 
 
+MACOS_DATA = Path.home() / "Library" / "Application Support" / "Mixlyzer"
+
+
 def app_folder() -> Path:
     """The folder the app is in: the package folder (the exe's) in a PyInstaller build, else the project root.
-    It holds config.json, the library and the feature caches: the app runs with it as the current folder."""
-    return Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else _PROJECT_ROOT
+    It holds config.json, the library and the feature caches: the app runs with it as the current folder.
+    macOS' .app bundle is the exception: its data is in MACOS_DATA (made when missing), as a bundle is not written
+    into (an app downloaded and not signed runs from a read-only copy of itself, macOS' App Translocation)."""
+    if not getattr(sys, "frozen", False):
+        return _PROJECT_ROOT
+    exe = Path(sys.executable).resolve()
+    if os_support.IS_MACOS and exe.parent.name == "MacOS" and exe.parent.parent.name == "Contents":
+        MACOS_DATA.mkdir(parents=True, exist_ok=True)
+        return MACOS_DATA
+    return exe.parent
 
 
 def resource_path(name: str) -> Path:

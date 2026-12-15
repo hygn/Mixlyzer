@@ -154,3 +154,25 @@ coll = COLLECT(
     name=app_name,
 )
 
+
+# macOS: the package as an app bundle (dist/Mixlyzer.app), its data in Application Support
+# (system.resource_paths.app_folder); its icon made from the PNG (PyInstaller converts it with Pillow); the
+# microphone's use said, as macOS asks before Search by Music listens
+sys.path.insert(0, REPO)
+from system import os_support
+from system.version import APP_VERSION
+if os_support.IS_MACOS:
+    app = BUNDLE(
+        coll,
+        name=f'{app_name}.app',
+        icon=os.path.join(REPO, 'assets', 'images', 'mixlyzer.png'),
+        bundle_identifier='io.github.hygn.mixlyzer',
+        version=APP_VERSION,
+        info_plist={
+            'CFBundleShortVersionString': APP_VERSION,
+            'LSMinimumSystemVersion': '13.0',
+            'NSHighResolutionCapable': True,
+            'NSMicrophoneUsageDescription': 'Search by Music listens to the music playing near you to find it in '
+                                            'your library.',
+        },
+    )
