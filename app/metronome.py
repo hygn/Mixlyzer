@@ -2,21 +2,21 @@ from typing import Callable, Optional
 
 from PySide6 import QtCore
 import numpy as np
+from analyzer.audio.decoder import audio_format, decode_to_memmap
 from system.resource_paths import setting_path
-
-try:
-    import soundfile as sf
-except Exception:  # pragma: no cover
-    sf = None
 
 
 def _load_click(path: str, rate: int, channels: int) -> Optional[np.ndarray]:
-    """Load the click sound as [L, channels] float32 at the output rate."""
-    if sf is None or not path:
+    """Load the click sound as [L, channels] float32 at the output rate: decoded by FFmpeg, as every audio file
+    the app opens, at the file's own rate and channels (a mono file's one channel)."""
+    if not path:
         return None
     path = setting_path(path)
     try:
-        data, sr = sf.read(path, dtype="float32", always_2d=True)
+        sr, layout = audio_format(path)
+        if sr <= 0:
+            raise RuntimeError("not an audio file FFmpeg reads")
+        data = decode_to_memmap(path, sr, 1 if layout == "mono" else 2)
     except Exception as exc:
         print(f"[Metronome] Failed to load click '{path}': {exc}")
         return None

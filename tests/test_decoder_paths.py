@@ -47,6 +47,38 @@ class DecodedSampleTests(unittest.TestCase):
         self.assertAlmostEqual(float(pcm[50, 0]), 0.25)
 
 
+class OneReaderTests(unittest.TestCase):
+    """FFmpeg alone opens an audio file: no other library's reader is handed one (libsndfile picks its reader by
+    the file's content, whatever its name: a second set of parsers on every file)."""
+    ROOT = Path(__file__).resolve().parent.parent
+    PACKAGES = ("analyzer", "app", "audioengine", "core", "migration", "system", "third_party", "ui", "views")
+    WRITER = "ui/render/track_audio.py"       # writes the rendered WAV: soundfile's one use, nothing read
+
+    def test_soundfile_reads_no_file(self):
+        users = [path.relative_to(self.ROOT).as_posix() for package in self.PACKAGES
+                 for path in (self.ROOT / package).rglob("*.py")
+                 if "import soundfile" in path.read_text(encoding="utf-8")]
+        self.assertEqual(users, [self.WRITER])
+        text = (self.ROOT / self.WRITER).read_text(encoding="utf-8")
+        for call in ("sf.read", "sf.info", "sf.SoundFile", "sf.blocks"):
+            self.assertNotIn(call, text)
+
+    @unittest.skipUnless(APP_FFMPEG, "the app's FFmpeg refuses the test file")
+    def test_a_file_ffmpeg_refuses_is_not_read(self):
+        import numpy as np
+        import soundfile as sf
+        from analyzer.audio.load import fast_load
+        from analyzer.errors import AnalysisError
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "song.mp3"       # an IRCAM file by its content: libsndfile reads it
+            sf.write(str(path), np.zeros((1024, 1), dtype="float32"), 44100, format="IRCAM", subtype="PCM_16")
+            self.assertEqual(sf.info(str(path)).frames, 1024)
+            self.assertEqual(decoder.audio_format(str(path)), (0, ""))
+            self.assertEqual(decoder.get_total_samples(str(path)), 0)
+            with self.assertRaises(AnalysisError):
+                fast_load(str(path), 44100)
+
+
 @unittest.skipUnless(APP_FFMPEG and MAKER, "an FFmpeg makes the test file (ffmpeg_fixtures), the app's reads it")
 class DecoderPathTests(unittest.TestCase):
     @classmethod
@@ -72,7 +104,8 @@ class DecoderPathTests(unittest.TestCase):
         self.assertGreater(pcm.shape[0], 40000)
         self.assertEqual(decoder.read_metadata(str(path)).get("title"), TITLE)
         self.assertTrue(decoder.read_cover(str(path)))
-        self.assertEqual(decoder._probe_audio_stream(str(path))[0], 44100)
+        self.assertEqual(decoder.audio_format(str(path)), (44100, "mono"))
+        self.assertEqual(decoder.get_total_samples(str(path)), pcm.shape[0])
 
     def test_a_long_path(self):
         if os_support.path_too_long(self.dir / ("x" * 300)):

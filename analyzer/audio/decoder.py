@@ -13,11 +13,6 @@ import numpy as np
 
 from analyzer.runtime import IS_WINDOWS, hidden_subprocess_kwargs
 
-try:
-    import soundfile as sf  # lightweight header probe
-except Exception:  # pragma: no cover
-    sf = None
-
 
 # the audio files the app takes (the library's drops and folders, the local API's analyses), by their extension
 AUDIO_EXTENSIONS = frozenset({
@@ -301,78 +296,52 @@ def audio_packet_hash(path: str) -> AudioPacketHash | None:
 
 
 def get_samplerate(path: str) -> int:
-    """
-    Probe media sample rate without full decode.
-    Tries soundfile header read first; falls back to ffmpeg stderr parsing.
-    """
-    if sf is not None:
-        try:
-            info = sf.info(path)
-            if getattr(info, "samplerate", 0):
-                return int(info.samplerate)
-        except Exception:
-            pass
+    """The sample rate of the file's first audio stream as FFmpeg reads it (its header alone: nothing is decoded);
+    0 when it is not read, or no rate a file has (over MAX_SAMPLE_RATE)."""
+    return audio_format(path)[0]
 
-    sample_rate, _duration_sec = _probe_audio_stream(path)
-    return sample_rate
+
+def audio_format(path: str) -> tuple[int, str]:
+    """(The sample rate, the channel layout as FFmpeg names it: "mono", "stereo") of the file's first audio stream,
+    read from its header alone; (0, "") when it is not read."""
+    try:
+        proc = subprocess.run([_ffmpeg_command(), "-hide_banner", *_input(path)], stdout=subprocess.DEVNULL,
+                              stderr=subprocess.PIPE, check=False, **hidden_subprocess_kwargs())
+    except OSError:
+        return 0, ""
+    log = (proc.stderr or b"").decode("utf-8", "replace")
+    rate = _sample_rate(log)
+    return (rate, _stream_info(log)[3]) if rate else (0, "")
 
 
 def get_total_samples(path: str) -> int:
-    """
-    Probe total audio sample frames without full decode.
-    Tries soundfile header read first; falls back to ffmpeg stderr parsing.
-    """
-    if sf is not None:
-        try:
-            info = sf.info(path)
-            frames = int(getattr(info, "frames", 0) or 0)
-            if frames > 0:
-                return frames
-        except Exception:
-            pass
-
-    sample_rate, duration_sec = _probe_audio_stream(path)
-    if sample_rate <= 0 or duration_sec <= 0.0:
-        return 0
-    total = int(round(duration_sec * sample_rate))
-    return total if total > 0 else 0
-
-
-def _probe_audio_stream(path: str) -> tuple[int, float]:
-    args = [
-        _ffmpeg_command(),
-        "-hide_banner",
-        *_input(path),
-    ]
-    popen_kwargs = hidden_subprocess_kwargs()
+    """The file's length in sample frames at its own rate: the samples FFmpeg decodes of its first audio stream,
+    counted as they come (one channel of them, none kept). What the deck plays and the analyses read, whatever the
+    container's header or its timestamps say of its length (a WMA's differ from its samples); 0 when it is not
+    read."""
+    args = [_ffmpeg_command(), "-nostdin", "-hide_banner", "-nostats", "-v", "error", *_input(path),
+            "-vn", "-sn", "-map", "a:0", "-ac", "1", "-f", "f32le", "-acodec", "pcm_f32le", "pipe:1"]
     try:
-        proc = subprocess.run(
-            args,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            check=False,
-            **popen_kwargs,
-        )
-        text = (proc.stderr or b"").decode(errors="ignore")
-        if not text:
-            return 0, 0.0
+        proc = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, **hidden_subprocess_kwargs())
+    except OSError:
+        return 0
+    size = 0
+    try:
+        while chunk := proc.stdout.read(1 << 20):
+            size += len(chunk)
+        proc.wait()
+    finally:
+        proc.stdout.close()
+        if proc.poll() is None:    # the reading failed: FFmpeg is not left running
+            proc.kill()
+            proc.wait()
+    return size // 4 if proc.returncode == 0 else 0
 
-        sample_rate_match = re.search(r"(\d+)\s*Hz", text, flags=re.IGNORECASE)
-        if not sample_rate_match:
-            return 0, 0.0
-        sample_rate = int(sample_rate_match.group(1))
 
-        duration_match = re.search(
-            r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)",
-            text,
-            flags=re.IGNORECASE,
-        )
-        if not duration_match:
-            return sample_rate, 0.0
-        hours = int(duration_match.group(1))
-        minutes = int(duration_match.group(2))
-        seconds = float(duration_match.group(3))
-        duration_sec = (hours * 3600.0) + (minutes * 60.0) + seconds
-        return sample_rate, duration_sec
-    except Exception:
-        return 0, 0.0
+MAX_SAMPLE_RATE = 768000     # no audio file's rate is over it: a larger one read is not taken
+
+
+def _sample_rate(log: str) -> int:
+    """The input's first audio stream's sample rate of FFmpeg's log; 0 when it names none within MAX_SAMPLE_RATE."""
+    rate = _stream_info(log)[2]
+    return rate if 0 < rate <= MAX_SAMPLE_RATE else 0
