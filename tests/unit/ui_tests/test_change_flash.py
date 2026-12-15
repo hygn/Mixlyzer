@@ -9,7 +9,7 @@ import numpy as np
 
 from unit.ui_tests.qt_env import APP, drain, isolated
 
-from PySide6 import QtGui
+from PySide6 import QtCore, QtGui
 from PySide6.QtTest import QTest
 import pyqtgraph as pg
 
@@ -57,13 +57,22 @@ def rects_of(bands) -> list:
     return [(r.x(), r.y(), r.width(), r.height()) for r in bands._rects]
 
 
+def until(condition, timeout_ms: int = 3000) -> None:
+    """Events run until ``condition`` holds (or the time is up): a busy runner's timers fire late, macOS' most."""
+    timer = QtCore.QElapsedTimer()
+    timer.start()
+    while not condition() and timer.elapsed() < timeout_ms:
+        QTest.qWait(5)
+
+
 class BlinkerTests(unittest.TestCase):
     def test_on_and_off_a_few_times(self):
         told, done = [], []
         host = pg.QtCore.QObject()
         blinker = Blinker(host, told.append, 10, 60, done=lambda: done.append(True))
         blinker.run(2)
-        QTest.qWait(120)
+        until(lambda: len(told) >= 4 and done)
+        QTest.qWait(120)                                              # past the hold's end
         self.assertEqual(told, [True, False, True, False])            # on, off, on, off; the hold's end adds nothing
         self.assertEqual(done, [True])
 
@@ -72,7 +81,7 @@ class BlinkerTests(unittest.TestCase):
         host = pg.QtCore.QObject()
         blinker = Blinker(host, told.append, 10, 500, done=lambda: done.append(True))
         blinker.run(2)
-        QTest.qWait(120)                                              # its blink is over
+        until(lambda: len(told) >= 4)                                 # its blink is over
         self.assertEqual(told, [True, False, True, False])
         done.clear()
         told.clear()
@@ -82,12 +91,12 @@ class BlinkerTests(unittest.TestCase):
         QTest.qWait(60)
         self.assertEqual(told, [True, True])                          # on, no blink
         self.assertEqual(done, [])
-        QTest.qWait(700)
+        until(lambda: len(told) >= 3 and done)
         self.assertEqual(told, [True, True, False])                   # off once they stopped
         self.assertEqual(done, [True])
         told.clear()
         blinker.run(2)                                                # long after: a blink again
-        QTest.qWait(120)
+        until(lambda: len(told) >= 4)
         self.assertEqual(told, [True, False, True, False])
 
     def test_a_change_during_a_blink_stays_on(self):

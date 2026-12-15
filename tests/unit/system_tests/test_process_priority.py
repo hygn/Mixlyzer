@@ -1,5 +1,6 @@
 """system.os_support.lower_process_priority: the calling process really goes below the others (Windows' below normal
-class, elsewhere a nice of 10), checked in a child process so the test run keeps its own priority. On 64-bit Windows
+class, elsewhere a nice of 10), checked in a child process (read by getpriority: macOS' os.nice(0) gives 0 whatever
+the nice is) so the test run keeps its own priority. On 64-bit Windows
 the current process's pseudo-handle (-1) must stay 64 bits wide on its way to SetPriorityClass: cut to an int, the
 call failed silently and nothing was lowered."""
 import subprocess
@@ -23,7 +24,7 @@ if os_support.IS_WINDOWS:
     print(k.GetPriorityClass(k.GetCurrentProcess()))
 else:
     import os
-    print(os.nice(0))
+    print(os.getpriority(os.PRIO_PROCESS, 0))
 """
 
 

@@ -27,6 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       os: ${{ steps.pick.outputs.os }}
+      tests_os: ${{ steps.pick.outputs.tests_os }}
     steps:
       - id: pick
         shell: bash
@@ -40,14 +41,17 @@ jobs:
             *)       os='["windows-2022", "ubuntu-24.04", "macos-15", "macos-15-intel"]' ;;
           esac
           echo "os=$os" >> "$GITHUB_OUTPUT"
+          # the tests not on Intel macOS: Homebrew has no Intel macOS bottle of FFmpeg, whose build from source with its
+          # libraries outlasts the job (the package is built there, the tests run on Apple silicon)
+          echo "tests_os=$(echo "$os" | sed 's/, *"macos-15-intel"//; s/"macos-15-intel", *//; s/"macos-15-intel"//')" >> "$GITHUB_OUTPUT"
 
   tests:
-    if: ${{ inputs.tests }}
+    if: ${{ inputs.tests && needs.plan.outputs.tests_os != '[]' }}
     needs: plan
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.plan.outputs.os) }}
+        os: ${{ fromJSON(needs.plan.outputs.tests_os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -85,12 +89,13 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
-      # what build/ffmpeg.py and build/audio_engine.py need besides the runner's compilers, git and rustup
+      # what build/ffmpeg.py and build/audio_engine.py need besides the runner's compilers, git and rustup;
+      # Qt's libraries, which PyInstaller's hooks need to import pyqtgraph
       - name: Build tools (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm make libasound2-dev libjack-jackd2-dev
+          sudo apt-get install -y nasm make libasound2-dev libjack-jackd2-dev libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libglib2.0-0
       - name: Build tools (macOS)
         if: runner.os == 'macOS'
         run: brew install nasm

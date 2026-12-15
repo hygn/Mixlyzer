@@ -9,11 +9,16 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from ui.widgets import tooltips
 
 
+def native(keys: str) -> str:
+    """Keys as the system names them (macOS: ⌘K for Ctrl+K, ⇧= for Shift+=)."""
+    return QtGui.QKeySequence(keys).toString(QtGui.QKeySequence.NativeText)
+
+
 class TooltipTests(unittest.TestCase):
     def test_short_kept_on_one_line_with_its_keys(self):
         text = tooltips.formatted("Split", [QtGui.QKeySequence("Ctrl+K")])
         self.assertNotIn("<table", text)
-        self.assertIn("Split (Ctrl+K)", text.replace("&nbsp;", " "))
+        self.assertIn(f"Split ({native('Ctrl+K')})", text.replace("&nbsp;", " "))
 
     def test_long_wrapped_at_the_width(self):
         long = "Reanalyze the current key segment's key from the audio, " * 6
@@ -27,7 +32,7 @@ class TooltipTests(unittest.TestCase):
 
     def test_rich_text_keys_inside_its_last_paragraph(self):
         text = tooltips.formatted("<p>The key a semitone up.</p>", [QtGui.QKeySequence("Shift+=")])
-        self.assertTrue(text.rstrip().endswith("(Shift+=)</p>"), text)
+        self.assertTrue(text.rstrip().endswith(f"({native('Shift+=')})</p>"), text)
 
     def test_a_tagged_widgets_keys_shown(self):
         button = QtWidgets.QToolButton()
@@ -45,7 +50,7 @@ class TooltipTests(unittest.TestCase):
             QtWidgets.QToolTip.showText = original
             tooltips.set_shortcut_keys(None)
         self.assertEqual(len(shown), 1)
-        self.assertIn("(Ctrl+K)", shown[0])
+        self.assertIn(f"({native('Ctrl+K')})", shown[0])
 
 
 if __name__ == "__main__":
