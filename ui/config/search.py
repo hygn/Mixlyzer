@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton,
     QSpinBox,
+    QStyle,
     QWidget,
 )
 
@@ -29,16 +30,41 @@ _LANGUAGE_TIPS = {
 }
 
 
+COLUMNS = 3   # the check boxes' columns, alike in every row of a group (_column_grid)
+
+
+def _column_grid(box: QWidget) -> QGridLayout:
+    """A grid of COLUMNS columns of one width each, so the rows of a group (each its own grid) line up. No spacing
+    between them (a grid leaves it out beside an empty column: a row whose last box spans two would divide
+    differently): _even_columns puts the gap into the columns' width."""
+    grid = QGridLayout(box)
+    grid.setContentsMargins(0, 0, 0, 0)
+    grid.setHorizontalSpacing(0)
+    for c in range(COLUMNS):
+        grid.setColumnStretch(c, 1)
+    return grid
+
+
+def _even_columns(*grids: QGridLayout) -> None:
+    """Every column of the grids as wide as their widest one-cell box and a gap, so no label widens its column
+    alone."""
+    gap = grids[0].parentWidget().style().pixelMetric(QStyle.PixelMetric.PM_LayoutHorizontalSpacing)
+    width = max(grid.itemAt(i).widget().sizeHint().width()
+                for grid in grids for i in range(grid.count()) if grid.getItemPosition(i)[3] == 1)
+    for grid in grids:
+        for c in range(COLUMNS):
+            grid.setColumnMinimumWidth(c, width + gap)
+
+
 def _language_boxes(dialog, prefix: str) -> tuple[QWidget, dict[str, QCheckBox]]:
     """A check box per Han language (three a row); at least one stays checked."""
     box = QWidget()
-    grid = QGridLayout(box)
-    grid.setContentsMargins(0, 0, 0, 0)
+    grid = _column_grid(box)
     boxes: dict[str, QCheckBox] = {}
     for i, lang in enumerate(reading.HAN_LANGUAGES):
         cb = QCheckBox(tr(reading.SOURCES[lang]))
         cb.setToolTip(f"<p>{tr(_LANGUAGE_TIPS[lang])}</p>")
-        grid.addWidget(cb, i // 3, i % 3)
+        grid.addWidget(cb, i // COLUMNS, i % COLUMNS)
         boxes[lang] = cb
         setattr(dialog, f"cb_{prefix}_{lang.replace('-', '_')}", cb)
     _keep_one_checked(list(boxes.values()))
@@ -65,6 +91,7 @@ def build_search_tab(dialog) -> None:
         tr("<p>The languages a title, artist or album of Han characters without kana is read in for the search. A "
            "change reads the library again when saved.</p>"))
     f_db.addRow(tr("Han Characters"), db_box)
+    _even_columns(db_box.layout())
     # Han mixed with other characters: its runs in Korean Hanja too
     mixed = QWidget()
     row = QHBoxLayout(mixed)
@@ -123,8 +150,7 @@ def build_search_tab(dialog) -> None:
            "matches any of its readings.</p>"))
     f_query.addRow(tr("Han Characters"), query_box)
     hangul_box = QWidget()
-    hangul_grid = QGridLayout(hangul_box)
-    hangul_grid.setContentsMargins(0, 0, 0, 0)
+    hangul_grid = _column_grid(hangul_box)
     dialog.cb_query_hangul_korean = QCheckBox(tr("As Korean"))
     dialog.cb_query_hangul_korean.setToolTip(
         tr("<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by its Korean "
@@ -144,8 +170,7 @@ def build_search_tab(dialog) -> None:
     f_query.addRow(tr("Hangul"), hangul_box)
     # 초성: the initials of each syllable
     initials_box = QWidget()
-    initials_row = QHBoxLayout(initials_box)
-    initials_row.setContentsMargins(0, 0, 0, 0)
+    initials_grid = _column_grid(initials_box)
     dialog.cb_query_initials = QCheckBox(tr("초성 search"))
     dialog.cb_query_initials.setToolTip(
         tr("<p>A query of consonants alone finds a name by each syllable's first consonant: ㄷㅅㅁㄴ finds 다시 만난 "
@@ -154,10 +179,10 @@ def build_search_tab(dialog) -> None:
     dialog.cb_query_initials_keys.setToolTip(
         tr("<p>Three or more consonants' keys typed on the 2-set keyboard in English mode are a 초성 search too: "
            "etas as ㄷㅅㅁㄴ. An English word may be one, so its tracks are found besides the others.</p>"))
-    initials_row.addWidget(dialog.cb_query_initials)
-    initials_row.addWidget(dialog.cb_query_initials_keys)
-    initials_row.addStretch(1)
+    initials_grid.addWidget(dialog.cb_query_initials, 0, 0)
+    initials_grid.addWidget(dialog.cb_query_initials_keys, 0, 1, 1, COLUMNS - 1)
     f_query.addRow(tr("Initials"), initials_box)
+    _even_columns(query_box.layout(), hangul_grid, initials_grid)
 
     # Search by Music (analyzer.search.music)
     grp_music = QGroupBox(tr("Search by Music"))
