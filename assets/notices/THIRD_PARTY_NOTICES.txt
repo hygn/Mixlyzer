@@ -455,7 +455,7 @@ authors grant the U.S. Government and others acting in its behalf
 permission to use and distribute the software in accordance with the
 terms specified in this license.
 
---- Qt 6.10.0, PySide6 and Shiboken6
+--- Qt 6.10.3, PySide6 and Shiboken6
 Licence: LGPL-3.0-only
 Used under the GNU LGPL v3 (its text with VOLK's below; the GNU GPL v3 it supplements at this part's end): their wheels carry only a reference to Qt's commercial licence, not the LGPL's text. The libraries are loaded as shared libraries (Qt*.dll / .so / .framework beside the program) and can be replaced by the user. Qt's source: https://download.qt.io/official_releases/qt/; PySide6's and Shiboken6's: https://code.qt.io/cgit/pyside/pyside-setup.git
 
@@ -5364,7 +5364,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
---- PySide6 6.10.0
+--- PySide6 6.10.3
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 Source: https://pyside.org
 
@@ -5377,7 +5377,7 @@ software do apply.
 For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
 For further information use the contact form at https://www.qt.io/contact-us.
 
---- PySide6_Addons 6.10.0
+--- PySide6_Addons 6.10.3
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 Source: https://pyside.org
 
@@ -5390,7 +5390,7 @@ software do apply.
 For the latest licensing terms and conditions, see https://www.qt.io/terms-conditions.
 For further information use the contact form at https://www.qt.io/contact-us.
 
---- PySide6_Essentials 6.10.0
+--- PySide6_Essentials 6.10.3
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 Source: https://pyside.org
 
@@ -6649,7 +6649,7 @@ the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <http://www.gnu.org/philosophy/why-not-lgpl.html>.
 
---- shiboken6 6.10.0
+--- shiboken6 6.10.3
 Licence: LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only
 Source: https://pyside.org
 

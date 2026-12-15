@@ -5,7 +5,7 @@ Working notes for AI/automation agents editing the Mixlyzer codebase.
 Only this file is loaded by itself. Each part's details are in an AGENTS.md beside its code: read the one of the part you change before changing it (Where the details are, below).
 
 ## Run & Environment
-- Python 3.12+.
+- Python 3.12+; `.python-version` names the release the environment and the package are made with (uv installs it): the package carries that runtime with its OpenSSL, SQLite and expat, so it is moved to the newest patch release before a package is built.
 - Dependency management uses `uv`.
 - Install deps with `uv sync` (with the development group: Babel, for `build/translations.py`; PyInstaller, for the package; what the developers' scripts in `research/` import and the app does not: Pillow, PyYAML, requests, tqdm). `dependencies` holds only what the app imports: a package only a build or a script needs goes to a group.
 - Launch the app with `uv run python -m app.main`.

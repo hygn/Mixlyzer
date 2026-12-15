@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "librosa>=0.11.0",
     "pyqtgraph>=0.13.7",
-    "pyside6>=6.10.0",
+    "pyside6>=6.10.3,<6.11",   # Qt 6.10's patch releases (its bundled image libraries' fixes); a new minor is checked first
     "soxr>=1.0.0",
     "scikit-learn>=1.7.2",
     "scipy>=1.16.3",
