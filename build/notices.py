@@ -265,6 +265,8 @@ def python_packages() -> str:
 def crates() -> str:
     """Part 3: the native engine's Rust crates."""
     found: dict[str, dict] = {}
+    # The engine's build fetched its own system's crates only: the others' as Cargo.lock has them, then read offline.
+    run([rust_tool("cargo"), f"+{TOOLCHAIN}", "fetch", "--locked"], cwd=ENGINE)
     for target in TARGETS:
         meta = json.loads(run([rust_tool("cargo"), f"+{TOOLCHAIN}", "metadata", "--format-version", "1", "--locked",
                                "--offline", "--filter-platform", target], cwd=ENGINE))
