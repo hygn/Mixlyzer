@@ -92,3 +92,6 @@ mkdocs.yml
 mkdocs.publish.yml
 # the web lookups' answers (core.tieup_web)
 cache/
+
+# The user guide (en-US / ko-KR / ja-JP, with its screenshots), kept local until it is published
+docs/user/

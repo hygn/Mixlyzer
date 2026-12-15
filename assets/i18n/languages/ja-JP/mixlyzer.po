@@ -683,7 +683,7 @@ msgstr "デッキ {deck}: CUE CALL ◁"
 
 #: core/controls/midi.py:111
 msgid "The CUE point before (stopped); the cue point moves there."
-msgstr "前の CUE ポイントへ（停止中）。キューポイントもそこへ移ります。"
+msgstr "前の CUEポイントへ（停止中）。キューポイントもそこへ移ります。"
 
 #: core/controls/midi.py:112
 #, python-brace-format
@@ -692,7 +692,7 @@ msgstr "デッキ {deck}: CUE CALL ▷"
 
 #: core/controls/midi.py:113
 msgid "The CUE point after (stopped); the cue point moves there."
-msgstr "次の CUE ポイントへ（停止中）。キューポイントもそこへ移ります。"
+msgstr "次の CUEポイントへ（停止中）。キューポイントもそこへ移ります。"
 
 #: core/controls/midi.py:114
 #, python-brace-format
@@ -703,13 +703,13 @@ msgstr "デッキ {deck}: MEMORY"
 # | msgid "A CUE point at the nearest beat (an edit)."
 #: core/controls/midi.py:115
 msgid "A CUE point at the nearest beat."
-msgstr "最も近いビートに CUE ポイント。"
+msgstr "最も近いビートに CUEポイント。"
 
 # | msgid "Delete CUE point {time}"
 #: core/controls/midi.py:116
 #, python-brace-format
 msgid "Deck {deck}: CUE point DELETE"
-msgstr "デッキ {deck}: CUE ポイント DELETE"
+msgstr "デッキ {deck}: CUEポイント DELETE"
 
 # | msgid "Split the current segment at the playhead"
 # | msgid "No CUE point at the playhead."
@@ -717,7 +717,7 @@ msgstr "デッキ {deck}: CUE ポイント DELETE"
 # | msgid "The CUE point the playhead is on (an edit)."
 #: core/controls/midi.py:117
 msgid "The CUE point the playhead is on."
-msgstr "再生位置にある CUE ポイント。"
+msgstr "再生位置にある CUEポイント。"
 
 # | msgid "Delete JumpCUE {letter}"
 #: core/controls/midi.py:121
@@ -2821,11 +2821,11 @@ msgstr "JumpCUE（A-H をそのスロットに）"
 # | msgid "CUE points from the phrases (CUE rules)"
 #: ui/config/library.py:242
 msgid "CUE points (in time order)"
-msgstr "CUE ポイント（時間順）"
+msgstr "CUEポイント（時間順）"
 
 #: ui/config/library.py:243
 msgid "JumpCUEs, then CUE points in the slots left"
-msgstr "JumpCUE、残りのスロットに CUE ポイント"
+msgstr "JumpCUE、残りのスロットに CUEポイント"
 
 #: ui/config/library.py:246
 msgid ""
@@ -2833,7 +2833,7 @@ msgid ""
 "has no memory cues: CUE points written there become hot cues.</p>"
 msgstr ""
 "<p>同期タブのタグ書き込みが、Serato の 8 つのホットキューを何で埋めるかを決めます。Serato "
-"にはメモリーキューがないため、ここに書く CUE ポイントはホットキューになります。</p>"
+"にはメモリーキューがないため、ここに書く CUEポイントはホットキューになります。</p>"
 
 #: ui/config/library.py:248
 msgid "Keep the file's Serato hot cues in the slots left"
@@ -6535,7 +6535,7 @@ msgid ""
 msgstr ""
 "<p>Serato DJ のビートグリッドとホットキューを、Serato が読むファイルのタグに書き込みます: "
 "グリッドは最初のダウンビートから（ランプは 1 拍ごとにマーカー）、ホットキューは環境設定 > ライブラリ > Serato に従って "
-"JumpCUE、CUE ポイント、またはその両方から作ります。ファイルの Serato のループとトラックカラーはそのままです。</p>"
+"JumpCUE、CUEポイント、またはその両方から作ります。ファイルの Serato のループとトラックカラーはそのままです。</p>"
 
 #: ui/library/tabs/sync.py:122
 msgid "Serato beatgrid"
@@ -6858,11 +6858,11 @@ msgstr "Serato のホットキューは 8 つです。H より後の JumpCUE は
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
-msgstr "Serato にはメモリーキューがないため、CUE ポイントは省かれます（環境設定 > ライブラリ > Serato でホットキューにできます）。"
+msgstr "Serato にはメモリーキューがないため、CUEポイントは省かれます（環境設定 > ライブラリ > Serato でホットキューにできます）。"
 
 #: ui/library/tabs/sync.py:868
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
-msgstr "Serato のホットキューは 8 つです。空きスロットのない CUE ポイントは省かれます。"
+msgstr "Serato のホットキューは 8 つです。空きスロットのない CUEポイントは省かれます。"
 
 #: ui/library/tabs/sync.py:884 ui/library/tabs/sync.py:1013
 msgid "The analysis file (.EXT)"
