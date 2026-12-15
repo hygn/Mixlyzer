@@ -48,8 +48,6 @@ READ_COLUMNS = {"Title": "title", "Artist": "artist", "Album": "album", "Tie-up"
 _SOURCE_KIND_ROLE = QtCore.Qt.UserRole
 _SOURCE_VALUE_ROLE = QtCore.Qt.UserRole + 1
 _DIRECTORY_LOADED_ROLE = QtCore.Qt.UserRole + 2
-_SORT_ROLE = QtCore.Qt.UserRole + 10
-_ANALYZED_ROLE = QtCore.Qt.UserRole + 11
 _PLAYLIST_MIME = "application/x-mixlyzer-playlist"
 _PLAYLIST_TRACKS_MIME = "application/x-mixlyzer-playlist-tracks"
 
@@ -107,13 +105,11 @@ def set_source(item: QtWidgets.QTreeWidgetItem, source: Source) -> None:
     item.setData(0, _SOURCE_KIND_ROLE, source.kind.value)
     if source.value is not None:
         item.setData(0, _SOURCE_VALUE_ROLE, source.value)
-# The filters hide the rows they leave out (rows are made only when the source or the library
-# changes: about 60 ms a thousand rows); a typed query is applied once typing pauses.
+# The filters take away the rows they leave out (ui.library.rows.TrackRows.set_allowed); a typed query is applied
+# once typing pauses.
 SEARCH_DEBOUNCE_MS = 120
 # Library updates in a row (an analysis finished, Edit Track saved, a re-read) are applied once.
 LIBRARY_UPDATE_DELAY_MS = 100
-# A library update changing up to this many tracks changes their rows; more rebuild the table.
-INCREMENTAL_ROWS_MAX = 300
 
 
 def _mmss(sec: float) -> str:
@@ -218,25 +214,3 @@ def row_to_track(row: TrackRow, readings: Optional[dict] = None,
         label=row.label or "", remixer=row.remixer or "", description=row.description or "", isrc=row.isrc or "",
         reading_keys=keys, initials=initials or {}, sort_keys=sort_keys or {},
     )
-
-
-class _SortItem(QtWidgets.QTableWidgetItem):
-    """A library table cell sorted by its sort value (set_sort), else its text, case folded. Both are kept beside the
-    item as Python values: a sort compares them thousands of times, and each data() read crosses into Qt. The table
-    is not editable and a cell is made once (widget._fill_row), so they never go stale."""
-
-    def __init__(self, text: str) -> None:
-        super().__init__(text)
-        self._folded = text.casefold()
-        self._sort = None
-
-    def set_sort(self, value) -> None:
-        self.setData(_SORT_ROLE, value)
-        self._sort = value
-
-    def __lt__(self, other):
-        left = self._sort
-        right = getattr(other, "_sort", None)
-        if left is not None and right is not None:
-            return left < right
-        return self._folded < getattr(other, "_folded", other.text().casefold())

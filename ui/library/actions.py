@@ -26,18 +26,11 @@ class ActionsMixin:
     """This module's part of LibraryWidget (mixed into it)."""
 
     def _selected_rows(self) -> list[int]:
-        """The rows selected and shown (Ctrl+A selects hidden rows too: never acted on)."""
-        return sorted(index.row() for index in self.table.selectionModel().selectedRows()
-                      if not self.table.isRowHidden(index.row()))
+        """The rows selected (the ones the search leaves out are not in the table)."""
+        return self.table.selected_rows()
 
     def _selected_paths(self) -> list[str]:
-        path_column = self.HEADERS.index("Path")
-        result = []
-        for row in self._selected_rows():
-            item = self.table.item(row, path_column)
-            if item is not None and item.text():
-                result.append(item.text())
-        return result
+        return [path for path in (self.table.track(row).path for row in self._selected_rows()) if path]
 
     def _selected_uids(self) -> list[str]:
         """The analyzed tracks selected, each once."""
@@ -137,7 +130,7 @@ class ActionsMixin:
     # the system's file manager
     def _reveal_selected(self):
         for row in self._selected_rows():
-            path = self.table.item(row, self.HEADERS.index("Path")).text()
+            path = self.table.track(row).path
             if path:
                 os_support.reveal_file(path)
 
@@ -187,7 +180,7 @@ class ActionsMixin:
         """The selected tracks analyzed again: the analyzed ones once the reanalysis dialog is accepted, with
         the analysis settings set there for this run only (the saved ones stay); the others analyzed."""
         by_path = {track.path: track for track in self._all_tracks}
-        paths = [p for p in (self.table.item(r, self.HEADERS.index("Path")).text() for r in self._selected_rows()) if p]
+        paths = self._selected_paths()
         analyzed = [p for p in paths if by_path.get(p) is not None and by_path[p].analyzed]
         analysis = None
         if analyzed:

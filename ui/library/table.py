@@ -6,12 +6,13 @@ from typing import Callable, Optional
 from PySide6 import QtCore, QtGui, QtWidgets
 from core.library import jobs
 from core.library.service import LibraryService
-from ui.library.common import _PLAYLIST_TRACKS_MIME, _SORT_ROLE
+from ui.library.common import _PLAYLIST_TRACKS_MIME, Track
+from ui.library.rows import TrackRows
 from ui.library.import_analysis import ANALYSIS_SUFFIXES
 
 
 class FastDelegate(QtWidgets.QStyledItemDelegate):
-    """Cell delegate that caches rendered text as pixmaps.
+    """The track table's cell delegate (its model a TrackRows), caching rendered text as pixmaps.
 
     On this platform a QTableView scroll cannot blit and repaints the whole
     viewport each step (~19ms for a screenful of CJK text), which competes with
@@ -58,29 +59,28 @@ class FastDelegate(QtWidgets.QStyledItemDelegate):
 
     def paint(self, painter, option, index):
         rect = option.rect
+        column = index.column()
+        # the cell read from its track in one call (each index.data() crosses into Qt and back: four of them doubled
+        # a repaint)
+        text, foreground, background, uid = index.model().cell(index.row(), column)
         selected = bool(option.state & QtWidgets.QStyle.State_Selected)
         if selected:
             painter.fillRect(rect, option.palette.highlight())
-        else:
-            background = index.data(QtCore.Qt.BackgroundRole)   # a row's own (Variants: its song's)
-            if isinstance(background, QtGui.QBrush):
-                painter.fillRect(rect, background)
-        if index.column() == self._art_column:
+        elif background is not None:     # a row's own (Variants: its song's)
+            painter.fillRect(rect, background)
+        if column == self._art_column:
             # the top of the art, fitted to the column's width
             dpr = painter.device().devicePixelRatio() or 1.0
-            pm = self._art_pixmap(str(index.data(QtCore.Qt.UserRole) or ""), rect.width(), dpr)
+            pm = self._art_pixmap(uid, rect.width(), dpr)
             if pm is not None:
                 painter.save()
                 painter.setClipRect(rect)
                 painter.drawPixmap(rect.topLeft(), pm)
                 painter.restore()
             return
-        text = index.data(QtCore.Qt.DisplayRole)
         if not text:
             return
-        text = str(text)
-        foreground = index.data(QtCore.Qt.ForegroundRole)
-        color = foreground.color() if isinstance(foreground, QtGui.QBrush) else None
+        color = foreground.color() if foreground is not None else None
         key = (text, rect.width(), rect.height(), selected, color.rgba() if color is not None else None)
         pm = self._cache.get(key)
         if pm is None:
@@ -103,9 +103,8 @@ class FastDelegate(QtWidgets.QStyledItemDelegate):
         painter.drawPixmap(rect.topLeft(), pm)
 
 
-# QTableWidget-based implementation
-class _TrackTable(QtWidgets.QTableWidget):
-    """Library table whose rows drag out as their audio files (dropped on the
+class _TrackTable(QtWidgets.QTableView):
+    """Library table (its rows: ui.library.rows.TrackRows) whose rows drag out as their audio files (dropped on the
     deck, the window loads the track); files dropped on it from elsewhere go into the playlist it shows, or into the
     library (filesDropped: LibraryWidget._files_dropped_on_tracks); an analysis file (ANALYSIS_SUFFIXES: JAMS, MIDI)
     dropped alone on a track's row goes into that track (analysisDropped: LibraryWidget._import_analysis_dropped),
@@ -115,9 +114,10 @@ class _TrackTable(QtWidgets.QTableWidget):
     filesDropped = QtCore.Signal(object)   # paths dropped from elsewhere: a file manager, the track info onto a playlist
     analysisDropped = QtCore.Signal(str, int)   # an analysis file's path, the row it was dropped on
 
-    def __init__(self, path_column: int, index_column: int, *args, **kwargs):
+    def __init__(self, rows: TrackRows, index_column: int, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self._path_column = int(path_column)
+        self.rows = rows
+        self.setModel(rows)
         self._index_column = int(index_column)
         self._playlist_reorder_enabled = False
         self._drop_line_y: Optional[int] = None
@@ -129,27 +129,35 @@ class _TrackTable(QtWidgets.QTableWidget):
         self.setDefaultDropAction(QtCore.Qt.MoveAction)
         self.setDropIndicatorShown(True)
 
+    def rowCount(self) -> int:
+        return self.rows.rowCount()
+
+    def currentRow(self) -> int:
+        return self.currentIndex().row()
+
+    def track(self, row: int) -> Track:
+        return self.rows.track(row)
+
+    def selected_rows(self) -> list[int]:
+        return sorted({index.row() for index in self.selectionModel().selectedRows()})
+
     def setPlaylistReorderEnabled(self, enabled: bool) -> None:
         self._playlist_reorder_enabled = bool(enabled)
 
-    def mimeTypes(self):
-        return ["text/uri-list", _PLAYLIST_TRACKS_MIME]
-
     def _entry_position(self, row: int) -> Optional[int]:
         """The playlist position of the table row (a playlist entry's identity)."""
-        item = self.item(row, self._index_column)
-        value = item.data(_SORT_ROLE) if item is not None else None
-        return int(value) if value is not None else None
+        position = self.rows.track(row).playlist_index
+        return int(position) if position is not None else None
 
-    def mimeData(self, items):
-        rows = sorted({item.row() for item in items if not self.isRowHidden(item.row())})
+    def drag_data(self, rows) -> QtCore.QMimeData:
+        """What the rows drag out: their files, and in a playlist their entries by position."""
         data = QtCore.QMimeData()
         urls = []
         positions = []
-        for row in rows:
-            item = self.item(row, self._path_column)
-            if item is not None and item.text():
-                urls.append(QtCore.QUrl.fromLocalFile(item.text()))
+        for row in sorted(set(rows)):
+            path = self.rows.track(row).path
+            if path:
+                urls.append(QtCore.QUrl.fromLocalFile(path))
                 positions.append(self._entry_position(row))
         if urls:
             data.setUrls(urls)
@@ -163,11 +171,8 @@ class _TrackTable(QtWidgets.QTableWidget):
 
     def startDrag(self, supported_actions):
         if self._playlist_reorder_enabled:
-            self.horizontalHeader().setSortIndicator(
-                self._index_column, QtCore.Qt.AscendingOrder
-            )
-            self.sortItems(self._index_column, QtCore.Qt.AscendingOrder)
-        data = self.mimeData(self.selectedItems())
+            self.sortByColumn(self._index_column, QtCore.Qt.AscendingOrder)
+        data = self.drag_data(self.selected_rows())
         if not data.hasUrls():
             return
         # Do not use QAbstractItemView.startDrag here. When an internal drop is
@@ -186,11 +191,10 @@ class _TrackTable(QtWidgets.QTableWidget):
             rect = self.visualRect(index)
             after = pos.y() >= rect.center().y()
             return index.row() + int(after), rect.bottom() + 1 if after else rect.top()
-        shown = [row for row in range(self.rowCount()) if not self.isRowHidden(row)]
-        if pos.y() <= 0 or not shown:
+        count = self.rowCount()
+        if pos.y() <= 0 or not count:
             return 0, 0
-        last = self.model().index(shown[-1], 0)
-        return self.rowCount(), self.visualRect(last).bottom() + 1
+        return count, self.visualRect(self.model().index(count - 1, 0)).bottom() + 1
 
     def _set_drop_line(self, y: Optional[int]) -> None:
         if self._drop_line_y != y:
@@ -211,7 +215,7 @@ class _TrackTable(QtWidgets.QTableWidget):
         if self._analysis_file(event) is None:
             return None
         row = self.indexAt(event.position().toPoint()).row()
-        return row if row >= 0 and not self.isRowHidden(row) and self.takes_analysis(row) else None
+        return row if row >= 0 and self.takes_analysis(row) else None
 
     def _set_drop_row(self, row: Optional[int]) -> None:
         if self._drop_row != row:
@@ -338,7 +342,7 @@ class _TrackTable(QtWidgets.QTableWidget):
         before_position = None
         for row in range(boundary, self.rowCount()):
             position = self._entry_position(row)
-            if position is not None and position not in moved and not self.isRowHidden(row):
+            if position is not None and position not in moved:
                 before_position = position
                 break
         self._set_drop_line(None)

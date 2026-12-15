@@ -14,12 +14,12 @@ from ui.theme import current_theme
 from system.i18n import tr
 from system.os_support import path_key
 from ui.library.actions import ActionsMixin
-from ui.library.common import (COLUMNS, INCREMENTAL_ROWS_MAX, LIBRARY_SOURCE, LIBRARY_UPDATE_DELAY_MS,
-    LOADED_KINDS, Source, SourceKind, Track, _ANALYZED_ROLE, _SORT_ROLE, _SortItem, column_name, key_order,
-    row_to_track, shown_columns)
+from ui.library.common import (COLUMNS, LIBRARY_SOURCE, LIBRARY_UPDATE_DELAY_MS, LOADED_KINDS, Source,
+    SourceKind, Track, column_name, row_to_track, shown_columns)
 from ui.library.mix import MixMixin
 from ui.library.music import MusicMixin
 from ui.library.playlists import PLAYLIST_ADD_MS, PlaylistsMixin
+from ui.library.rows import TrackRows
 from ui.library.search import SearchMixin
 from ui.library.sources import SourcesMixin
 from ui.library.table import FastDelegate, _TrackTable
@@ -140,7 +140,6 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
 
         # The loaded track is shown in green.
         self._loaded_uid: Optional[str] = None
-        self._marked_uid: Optional[str] = None   # the uid whose rows are green
         if self.model is not None:
             self.model.sig_properties_changed.connect(self._on_properties_loaded)
         # Index Now found new Variants: read again and shown
@@ -168,11 +167,8 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
     def _build_table(self):
         """The track table, its columns, painting and actions."""
         # Table
-        self.table = _TrackTable(
-            self.HEADERS.index("Path"), self.HEADERS.index("#")
-        )
-        self.table.setColumnCount(len(self.HEADERS))
-        self.table.setHorizontalHeaderLabels([self._header_name(h) for h in self.HEADERS])
+        self.table = _TrackTable(TrackRows(self.HEADERS, [self._header_name(h) for h in self.HEADERS], self),
+                                 self.HEADERS.index("#"))
         self.table.setAlternatingRowColors(True)
         self.table.verticalHeader().setVisible(False)
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
@@ -249,39 +245,13 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         text = os.path.expanduser(os.path.expandvars(str(path or "")))
         return path_key(os.path.realpath(os.path.abspath(text)))
     def _update_library_rows(self, tracks: List[Track]) -> bool:
-        """The library shown, a few of its tracks added, changed or removed: their rows changed in
-        place (each moved to its sorted place as it is set); False (nothing done) for more than
-        INCREMENTAL_ROWS_MAX of them."""
-        old = {t.uid: t for t in self._all_tracks}
-        new = {t.uid: t for t in tracks}
-        if "" in old or "" in new or len(old) != len(self._all_tracks) or len(new) != len(tracks):
-            return False
-        removed = old.keys() - new.keys()
-        changed = [t for t in tracks if t.uid not in old or (t is not old[t.uid] and t != old[t.uid])]
-        if len(removed) + len(changed) > INCREMENTAL_ROWS_MAX:
-            return False
-        if not removed and not changed:
-            self._all_tracks = tracks
-            return True
-        # a row's art item moves with it (sorting): its row() is where the track is now
-        art = self.HEADERS.index(self.ART_HEADER)
-        items = {}
-        for r in range(self.table.rowCount()):
-            item = self.table.item(r, art)
-            if item is not None:
-                items[str(item.data(QtCore.Qt.UserRole) or "")] = item
-        if any(uid not in items for uid in removed) or any(t.uid in old and t.uid not in items for t in changed):
+        """The library shown, its tracks again (some added, changed or removed): each in its sorted place, the
+        selection kept on its tracks; False (nothing done) when a track has no uid or two share one."""
+        uids = {t.uid for t in tracks}
+        if "" in uids or len(uids) != len(tracks):
             return False
         self._all_tracks = tracks
-        for r in sorted((items[uid].row() for uid in removed), reverse=True):
-            self.table.removeRow(r)
-        for track in changed:
-            if track.uid in old:
-                self._fill_row(items[track.uid].row(), track)
-            else:
-                r = self.table.rowCount()
-                self.table.insertRow(r)
-                self._fill_row(r, track)
+        self.table.rows.replace_tracks(tracks)
         return True
     def _on_library_updated(self, data) -> None:
         """Library updates in a row are applied once, the last (LIBRARY_UPDATE_DELAY_MS)."""
@@ -315,84 +285,20 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self.cfg = cfg
         self._apply_filter()
     def _populate_table(self, tracks: List[Track], marks: Optional[dict] = None):
-        """The rows of ``tracks``, sorted by the sort indicator once all are in; ``marks``: uid -> (tooltip, background
-        brush or None) of the rows that have them, set as each row is made (set after, each cell changed would move
-        its row again)."""
+        """The rows of ``tracks``, sorted by the sort indicator; ``marks``: uid -> (tooltip, background brush or None)
+        of the rows that have them. A row's cells are read from its track when they are drawn."""
         header = self.table.horizontalHeader()
-        sorting_enabled = self.table.isSortingEnabled()
-        sort_section = header.sortIndicatorSection() if header else -1
-        sort_order = header.sortIndicatorOrder() if header else QtCore.Qt.SortOrder.AscendingOrder
+        sort_section = header.sortIndicatorSection()
+        sort_order = header.sortIndicatorOrder()
         if sort_section < 0:
             sort_section = self.HEADERS.index("Added")
             sort_order = QtCore.Qt.SortOrder.DescendingOrder
-        if sorting_enabled:
-            self.table.setSortingEnabled(False)
-
-        self.table.setRowCount(len(tracks))
-        marks = marks or {}
-        for r, t in enumerate(tracks):
-            self._fill_row(r, t, marks.get(t.uid))
-        if sorting_enabled:
-            self.table.setSortingEnabled(True)
-            self.table.sortItems(sort_section, sort_order)
-        self._marked_uid = self._loaded_uid
-    def _fill_row(self, r: int, t: Track, mark: Optional[tuple] = None) -> None:
-        """Row ``r`` made for track ``t``, coloured (green loaded, dim not analyzed), with ``mark`` (tooltip, background
-        brush or None) on every cell. The sort column is set last: with sorting on, the row then moves to its place
-        once."""
-        values = [
-            "", t._disp_playlist_index,
-            t.title, t.artist, t.album, t.tieup, t._disp_bpm, t._disp_key,
-            t._disp_duration, t._disp_rating, t._disp_added, t.path, t.comment,
-            t.album_artist, t.disc_no or "", t.track_no or "", t.date, t.genre, t.composer, t.grouping, t.label,
-            t.remixer, t.description, t.isrc,
-        ]
-        bpm_col = self.HEADERS.index("BPM")
-        art_col = self.HEADERS.index(self.ART_HEADER)
-        index_col = self.HEADERS.index("#")
-        key_col = self.HEADERS.index("Key")
-        album_col = self.HEADERS.index("Album")
-        disc_col = self.HEADERS.index("Disc")
-        track_col = self.HEADERS.index("Track")
-        # an album's tracks in their order: by disc, then track (none first)
-        in_album = [int(t.disc_no or 0), int(t.track_no or 0)]
-        name_cols = {self.HEADERS.index(h): f for h, f in (("Title", "title"), ("Artist", "artist"), ("Album", "album"),
-                                                           ("Tie-up", "tieup"))}
-        sort_col = self.table.horizontalHeader().sortIndicatorSection() if self.table.isSortingEnabled() else -1
-        brush = None
-        if self._loaded_uid is not None and t.uid == self._loaded_uid:
-            brush = QtGui.QBrush(QtGui.QColor(current_theme().success))
-        elif not t.analyzed:
-            brush = QtGui.QBrush(QtGui.QColor(current_theme().text_dim))
-        for c in sorted(range(len(values)), key=lambda c: c == sort_col):
-            item = _SortItem(str(values[c]))
-            if c == bpm_col:  # for BPM sorting
-                item.set_sort(float(t.bpm or -1))
-            elif c == art_col:  # the thumbnail's track
-                item.setData(QtCore.Qt.UserRole, t.uid)
-            elif c == index_col:
-                item.set_sort(int(t.playlist_index or 0))
-            elif c == key_col:  # in the Alphanumeric order (as text, 10A came before 2A)
-                item.set_sort(key_order(t.key))
-            elif c == album_col:   # by reading (Sort Names) or as written, then by disc and track
-                name = t.sort_keys.get("album")
-                item.set_sort([name if name is not None else t.album.casefold()] + in_album)
-            elif c in (disc_col, track_col):
-                item.set_sort(in_album if c == track_col else in_album[0])
-            elif c in name_cols and t.sort_keys.get(name_cols[c]) is not None:   # by reading (Sort Names)
-                item.set_sort(t.sort_keys[name_cols[c]])
-            item.setData(_ANALYZED_ROLE, bool(t.analyzed))
-            if brush is not None:
-                item.setForeground(brush)
-            if mark is not None:
-                item.setToolTip(mark[0])
-                if mark[1] is not None:
-                    item.setBackground(mark[1])
-            self.table.setItem(r, c, item)
+            header.setSortIndicator(sort_section, sort_order)
+        self.table.rows.set_loaded(self._loaded_uid)
+        self.table.rows.set_tracks(tracks, marks, sort_section, sort_order)
     def _row_uid(self, row: int) -> str:
         """The track uid of a table row ("" for a file not analyzed)."""
-        item = self.table.item(row, self.HEADERS.index(self.ART_HEADER))
-        return str(item.data(QtCore.Qt.UserRole) or "") if item is not None else ""
+        return self.table.track(row).uid if 0 <= row < self.table.rowCount() else ""
     def _on_properties_loaded(self) -> None:
         properties = self.model.properties if self.model is not None else {}
         uid = properties.get("uid") if isinstance(properties, dict) else None
@@ -403,39 +309,13 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._loaded_uid = loaded
         self._mark_loaded_track()
     def _mark_loaded_track(self) -> None:
-        """Green text on the loaded track's rows, the default again on the ones green before (the
-        rows are coloured when made)."""
-        if self._marked_uid == self._loaded_uid:
-            return
-        green = QtGui.QBrush(QtGui.QColor(current_theme().success))
-        dim = QtGui.QBrush(QtGui.QColor(current_theme().text_dim))
-        art = self.HEADERS.index(self.ART_HEADER)
-        uids = {uid for uid in (self._marked_uid, self._loaded_uid) if uid}
-        for r in range(self.table.rowCount()):
-            item = self.table.item(r, art)
-            if item is None or item.data(QtCore.Qt.UserRole) not in uids:
-                continue
-            loaded = item.data(QtCore.Qt.UserRole) == self._loaded_uid
-            for c in range(self.table.columnCount()):
-                cell = self.table.item(r, c)
-                if cell is None:
-                    continue
-                if loaded:
-                    cell.setForeground(green)
-                elif not bool(cell.data(_ANALYZED_ROLE)):
-                    cell.setForeground(dim)
-                else:
-                    cell.setData(QtCore.Qt.ForegroundRole, None)
-        self._marked_uid = self._loaded_uid
+        """Green text on the loaded track's rows, the default again on the ones green before."""
+        self.table.rows.set_loaded(self._loaded_uid)
     def _on_activate(self, idx: QtCore.QModelIndex):
         r = idx.row()
         if not (0 <= r < self.table.rowCount()):
             return
-        path_col = self.HEADERS.index("Path")
-        item = self.table.item(r, path_col)
-        if not item:
-            return
-        path = item.text()
+        path = self.table.track(r).path
         match = (next((m for m in self._music_matches if m.uid == self._row_uid(r)), None)
                  if self._shown_source().kind is SourceKind.MUSIC else None)
         if path and match is not None:
@@ -483,18 +363,18 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
             "library.remove_from_playlist": self._remove_selected_from_playlist,
         }
     def _select_row(self, row: int) -> None:
-        self.table.setCurrentCell(row, max(self.table.currentColumn(), 0))
-        self.table.scrollToItem(self.table.item(row, 0))
+        index = self.table.model().index(row, max(self.table.currentIndex().column(), 0))
+        self.table.setCurrentIndex(index)
+        self.table.scrollTo(index)
     def _step_selection(self, step: int) -> None:
         """Select the shown row before (``step`` -1) / after the current one; without one, the last / first."""
         n = self.table.rowCount()
         current = self.table.currentRow()
-        if current < 0 or self.table.isRowHidden(current):
-            rows = range(n) if step > 0 else range(n - 1, -1, -1)
+        if current < 0:
+            row = 0 if step > 0 else n - 1
         else:
-            rows = range(current + 1, n) if step > 0 else range(current - 1, -1, -1)
-        row = next((r for r in rows if not self.table.isRowHidden(r)), None)
-        if row is not None:
+            row = current + step
+        if 0 <= row < n:
             self._select_row(row)
     def _load_selected(self) -> None:
         """Load the current row when it is selected, else the first selected. In the sources panel, the
@@ -512,8 +392,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
     def _select_loaded_track(self) -> str | None:
         if not self._loaded_uid:
             return None
-        row = next((r for r in range(self.table.rowCount())
-                    if not self.table.isRowHidden(r) and self._row_uid(r) == self._loaded_uid), None)
+        row = next((r for r in range(self.table.rowCount()) if self._row_uid(r) == self._loaded_uid), None)
         if row is None:
             return tr("The loaded track is not in the list shown.")
         self._select_row(row)

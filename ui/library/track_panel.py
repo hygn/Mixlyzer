@@ -55,8 +55,8 @@ class TrackPanelMixin:
         self._panel_follow.setSingleShot(True)
         self._panel_follow.setInterval(self.PANEL_FOLLOW_MS)
         self._panel_follow.timeout.connect(self._show_selection_in_panel)
-        self.table.itemSelectionChanged.connect(
-            lambda: self._panel_follow.start() if self.panel_stack.isVisible() else None)
+        self.table.selectionModel().selectionChanged.connect(
+            lambda *_args: self._panel_follow.start() if self.panel_stack.isVisible() else None)
         self._panel_width = self.TRACK_PANEL_WIDTH
         self.panel_split = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
         self.panel_split.addWidget(self.table)

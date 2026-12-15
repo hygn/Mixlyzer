@@ -519,8 +519,7 @@ class SourcesMixin:
         """The table made anew with ``tracks``, the rows of ``source``."""
         kind = source.kind
         self.table.setUpdatesEnabled(False)
-        self.table.clearContents()
-        self.table.setRowCount(0)
+        self.table.rows.clear()       # the sort indicator set below sorts no rows of the source before
         self._all_tracks = tracks
         if reset_sort:
             column, order = _FIRST_SORT.get(kind, ("Title", QtCore.Qt.SortOrder.AscendingOrder))

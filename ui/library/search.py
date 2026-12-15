@@ -509,17 +509,7 @@ class SearchMixin:
             allowed = set.intersection(*conditions)
         else:
             allowed = set.union(*conditions)
-        path_col = self.HEADERS.index("Path")
-        for r in range(self.table.rowCount()):
-            item = self.table.item(r, path_col)
-            hidden = allowed is not None and (item is None or item.text() not in allowed)
-            if self.table.isRowHidden(r) != hidden:
-                self.table.setRowHidden(r, hidden)
-        # a hidden row is not acted on: out of the selection
-        selection = self.table.selectionModel()
-        for index in selection.selectedRows():
-            if self.table.isRowHidden(index.row()):
-                selection.select(index, QtCore.QItemSelectionModel.Deselect | QtCore.QItemSelectionModel.Rows)
+        self.table.rows.set_allowed(allowed)     # the rows left out taken away, out of the selection too
 
     def _sync_filter_ui(self):
         is_phrase = self.cb_phrase_filter.isChecked()

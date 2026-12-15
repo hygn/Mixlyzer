@@ -13,7 +13,6 @@ from unittest import mock
 from uuid import uuid4
 
 import numpy as np
-import shiboken6
 
 from unit.ui_tests.qt_env import APP, isolated
 
@@ -35,7 +34,6 @@ from core.tieups.domain import TieUp, Work
 from core.track.model import DataModel
 from core.workflows.event_bus import EventBus
 from ui.library import sources as sources_module
-from ui.library import widget as widget_module
 from ui.library.common import (LIBRARY_SOURCE, MUSIC_SOURCE, Source, SourceKind, _PLAYLIST_TRACKS_MIME,
     _SOURCE_KIND_ROLE, _SOURCE_VALUE_ROLE)
 from ui.library.widget import LibraryWidget
@@ -161,9 +159,12 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._search_timer.stop()
         self.w._search_timer.timeout.emit()
 
-    def column(self, col: int, shown_only: bool = True) -> list[str]:
-        t = self.w.table
-        return [t.item(r, col).text() for r in range(t.rowCount()) if not (shown_only and t.isRowHidden(r))]
+    def column(self, col: int) -> list[str]:
+        """The column's texts in the rows shown."""
+        return [self.cell(r, col) for r in range(self.w.table.rowCount())]
+
+    def cell(self, row: int, col: int, role=QtCore.Qt.DisplayRole):
+        return self.w.table.model().index(row, col).data(role)
 
     def row_of(self, uid: str) -> int:
         return next(r for r in range(self.w.table.rowCount()) if self.w._row_uid(r) == uid)
@@ -176,19 +177,18 @@ class LibraryWidgetTests(unittest.TestCase):
     def test_rows_made_from_the_snapshot_newest_first(self):
         self.assertEqual(self.column(TITLE), ["Third Song", "Hello World", "あのね"])
         row = self.row_of(self.uids[0])
-        t = self.w.table
-        self.assertEqual(t.item(row, BPM).text(), "128.00")
-        self.assertEqual(t.item(row, KEY).text(), " / ".join(idx_to_labels(0)))    # 8B / C
-        self.assertEqual(t.item(row, DURATION).text(), "03:20")
-        self.assertEqual(t.item(row, RATING).text(), "★★★☆☆")
-        self.assertEqual(t.item(row, PATH).text(), self.paths[0])
+        self.assertEqual(self.cell(row, BPM), "128.00")
+        self.assertEqual(self.cell(row, KEY), " / ".join(idx_to_labels(0)))    # 8B / C
+        self.assertEqual(self.cell(row, DURATION), "03:20")
+        self.assertEqual(self.cell(row, RATING), "★★★☆☆")
+        self.assertEqual(self.cell(row, PATH), self.paths[0])
 
     def test_bpm_column_sorts_by_number(self):
-        self.w.table.sortItems(BPM, QtCore.Qt.AscendingOrder)
+        self.w.table.sortByColumn(BPM, QtCore.Qt.AscendingOrder)
         self.assertEqual(self.column(BPM), ["125.00", "128.00", "140.00"])
 
     def test_key_column_sorts_in_the_alphanumeric_order(self):
-        self.w.table.sortItems(KEY, QtCore.Qt.AscendingOrder)
+        self.w.table.sortByColumn(KEY, QtCore.Qt.AscendingOrder)
         self.assertEqual([k.split(" ")[0] for k in self.column(KEY)], ["5A", "7B", "8B"])
 
     # ---- the text search ----
@@ -261,7 +261,7 @@ class LibraryWidgetTests(unittest.TestCase):
             self.cfg.searchconfig.name_sort = order
             self.library.take_settings()
             self.apply_update()
-            self.w.table.sortItems(TITLE, QtCore.Qt.AscendingOrder)
+            self.w.table.sortByColumn(TITLE, QtCore.Qt.AscendingOrder)
             self.assertEqual(self.column(TITLE), titles, order)
 
     def test_tieups_sorted_by_the_orders_language_and_found_by_reading(self):
@@ -282,7 +282,7 @@ class LibraryWidgetTests(unittest.TestCase):
             self.cfg.searchconfig.name_sort = order
             self.library.take_settings()
             self.apply_update()
-            self.w.table.sortItems(tieup_col, QtCore.Qt.AscendingOrder)
+            self.w.table.sortByColumn(tieup_col, QtCore.Qt.AscendingOrder)
             self.assertEqual(self.column(TITLE), titles, order)
         self.search("ㄱㅈㅁㅇㅇㅅㄱ", "Tie-up")     # ご注文はうさぎ as Korean spells its reading (고주몬와우사기)
         self.assertEqual(self.column(TITLE), [gochiusa])
@@ -312,7 +312,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.library.refresh()
         self.apply_update()
         album = LibraryWidget.HEADERS.index("Album")
-        self.w.table.sortItems(album, QtCore.Qt.AscendingOrder)
+        self.w.table.sortByColumn(album, QtCore.Qt.AscendingOrder)
         self.assertEqual(self.column(TITLE), ["Hello World", "Third Song", "あのね"])   # none, 1-7, 2-1
         self.assertEqual(self.column(LibraryWidget.HEADERS.index("Track")), ["", "7", "1"])
         self.assertEqual(self.w.cb_column.findData("Track"), -1)                  # not shown: not searched alone
@@ -384,15 +384,23 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self.column(TITLE), [])
 
     # ---- the selection ----
-    def test_hidden_rows_never_acted_on(self):
+    def test_rows_left_out_never_acted_on(self):
         self.w.table.selectAll()
         self.search("hello")
         self.assertEqual(self.w._selected_uids(), [self.uids[1]])
-        self.assertEqual(len(self.w.table.selectionModel().selectedRows()), 1)    # the hidden ones deselected
-        self.w.table.selectAll()                           # Ctrl+A selects hidden rows too
-        self.assertEqual(len(self.w.table.selectionModel().selectedRows()), 3)
+        self.assertEqual(len(self.w.table.selectionModel().selectedRows()), 1)    # the others deselected
+        self.w.table.selectAll()                           # Ctrl+A: the rows shown
         self.assertEqual(self.w._selected_rows(), [self.row_of(self.uids[1])])
         self.assertEqual(self.w._selected_paths(), [self.paths[1]])
+        self.search("")
+        self.assertEqual(self.w._selected_uids(), [self.uids[1]])               # shown again, not selected
+
+    def test_the_selection_follows_its_track_when_sorted(self):
+        self.w._select_row(self.row_of(self.uids[0]))
+        self.w.table.sortByColumn(TITLE, QtCore.Qt.AscendingOrder)
+        self.assertEqual(self.column(TITLE), ["Hello World", "Third Song", "あのね"])
+        self.assertEqual(self.w._selected_uids(), [self.uids[0]])
+        self.assertEqual(self.w._row_uid(self.w.table.currentRow()), self.uids[0])
 
     def test_step_selection_skips_hidden_rows(self):
         self.search("o")             # all three
@@ -403,8 +411,8 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self.w._selected_uids(), [self.uids[2]])
 
     # ---- library updates ----
-    def test_a_few_changes_change_their_rows_in_place(self):
-        kept = self.w.table.item(self.row_of(self.uids[0]), TITLE)
+    def test_an_update_keeps_the_rows_selected(self):
+        self.w._select_row(self.row_of(self.uids[0]))
         new_uid = str(uuid4())
         self.library.write(jobs.save_track, TrackRow(uid=new_uid, path=os.path.join(self.music, "n.wav"),
                                                      title="Newest", added_ts=4000), False)
@@ -412,19 +420,8 @@ class LibraryWidgetTests(unittest.TestCase):
         self.library.write(jobs.save_track, replace(changed, title="Hello Again"), False)
         self.library.write(jobs.remove_tracks, [self.uids[2]])
         self.apply_update()
-        self.assertTrue(shiboken6.isValid(kept))
-        self.assertIs(self.w.table.item(self.row_of(self.uids[0]), TITLE), kept)
         self.assertEqual(self.column(TITLE), ["Newest", "Hello Again", "あのね"])     # each in its sorted place
-
-    def test_more_changes_than_the_limit_rebuild_the_table(self):
-        kept = self.w.table.item(self.row_of(self.uids[0]), TITLE)
-        for uid, title in ((self.uids[1], "B"), (self.uids[2], "C")):
-            row = self.library.snapshot.track(uid)
-            self.library.write(jobs.save_track, replace(row, title=title), False)
-        with mock.patch.object(widget_module, "INCREMENTAL_ROWS_MAX", 1):
-            self.apply_update()
-        self.assertFalse(shiboken6.isValid(kept))
-        self.assertEqual(self.column(TITLE), ["C", "B", "あのね"])
+        self.assertEqual(self.w._selected_uids(), [self.uids[0]])
 
     def test_the_search_kept_over_an_update(self):
         self.search("hello")
@@ -433,7 +430,7 @@ class LibraryWidgetTests(unittest.TestCase):
                                                          title=title, added_ts=added), False)
         self.apply_update()
         self.assertEqual(self.column(TITLE), ["Hello Again", "Hello World"])
-        self.assertEqual(len(self.column(TITLE, shown_only=False)), 5)
+        self.assertEqual(len(self.w._all_tracks), 5)
 
     def test_updates_in_a_row_applied_once(self):
         calls = []
@@ -627,9 +624,9 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertNotIn(threading.main_thread(), scanned_on)
         self.assertEqual(self.column(TITLE), ["Hello World", "new", "Third Song", "あのね"])   # by title, any case
         dim = current_theme().text_dim
-        row = next(r for r in range(self.w.table.rowCount()) if self.w.table.item(r, TITLE).text() == "new")
+        row = self.column(TITLE).index("new")
         self.assertEqual(self.w._row_uid(row), "")                                      # not analyzed
-        self.assertEqual(self.w.table.item(row, TITLE).foreground().color(), QtGui.QColor(dim))
+        self.assertEqual(self.cell(row, TITLE, QtCore.Qt.ForegroundRole).color(), QtGui.QColor(dim))
 
     def test_a_folder_listed_after_another_source_was_picked_is_dropped(self):
         release = threading.Event()
@@ -653,7 +650,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w.source_tree.setCurrentItem(self.source("variants"))
         self.assertEqual(sorted(self.column(TITLE)), ["Hello World", "あのね"])
         self.assertEqual(self.column(INDEX), ["1", "1"])
-        tip = self.w.table.item(self.row_of(self.uids[0]), TITLE).toolTip()
+        tip = self.cell(self.row_of(self.uids[0]), TITLE, QtCore.Qt.ToolTipRole)
         self.assertIn("Hello World", tip)
         self.assertIn("the same mix", tip)
         # Loaded Track: the deck's track's song only, green
@@ -662,7 +659,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.model.load(StoredAnalysis.from_arrays({"duration_sec": 200.0}), {"uid": self.uids[1]}, 200.0)
         self.assertEqual(sorted(self.column(TITLE)), ["Hello World", "あのね"])
         green = QtGui.QColor(current_theme().success)
-        self.assertEqual(self.w.table.item(self.row_of(self.uids[1]), TITLE).foreground().color(), green)
+        self.assertEqual(self.cell(self.row_of(self.uids[1]), TITLE, QtCore.Qt.ForegroundRole).color(), green)
         self.model.load(StoredAnalysis.from_arrays({"duration_sec": 240.0}), {"uid": self.uids[2]}, 240.0)
         self.assertEqual(self.column(TITLE), [])
 
@@ -719,7 +716,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.model.load(StoredAnalysis.from_arrays({"duration_sec": 200.0}), {"uid": self.uids[0]}, 200.0)
         answered()
         self.assertEqual(sorted(self.column(TITLE)), ["Hello World", "Third Song"])
-        self.assertIn("128.0", self.w.table.item(0, TITLE).toolTip())
+        self.assertIn("128.0", self.cell(0, TITLE, QtCore.Qt.ToolTipRole))
         self.w.cb_mix_key.setChecked(True)                  # AND the key: no track's key known, none meets it
         answered()
         self.assertEqual(self.column(TITLE), [])
@@ -749,7 +746,7 @@ class LibraryWidgetTests(unittest.TestCase):
             MusicMatch(str(uuid4()), "melody", 0.1, 0.0, 5.0, 0.0)]))       # not in the library: left out
         self.assertEqual(self.column(TITLE), ["Third Song", "あのね"])
         self.assertEqual(self.column(INDEX), ["1", "2"])
-        self.assertIn("0:10 - 0:20", self.w.table.item(1, TITLE).toolTip())
+        self.assertIn("0:10 - 0:20", self.cell(1, TITLE, QtCore.Qt.ToolTipRole))
         loads = []
         self.bus.sig_request_load_track.connect(loads.append)
         self.w._on_activate(self.w.table.model().index(0, 0))
@@ -760,10 +757,10 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self.column(TITLE), ["Hello World"])
 
     # ---- dragging, dropping, reanalyzing ----
-    def test_dragged_rows_carry_their_files_hidden_ones_left_out(self):
+    def test_dragged_rows_carry_their_files(self):
         self.search("song", "Title")
         self.w.table.selectAll()
-        data = self.w.table.mimeData(self.w.table.selectedItems())
+        data = self.w.table.drag_data(self.w.table.selected_rows())
         self.assertEqual([u.toLocalFile() for u in data.urls()], [self.paths[2].replace(os.sep, "/")])
         self.assertFalse(data.hasFormat(_PLAYLIST_TRACKS_MIME))
         pl = self._new_playlist("Set")
@@ -772,7 +769,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self.column(TITLE), [])               # the search goes on in the playlist
         self.search("")
         self.w.table.selectAll()
-        data = self.w.table.mimeData(self.w.table.selectedItems())
+        data = self.w.table.drag_data(self.w.table.selected_rows())
         self.assertEqual(json.loads(bytes(data.data(_PLAYLIST_TRACKS_MIME)).decode()), [0, 1])   # by position
 
     def test_files_dropped_on_the_table_analyzed_not_loaded(self):
@@ -951,7 +948,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.settle()
         self.w.table.clearSelection()
         self.w._select_row(next(r for r in range(self.w.table.rowCount())
-                                if self.w.table.item(r, TITLE).text() == "new"))
+                                if self.cell(r, TITLE) == "new"))
         self.w._reanalyze_selected()
         self.assertEqual([os.path.basename(p) for p, _then in self.queued], ["new.wav"])
         self.assertEqual(len(asked), 2)
