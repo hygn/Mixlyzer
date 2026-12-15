@@ -6,16 +6,12 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "librosa>=0.11.0",
-    "pyinstaller>=6.16.0",
     "pyqtgraph>=0.13.7",
     "pyside6>=6.10.0",
-    "pyyaml>=6.0.3",
     "soxr>=1.0.0",
-    "scikit-image>=0.25.2",
     "scikit-learn>=1.7.2",
     "scipy>=1.16.3",
     "soundfile>=0.13.1",
-    "tqdm>=4.67.1",
     "sudachipy>=0.7.0",
     "sudachidict-core>=20261015",
     "anyascii>=0.3.3",
@@ -29,10 +25,16 @@ dependencies = [
 [dependency-groups]
 dev = [
     "babel>=2.18.0",
-    "fonttools>=4.60.1",
+    "fonttools>=4.69.1",
     "matplotlib>=3.10.7",   # the developers' plots (research/); the app draws with pyqtgraph
     "pip-licenses>=5.5.0",
     "pycantonese>=5.0.0",   # build/cantonese.py: its tables written out (assets/readings/cantonese_*.tsv)
+    "pyinstaller>=6.22.3",  # build/make.py, build/mixlyzer.spec: the package's build (its bootloader is in the notices)
+    # the developers' scripts (research/) alone: nothing of the app imports them
+    "pillow>=13.0.0",
+    "pyyaml>=6.0.5",
+    "requests>=2.34.2",
+    "tqdm>=4.70.1",
 ]
 # build/docs.py: the developer documentation (Sphinx, MyST Markdown; sphinx-intl its translations' catalogs)
 docs = [

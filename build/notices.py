@@ -5,7 +5,8 @@ with it. Run it again when a dependency changes (as build/translations.py when t
     uv run python build/notices.py
 
 Three parts, each in a fixed order so a run without changes writes the same file:
-  1. what is bundled beside the packages: the Python runtime, Qt (in PySide6), libsndfile (in soundfile), the native
+  1. what is bundled beside the packages: the Python runtime, Qt (in PySide6), libsndfile (in soundfile), PyInstaller's
+     bootloader and run-time hooks (PyInstaller builds the package: a development dependency), the native
      engine's VOLK with cpu_features, its Rust standard library, FFmpeg
      (the repository root's, FFmpeg's own code under the LGPL, build/ffmpeg.py's: one built with --enable-gpl or
      --enable-nonfree, or with a library of another project, is refused; its version, source, build recipe and
@@ -142,6 +143,7 @@ def ffmpeg_entry() -> tuple[str, str, str, list[Path]] | None:
 
 def bundled() -> str:
     """Part 1: what the package carries beside its Python packages and crates."""
+    import PyInstaller
     import PySide6
     import soundfile
     site = site_packages()
@@ -158,6 +160,13 @@ def bundled() -> str:
         (f"libsndfile {soundfile.__libsndfile_version__}", "LGPL-2.1-or-later",
          "In soundfile (_soundfile_data), loaded as a shared library that can be replaced. Its source: "
          "https://github.com/libsndfile/libsndfile", [site / "_soundfile_data" / "COPYING"]),
+        (f"PyInstaller {PyInstaller.__version__} (bootloader and run-time hooks)",
+         "GPL-2.0-or-later WITH Bootloader-exception",
+         "The program that starts the package (Mixlyzer.exe / Mixlyzer, its bootloader) and the files PyInstaller "
+         "puts in it to load the app (PyInstaller/loader, its run-time hooks: Apache-2.0), under its bootloader "
+         "exception; PyInstaller itself builds the package and is not in it. Its source: "
+         "https://github.com/pyinstaller/pyinstaller",
+         [next((site / f"pyinstaller-{PyInstaller.__version__}.dist-info" / "licenses").glob("COPYING*"))]),
         ("VOLK 3.3.0 (Vector-Optimized Library of Kernels)", "LGPL-3.0-or-later",
          "In the native audio engine (audioengine/native/bin), linked as a shared library (volk.dll / libvolk.so / "
          "libvolk.dylib beside the engine) that can be replaced. Its source: https://github.com/gnuradio/volk "
@@ -201,11 +210,31 @@ def bundled() -> str:
     return "".join(out)
 
 
+def runtime_packages() -> list[str]:
+    """The packages the app runs on: the project's dependencies and theirs (uv export, no development groups). The
+    package holds these alone (build/mixlyzer.spec leaves every other installed one out)."""
+    lines = run(["uv", "export", "--no-dev", "--no-hashes", "--no-emit-project", "--no-header"], cwd=ROOT)
+    return sorted({line.split("==")[0].strip() for line in lines.splitlines()
+                   if "==" in line and not line.startswith(("#", " "))}, key=str.lower)
+
+
+def development_modules() -> list[str]:
+    """The modules of the installed packages the app does not run on (the development groups': the build's, the
+    training's, the docs', the developers' scripts'): a library's optional import finds one installed beside it,
+    and PyInstaller would put it in the package."""
+    from importlib import metadata
+
+    def key(name: str) -> str:
+        return name.lower().replace("_", "-").replace(".", "-")
+
+    runtime = {key(name) for name in runtime_packages()}
+    return sorted(module for module, owners in metadata.packages_distributions().items()
+                  if not any(key(owner) in runtime for owner in owners))
+
+
 def python_packages() -> str:
     """Part 2: the packages the app runs on, by pip-licenses."""
-    lines = run(["uv", "export", "--no-dev", "--no-hashes", "--no-emit-project", "--no-header"], cwd=ROOT)
-    names = sorted({line.split("==")[0].strip() for line in lines.splitlines()
-                    if "==" in line and not line.startswith(("#", " "))}, key=str.lower)
+    names = runtime_packages()
     found = json.loads(run([sys.executable, "-m", "piplicenses", "--packages", *names, "--with-license-file",
                             "--with-notice-file", "--no-license-path", "--with-urls", "--format=json"], cwd=ROOT))
     out = [section("2. Python packages")]

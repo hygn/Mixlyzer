@@ -37,6 +37,13 @@ def ffmpeg():
     return [(str(notices.FFMPEG), '.')]
 
 
+def development_modules():
+    """The modules of the installed packages the app does not run on (build/notices.py)."""
+    sys.path.insert(0, SPECPATH)
+    import notices
+    return notices.development_modules()
+
+
 a = Analysis(
     ['../app/main.py'],
     pathex=['.'],
@@ -73,9 +80,12 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    # the development groups' (training/'s torch, research/'s matplotlib, the docs' sphinx, the catalogs' babel; never
-    # imported by the app): found through the libraries' optional imports when installed beside them (torch 4 GB)
-    excludes=['torch', 'torchaudio', 'torchvision', 'tensorboard', 'matplotlib', 'sphinx', 'babel'],
+    # the package holds the packages the app runs on alone (pyproject.toml's dependencies and theirs): every other
+    # installed one is left out (the development groups': training/'s torch, research/'s matplotlib and Pillow, the
+    # docs' sphinx, the catalogs' babel, the build's setuptools; never imported by the app, but found through the
+    # libraries' optional imports when installed beside them, torch 4 GB), so the notices name all it carries
+    excludes=sorted({'torch', 'torchaudio', 'torchvision', 'tensorboard', 'matplotlib', 'sphinx', 'babel'}
+                    | set(development_modules())),
     noarchive=False,
 )
 

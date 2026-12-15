@@ -26,7 +26,7 @@ class NoticesTests(unittest.TestCase):
 
     def test_the_bundled_works_and_their_texts(self):
         text = NOTICES.read_text(encoding="utf-8")
-        for name in ("Python", "Qt", "libsndfile", "VOLK", "cpu_features", "The Rust standard library", "Noto Sans",
+        for name in ("Python", "Qt", "libsndfile", "PyInstaller", "VOLK", "cpu_features", "The Rust standard library", "Noto Sans",
                      "Unicode Character Database", "CMU Pronouncing Dictionary", "Hong Kong Cantonese Corpus",
                      "rime-cantonese",
                      "The GNU General Public License v3"):
@@ -43,6 +43,12 @@ class NoticesTests(unittest.TestCase):
     def test_the_spec_ships_them_and_no_cantonese_corpus(self):
         spec = (ROOT / "build" / "mixlyzer.spec").read_text(encoding="utf-8")
         self.assertIn("shipped('assets/notices')", spec)
+        # the package holds the packages the app runs on alone, which the notices name: every other installed one
+        # (a development group's) is left out
+        self.assertIn("set(development_modules())", spec)
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        declared = {re.split(r"[<>=!~ ;\[]", d, 1)[0].lower() for d in project["dependencies"]}
+        self.assertEqual(declared & {"pyinstaller", "setuptools", "pillow", "matplotlib", "torch", "babel"}, set())
         # the Cantonese readings are the tables written out (build/cantonese.py) with their data's licences; none of
         # pycantonese's corpora (CantoMap: GPL-3.0) is shipped
         self.assertNotIn("pycantonese", spec)
