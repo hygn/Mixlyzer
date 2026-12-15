@@ -391,6 +391,16 @@ def initials_found(query: str, text: str) -> bool:
     return any(pattern.search(k) for k in reading.initials_keys(text, japanese))
 
 
+class AsWrittenTests(unittest.TestCase):
+    def test_the_symbols_a_keyboard_does_not_type_skipped(self):
+        self.assertEqual(reading.as_written("恋♡カナ"), "恋カナ")
+        self.assertEqual(reading.as_written("A☆B〜C・D「E」"), "abcde")
+        self.assertEqual(reading.as_written("ＨＥＬＬＯ！"), "hello!")          # full-width as ASCII, kept
+        self.assertEqual(reading.as_written("C++ & Re:ゼロ"), "c++ & re:ゼロ")   # ASCII as it is
+        self.assertEqual(reading.as_written("スーパー 다시 만난 세계"), "スーパー 다시 만난 세계")
+        self.assertEqual(reading.as_written("Pokémon"), "pokémon")               # letters and marks of any script
+
+
 class InitialsTests(unittest.TestCase):
     def test_a_query_of_consonants_alone(self):
         self.assertTrue(reading.is_initials_query("ㄷㅅㅁㄴ"))

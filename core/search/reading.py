@@ -994,6 +994,17 @@ def initials_keys(text: str, japanese: Iterable[str] = ()) -> tuple[str, ...]:
     return tuple(dict.fromkeys(k for k in keys if len(k.replace(_BREAK, "")) >= INITIALS_MIN))
 
 
+@lru_cache(maxsize=1 << 18)   # a library's values (every column of 10,000 tracks): a search's next keys hit it
+def as_written(text: str) -> str:
+    """``text`` as the search without readings compares it: NFKC, case folded, without the characters a keyboard does
+    not type (a symbol or a punctuation mark outside ASCII: ♡ ☆ 〜 ・), on both sides, so 恋♡カナ is found by 恋カナ.
+    Letters, digits and marks of any script stay (an IME types them), and ASCII as it is."""
+    if text.isascii():
+        return text.lower()
+    return "".join(ch for ch in unicodedata.normalize("NFKC", text).casefold()
+                   if ch.isascii() or ch.isalnum() or unicodedata.category(ch)[0] == "M")
+
+
 def is_initials_query(query: str) -> bool:
     """A query of consonant jamo alone (spaces aside), INITIALS_MIN or more."""
     letters = re.sub(r"\s+", "", str(query or ""))

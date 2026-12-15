@@ -70,7 +70,7 @@ class MusicMixin:
         self._music_mode = True
         self._music_matches = []
         self._music_saved_text = self.e_search.text()
-        for widget in (self.e_search, self.cb_column, self.cb_fuzzy):
+        for widget in (self.e_search, self.cb_column, self.cb_fuzzy, self.cb_as_written):
             widget.hide()
         self.music_bar.show()
         self.btn_music_close.show()
@@ -88,7 +88,7 @@ class MusicMixin:
         self._music_matches = []
         self.music_bar.hide()
         self.btn_music_close.hide()
-        for widget in (self.e_search, self.cb_column, self.cb_fuzzy):
+        for widget in (self.e_search, self.cb_column, self.cb_fuzzy, self.cb_as_written):
             widget.show()
         self.e_search.blockSignals(True)
         self.e_search.setText(self._music_saved_text)

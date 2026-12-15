@@ -261,6 +261,9 @@ class SearchMixin:
             tr("Fuzzy"), tr("<p>Also find a similar pronunciation (from six letters of the reading on: about one "
                             "sound in five off). Off: the reading must match, up to its spelling.</p>"))
         self.cb_fuzzy.setChecked(True)
+        self.cb_as_written = self._chip(
+            tr("As written"), tr("<p>Find the text as it is written, not by its reading. Symbols a keyboard does not "
+                                 "type (♡ ☆ 〜) are skipped.</p>"))
 
 
         # Filter toggles (row 1)
@@ -339,8 +342,8 @@ class SearchMixin:
         self.card_min_sec.setToolTip(tr("Minimum duration of both sides of each enabled transition"))
 
         row_h = self.e_search.sizeHint().height()
-        for widget in (self.cb_column, self.cb_fuzzy, self.cb_phrase_filter, self.cb_transition_bpm,
-                       self.cb_transition_key, self.match_toggle,
+        for widget in (self.cb_column, self.cb_fuzzy, self.cb_as_written, self.cb_phrase_filter,
+                       self.cb_transition_bpm, self.cb_transition_key, self.match_toggle,
                        self.btn_clear_filters, self.btn_mic, self.btn_music_close, self.music_bar):
             widget.setFixedHeight(row_h)
         self.btn_mic.setFixedWidth(row_h)
@@ -356,6 +359,7 @@ class SearchMixin:
         primary.addWidget(self.music_bar, 1)
         primary.addWidget(self.cb_column)
         primary.addWidget(self.cb_fuzzy)
+        primary.addWidget(self.cb_as_written)
         primary.addSpacing(4)
         primary.addWidget(separator())
         primary.addSpacing(4)
@@ -383,6 +387,9 @@ class SearchMixin:
         self.e_search.textChanged.connect(self._sync_filter_ui)
         self.cb_column.currentIndexChanged.connect(self._on_search_changed)
         self.cb_fuzzy.toggled.connect(self._on_search_changed)
+        # as written: no reading, so nothing similar to find by it
+        self.cb_as_written.toggled.connect(lambda on: self.cb_fuzzy.setEnabled(not on))
+        self.cb_as_written.toggled.connect(self._on_search_changed)
         self.cb_phrase_filter.toggled.connect(self._sync_filter_ui)
         self.cb_phrase_filter.toggled.connect(self._on_search_changed)
         self.cmb_phrase_label.currentIndexChanged.connect(self._on_search_changed)
@@ -434,7 +441,10 @@ class SearchMixin:
     def _apply_filter(self) -> None:
         """Hide the rows the search and the filters leave out (the rows stay made)."""
         self._search_timer.stop()
-        text = self.e_search.text().strip().lower()
+        # as written: the text alone (no reading), the symbols a keyboard does not type skipped on both sides
+        as_written = self.cb_as_written.isChecked()
+        fold = reading.as_written if as_written else str.lower
+        text = fold(self.e_search.text().strip())
         col = str(self.cb_column.currentData() or "All")
         field_map = {
             "#": "_disp_playlist_index",
@@ -465,7 +475,7 @@ class SearchMixin:
         if text:
             text_paths: set[str] = set()
             cols = self._search_modes()[1:] if col == "All" else [col]
-            read_fields = [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
+            read_fields = [] if as_written else [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
             s = self.cfg.searchconfig
             # consonant jamo alone (ㄷㅅㅁㄴ): a 초성 search (off: read as the other queries are)
             initials = bool(s.query_initials) and reading.is_initials_query(text)
@@ -483,7 +493,7 @@ class SearchMixin:
                     if not attr:
                         continue
                     val = getattr(t, attr, "")
-                    if val and text in str(val).lower():
+                    if val and text in fold(str(val)):
                         text_paths.add(t.path)
                         break
             if read_fields and (initials or typed):

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 01:42+0900\n"
+"POT-Creation-Date: 2026-12-16 01:45+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -1290,7 +1290,7 @@ msgstr "프레이즈 경계 분석 중"
 
 #: core/workers/analysis_texts.py:17 ui/config/analysis.py:264
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
-#: ui/edit_panel/panel.py:62 ui/library/search.py:268 ui/library/search.py:328
+#: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
 #: ui/shortcuts.py:38
 msgid "Phrase"
 msgstr "프레이즈"
@@ -3180,7 +3180,7 @@ msgid ""
 "the selected action."
 msgstr "그다음 컨트롤러의 조작부를 움직이거나 누르면, 그 메시지가 선택한 동작에 추가됩니다."
 
-#: ui/config/midi.py:134 ui/library/search.py:273
+#: ui/config/midi.py:134 ui/library/search.py:276
 #: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr "지우기"
@@ -4019,15 +4019,15 @@ msgstr ""
 msgid "Mixed Text"
 msgstr "섞인 텍스트"
 
-# | msgid "as written"
-#: ui/config/search.py:119
-msgid "As written"
-msgstr "표기 그대로"
-
 # | msgid "Library Readings"
 #: ui/config/search.py:119
 msgid "By reading: ABC"
 msgstr "발음 기준: ABC"
+
+# | msgid "as written"
+#: ui/config/search.py:119 ui/library/search.py:265
+msgid "As written"
+msgstr "표기 그대로"
 
 # | msgid "Library Readings"
 #: ui/config/search.py:120
@@ -5878,91 +5878,97 @@ msgstr ""
 "<p>비슷한 발음도 찾습니다(발음 6글자부터: 다섯 소리 중 하나 정도 다름). 끄면 발음이 철자 차이를 빼고 일치해야 "
 "합니다.</p>"
 
-#: ui/library/search.py:268
+#: ui/library/search.py:265
+msgid ""
+"<p>Find the text as it is written, not by its reading. Symbols a keyboard"
+" does not type (♡ ☆ 〜) are skipped.</p>"
+msgstr "<p>발음이 아니라 적힌 글자대로 찾습니다. 키보드로 치지 않는 기호(♡ ☆ 〜)는 건너뜁니다.</p>"
+
+#: ui/library/search.py:271
 msgid "Tracks with a phrase of this label (optionally at a BPM / key)"
 msgstr "이 라벨의 프레이즈가 있는 트랙 (BPM / 키 조건 선택 가능)"
 
-#: ui/library/search.py:269
+#: ui/library/search.py:272
 msgid "Tracks whose BPM changes from one tempo to another"
 msgstr "BPM이 한 템포에서 다른 템포로 바뀌는 트랙"
 
-#: ui/library/search.py:270
+#: ui/library/search.py:273
 msgid "Tracks whose key changes from one key to another"
 msgstr "키가 한 키에서 다른 키로 바뀌는 트랙"
 
-#: ui/library/search.py:274
+#: ui/library/search.py:277
 msgid "Remove every search condition (text and filters)"
 msgstr "모든 검색 조건(텍스트와 필터)을 지웁니다"
 
-#: ui/library/search.py:281
+#: ui/library/search.py:284
 msgid "Also require this BPM inside the phrase"
 msgstr "프레이즈 안에 이 BPM이 있어야 함"
 
-#: ui/library/search.py:286
+#: ui/library/search.py:289
 msgid "Phrase BPM tolerance"
 msgstr "프레이즈 BPM 허용 오차"
 
-#: ui/library/search.py:287
+#: ui/library/search.py:290
 msgid "Also require this key inside the phrase"
 msgstr "프레이즈 안에 이 키가 있어야 함"
 
 # | msgid "Key inside the selected phrase (Camelot wheel)"
-#: ui/library/search.py:289
+#: ui/library/search.py:292
 msgid "Key inside the selected phrase (Alphanumeric wheel)"
 msgstr "선택한 프레이즈 안의 키 (Alphanumeric 휠)"
 
 # | msgid "" "Also match harmonically compatible keys (±1 on the Camelot
 # wheel,
 # | " "relative key)"
-#: ui/library/search.py:291
+#: ui/library/search.py:294
 msgid ""
 "Also match harmonically compatible keys (±1 on the Alphanumeric wheel, "
 "relative key)"
 msgstr "화성적으로 호환되는 키도 포함 (Alphanumeric 휠 ±1, 나란한조)"
 
-#: ui/library/search.py:291 ui/library/search.py:317
+#: ui/library/search.py:294 ui/library/search.py:320
 msgid "Compat"
 msgstr "호환"
 
-#: ui/library/search.py:300
+#: ui/library/search.py:303
 msgid "BPM transition tolerance"
 msgstr "BPM 전환 허용 오차"
 
-#: ui/library/search.py:302
+#: ui/library/search.py:305
 msgid "Require the transition to start at the first BPM segment"
 msgstr "전환이 첫 BPM 구간에서 시작해야 함"
 
-#: ui/library/search.py:302 ui/library/search.py:315
+#: ui/library/search.py:305 ui/library/search.py:318
 msgid "1st"
 msgstr "처음"
 
 # | msgid "Key before the change (Camelot wheel)"
-#: ui/library/search.py:306
+#: ui/library/search.py:309
 msgid "Key before the change (Alphanumeric wheel)"
 msgstr "바뀌기 전 키 (Alphanumeric 휠)"
 
 # | msgid "Key after the change (Camelot wheel)"
-#: ui/library/search.py:309
+#: ui/library/search.py:312
 msgid "Key after the change (Alphanumeric wheel)"
 msgstr "바뀐 뒤 키 (Alphanumeric 휠)"
 
-#: ui/library/search.py:315
+#: ui/library/search.py:318
 msgid "Require the transition to start at the first key segment"
 msgstr "전환이 첫 키 구간에서 시작해야 함"
 
 # | msgid "" "Also match harmonically compatible keys at both ends (±1 on the
 # | Camelot " "wheel, relative key)"
-#: ui/library/search.py:317
+#: ui/library/search.py:320
 msgid ""
 "Also match harmonically compatible keys at both ends (±1 on the "
 "Alphanumeric wheel, relative key)"
 msgstr "양쪽 끝 모두 화성적으로 호환되는 키도 포함 (Alphanumeric 휠 ±1, 나란한조)"
 
-#: ui/library/search.py:326 ui/library/search.py:339
+#: ui/library/search.py:329 ui/library/search.py:342
 msgid "Minimum duration of both sides of each enabled transition"
 msgstr "켜 둔 각 전환의 양쪽 최소 길이"
 
-#: ui/library/search.py:338
+#: ui/library/search.py:341
 msgid "Min seg"
 msgstr "최소 구간"
 

@@ -250,6 +250,25 @@ class LibraryWidgetTests(unittest.TestCase):
         self.search("ㄷㅅㅁㄴ")
         self.assertEqual(self.column(TITLE), [])
 
+    def test_as_written_finds_the_text_alone(self):
+        self.retitle([("恋♡カナ", "歌手"), ("Hello World", "Band"), ("다시 만난 세계", "소녀시대")])
+        self.search("koi")                                   # by its reading
+        self.assertEqual(self.column(TITLE), ["恋♡カナ"])
+        self.w.cb_as_written.setChecked(True)
+        self.assertFalse(self.w.cb_fuzzy.isEnabled())
+        self.search("koi")                                   # not by its reading
+        self.assertEqual(self.column(TITLE), [])
+        self.search("恋カナ")                                 # ♡ skipped on the title's side
+        self.assertEqual(self.column(TITLE), ["恋♡カナ"])
+        self.search("恋☆カナ")                                # and on the query's
+        self.assertEqual(self.column(TITLE), ["恋♡カナ"])
+        self.search("ＨＥＬＬＯ")                              # full-width and case alike
+        self.assertEqual(self.column(TITLE), ["Hello World"])
+        self.search("ㄷㅅㅁㄴ")                               # no 초성 search
+        self.assertEqual(self.column(TITLE), [])
+        self.w.cb_as_written.setChecked(False)
+        self.assertTrue(self.w.cb_fuzzy.isEnabled())
+
     def test_names_sorted_as_written_or_by_reading(self):
         # by reading every script in one order: Butter-Fly read by its letters (붓테르, ブッテル), 다시 by its
         # reading in 五十音 (だし)
