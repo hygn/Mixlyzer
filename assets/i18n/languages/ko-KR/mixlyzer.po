@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 03:43+0900\n"
+"POT-Creation-Date: 2026-12-15 22:15+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -413,12 +413,12 @@ msgid ""
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
 #: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
-#: app/window.py:1043 ui/windows/library_backup.py:137
+#: app/window.py:1042 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:298 ui/windows/library_backup.py:303
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:1024
+#: app/window.py:1023
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -430,29 +430,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:1027
+#: app/window.py:1026
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:1031
+#: app/window.py:1030
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:1035
+#: app/window.py:1034
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:1039
+#: app/window.py:1038
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:1041
+#: app/window.py:1040
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -964,24 +964,24 @@ msgstr "돌리면 파형을 확대 / 축소합니다."
 msgid "Master: level"
 msgstr "마스터: 레벨"
 
-#: core/library/db.py:645
+#: core/library/db.py:648
 msgid "The path cannot be empty."
 msgstr "경로는 비워 둘 수 없습니다."
 
-#: core/library/db.py:648
+#: core/library/db.py:651
 #, python-brace-format
 msgid "This file is already in the library as \"{track}\"."
 msgstr "이 파일은 이미 라이브러리에 \"{track}\"(으)로 있습니다."
 
-#: core/library/db.py:669 core/library/db.py:845
+#: core/library/db.py:672 core/library/db.py:848
 msgid "Playlist name cannot be empty"
 msgstr "플레이리스트 이름은 비워 둘 수 없습니다"
 
-#: core/library/db.py:704 core/library/db.py:716
+#: core/library/db.py:707 core/library/db.py:719
 msgid "Folder name cannot be empty"
 msgstr "폴더 이름은 비워 둘 수 없습니다"
 
-#: core/library/db.py:792
+#: core/library/db.py:795
 #, python-brace-format
 msgid "A playlist named \"{name}\" is already in this folder."
 msgstr "이 폴더에 이미 \"{name}\" 플레이리스트가 있습니다."
@@ -1456,98 +1456,98 @@ msgstr "JumpCUE 갱신됨"
 msgid "Phrases Updated"
 msgstr "프레이즈 갱신됨"
 
-#: core/workflows/analysis.py:155
+#: core/workflows/analysis.py:156
 #, python-brace-format
 msgid "Checking {n} file…"
 msgid_plural "Checking {n} files…"
 msgstr[0] "파일 {n}개 확인 중…"
 
-#: core/workflows/analysis.py:195
+#: core/workflows/analysis.py:196
 #, python-brace-format
 msgid "{n} file queued for analysis."
 msgid_plural "{n} files queued for analysis."
 msgstr[0] "파일 {n}개를 분석 대기열에 넣었습니다."
 
-#: core/workflows/analysis.py:198
+#: core/workflows/analysis.py:199
 #, python-brace-format
 msgid ""
 "{queued} of {total} files queued for analysis (the others are in the "
 "library already or could not be read)."
 msgstr "파일 {total}개 중 {queued}개를 분석 대기열에 넣었습니다(나머지는 이미 라이브러리에 있거나 읽을 수 없습니다)."
 
-#: core/workflows/analysis.py:245
+#: core/workflows/analysis.py:246
 msgid "Analysis canceled"
 msgstr "분석 취소됨"
 
-#: core/workflows/analysis.py:288
+#: core/workflows/analysis.py:289
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr "Windows에서 열기에는 경로가 너무 깁니다({count}자). Windows의 긴 경로 지원이 꺼져 있습니다: {path}"
 
-#: core/workflows/analysis.py:293
+#: core/workflows/analysis.py:294
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file}은(는) 온라인 전용 파일입니다. 내려받은 뒤에 읽습니다."
 
-#: core/workflows/analysis.py:305 ui/library/actions.py:318
+#: core/workflows/analysis.py:306 ui/library/actions.py:318
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "파일을 찾을 수 없습니다: {path}"
 
-#: core/workflows/analysis.py:322
+#: core/workflows/analysis.py:323
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr "이미 분석 중입니다: {file}"
 
-#: core/workflows/analysis.py:329 core/workflows/analysis.py:456
+#: core/workflows/analysis.py:330 core/workflows/analysis.py:459
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "분석 중: {file}"
 
 # | msgid "Reading the library"
-#: core/workflows/analysis.py:333
+#: core/workflows/analysis.py:334
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr "이미 라이브러리에 있음: {file}"
 
-#: core/workflows/analysis.py:350
+#: core/workflows/analysis.py:351
 msgid "Loading Track"
 msgstr "트랙 불러오는 중"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:366
+#: core/workflows/analysis.py:367
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "라이브러리에서 불러옴: {file}"
 
-#: core/workflows/analysis.py:427
+#: core/workflows/analysis.py:428
 msgid "Waiting for a free analysis slot"
 msgstr "분석 차례를 기다리는 중"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:429
+#: core/workflows/analysis.py:430
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "분석 대기 중: {file}"
 
-#: core/workflows/analysis.py:502
+#: core/workflows/analysis.py:505
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "오류 ({file})"
 
-#: core/workflows/analysis.py:502 core/workflows/analysis.py:505
-#: core/workflows/analysis.py:571
+#: core/workflows/analysis.py:505 core/workflows/analysis.py:508
+#: core/workflows/analysis.py:574
 msgid "Error"
 msgstr "오류"
 
-#: core/workflows/analysis.py:519
+#: core/workflows/analysis.py:522
 msgid "Saving Result"
 msgstr "결과 저장 중"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:522
+#: core/workflows/analysis.py:525
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "분석 결과를 저장할 수 없습니다: {error}"
@@ -8948,11 +8948,11 @@ msgstr ""
 "라이브러리를 복원하지 못했습니다:\n"
 "{error}"
 
-#: ui/windows/oss_support.py:12
+#: ui/windows/oss_support.py:80
 msgid "Support Python & Open Source"
 msgstr "Python과 오픈 소스 후원"
 
-#: ui/windows/oss_support.py:20
+#: ui/windows/oss_support.py:88
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
@@ -8960,15 +8960,15 @@ msgstr ""
 "이 앱은 오픈 소스 프로젝트들 위에 만들어졌습니다.\n"
 "이 생태계를 후원하고 싶다면 이런 방법이 있습니다."
 
-#: ui/windows/oss_support.py:27
+#: ui/windows/oss_support.py:95
 msgid "Donate to Python (PSF)"
 msgstr "Python 후원 (PSF)"
 
-#: ui/windows/oss_support.py:29
+#: ui/windows/oss_support.py:97
 msgid "Donate to Scientific Python (NumFOCUS)"
 msgstr "과학용 Python 후원 (NumFOCUS)"
 
-#: ui/windows/oss_support.py:51
+#: ui/windows/oss_support.py:119
 msgid "Open Link"
 msgstr "링크 열기"
 

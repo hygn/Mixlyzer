@@ -3,6 +3,74 @@ from core.playback.player import native_engine_built
 from system import os_support
 from system.i18n import tr
 
+# What the package carries, each with where to support or find it (product names: not translated): every Python
+# package the app runs on (build/notices.py's runtime_packages; tests/test_notices.py holds the two together: a
+# package only the build or the developers' scripts need is not here) with the library inside it, then the works
+# bundled beside them. The native engine's parts and the BLAS found are added where it is shown; the licences are
+# Help > About's notices.
+DEPENDENCIES = (
+    ("Python", "https://www.python.org/psf/donations/"),
+    # in the Python runtime: TLS, hashes
+    ("OpenSSL", "https://www.openssl-library.org/"),
+    ("SQLite", "https://sqlite.org/consortium.html"),
+    # Qt itself is in the PySide6 packages (Essentials, Addons)
+    ("Qt / PySide6 / Shiboken6", "https://doc.qt.io/qtforpython-6/"),
+    ("pyqtgraph", "https://pyqtgraph.org/"),
+    ("numpy", "https://numfocus.org/donate-to-numpy"),
+    ("scipy", "https://numfocus.org/donate-to-scipy"),
+    ("scikit-learn", "https://numfocus.org/donate-to-scikit-learn"),
+    ("joblib", "https://joblib.readthedocs.io/"),
+    ("threadpoolctl", "https://github.com/joblib/threadpoolctl"),
+    ("numba", "https://github.com/numba/numba"),
+    ("llvmlite (LLVM)", "https://github.com/numba/llvmlite"),
+    ("librosa", "https://github.com/sponsors/librosa"),
+    ("audioread", "https://github.com/beetbox/audioread"),
+    ("audioop-lts", "https://pypi.org/project/audioop-lts/"),
+    ("standard-aifc / standard-chunk / standard-sunau", "https://github.com/youknowone/python-deadlib"),
+    ("decorator", "https://github.com/micheles/decorator"),
+    ("lazy_loader", "https://github.com/scientific-python/lazy_loader"),
+    ("msgpack", "https://msgpack.org/"),
+    ("packaging", "https://github.com/pypa/packaging"),
+    ("platformdirs", "https://github.com/platformdirs/platformdirs"),
+    ("pooch", "https://github.com/fatiando/pooch"),
+    ("requests", "https://requests.readthedocs.io/"),
+    ("certifi", "https://github.com/certifi/python-certifi"),
+    ("charset-normalizer", "https://github.com/Ousret/charset_normalizer"),
+    ("idna", "https://github.com/kjd/idna"),
+    ("urllib3", "https://github.com/urllib3/urllib3"),
+    ("typing_extensions", "https://github.com/python/typing_extensions"),
+    # the rendered WAV is written by it; FFmpeg alone reads audio files
+    ("soundfile (libsndfile)", "https://github.com/bastibe/python-soundfile"),
+    ("cffi", "https://github.com/python-cffi/cffi/"),
+    ("pycparser", "https://github.com/eliben/pycparser"),
+    ("soxr (libsoxr)", "https://github.com/dofuuz/python-soxr"),
+    ("psutil", "https://github.com/giampaolo/psutil"),
+    # rekordbox's library, read for the Sync tab's phrases
+    ("pyrekordbox", "https://github.com/dylanljones/pyrekordbox"),
+    ("bidict", "https://github.com/jab/bidict"),
+    ("construct", "https://github.com/construct/construct"),
+    ("SQLAlchemy", "https://www.sqlalchemy.org/"),
+    ("python-dateutil", "https://github.com/dateutil/dateutil"),
+    ("six", "https://github.com/benjaminp/six"),
+    ("sqlcipher3-wheels (SQLCipher)", "https://github.com/laggykiller/sqlcipher3"),
+    ("SudachiPy", "https://github.com/WorksApplications/sudachi.rs"),
+    # the dictionary includes UniDic (NINJAL; GPL / LGPL / BSD, used under BSD) and part of NEologd
+    ("SudachiDict (UniDic, NEologd)", "https://github.com/WorksApplications/SudachiDict"),
+    ("anyascii", "https://github.com/anyascii/anyascii"),
+    ("pypinyin", "https://github.com/mozillazg/python-pinyin"),
+    ("RapidFuzz", "https://github.com/rapidfuzz/RapidFuzz"),
+    # the Cantonese readings' tables (assets/readings/cantonese_*.tsv) are made with it from rime-cantonese and
+    # HKCanCor, both CC BY 4.0; the package holds the tables, not PyCantonese
+    ("PyCantonese (rime-cantonese, HKCanCor)", "https://pycantonese.org"),
+    # assets/readings/unihan_taiwan_mandarin.tsv: Unicode License V3
+    ("Unicode Unihan Database", "https://www.unicode.org/charts/unihan.html"),
+    ("CMU Pronouncing Dictionary", "http://www.speech.cs.cmu.edu/cgi-bin/cmudict"),
+    ("Noto Sans (JP, KR, SC, TC)", "https://fonts.google.com/noto"),
+    ("FFmpeg", "https://ffmpeg.org/donations.html"),
+    # the package's bootloader and run-time hooks
+    ("PyInstaller", "https://pyinstaller.org/"),
+)
+
 
 class SupportDialog(QtWidgets.QDialog):
     """Dialog encouraging donations to Python and key dependencies."""
@@ -72,60 +140,7 @@ class SupportDialog(QtWidgets.QDialog):
         QtGui.QDesktopServices.openUrl(QtCore.QUrl(url))
 
     def _curated_dependencies(self):
-        candidates = [
-            ("PySide6 / Shiboken6", "https://doc.qt.io/qtforpython-6/"),
-            ("PyYAML", "https://github.com/yaml/pyyaml"),
-            ("librosa", "https://github.com/sponsors/librosa"),
-            ("audioread", "https://github.com/beetbox/audioread"),
-            ("audioop-lts", "https://pypi.org/project/audioop-lts/"),
-            ("decorator", "https://github.com/micheles/decorator"),
-            ("joblib", "https://joblib.readthedocs.io/"),
-            ("lazy_loader", "https://github.com/scientific-python/lazy_loader"),
-            ("packaging", "https://github.com/pypa/packaging"),
-            ("msgpack", "https://msgpack.org/"),
-            ("numba", "https://github.com/numba/numba"),
-            ("llvmlite", "https://github.com/numba/llvmlite"),
-            ("numpy", "https://numfocus.org/donate-to-numpy"),
-            ("pooch", "https://github.com/fatiando/pooch"),
-            ("platformdirs", "https://github.com/platformdirs/platformdirs"),
-            ("requests", "https://requests.readthedocs.io/"),
-            ("certifi", "https://github.com/certifi/python-certifi"),
-            ("charset-normalizer", "https://github.com/Ousret/charset_normalizer"),
-            ("idna", "https://github.com/kjd/idna"),
-            ("urllib3", "https://github.com/urllib3/urllib3"),
-            ("scikit-learn", "https://numfocus.org/donate-to-scikit-learn"),
-            ("threadpoolctl", "https://github.com/joblib/threadpoolctl"),
-            ("scipy", "https://numfocus.org/donate-to-scipy"),
-            ("soundfile", "https://github.com/bastibe/python-soundfile"),
-            ("cffi", "https://github.com/python-cffi/cffi/"),
-            ("pycparser", "https://github.com/eliben/pycparser"),
-            ("soxr", "https://github.com/dofuuz/python-soxr"),
-            ("typing_extensions", "https://github.com/python/typing_extensions"),
-            ("pillow", "https://github.com/python-pillow/Pillow"),
-            ("python-dateutil", "https://github.com/dateutil/dateutil"),
-            ("six", "https://github.com/benjaminp/six"),
-            ("imageio", "https://github.com/imageio/imageio"),
-            ("tifffile", "https://github.com/cgohlke/tifffile"),
-            ("networkx", "https://networkx.org/"),
-            ("scikit-image", "https://github.com/scikit-image/scikit-image"),
-            ("pyqtgraph", "https://pyqtgraph.org/"),
-            ("tqdm", "https://github.com/tqdm/tqdm"),
-            ("colorama", "https://github.com/tartley/colorama"),
-            ("SudachiPy", "https://github.com/WorksApplications/sudachi.rs"),
-            # the dictionary includes UniDic (NINJAL; GPL / LGPL / BSD, used under BSD) and part of NEologd
-            ("SudachiDict (UniDic, NEologd)", "https://github.com/WorksApplications/SudachiDict"),
-            ("anyascii", "https://github.com/anyascii/anyascii"),
-            ("pypinyin", "https://github.com/mozillazg/python-pinyin"),
-            # its Jyutping data: rime-cantonese and HKCanCor, both CC BY 4.0
-            ("PyCantonese (rime-cantonese, HKCanCor)", "https://pycantonese.org"),
-            ("RapidFuzz", "https://github.com/rapidfuzz/RapidFuzz"),
-            # assets/readings/unihan_taiwan_mandarin.tsv: Unicode License V3
-            ("Unicode Unihan Database", "https://www.unicode.org/charts/unihan.html"),
-            ("FFmpeg", "https://ffmpeg.org/donations.html"),
-            ("SQLite", "https://sqlite.org/consortium.html"),
-        ]
-
-        filtered = list(candidates)    # listed as they are: none is imported to be listed
+        filtered = list(DEPENDENCIES)    # listed as they are: none is imported to be listed
         # Add detected open-source BLAS backend if present (exclude MKL/Accelerate/Unknown)
         blas = self._detect_blas_backend()
         if blas is not None:

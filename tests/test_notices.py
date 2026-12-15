@@ -62,6 +62,40 @@ class NoticesTests(unittest.TestCase):
         self.assertIn("notices.ffmpeg_build(", spec)
 
 
+class OpenSourceWindowTests(unittest.TestCase):
+    """The Open Source window (ui/windows/oss_support.py) lists what the package carries: every package the app
+    runs on, and none of a development group's."""
+    PARTS = {"pyside6-addons": "pyside6", "pyside6-essentials": "pyside6", "sudachidict-core": "sudachidict"}
+
+    @staticmethod
+    def key(name: str) -> str:
+        return re.sub(r"[-_. ]", "", name.lower())
+
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "build"))
+        import notices
+        from ui.windows.oss_support import DEPENDENCIES
+        self.notices = notices
+        self.listed = " | ".join(self.key(name) for name, _url in DEPENDENCIES)
+
+    def tearDown(self):
+        sys.path.remove(str(ROOT / "build"))
+
+    def test_every_package_the_app_runs_on_is_listed(self):
+        missing = [name for name in self.notices.runtime_packages()
+                   if self.key(self.PARTS.get(name.lower(), name)) not in self.listed]
+        self.assertEqual(missing, [])
+
+    def test_no_development_package_is_listed(self):
+        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        runtime = {self.key(name) for name in self.notices.runtime_packages()}
+        development = {self.key(re.split(r"[<>=!~ ;\[]", d, maxsplit=1)[0]) for group in project["dependency-groups"].values()
+                       for d in group} - runtime
+        # named for what the package holds of them: the Cantonese tables' data, the bootloader
+        development -= {"pycantonese", "pyinstaller"}
+        self.assertEqual(sorted(name for name in development if name in self.listed), [])
+
+
 class FFmpegBuildTests(unittest.TestCase):
     """An FFmpeg is shipped only as FFmpeg's own code under the LGPL (build/notices.py's ffmpeg_build, which the spec
     runs too): no GPL or nonfree build, no library of another project linked into it."""

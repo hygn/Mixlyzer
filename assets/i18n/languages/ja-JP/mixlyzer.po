@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 03:43+0900\n"
+"POT-Creation-Date: 2026-12-15 22:15+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -413,12 +413,12 @@ msgid ""
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
 #: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
-#: app/window.py:1043 ui/windows/library_backup.py:137
+#: app/window.py:1042 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:298 ui/windows/library_backup.py:303
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:1024
+#: app/window.py:1023
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -430,29 +430,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:1027
+#: app/window.py:1026
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:1031
+#: app/window.py:1030
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:1035
+#: app/window.py:1034
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:1039
+#: app/window.py:1038
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:1041
+#: app/window.py:1040
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -962,24 +962,24 @@ msgstr "回すと波形を拡大 / 縮小します。"
 msgid "Master: level"
 msgstr "マスター: レベル"
 
-#: core/library/db.py:645
+#: core/library/db.py:648
 msgid "The path cannot be empty."
 msgstr "パスを空にすることはできません。"
 
-#: core/library/db.py:648
+#: core/library/db.py:651
 #, python-brace-format
 msgid "This file is already in the library as \"{track}\"."
 msgstr "このファイルはすでにライブラリに「{track}」として登録されています。"
 
-#: core/library/db.py:669 core/library/db.py:845
+#: core/library/db.py:672 core/library/db.py:848
 msgid "Playlist name cannot be empty"
 msgstr "プレイリスト名を空にすることはできません"
 
-#: core/library/db.py:704 core/library/db.py:716
+#: core/library/db.py:707 core/library/db.py:719
 msgid "Folder name cannot be empty"
 msgstr "フォルダー名を空にすることはできません"
 
-#: core/library/db.py:792
+#: core/library/db.py:795
 #, python-brace-format
 msgid "A playlist named \"{name}\" is already in this folder."
 msgstr "このフォルダーには「{name}」というプレイリストがすでにあります。"
@@ -1454,98 +1454,98 @@ msgstr "JumpCUE を更新しました"
 msgid "Phrases Updated"
 msgstr "フレーズを更新しました"
 
-#: core/workflows/analysis.py:155
+#: core/workflows/analysis.py:156
 #, python-brace-format
 msgid "Checking {n} file…"
 msgid_plural "Checking {n} files…"
 msgstr[0] "{n} 個のファイルを確認中…"
 
-#: core/workflows/analysis.py:195
+#: core/workflows/analysis.py:196
 #, python-brace-format
 msgid "{n} file queued for analysis."
 msgid_plural "{n} files queued for analysis."
 msgstr[0] "{n} 個のファイルを解析待ちに追加しました。"
 
-#: core/workflows/analysis.py:198
+#: core/workflows/analysis.py:199
 #, python-brace-format
 msgid ""
 "{queued} of {total} files queued for analysis (the others are in the "
 "library already or could not be read)."
 msgstr "{total} 個のファイルのうち {queued} 個を解析待ちに追加しました（残りはライブラリにあるか、読み込めませんでした）。"
 
-#: core/workflows/analysis.py:245
+#: core/workflows/analysis.py:246
 msgid "Analysis canceled"
 msgstr "解析をキャンセルしました"
 
-#: core/workflows/analysis.py:288
+#: core/workflows/analysis.py:289
 #, python-brace-format
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
 msgstr "Windows で開くにはパスが長すぎます（{count} 文字）。Windows の長いパスのサポートがオフです: {path}"
 
-#: core/workflows/analysis.py:293
+#: core/workflows/analysis.py:294
 #, python-brace-format
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file} はオンラインのみのファイルです。ダウンロードしてから読み込みます。"
 
-#: core/workflows/analysis.py:305 ui/library/actions.py:318
+#: core/workflows/analysis.py:306 ui/library/actions.py:318
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "ファイルが見つかりません: {path}"
 
-#: core/workflows/analysis.py:322
+#: core/workflows/analysis.py:323
 #, python-brace-format
 msgid "Analysis already in progress: {file}"
 msgstr "すでに解析中です: {file}"
 
-#: core/workflows/analysis.py:329 core/workflows/analysis.py:456
+#: core/workflows/analysis.py:330 core/workflows/analysis.py:459
 #, python-brace-format
 msgid "Analyzing: {file}"
 msgstr "解析中: {file}"
 
 # | msgid "Reading the library"
-#: core/workflows/analysis.py:333
+#: core/workflows/analysis.py:334
 #, python-brace-format
 msgid "Already in the library: {file}"
 msgstr "すでにライブラリにあります: {file}"
 
-#: core/workflows/analysis.py:350
+#: core/workflows/analysis.py:351
 msgid "Loading Track"
 msgstr "トラックを読み込み中"
 
 # | msgid "Loading the library"
-#: core/workflows/analysis.py:366
+#: core/workflows/analysis.py:367
 #, python-brace-format
 msgid "Loaded from the library: {file}"
 msgstr "ライブラリから読み込みました: {file}"
 
-#: core/workflows/analysis.py:427
+#: core/workflows/analysis.py:428
 msgid "Waiting for a free analysis slot"
 msgstr "解析の順番待ち"
 
 # | msgid "Analyzing: {file}"
-#: core/workflows/analysis.py:429
+#: core/workflows/analysis.py:430
 #, python-brace-format
 msgid "Waiting to analyze: {file}"
 msgstr "解析待ち: {file}"
 
-#: core/workflows/analysis.py:502
+#: core/workflows/analysis.py:505
 #, python-brace-format
 msgid "Error ({file})"
 msgstr "エラー ({file})"
 
-#: core/workflows/analysis.py:502 core/workflows/analysis.py:505
-#: core/workflows/analysis.py:571
+#: core/workflows/analysis.py:505 core/workflows/analysis.py:508
+#: core/workflows/analysis.py:574
 msgid "Error"
 msgstr "エラー"
 
-#: core/workflows/analysis.py:519
+#: core/workflows/analysis.py:522
 msgid "Saving Result"
 msgstr "結果を保存中"
 
 # | msgid "The file could not be written: {error}"
-#: core/workflows/analysis.py:522
+#: core/workflows/analysis.py:525
 #, python-brace-format
 msgid "The analysis could not be stored: {error}"
 msgstr "解析結果を保存できませんでした: {error}"
@@ -8952,11 +8952,11 @@ msgstr ""
 "ライブラリを復元できませんでした:\n"
 "{error}"
 
-#: ui/windows/oss_support.py:12
+#: ui/windows/oss_support.py:80
 msgid "Support Python & Open Source"
 msgstr "Python とオープンソースを支援"
 
-#: ui/windows/oss_support.py:20
+#: ui/windows/oss_support.py:88
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
@@ -8964,15 +8964,15 @@ msgstr ""
 "このアプリはオープンソースプロジェクトの成果の上に作られています。\n"
 "エコシステムを支援したい場合は、次の方法があります。"
 
-#: ui/windows/oss_support.py:27
+#: ui/windows/oss_support.py:95
 msgid "Donate to Python (PSF)"
 msgstr "Python に寄付 (PSF)"
 
-#: ui/windows/oss_support.py:29
+#: ui/windows/oss_support.py:97
 msgid "Donate to Scientific Python (NumFOCUS)"
 msgstr "科学計算 Python に寄付 (NumFOCUS)"
 
-#: ui/windows/oss_support.py:51
+#: ui/windows/oss_support.py:119
 msgid "Open Link"
 msgstr "リンクを開く"
 
