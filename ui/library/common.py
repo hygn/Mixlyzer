@@ -221,9 +221,22 @@ def row_to_track(row: TrackRow, readings: Optional[dict] = None,
 
 
 class _SortItem(QtWidgets.QTableWidgetItem):
+    """A library table cell sorted by its sort value (set_sort), else its text, case folded. Both are kept beside the
+    item as Python values: a sort compares them thousands of times, and each data() read crosses into Qt. The table
+    is not editable and a cell is made once (widget._fill_row), so they never go stale."""
+
+    def __init__(self, text: str) -> None:
+        super().__init__(text)
+        self._folded = text.casefold()
+        self._sort = None
+
+    def set_sort(self, value) -> None:
+        self.setData(_SORT_ROLE, value)
+        self._sort = value
+
     def __lt__(self, other):
-        left = self.data(_SORT_ROLE)
-        right = other.data(_SORT_ROLE)
+        left = self._sort
+        right = getattr(other, "_sort", None)
         if left is not None and right is not None:
             return left < right
-        return self.text().casefold() < other.text().casefold()
+        return self._folded < getattr(other, "_folded", other.text().casefold())

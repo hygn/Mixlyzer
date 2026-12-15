@@ -254,11 +254,22 @@ def phrase_tinted(colors, phrase_rgb, palette=None) -> np.ndarray:
     the colours of ``palette`` (sRGB rows; the phrase labels' by default) never share a hue; float 0..255."""
     colors = np.asarray(colors, dtype=np.float64)
     out = colors.copy()
-    tinted = ~np.isnan(np.asarray(phrase_rgb, dtype=np.float64)).any(axis=1)
+    phrase_rgb = np.asarray(phrase_rgb, dtype=np.float64)
+    tinted = ~np.isnan(phrase_rgb).any(axis=1)
     if not tinted.any():
         return out
-    rgb = colors[tinted]
-    phrase_lab = srgb_to_oklab(np.asarray(phrase_rgb, dtype=np.float64)[tinted])
+    # each run of equal rows (a band column's frames in one phrase) tinted once: the rows are independent
+    rows = np.concatenate([colors[tinted], phrase_rgb[tinted]], axis=1)
+    starts = np.ones(rows.shape[0], dtype=bool)
+    starts[1:] = (rows[1:] != rows[:-1]).any(axis=1)
+    run = np.cumsum(starts) - 1
+    out[tinted] = _tint_rows(rows[starts, :3], rows[starts, 3:], palette)[run]
+    return out
+
+
+def _tint_rows(rgb, phrase_rgb, palette) -> np.ndarray:
+    """phrase_tinted of rows that all have a phrase colour."""
+    phrase_lab = srgb_to_oklab(phrase_rgb)
     lab = srgb_to_oklab(rgb)
     # the band balance: the high band's share over the low band's, of the strongest (-1 low .. +1 high)
     top = np.maximum(rgb.max(axis=1), 1e-9)
@@ -280,8 +291,7 @@ def phrase_tinted(colors, phrase_rgb, palette=None) -> np.ndarray:
         low = np.where(ok, mid, low)
         high = np.where(ok, high, mid)
     lab[:, 1], lab[:, 2] = low * np.cos(hue), low * np.sin(hue)
-    out[tinted] = oklab_to_srgb(lab)
-    return out
+    return oklab_to_srgb(lab)
 
 
 def band_ranges(viewconfig) -> tuple[tuple[float, float], ...]:
@@ -323,11 +333,22 @@ def detail_band_ref(wave: WaveOverview | None, ranges, *, total: bool = False) -
     scale too. None without an overview or sound."""
     if wave is None or np.asarray(wave.bands).size == 0:
         return None
+    ranges = tuple((float(low), float(high)) for low, high in ranges)
+    last = _band_ref_last[0]
+    if last is not None and last[0] is wave and last[1] == ranges and last[2] == total:
+        return last[3]
     rms = _band_rms(wave, ranges)
     if total:
         rms = np.sqrt(np.sum(np.square(rms), axis=1))
     loudest = float(rms.max()) * (DETAIL_ENERGY_REF_SCALE if total else DETAIL_BAND_REF_SCALE)
-    return loudest if loudest > 0.0 else None
+    ref = loudest if loudest > 0.0 else None
+    _band_ref_last[0] = (wave, ranges, total, ref)
+    return ref
+
+
+# detail_band_ref's last answer, (wave, ranges, total, ref): the main view asks it for each style it makes (a dozen
+# times a track) and the preview once, of the same track; the wave held, so it is never another one at its address
+_band_ref_last: list = [None]
 
 
 def paint_layers(layers, height: int, *, mirrored: bool = False) -> np.ndarray:

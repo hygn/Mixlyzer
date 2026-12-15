@@ -12,6 +12,7 @@ from views.render.color import key_label_text_color
 from views.render.keystrip import (
     key_segment_label, key_segment_rows, key_strip_segments, scaled_tempo_segments, transposed,
 )
+from views.background import ImageAnswer, draw_on_thread
 from views.render.wave import band_ranges, render_wave_overview
 from views.base import EDIT_PAGES, edit_emphasis, emphasis_opacity, emphasis_size, emphasis_width, shown_played
 from views.change_flash import BLINK_MS, BLINKS, HOLD_MS, Blinker, LitBands, band_rect, phrase_lit_segments
@@ -203,6 +204,11 @@ class OverviewWidget(QtWidgets.QWidget):
         except Exception:
             pass
         self.img_wave.setOpts(interpolation='nearest')
+        self._wave_source = None    # what the waveform shown was drawn from (None: none shown); its id(wave) first
+        self._wave_wanted = None    # what the waveform being drawn is drawn from (None: none asked)
+        self._wave_held = ()        # the waves of the two, held: no other one takes their address meanwhile
+        self._wave_answer = ImageAnswer()
+        self._wave_answer.drawn.connect(self._on_waveform_drawn)
         self.played_overlay = QtWidgets.QGraphicsRectItem()
         self.played_overlay.setPen(pg.mkPen(None))
         self.played_overlay.setBrush(pg.mkBrush(0, 0, 0, 140))
@@ -396,17 +402,45 @@ class OverviewWidget(QtWidgets.QWidget):
         """Draw the overview waveform from the stored overview in the configured style and band ranges (the
         bands are summed from the stored ones: a change of the ranges redraws here, cheaply)."""
         analysis = self.model.analysis
-        if analysis.wave is None or self.duration <= 0:
+        wave = analysis.wave
+        if wave is None or self.duration <= 0:
             self.img_wave.clear()
+            self._wave_source = self._wave_wanted = None
+            self._wave_held = ()
             return
         cfg = current_settings()
         style = cfg.viewconfig.waveform_style
-        image = render_wave_overview(analysis.wave, band_ranges(cfg.viewconfig), style,
-                                     OVERVIEW_WAVE_HEIGHT, duration_sec=analysis.duration_sec,
-                                     columns=_screen_pixel_width(),
-                                     phrases=phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ())
+        ranges, duration, columns = band_ranges(cfg.viewconfig), analysis.duration_sec, _screen_pixel_width()
+        phrases = phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ()
+        source = (id(wave), ranges, style, duration, columns, phrases)
+        if self._wave_source is not None and self._wave_source[0] != id(wave):
+            self.img_wave.clear()       # another track's: none until this one's is drawn
+            self._wave_source = None
+        if self._wave_source == source or self._wave_wanted == source:
+            self._place_waveform()
+            return
+        # drawn on a thread (some 20 - 50 ms): this track's waveform before stays until it comes (an edit's colours)
+        self._wave_wanted = source
+        self._wave_held = (*self._wave_held[:1], wave)
+        draw_on_thread(self._wave_answer, source, lambda: render_wave_overview(
+            wave, ranges, style, OVERVIEW_WAVE_HEIGHT, duration_sec=duration, columns=columns, phrases=phrases))
+
+    def _on_waveform_drawn(self, source: tuple, image) -> None:
+        """A waveform drawn: shown if it is the one asked for last (one for a source before is dropped)."""
+        if source != self._wave_wanted:
+            return
+        self._wave_wanted = None
+        if image is None:
+            return
         self.img_wave.setImage(image, autoLevels=False, levels=self._wave_levels)
-        self.img_wave.setRect(QtCore.QRectF(0.0, self._wave_bottom, self.duration, self._wave_top - self._wave_bottom))
+        self._wave_source = source
+        self._wave_held = self._wave_held[-1:]
+        self._place_waveform()
+
+    def _place_waveform(self) -> None:
+        if self._wave_source is not None and self.img_wave.image is not None:
+            self.img_wave.setRect(QtCore.QRectF(0.0, self._wave_bottom, self.duration,
+                                                self._wave_top - self._wave_bottom))
 
     def _render_cue_points(self) -> None:
         points = self.model.cue_points

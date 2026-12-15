@@ -1,5 +1,8 @@
 """Settings > Audio: the audio engine and its output in pages: Overview (the signal path, each part's state and
 buffer: ui/config/audio_overview.py), Engine, Main output, Metronome."""
+import threading
+
+from PySide6 import QtCore
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -271,6 +274,10 @@ def build_playback_tab(dialog) -> None:
 
 
 
+class _DevicesAnswer(QtCore.QObject):
+    listed = QtCore.Signal(int, object)     # the ask it answers, (device in use, devices, channels by name)
+
+
 class PlaybackSettingsMixin:
     def _initialize_playback_settings(self, bus) -> None:
         self._deck_mix: dict = {}
@@ -374,13 +381,45 @@ class PlaybackSettingsMixin:
 
     def _load_output_devices(self, wanted: str) -> None:
         """The output devices of the engine playing (the native one's: of the API picked), ``wanted`` ("": the
-        system's default) picked; one not connected stays listed as such."""
+        system's default) picked; one not connected stays listed as such. The native engine is asked on a thread
+        (it lists the system's devices: about 0.1 s): meanwhile the devices listed before stay, ``wanted`` picked;
+        an answer to an ask before is dropped."""
         provider = getattr(self, "_output_devices_provider", None)
         native = getattr(self, "_native_playing", False)
-        listed = provider(str(self.cb_native_api.currentData() or "cpal") if native else None) \
-            if provider is not None else ("", [], {})
+        self._devices_ask = getattr(self, "_devices_ask", 0) + 1
+        if provider is None or not native:
+            self._show_output_devices(provider(None) if provider is not None else ("", [], {}), wanted)
+            return
+        if getattr(self, "_devices_answer", None) is None:
+            self._devices_answer = _DevicesAnswer(self)
+            self._devices_answer.listed.connect(self._on_output_devices_listed)
+        known = getattr(self, "_listed_devices", None)
+        load_devices(self.cb_output_device, known if known is not None else ([wanted] if wanted else []), wanted)
+        ask, api, answer = self._devices_ask, str(self.cb_native_api.currentData() or "cpal"), self._devices_answer
+
+        def run() -> None:
+            try:
+                listed = provider(api)
+            except Exception as exc:     # the engine gone meanwhile: none listed
+                print(f"[Settings] the output devices could not be listed: {exc}")
+                listed = ("", [], {})
+            try:
+                answer.listed.emit(ask, listed)
+            except RuntimeError:         # the dialog gone meanwhile (the app quitting)
+                pass
+
+        threading.Thread(target=run, name="OutputDevices", daemon=True).start()
+
+    def _on_output_devices_listed(self, ask: int, listed: tuple) -> None:
+        if ask != self._devices_ask:
+            return
+        self._show_output_devices(listed, str(self.cb_output_device.currentData() or ""))
+        self._load_output_routes(str(self.cb_output_main.currentData() or "1-2"))   # the device's channels
+
+    def _show_output_devices(self, listed: tuple, wanted: str) -> None:
         current, names, self._main_device_channels = listed
         self._main_device_in_use = current
+        self._listed_devices = list(names)
         load_devices(self.cb_output_device, names, wanted)
 
     def _main_output_channels(self) -> int:

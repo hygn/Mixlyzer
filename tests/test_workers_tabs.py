@@ -8,8 +8,7 @@ from unittest import mock
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from core.library import jobs
 from core.tieups import web as tieup_web
@@ -21,6 +20,12 @@ from ui.windows.workers import WorkersDialog
 
 APP = QApplication.instance() or QApplication([])
 
+
+
+def _row_texts(listed, row: int) -> tuple[str, str]:
+    """A task row's name and status, as its labels show them."""
+    name, status = listed.itemWidget(listed.item(row)).findChildren(QLabel)[:2]
+    return name.text(), status.text()
 
 class WorkersTabTests(unittest.TestCase):
     def test_a_tab_per_kind(self):
@@ -59,17 +64,14 @@ class WorkersTabTests(unittest.TestCase):
         deck = made[-1]                          # the deck's track, started ahead of the others
         tasks.updatetask(deck.taskid, "Analyzing beats", 0.0)
         self.assertEqual(listed.count(), rows + 1)
-        first = listed.item(0).data(Qt.UserRole)
-        self.assertEqual((first["label_name"].text(), first["label_status"].text()), (deck.songname, "Analyzing beats"))
+        self.assertEqual(_row_texts(listed, 0), (deck.songname, "Analyzing beats"))
         self.assertEqual(dialog.left[ANALYSIS].text(), "4 tracks left")
 
         tasks.rmtask(made[0].taskid)            # a row ended: no room yet (one over, the deck's)
         self.assertEqual((listed.count(), dialog.left[ANALYSIS].text()), (rows, "4 tracks left"))
         tasks.rmtask(made[1].taskid)            # room: the next task's row, its status as updated
         self.assertEqual(listed.count(), rows)
-        last = listed.item(rows - 1).data(Qt.UserRole)
-        self.assertEqual((last["label_name"].text(), last["label_status"].text()),
-                         (made[rows].songname, "Waiting for a free analysis slot"))
+        self.assertEqual(_row_texts(listed, rows - 1), (made[rows].songname, "Waiting for a free analysis slot"))
         self.assertEqual(dialog.left[ANALYSIS].text(), "3 tracks left")
 
         tasks.rmtask(made[rows + 2].taskid)     # one without a row ended: counted no more

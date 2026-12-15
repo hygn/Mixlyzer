@@ -1,5 +1,5 @@
 from typing import Optional, Dict
-from PySide6.QtCore import Qt, Signal, QSize
+from PySide6.QtCore import Signal, QSize
 from PySide6.QtWidgets import (
     QDialog, QWidget, QVBoxLayout,
     QLabel, QListWidget, QListWidgetItem, QProgressBar,
@@ -33,6 +33,9 @@ class WorkersDialog(QDialog):
         self.resize(500, 700)
 
         self._items: Dict[int, QListWidgetItem] = {}
+        # a task's row's status label and bar, kept here: a widget put in an item's data comes back as a plain
+        # QWidget / QObject, without its methods
+        self._row_widgets: Dict[int, tuple] = {}
         self._lists: Dict[int, QListWidget] = {}     # a task's list (its tab's)
         # each tab's tasks without a row, in their order (the task itself: its status and progress as updated)
         self._unshown: Dict[str, Dict[int, object]] = {kind: {} for kind, _name in self.TABS}
@@ -135,9 +138,7 @@ class WorkersDialog(QDialog):
         if not item:
             self.sig_task_progress.emit(task_id, float(progress), message or "")
             return
-        data = item.data(Qt.UserRole) or {}
-        bar: QProgressBar = data.get("bar")
-        lbl_status: QLabel = data.get("label_status")
+        lbl_status, bar = self._row_widgets.get(task_id, (None, None))
         if bar is not None:
             p = max(0.0, min(1.0, float(progress)))
             bar.setValue(int(p * 100))
@@ -147,6 +148,7 @@ class WorkersDialog(QDialog):
 
     def _on_finished(self, task_id: int, error: Optional[str] = None):
         item = self._items.pop(task_id, None)
+        self._row_widgets.pop(task_id, None)
         tasks = self._lists.pop(task_id, None)
         if item is not None and tasks is not None:
             tasks.takeItem(tasks.row(item))
@@ -199,11 +201,6 @@ class WorkersDialog(QDialog):
 
         item = QListWidgetItem()
         item.setSizeHint(QSize(0, w.sizeHint().height()))
-        item.setData(Qt.UserRole, {
-            "label_name": name_lbl,
-            "label_status": status_lbl,
-            "bar": bar,
-        })
         tasks = self.lists[self._kind(metadata)]
         if at is None:
             tasks.addItem(item)
@@ -211,6 +208,7 @@ class WorkersDialog(QDialog):
             tasks.insertItem(at, item)
         tasks.setItemWidget(item, w)
         self._items[task_id] = item
+        self._row_widgets[task_id] = (status_lbl, bar)
         self._lists[task_id] = tasks
         self._retitle()
 

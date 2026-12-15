@@ -525,14 +525,16 @@ class SourcesMixin:
         if reset_sort:
             column, order = _FIRST_SORT.get(kind, ("Title", QtCore.Qt.SortOrder.AscendingOrder))
             self.table.horizontalHeader().setSortIndicator(self.HEADERS.index(column), order)
-        self._populate_table(tracks)   # sorted by the sort indicator
-        self._table_source = source
         if kind is SourceKind.MUSIC:
-            self._music_tooltips()
+            marks = self._music_tooltips()
         elif kind in (SourceKind.VARIANTS, SourceKind.VARIANTS_LOADED):
-            self._variant_marks()
+            marks = self._variant_marks()
         elif kind is SourceKind.MIX:
-            self._mix_marks()
+            marks = self._mix_marks()
+        else:
+            marks = None
+        self._populate_table(tracks, marks)   # sorted by the sort indicator
+        self._table_source = source
         self._apply_filter()
         self.table.setUpdatesEnabled(True)
 
@@ -567,8 +569,9 @@ class SourcesMixin:
         if loaded is None:
             return []
         if kind is SourceKind.SAME_ARTIST:
-            keys = related.artist_keys(loaded.title, loaded.artist)
-            return [t for t in self._library_tracks if keys & related.artist_keys(t.title, t.artist)]
+            artists = self.library.snapshot.artist_keys     # read by the library's owner (LibrarySnapshot)
+            keys = artists.get(loaded.uid, frozenset())
+            return [t for t in self._library_tracks if keys & artists.get(t.uid, frozenset())]
         if kind is SourceKind.SAME_ALBUM:
             key = related.album_key(loaded.album)
             return [t for t in self._library_tracks if key and related.album_key(t.album) == key]
@@ -629,13 +632,14 @@ class SourcesMixin:
             return tr("some sections differ")
         return ""
 
-    def _variant_marks(self) -> None:
-        """Each song's rows on one background (the songs alternating), each row's tooltip its variants."""
+    def _variant_marks(self) -> dict:
+        """uid -> (tooltip, background) of the rows (_populate_table): each song's rows on one background (the songs
+        alternating), each row's tooltip its variants."""
         theme = current_theme()
         shades = (QtGui.QBrush(QtGui.QColor(theme.base)), QtGui.QBrush(QtGui.QColor(theme.alt_base)))
         titles = {t.uid: t.title or os.path.basename(t.path) for t in self._all_tracks}
-        for r in range(self.table.rowCount()):
-            uid = self._row_uid(r)
+        marks = {}
+        for uid in titles:
             song = self._variant_song.get(uid)
             if song is None:
                 continue
@@ -646,11 +650,8 @@ class SourcesMixin:
                 lines.append(html.escape(tr("{title}: {relation}").format(title=title, relation=relation)
                                          if relation else title))
             tip = "<p>" + html.escape(tr("Variants of this track:")) + "<br>" + "<br>".join(lines) + "</p>"
-            for c in range(self.table.columnCount()):
-                item = self.table.item(r, c)
-                if item is not None:
-                    item.setToolTip(tip)
-                    item.setBackground(shades[song % 2])
+            marks[uid] = (tip, shades[song % 2])
+        return marks
 
     def _select_source(self, source: Source) -> None:
         iterator = QtWidgets.QTreeWidgetItemIterator(self.source_tree)

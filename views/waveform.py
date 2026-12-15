@@ -32,6 +32,7 @@ from views.render.wave import (
     wave_colors,
     wave_coverage_columns,
 )
+from .background import ImageAnswer, draw_on_thread
 from .base import WAVEFORM_LANE, ViewPlugin, register_view
 
 _WAVE_Y = float(WAVEFORM_LANE[0])
@@ -460,7 +461,10 @@ class WaveformView(ViewPlugin):
         self._layer: _ChunkLayer | None = None
         self._group: pg.ItemGroup | None = None
         self._preview_item: pg.ImageItem | None = None
-        self._preview_source = None
+        self._preview_source = None     # what the preview shown was drawn from (None: none shown)
+        self._preview_wanted = None     # what the preview being drawn is drawn from (None: none asked)
+        self._preview_answer = ImageAnswer()
+        self._preview_answer.drawn.connect(self._on_preview_ready)
         self._playhead_chunk: int | None = None  # the chunk the playhead was last seen in
         self._scrubbing = False                   # the playhead dragged (its moves are no jumps)
         self._jumps = 0                           # the frames in a row it jumped in (2 on: a search, rendered where it stops)
@@ -751,6 +755,7 @@ class WaveformView(ViewPlugin):
             self._preview_item.scene().removeItem(self._preview_item)
         self._preview_item = None
         self._preview_source = None
+        self._preview_wanted = None
 
     def _update_preview_image(self) -> None:
         if self.plot is None:
@@ -762,6 +767,7 @@ class WaveformView(ViewPlugin):
         if wave is None:
             self._preview_item.setVisible(False)
             self._preview_source = None
+            self._preview_wanted = None
             return
         cfg = current_settings()
         ranges, style = band_ranges(cfg.viewconfig), cfg.viewconfig.waveform_style
@@ -769,18 +775,30 @@ class WaveformView(ViewPlugin):
         phrases = phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ()
         duration = float(self.model.duration_sec or 0.0)
         source = (id(wave), ranges, style, lufs, phrases, duration)
-        if self._preview_source != source:
-            # Until chunks are rendered, the stored overview stands in, drawn like them.
-            self._preview_item.setImage(
-                # with the chunks' centre line, so the two join without a seam
-                np.clip(add_center_line(render_wave_detail_preview(wave, ranges, style, RENDER_HEIGHT,
-                                                                   loudness_lufs=lufs, duration_sec=duration,
-                                                                   phrases=phrases))
-                        + 0.5, 0.0, 255.0).astype(np.uint8),
-                autoLevels=False,
-                levels=self._wave_levels,
-            )
-            self._preview_source = source
+        if source not in (self._preview_source, self._preview_wanted):
+            # Until chunks are rendered, the stored overview stands in, drawn like them, on a thread: another
+            # track's preview hidden meanwhile, this track's kept until the new one comes (an edit's colours)
+            if self._preview_source is not None and self._preview_source[0] != id(wave):
+                self._preview_source = None
+            self._preview_wanted = source
+            # with the chunks' centre line, so the two join without a seam
+            draw_on_thread(self._preview_answer, source, lambda: np.clip(
+                add_center_line(render_wave_detail_preview(wave, ranges, style, RENDER_HEIGHT, loudness_lufs=lufs,
+                                                           duration_sec=duration, phrases=phrases))
+                + 0.5, 0.0, 255.0).astype(np.uint8))
+        if self._preview_item.image is not None:     # none drawn yet: placed when it is (_on_preview_ready)
+            self._preview_item.setRect(QtCore.QRectF(0.0, _WAVE_Y, max(self.duration, 1e-3), _WAVE_H))
+        self._update_preview_visibility()
+
+    def _on_preview_ready(self, source: tuple, image) -> None:
+        """A preview drawn: shown if it is the one asked for last (one for a source before is dropped)."""
+        if source != self._preview_wanted:
+            return
+        self._preview_wanted = None
+        if image is None or self._preview_item is None:
+            return
+        self._preview_item.setImage(image, autoLevels=False, levels=self._wave_levels)
+        self._preview_source = source
         self._preview_item.setRect(QtCore.QRectF(0.0, _WAVE_Y, max(self.duration, 1e-3), _WAVE_H))
         self._update_preview_visibility()
 

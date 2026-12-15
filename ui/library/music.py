@@ -130,20 +130,15 @@ class MusicMixin:
             tracks.append(track)
         return tracks
 
-    def _music_tooltips(self) -> None:
-        """Each result row says where in the song it matched and how."""
-        matches = {m.uid: m for m in self._music_matches}
-        for r in range(self.table.rowCount()):
-            m = matches.get(self._row_uid(r))
-            if m is None:
-                continue
+    def _music_tooltips(self) -> dict:
+        """uid -> (tooltip, None) of the rows (_populate_table): where in the song each result matched and how."""
+        marks = {}
+        for m in self._music_matches:
             if m.kind == "recording":
                 tip = tr("Matched at {start} - {end}, by the sound of the recording ({n} matches)").format(
                     start=_mmss(m.start_sec), end=_mmss(m.end_sec), n=int(m.score))
             else:
                 tip = tr("Matched at {start} - {end}, by the melody").format(
                     start=_mmss(m.start_sec), end=_mmss(m.end_sec))
-            for c in range(self.table.columnCount()):
-                item = self.table.item(r, c)
-                if item is not None:
-                    item.setToolTip(tip)
+            marks[m.uid] = (tip, None)
+        return marks

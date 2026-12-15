@@ -173,6 +173,9 @@ class SettingsDialogTests(unittest.TestCase):
         devices = mock.Mock(return_value=("Out A", ["Out A", "Out B"], {"Out A": 2, "Out B": 4}))
         self.d.set_audio_engine(native=True, devices=devices)
         self.d._load_output_devices("Out B")
+        deadline = time.monotonic() + 5.0       # the native engine's devices are listed on a thread
+        while self.d.cb_output_device.count() < 3 and time.monotonic() < deadline:
+            drain(10)
         self.assertTrue(self.d.btn_restart_engine.isEnabled())
         self.assertEqual([self.d.cb_output_device.itemData(i) for i in range(self.d.cb_output_device.count())],
                          ["", "Out A", "Out B"])

@@ -314,7 +314,10 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         """The search settings changed: the query is read again (stored readings change with a re-read)."""
         self.cfg = cfg
         self._apply_filter()
-    def _populate_table(self, tracks: List[Track]):
+    def _populate_table(self, tracks: List[Track], marks: Optional[dict] = None):
+        """The rows of ``tracks``, sorted by the sort indicator once all are in; ``marks``: uid -> (tooltip, background
+        brush or None) of the rows that have them, set as each row is made (set after, each cell changed would move
+        its row again)."""
         header = self.table.horizontalHeader()
         sorting_enabled = self.table.isSortingEnabled()
         sort_section = header.sortIndicatorSection() if header else -1
@@ -326,15 +329,17 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
             self.table.setSortingEnabled(False)
 
         self.table.setRowCount(len(tracks))
+        marks = marks or {}
         for r, t in enumerate(tracks):
-            self._fill_row(r, t)
+            self._fill_row(r, t, marks.get(t.uid))
         if sorting_enabled:
             self.table.setSortingEnabled(True)
             self.table.sortItems(sort_section, sort_order)
         self._marked_uid = self._loaded_uid
-    def _fill_row(self, r: int, t: Track) -> None:
-        """Row ``r`` made for track ``t``, coloured (green loaded, dim not analyzed). The sort
-        column is set last: with sorting on, the row then moves to its place once."""
+    def _fill_row(self, r: int, t: Track, mark: Optional[tuple] = None) -> None:
+        """Row ``r`` made for track ``t``, coloured (green loaded, dim not analyzed), with ``mark`` (tooltip, background
+        brush or None) on every cell. The sort column is set last: with sorting on, the row then moves to its place
+        once."""
         values = [
             "", t._disp_playlist_index,
             t.title, t.artist, t.album, t.tieup, t._disp_bpm, t._disp_key,
@@ -362,23 +367,27 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         for c in sorted(range(len(values)), key=lambda c: c == sort_col):
             item = _SortItem(str(values[c]))
             if c == bpm_col:  # for BPM sorting
-                item.setData(_SORT_ROLE, float(t.bpm or -1))
+                item.set_sort(float(t.bpm or -1))
             elif c == art_col:  # the thumbnail's track
                 item.setData(QtCore.Qt.UserRole, t.uid)
             elif c == index_col:
-                item.setData(_SORT_ROLE, int(t.playlist_index or 0))
+                item.set_sort(int(t.playlist_index or 0))
             elif c == key_col:  # in the Alphanumeric order (as text, 10A came before 2A)
-                item.setData(_SORT_ROLE, key_order(t.key))
+                item.set_sort(key_order(t.key))
             elif c == album_col:   # by reading (Sort Names) or as written, then by disc and track
                 name = t.sort_keys.get("album")
-                item.setData(_SORT_ROLE, [name if name is not None else t.album.casefold()] + in_album)
+                item.set_sort([name if name is not None else t.album.casefold()] + in_album)
             elif c in (disc_col, track_col):
-                item.setData(_SORT_ROLE, in_album if c == track_col else in_album[0])
+                item.set_sort(in_album if c == track_col else in_album[0])
             elif c in name_cols and t.sort_keys.get(name_cols[c]) is not None:   # by reading (Sort Names)
-                item.setData(_SORT_ROLE, t.sort_keys[name_cols[c]])
+                item.set_sort(t.sort_keys[name_cols[c]])
             item.setData(_ANALYZED_ROLE, bool(t.analyzed))
             if brush is not None:
                 item.setForeground(brush)
+            if mark is not None:
+                item.setToolTip(mark[0])
+                if mark[1] is not None:
+                    item.setBackground(mark[1])
             self.table.setItem(r, c, item)
     def _row_uid(self, row: int) -> str:
         """The track uid of a table row ("" for a file not analyzed)."""

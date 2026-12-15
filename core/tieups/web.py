@@ -367,7 +367,7 @@ def artist_names(artist: str, featured: list[str] = ()) -> list[str]:
         names += _split(rest)
     names = [_CV_MARK.sub("", _SAVED.sub(lambda m: saved[int(m.group(1))], n).strip())
              for n in names + cast + characters if n and n.strip()]
-    short = {k.casefold() for k in kept_names()}
+    short = _kept_folded(kept_names())
     return [n for n in dict.fromkeys(names) if len(reading.fine_key(n)) >= 3 or n.casefold() in short]
 
 
@@ -394,10 +394,21 @@ def _keep_names(text: str, saved: list[str]) -> str:
         saved.append(m.group(0))
         return f"{len(saved) - 1}"
 
-    for name in kept_names():
-        if _ARTIST_SPLIT.search(name) or _DOT.search(name) or _COLON_CREDIT.search(name) or "(" in name:
-            text = re.sub(rf"(?<![^\W_]){re.escape(name)}(?![^\W_])", save, text, flags=re.IGNORECASE)
+    for pattern in _kept_patterns(kept_names()):
+        text = pattern.sub(save, text)
     return _INSIDE_NAME.sub(save, text)
+
+
+@lru_cache(maxsize=1)
+def _kept_folded(names: tuple[str, ...]) -> frozenset[str]:
+    return frozenset(k.casefold() for k in names)
+
+
+@lru_cache(maxsize=1)
+def _kept_patterns(names: tuple[str, ...]) -> tuple[re.Pattern, ...]:
+    """The kept names holding a separator, each as a whole word (_keep_names), compiled once per list."""
+    return tuple(re.compile(rf"(?<![^\W_]){re.escape(name)}(?![^\W_])", re.IGNORECASE) for name in names
+                 if _ARTIST_SPLIT.search(name) or _DOT.search(name) or _COLON_CREDIT.search(name) or "(" in name)
 
 
 def _split(text: str) -> list[str]:

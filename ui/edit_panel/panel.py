@@ -466,19 +466,26 @@ class EditPanel(
         self.layout().activate()
 
     def _release_pages(self) -> None:
-        for i in self._shown:
-            page = self._pages[i]
-            page.hide()
-            page.setParent(self)
+        """Every page out of the hosts (the columns change: the hosts may be deleted)."""
+        for page in self._pages:
+            if page.parentWidget() in self._hosts:
+                page.hide()
+                page.setParent(self)
         self._shown = ()
 
     def _show_group(self, group_index: int) -> None:
         """Show the pages of group ``group_index`` (of the current column count)."""
         group = self.PAGE_GROUPS[self._column_count][int(group_index)]
-        self._release_pages()
+        # a page stays in its column's host once put there (page i is always in host i % columns): switching only
+        # hides and shows, as moving a widget to another parent styles it anew (about 0.1 s for the pages)
+        for i in self._shown:
+            if i not in group:
+                self._pages[i].hide()
         for host, i in zip(self._hosts, group):
-            host.layout().addWidget(self._pages[i])
-            self._pages[i].show()
+            page = self._pages[i]
+            if page.parentWidget() is not host:
+                host.layout().addWidget(page)
+            page.show()
         self._shown = tuple(group)
         btn = self._page_group.button(int(group_index))
         if btn is not None and not btn.isChecked():

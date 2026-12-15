@@ -143,18 +143,12 @@ class MixMixin:
         self._mix_found = None
         self._mix_asked = None
 
-    def _mix_marks(self) -> None:
-        """Each row's tooltip: where the two meet, the BPM and the key on both sides, the criteria met."""
+    def _mix_marks(self) -> dict:
+        """uid -> (tooltip, None) of the rows (_populate_table): where the two meet, the BPM and the key on both
+        sides, the criteria met."""
         previous = self._mix_found[0][1].previous if self._mix_found else False
-        for r in range(self.table.rowCount()):
-            candidate = self._mix_rows.get(self._row_uid(r))
-            if candidate is None:
-                continue
-            tip = "<p>" + "<br>".join(html.escape(line) for line in _mix_lines(candidate, previous)) + "</p>"
-            for c in range(self.table.columnCount()):
-                item = self.table.item(r, c)
-                if item is not None:
-                    item.setToolTip(tip)
+        return {uid: ("<p>" + "<br>".join(html.escape(line) for line in _mix_lines(candidate, previous)) + "</p>", None)
+                for uid, candidate in self._mix_rows.items()}
 
 
 def _key_name(key: Optional[int]) -> str:
