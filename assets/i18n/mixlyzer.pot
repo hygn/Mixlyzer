@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 00:21+0900\n"
+"POT-Creation-Date: 2026-12-16 01:42+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,27 +133,27 @@ msgstr ""
 msgid "Building the window"
 msgstr ""
 
-#: app/window.py:95
+#: app/window.py:96
 msgid "Core objects and playback"
 msgstr ""
 
-#: app/window.py:123
+#: app/window.py:124
 msgid "Main view, editor and library"
 msgstr ""
 
-#: app/window.py:129 app/window.py:295 ui/config/window.py:63
+#: app/window.py:130 app/window.py:296 ui/config/window.py:63
 msgid "Settings"
 msgstr ""
 
-#: app/window.py:131
+#: app/window.py:132
 msgid "Dialogs, workflows and metronome"
 msgstr ""
 
-#: app/window.py:178
+#: app/window.py:179
 msgid "Library in a Synced Folder"
 msgstr ""
 
-#: app/window.py:179
+#: app/window.py:180
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -166,111 +166,111 @@ msgid ""
 "sync while Mixlyzer runs."
 msgstr ""
 
-#: app/window.py:185
+#: app/window.py:186
 msgid "Don't show this again for this folder"
 msgstr ""
 
-#: app/window.py:296 ui/windows/workers.py:31
+#: app/window.py:297 ui/windows/workers.py:31
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:297 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: app/window.py:298 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr ""
 
-#: app/window.py:298
+#: app/window.py:299
 msgid "Open Source"
 msgstr ""
 
-#: app/window.py:299 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:300 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr ""
 
-#: app/window.py:300
+#: app/window.py:301
 msgid "About"
 msgstr ""
 
-#: app/window.py:317 core/controls/midi.py:56
+#: app/window.py:318 core/controls/midi.py:56
 msgid "Mixer"
 msgstr ""
 
-#: app/window.py:357
+#: app/window.py:358
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:492
+#: app/window.py:495
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:494
+#: app/window.py:497
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:525 ui/pane.py:142
+#: app/window.py:528 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:540
+#: app/window.py:543
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:547
+#: app/window.py:550
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:547
+#: app/window.py:550
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:599
+#: app/window.py:602
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:601
+#: app/window.py:604
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:605
+#: app/window.py:608
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:606
+#: app/window.py:609
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:666
+#: app/window.py:669
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:667
+#: app/window.py:670
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:668
+#: app/window.py:671
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:681
+#: app/window.py:684
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:700 app/window.py:762
+#: app/window.py:703 app/window.py:765
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:743
+#: app/window.py:746
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:747
+#: app/window.py:750
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -281,15 +281,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:765
+#: app/window.py:768
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:808 app/window.py:833 app/window.py:855
+#: app/window.py:811 app/window.py:836 app/window.py:858
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:809
+#: app/window.py:812
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -298,85 +298,85 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:813
+#: app/window.py:816
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:823
+#: app/window.py:826
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:865 app/window.py:883
+#: app/window.py:868 app/window.py:886
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:868
+#: app/window.py:871
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:879
+#: app/window.py:882
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:891
+#: app/window.py:894
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:897
+#: app/window.py:900
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:908
+#: app/window.py:911
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:914
+#: app/window.py:917
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:919
+#: app/window.py:922
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:960
+#: app/window.py:963
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:962
+#: app/window.py:965
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:970 ui/windows/library_backup.py:57
+#: app/window.py:973 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:971 app/window.py:987
+#: app/window.py:974 app/window.py:990
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:981
+#: app/window.py:984
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
-#: app/window.py:1042 ui/windows/library_backup.py:137
+#: app/window.py:986 app/window.py:989 app/window.py:996 app/window.py:1003
+#: app/window.py:1045 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:1023
+#: app/window.py:1026
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -387,32 +387,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1026
+#: app/window.py:1029
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1030
+#: app/window.py:1033
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1034
+#: app/window.py:1037
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1038
+#: app/window.py:1041
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:1040
+#: app/window.py:1043
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -1152,8 +1152,8 @@ msgstr ""
 msgid "Indexing for Search by Music"
 msgstr ""
 
-#: core/workers/analysis_texts.py:20 ui/config/search.py:163
-#: ui/library/tabs/track_search_index.py:104
+#: core/workers/analysis_texts.py:20 ui/config/search.py:188
+#: ui/library/tabs/track_search_index.py:105
 msgid "Search by Music"
 msgstr ""
 
@@ -3454,54 +3454,54 @@ msgid ""
 "Dropout since opened {dropout} ms"
 msgstr ""
 
-#: ui/config/search.py:23
+#: ui/config/search.py:24
 msgid "Japanese, by word (SudachiDict): 東京 toukyou."
 msgstr ""
 
-#: ui/config/search.py:24
+#: ui/config/search.py:25
 msgid "Mandarin pinyin, tones dropped: 東京 dong jing."
 msgstr ""
 
-#: ui/config/search.py:25
+#: ui/config/search.py:26
 msgid "Cantonese Jyutping, tones dropped: 東京 dung ging."
 msgstr ""
 
-#: ui/config/search.py:26
+#: ui/config/search.py:27
 msgid "Korean Hanja reading (Unihan), spelled as a word: 東京 donggyeong."
 msgstr ""
 
-#: ui/config/search.py:27
+#: ui/config/search.py:28
 msgid "Sino-Vietnamese reading (Unihan), diacritics dropped: 東京 dong kinh."
 msgstr ""
 
-#: ui/config/search.py:28
+#: ui/config/search.py:29
 msgid "Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."
 msgstr ""
 
-#: ui/config/search.py:61
+#: ui/config/search.py:87
 msgid "Library Readings"
 msgstr ""
 
-#: ui/config/search.py:65
+#: ui/config/search.py:91
 msgid ""
 "<p>The languages a title, artist or album of Han characters without kana "
 "is read in for the search. A change reads the library again when "
 "saved.</p>"
 msgstr ""
 
-#: ui/config/search.py:67 ui/config/search.py:124
+#: ui/config/search.py:93 ui/config/search.py:151
 msgid "Han Characters"
 msgstr ""
 
-#: ui/config/search.py:72
+#: ui/config/search.py:99
 msgid "Han runs in Korean Hanja, from"
 msgstr ""
 
-#: ui/config/search.py:75
+#: ui/config/search.py:102
 msgid " characters"
 msgstr ""
 
-#: ui/config/search.py:77
+#: ui/config/search.py:104
 msgid ""
 "<p>Han characters mixed with other characters are found by their Korean "
 "Hanja reading too. Beside Latin letters or Hangul all of them are read "
@@ -3509,27 +3509,27 @@ msgid ""
 "Japanese.</p>"
 msgstr ""
 
-#: ui/config/search.py:83
+#: ui/config/search.py:110
 msgid "Mixed Text"
 msgstr ""
 
-#: ui/config/search.py:92
+#: ui/config/search.py:119
 msgid "As written"
 msgstr ""
 
-#: ui/config/search.py:92
+#: ui/config/search.py:119
 msgid "By reading: ABC"
 msgstr ""
 
-#: ui/config/search.py:93
+#: ui/config/search.py:120
 msgid "By reading: 가나다"
 msgstr ""
 
-#: ui/config/search.py:93
+#: ui/config/search.py:120
 msgid "By reading: 五十音"
 msgstr ""
 
-#: ui/config/search.py:96
+#: ui/config/search.py:123
 msgid ""
 "<p>How the library's Title, Artist and Album columns sort. By reading, "
 "every script in one order by sound: ABC by the first reading's letters; "
@@ -3538,145 +3538,145 @@ msgid ""
 "among the く), digits come first.</p>"
 msgstr ""
 
-#: ui/config/search.py:100
+#: ui/config/search.py:127
 msgid "Sort Names"
 msgstr ""
 
-#: ui/config/dialogs/readings.py:17 ui/config/search.py:101
+#: ui/config/dialogs/readings.py:17 ui/config/search.py:128
 msgid "Re-read Library"
 msgstr ""
 
-#: ui/config/search.py:103
+#: ui/config/search.py:130
 msgid ""
 "<p>Save these settings and read every track's title, artist and album "
 "again, in the background. Readings set in Edit Track are kept.</p>"
 msgstr ""
 
-#: ui/config/search.py:105
+#: ui/config/search.py:132
 msgid "Rebuild Sort Index"
 msgstr ""
 
-#: ui/config/search.py:107
+#: ui/config/search.py:134
 msgid ""
 "<p>Make every title's, artist's, album's and tie-up's sort and 초성 keys "
 "again from its text and its readings as stored, in the background. The "
 "readings are not read again (Re-read Library does).</p>"
 msgstr ""
 
-#: ui/config/search.py:118
+#: ui/config/search.py:145
 msgid "Search Query"
 msgstr ""
 
-#: ui/config/search.py:122
+#: ui/config/search.py:149
 msgid ""
 "<p>The languages Han characters in a query are read in: a track is found "
 "when any of them matches any of its readings.</p>"
 msgstr ""
 
-#: ui/config/search.py:128
+#: ui/config/search.py:154
 msgid "As Korean"
 msgstr ""
 
-#: ui/config/search.py:130
+#: ui/config/search.py:156
 msgid ""
 "<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by"
 " its Korean Hanja reading.</p>"
 msgstr ""
 
-#: ui/config/search.py:132
+#: ui/config/search.py:158
 msgid "As a foreign word"
 msgstr ""
 
-#: ui/config/search.py:134
+#: ui/config/search.py:160
 msgid ""
 "<p>Hangul read as Korean spells a foreign word (ㅓ o, ㅡ u, ㅐ e): 도쿄 finds "
 "東京, 아노네 finds あのね.</p>"
 msgstr ""
 
-#: ui/config/search.py:136
+#: ui/config/search.py:162
 msgid "Typed without 한/영"
 msgstr ""
 
-#: ui/config/search.py:138
+#: ui/config/search.py:164
 msgid ""
 "<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input "
 "mode is also read as meant: tkghl as 사회, 무ㅐㅜㄷ as anone.</p>"
 msgstr ""
 
-#: ui/config/search.py:144
+#: ui/config/search.py:170
 msgid "Hangul"
 msgstr ""
 
-#: ui/config/search.py:149
+#: ui/config/search.py:174
 msgid "초성 search"
 msgstr ""
 
-#: ui/config/search.py:151
+#: ui/config/search.py:176
 msgid ""
 "<p>A query of consonants alone finds a name by each syllable's first "
 "consonant: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells "
 "its reading).</p>"
 msgstr ""
 
-#: ui/config/search.py:153
+#: ui/config/search.py:178
 msgid "초성 search typed without 한/영"
 msgstr ""
 
-#: ui/config/search.py:155
+#: ui/config/search.py:180
 msgid ""
 "<p>Three or more consonants' keys typed on the 2-set keyboard in English "
 "mode are a 초성 search too: etas as ㄷㅅㅁㄴ. An English word may be one, so "
 "its tracks are found besides the others.</p>"
 msgstr ""
 
-#: ui/config/search.py:160
+#: ui/config/search.py:184
 msgid "Initials"
 msgstr ""
 
-#: ui/config/search.py:165
+#: ui/config/search.py:190
 msgid "Index tracks when analyzing"
 msgstr ""
 
-#: ui/config/search.py:167
+#: ui/config/search.py:192
 msgid ""
 "<p>The analysis also indexes each track for Search by Music, about 6 "
 "seconds more a track.</p>"
 msgstr ""
 
-#: ui/config/search.py:172 ui/config/search.py:181
+#: ui/config/search.py:197 ui/config/search.py:206
 msgid " s"
 msgstr ""
 
-#: ui/config/search.py:174
+#: ui/config/search.py:199
 msgid ""
 "<p>While listening, the search looks at this many seconds of what was "
 "heard last. A melody is found best from 8 to 15 seconds of it.</p>"
 msgstr ""
 
-#: ui/config/search.py:176
+#: ui/config/search.py:201
 msgid "Listen to the last"
 msgstr ""
 
-#: ui/config/search.py:182
+#: ui/config/search.py:207
 msgid "<p>While listening, a search is made this often.</p>"
 msgstr ""
 
-#: ui/config/search.py:183
+#: ui/config/search.py:208
 msgid "Search every"
 msgstr ""
 
-#: ui/config/search.py:187
+#: ui/config/search.py:212
 msgid "Index Now"
 msgstr ""
 
-#: ui/config/search.py:189
+#: ui/config/search.py:214
 msgid ""
 "<p>Index the library's tracks not indexed yet for Search by Music or the "
 "Variants, in the background. Tracks gone from the library leave the "
 "index.</p>"
 msgstr ""
 
-#: ui/config/search.py:303
+#: ui/config/search.py:328
 #, python-brace-format
 msgid "{indexed} of {total} library tracks are indexed."
 msgstr ""
@@ -4813,18 +4813,18 @@ msgstr ""
 #: ui/library/common.py:22 ui/library/tabs/edit_song.py:125
 #: ui/library/tabs/export.py:101 ui/library/tabs/sync.py:82
 #: ui/library/tabs/sync.py:95 ui/library/tabs/tieup_editor.py:141
-#: ui/library/tabs/track_search_index.py:69 ui/windows/tieup_works.py:78
+#: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:78
 msgid "Title"
 msgstr ""
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:126
 #: ui/library/tabs/export.py:102 ui/library/tabs/sync.py:83
-#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:69
+#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr ""
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:127
-#: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:69
+#: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:70
 msgid "Album"
 msgstr ""
 
@@ -5321,7 +5321,7 @@ msgstr ""
 msgid "<p>The tracks with a tie-up to a work the loaded track's tie-ups name.</p>"
 msgstr ""
 
-#: ui/library/sources.py:356 ui/library/tabs/track_search_index.py:103
+#: ui/library/sources.py:356 ui/library/tabs/track_search_index.py:104
 msgid "Variants"
 msgstr ""
 
@@ -6258,8 +6258,8 @@ msgstr[1] ""
 msgid "Give the work a title."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:478
-#: ui/library/tabs/tieup_editor.py:485
+#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:481
+#: ui/library/tabs/tieup_editor.py:488
 msgid "Tie-ups on the Web"
 msgstr ""
 
@@ -6284,7 +6284,7 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:472
+#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:475
 msgid "Find on the Web"
 msgstr ""
 
@@ -6294,7 +6294,7 @@ msgid ""
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:417
+#: ui/library/tabs/tieup_editor.py:420
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -6305,89 +6305,89 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:420
+#: ui/library/tabs/tieup_editor.py:423
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:467
+#: ui/library/tabs/tieup_editor.py:470
 msgid "Looking up…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:478
+#: ui/library/tabs/tieup_editor.py:481
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:485
+#: ui/library/tabs/tieup_editor.py:488
 msgid "Wikipedia has no tie-up for this track."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:66
+#: ui/library/tabs/track_search_index.py:67
 msgid "Readings"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:76
+#: ui/library/tabs/track_search_index.py:77
 msgid ""
 "<p>How the title, artist and album read in Latin letters: the search "
 "finds the track by them. Type in a cell to add a reading; empty it to "
 "remove one.</p>"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:93
+#: ui/library/tabs/track_search_index.py:94
 msgid "Audio Fingerprints"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:99
+#: ui/library/tabs/track_search_index.py:100
 msgid ""
 "<p>The track's Variants fingerprint and its Search by Music index made "
 "again.</p>"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:284
+#: ui/library/tabs/track_search_index.py:288
 msgid "Rebuilt."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:285
+#: ui/library/tabs/track_search_index.py:289
 msgid "Not rebuilt: Index Now could not index the track."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:289
+#: ui/library/tabs/track_search_index.py:293
 msgid "Fingerprinted"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:289
-#: ui/library/tabs/track_search_index.py:290
+#: ui/library/tabs/track_search_index.py:293
+#: ui/library/tabs/track_search_index.py:294
 msgid "Not indexed"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:290
+#: ui/library/tabs/track_search_index.py:294
 msgid "Indexed"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:298
+#: ui/library/tabs/track_search_index.py:302
 msgid "The audio file is not there: the fingerprints cannot be made again."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:302
+#: ui/library/tabs/track_search_index.py:306
 msgid "Taking the track out of the indexes…"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:310
-#: ui/library/tabs/track_search_index.py:334
+#: ui/library/tabs/track_search_index.py:314
+#: ui/library/tabs/track_search_index.py:338
 #, python-brace-format
 msgid "Not rebuilt: {error}"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:313
+#: ui/library/tabs/track_search_index.py:317
 msgid "Indexing…"
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:320
+#: ui/library/tabs/track_search_index.py:324
 #, python-brace-format
 msgid "Indexing… {percent}%"
 msgstr ""
@@ -6760,7 +6760,7 @@ msgid ""
 "close / open a folder, the load key shows the highlighted one."
 msgstr ""
 
-#: ui/config/search.py:200 ui/shortcuts.py:152
+#: ui/config/search.py:225 ui/shortcuts.py:152
 msgid "Search"
 msgstr ""
 
@@ -6803,7 +6803,7 @@ msgstr ""
 msgid "The track panel's Search Index tab with the selected track."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:97 ui/shortcuts.py:162
+#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:162
 msgid "Rebuild Audio Fingerprints"
 msgstr ""
 
@@ -7251,6 +7251,17 @@ msgstr ""
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr ""
+
+#: ui/widgets/analysis_progress.py:36
+msgid "The analyses of this batch; Workers lists each one."
+msgstr ""
+
+#: ui/widgets/analysis_progress.py:68
+#, python-brace-format
+msgid "{left} of {total} track left"
+msgid_plural "{left} of {total} tracks left"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/widgets/language_picker.py:19
 msgid "English"

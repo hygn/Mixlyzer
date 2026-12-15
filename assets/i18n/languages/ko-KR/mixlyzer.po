@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 00:21+0900\n"
+"POT-Creation-Date: 2026-12-16 01:42+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -149,27 +149,27 @@ msgstr "라이브러리 불러오는 중"
 msgid "Building the window"
 msgstr "창 만드는 중"
 
-#: app/window.py:95
+#: app/window.py:96
 msgid "Core objects and playback"
 msgstr "핵심 객체와 재생"
 
-#: app/window.py:123
+#: app/window.py:124
 msgid "Main view, editor and library"
 msgstr "메인 뷰, 편집기, 라이브러리"
 
-#: app/window.py:129 app/window.py:295 ui/config/window.py:63
+#: app/window.py:130 app/window.py:296 ui/config/window.py:63
 msgid "Settings"
 msgstr "설정"
 
-#: app/window.py:131
+#: app/window.py:132
 msgid "Dialogs, workflows and metronome"
 msgstr "대화상자, 워크플로, 메트로놈"
 
-#: app/window.py:178
+#: app/window.py:179
 msgid "Library in a Synced Folder"
 msgstr "동기화 폴더 안의 라이브러리"
 
-#: app/window.py:179
+#: app/window.py:180
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -188,56 +188,56 @@ msgstr ""
 " 열 때마다 내려받습니다. 라이브러리는 동기화하지 않는 폴더에 두거나(설정 > 라이브러리 > 백업으로 사본을 만들어 다른 곳에 "
 "복원할 수 있습니다), Mixlyzer를 쓰는 동안 동기화를 일시 중지하세요."
 
-#: app/window.py:185
+#: app/window.py:186
 msgid "Don't show this again for this folder"
 msgstr "이 폴더에 대해 다시 표시하지 않음"
 
-#: app/window.py:296 ui/windows/workers.py:31
+#: app/window.py:297 ui/windows/workers.py:31
 msgid "Workers"
 msgstr "작업"
 
 # | msgid "Tie-ups"
-#: app/window.py:297 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: app/window.py:298 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr "타이업 작품"
 
-#: app/window.py:298
+#: app/window.py:299
 msgid "Open Source"
 msgstr "오픈 소스"
 
-#: app/window.py:299 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:300 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "진단 정보"
 
-#: app/window.py:300
+#: app/window.py:301
 msgid "About"
 msgstr "정보"
 
-#: app/window.py:317 core/controls/midi.py:56
+#: app/window.py:318 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "믹서"
 
-#: app/window.py:357
+#: app/window.py:358
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "덱 모니터: 다른 DJ 프로그램의 덱을 Mixlyzer의 분석과 함께 봅니다"
 
-#: app/window.py:492
+#: app/window.py:495
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "덱에는 한 번에 한 곡만 로드합니다. 여러 파일을 추가하려면 아래 라이브러리에 드롭하세요."
 
-#: app/window.py:494
+#: app/window.py:497
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "덱에 로드할 수 있는 오디오 파일이 아닙니다. 분석 파일을 가져오려면 아래 라이브러리의 트랙에 드롭하세요."
 
 # | msgid "Unload track"
-#: app/window.py:525 ui/pane.py:142
+#: app/window.py:528 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "덱에 로드"
 
@@ -245,69 +245,69 @@ msgstr "덱에 로드"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:540
+#: app/window.py:543
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI는 Native 오디오 엔진에서만 동작합니다(설정 > 오디오 > 엔진)."
 
 # | msgid "MIDI input"
-#: app/window.py:547
+#: app/window.py:550
 msgid "MIDI input on."
 msgstr "MIDI 입력 켬."
 
 # | msgid "MIDI input"
-#: app/window.py:547
+#: app/window.py:550
 msgid "MIDI input off."
 msgstr "MIDI 입력 끔."
 
-#: app/window.py:599
+#: app/window.py:602
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python 오디오 엔진으로 재생 중입니다. 재시작할 네이티브 엔진이 없습니다."
 
 # | msgid "Starting the reading worker"
-#: app/window.py:601
+#: app/window.py:604
 msgid "Restarting the audio engine..."
 msgstr "오디오 엔진 재시작 중..."
 
 # | msgid "Audio engine"
-#: app/window.py:605
+#: app/window.py:608
 msgid "Audio engine restarted."
 msgstr "오디오 엔진을 재시작했습니다."
 
-#: app/window.py:606
+#: app/window.py:609
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "오디오 엔진이 시작되지 않았습니다. 2초마다 다시 시도합니다."
 
 # | msgid "Save Edits"
-#: app/window.py:666
+#: app/window.py:669
 msgid "Unsaved Edits"
 msgstr "저장하지 않은 편집"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:667
+#: app/window.py:670
 msgid "The loaded track has edits not saved."
 msgstr "로드된 트랙에 저장하지 않은 편집이 있습니다."
 
-#: app/window.py:668
+#: app/window.py:671
 msgid "Save them, discard them, or cancel?"
 msgstr "저장할까요, 버릴까요, 아니면 취소할까요?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:681
+#: app/window.py:684
 msgid "The edits could not be saved now: nothing was done."
 msgstr "지금은 편집을 저장할 수 없어 아무것도 하지 않았습니다."
 
-#: app/window.py:700 app/window.py:762
+#: app/window.py:703 app/window.py:765
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "구간 재분석 취소됨 (트랙이 바뀜)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:743
+#: app/window.py:746
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "트랙의 분석을 읽을 수 없습니다: {file}"
 
-#: app/window.py:747
+#: app/window.py:750
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +317,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "슬롯 Z를 넘는 JumpCUE {n}개는 표시되지 않습니다({file}). JumpCUE를 편집하기 전까지는 저장된 그대로 남습니다."
 
-#: app/window.py:765
+#: app/window.py:768
 msgid "Track unloaded."
 msgstr "트랙을 내렸습니다."
 
-#: app/window.py:808 app/window.py:833 app/window.py:855
+#: app/window.py:811 app/window.py:836 app/window.py:858
 msgid "Track File Not Found"
 msgstr "트랙 파일을 찾을 수 없음"
 
-#: app/window.py:809
+#: app/window.py:812
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,87 +338,87 @@ msgstr ""
 "\n"
 "파일의 새 위치를 지정할까요?"
 
-#: app/window.py:813
+#: app/window.py:816
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "파일이 없는 곡이 {n}곡 더 있습니다."
 
-#: app/window.py:823
+#: app/window.py:826
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} 찾기"
 
-#: app/window.py:865 app/window.py:883
+#: app/window.py:868 app/window.py:886
 msgid "Analysis saved to library."
 msgstr "분석을 라이브러리에 저장했습니다."
 
-#: app/window.py:868
+#: app/window.py:871
 msgid "Finished"
 msgstr "완료"
 
-#: app/window.py:879
+#: app/window.py:882
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "분석을 라이브러리에 저장했습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 새 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:891
+#: app/window.py:894
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "분석을 라이브러리로 가져왔습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 가져온 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:897
+#: app/window.py:900
 msgid "Analysis imported to library."
 msgstr "분석을 라이브러리로 가져왔습니다."
 
-#: app/window.py:908
+#: app/window.py:911
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "위키백과 조사 대기 중"
 
-#: app/window.py:914
+#: app/window.py:917
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "위키백과와 위키데이터에서 찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:919
+#: app/window.py:922
 msgid "The lookup failed."
 msgstr "조사하지 못했습니다."
 
-#: app/window.py:960
+#: app/window.py:963
 msgid "Rebuilding the sort index..."
 msgstr "정렬 색인 다시 만드는 중..."
 
-#: app/window.py:962
+#: app/window.py:965
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:970 ui/windows/library_backup.py:57
+#: app/window.py:973 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
-#: app/window.py:971 app/window.py:987
+#: app/window.py:974 app/window.py:990
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer 라이브러리 백업 (*{suffix})"
 
-#: app/window.py:981
+#: app/window.py:984
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
-#: app/window.py:983 app/window.py:986 app/window.py:993 app/window.py:1000
-#: app/window.py:1042 ui/windows/library_backup.py:137
+#: app/window.py:986 app/window.py:989 app/window.py:996 app/window.py:1003
+#: app/window.py:1045 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:1023
+#: app/window.py:1026
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -430,29 +430,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:1026
+#: app/window.py:1029
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:1030
+#: app/window.py:1033
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:1034
+#: app/window.py:1037
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:1038
+#: app/window.py:1041
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:1040
+#: app/window.py:1043
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -1313,8 +1313,8 @@ msgstr "키"
 msgid "Indexing for Search by Music"
 msgstr "음악으로 검색 색인 중"
 
-#: core/workers/analysis_texts.py:20 ui/config/search.py:163
-#: ui/library/tabs/track_search_index.py:104
+#: core/workers/analysis_texts.py:20 ui/config/search.py:188
+#: ui/library/tabs/track_search_index.py:105
 msgid "Search by Music"
 msgstr "음악으로 검색"
 
@@ -3946,53 +3946,53 @@ msgstr ""
 "EMA {ema} / {capacity} ms   하위 1% {low} ms   최저 {lowest} ms ({seconds}초)\n"
 "연 뒤 드롭아웃 {dropout} ms"
 
-#: ui/config/search.py:23
+#: ui/config/search.py:24
 msgid "Japanese, by word (SudachiDict): 東京 toukyou."
 msgstr "일본어, 단어 단위 (SudachiDict): 東京 toukyou."
 
-#: ui/config/search.py:24
+#: ui/config/search.py:25
 msgid "Mandarin pinyin, tones dropped: 東京 dong jing."
 msgstr "표준 중국어 병음, 성조 생략: 東京 dong jing."
 
-#: ui/config/search.py:25
+#: ui/config/search.py:26
 msgid "Cantonese Jyutping, tones dropped: 東京 dung ging."
 msgstr "광둥어 월병(Jyutping), 성조 생략: 東京 dung ging."
 
-#: ui/config/search.py:26
+#: ui/config/search.py:27
 msgid "Korean Hanja reading (Unihan), spelled as a word: 東京 donggyeong."
 msgstr "한국 한자음 (Unihan), 한 단어로 표기: 東京 donggyeong."
 
-#: ui/config/search.py:27
+#: ui/config/search.py:28
 msgid "Sino-Vietnamese reading (Unihan), diacritics dropped: 東京 dong kinh."
 msgstr "베트남 한자음 (Unihan), 성조 부호 생략: 東京 dong kinh."
 
-#: ui/config/search.py:28
+#: ui/config/search.py:29
 msgid "Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."
 msgstr "대만 중국어, 표준 중국어와 다를 때만 저장: 乾杯 gan bei."
 
-#: ui/config/search.py:61
+#: ui/config/search.py:87
 msgid "Library Readings"
 msgstr "라이브러리 발음"
 
 # | msgid "" "<p>The languages a title, artist or album of Han characters
 # | without kana " "is read in and stored for the search, one reading each. A
 # | change reads " "the library again when saved.</p>"
-#: ui/config/search.py:65
+#: ui/config/search.py:91
 msgid ""
 "<p>The languages a title, artist or album of Han characters without kana "
 "is read in for the search. A change reads the library again when "
 "saved.</p>"
 msgstr "<p>가나 없이 한자로 된 제목, 아티스트, 앨범을 검색용으로 읽을 언어입니다. 바꾸면 저장할 때 라이브러리를 다시 읽습니다.</p>"
 
-#: ui/config/search.py:67 ui/config/search.py:124
+#: ui/config/search.py:93 ui/config/search.py:151
 msgid "Han Characters"
 msgstr "한자"
 
-#: ui/config/search.py:72
+#: ui/config/search.py:99
 msgid "Han runs in Korean Hanja, from"
 msgstr "한자열을 한국 한자음으로, 최소"
 
-#: ui/config/search.py:75
+#: ui/config/search.py:102
 msgid " characters"
 msgstr "자"
 
@@ -4005,7 +4005,7 @@ msgstr "자"
 # | "isegyesaenghwal; shorter runs there are mostly words read with the kana:
 # "
 # | "君, 始める). Needs Korean Hanja checked.</p>"
-#: ui/config/search.py:77
+#: ui/config/search.py:104
 msgid ""
 "<p>Han characters mixed with other characters are found by their Korean "
 "Hanja reading too. Beside Latin letters or Hangul all of them are read "
@@ -4015,31 +4015,31 @@ msgstr ""
 "<p>다른 문자와 섞인 한자도 한국 한자음으로 찾을 수 있게 합니다. 라틴 문자나 한글 옆에서는 한자 전체를, 가나 옆에서는 이만큼"
 " 이상 이어진 한자만 한국 한자음으로 읽고 나머지는 일본어로 둡니다.</p>"
 
-#: ui/config/search.py:83
+#: ui/config/search.py:110
 msgid "Mixed Text"
 msgstr "섞인 텍스트"
 
 # | msgid "as written"
-#: ui/config/search.py:92
+#: ui/config/search.py:119
 msgid "As written"
 msgstr "표기 그대로"
 
 # | msgid "Library Readings"
-#: ui/config/search.py:92
+#: ui/config/search.py:119
 msgid "By reading: ABC"
 msgstr "발음 기준: ABC"
 
 # | msgid "Library Readings"
-#: ui/config/search.py:93
+#: ui/config/search.py:120
 msgid "By reading: 가나다"
 msgstr "발음 기준: 가나다"
 
 # | msgid "Library Readings"
-#: ui/config/search.py:93
+#: ui/config/search.py:120
 msgid "By reading: 五十音"
 msgstr "발음 기준: 오십음도"
 
-#: ui/config/search.py:96
+#: ui/config/search.py:123
 msgid ""
 "<p>How the library's Title, Artist and Album columns sort. By reading, "
 "every script in one order by sound: ABC by the first reading's letters; "
@@ -4052,15 +4052,15 @@ msgstr ""
 "라틴 문자 이름은 철자로 읽고(ClariS는 く 자리), 숫자는 맨 앞에 옵니다.</p>"
 
 # | msgid "Sino-Vietnamese"
-#: ui/config/search.py:100
+#: ui/config/search.py:127
 msgid "Sort Names"
 msgstr "이름 정렬"
 
-#: ui/config/dialogs/readings.py:17 ui/config/search.py:101
+#: ui/config/dialogs/readings.py:17 ui/config/search.py:128
 msgid "Re-read Library"
 msgstr "라이브러리 다시 읽기"
 
-#: ui/config/search.py:103
+#: ui/config/search.py:130
 msgid ""
 "<p>Save these settings and read every track's title, artist and album "
 "again, in the background. Readings set in Edit Track are kept.</p>"
@@ -4068,11 +4068,11 @@ msgstr ""
 "<p>이 설정을 저장하고 모든 트랙의 제목, 아티스트, 앨범을 백그라운드에서 다시 읽습니다. 트랙 편집에서 설정한 발음은 "
 "유지됩니다.</p>"
 
-#: ui/config/search.py:105
+#: ui/config/search.py:132
 msgid "Rebuild Sort Index"
 msgstr "정렬 색인 다시 만들기"
 
-#: ui/config/search.py:107
+#: ui/config/search.py:134
 msgid ""
 "<p>Make every title's, artist's, album's and tie-up's sort and 초성 keys "
 "again from its text and its readings as stored, in the background. The "
@@ -4081,31 +4081,31 @@ msgstr ""
 "<p>모든 제목·아티스트·앨범·타이업의 정렬 키와 초성 키를 저장된 텍스트와 독음으로 백그라운드에서 다시 만듭니다. 독음은 다시 "
 "읽지 않습니다(라이브러리 다시 읽기가 합니다).</p>"
 
-#: ui/config/search.py:118
+#: ui/config/search.py:145
 msgid "Search Query"
 msgstr "검색어"
 
-#: ui/config/search.py:122
+#: ui/config/search.py:149
 msgid ""
 "<p>The languages Han characters in a query are read in: a track is found "
 "when any of them matches any of its readings.</p>"
 msgstr "<p>검색어의 한자를 읽을 언어입니다. 이 중 하나라도 트랙의 발음 중 하나와 맞으면 트랙을 찾습니다.</p>"
 
-#: ui/config/search.py:128
+#: ui/config/search.py:154
 msgid "As Korean"
 msgstr "한국어로"
 
-#: ui/config/search.py:130
+#: ui/config/search.py:156
 msgid ""
 "<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by"
 " its Korean Hanja reading.</p>"
 msgstr "<p>한글을 국어의 로마자 표기법으로 읽습니다: 사회로 한국어 제목을, 한국 한자음으로 社会를 찾습니다.</p>"
 
-#: ui/config/search.py:132
+#: ui/config/search.py:158
 msgid "As a foreign word"
 msgstr "외래어 표기로"
 
-#: ui/config/search.py:134
+#: ui/config/search.py:160
 msgid ""
 "<p>Hangul read as Korean spells a foreign word (ㅓ o, ㅡ u, ㅐ e): 도쿄 finds "
 "東京, 아노네 finds あのね.</p>"
@@ -4113,14 +4113,14 @@ msgstr ""
 "<p>한글을 한국어가 외래어를 적는 방식으로 읽습니다 (ㅓ o, ㅡ u, ㅐ e): 도쿄로 東京을, 아노네로 あのね를 "
 "찾습니다.</p>"
 
-#: ui/config/search.py:136
+#: ui/config/search.py:162
 msgid "Typed without 한/영"
 msgstr "한/영 전환 없이 입력"
 
 # | msgid "" "<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong
 # | input " "mode is also read as meant: tkghl as 사회 (whole syllables, two or
 # | more), " "무ㅐㅜㄷ as anone.</p>"
-#: ui/config/search.py:138
+#: ui/config/search.py:164
 msgid ""
 "<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input "
 "mode is also read as meant: tkghl as 사회, 무ㅐㅜㄷ as anone.</p>"
@@ -4128,15 +4128,15 @@ msgstr ""
 "<p>두벌식 자판에서 입력 모드를 잘못 둔 채 입력한 검색어도 의도한 대로 읽습니다: tkghl을 사회로, 무ㅐㅜㄷ를 "
 "anone으로.</p>"
 
-#: ui/config/search.py:144
+#: ui/config/search.py:170
 msgid "Hangul"
 msgstr "한글"
 
-#: ui/config/search.py:149
+#: ui/config/search.py:174
 msgid "초성 search"
 msgstr "초성 검색"
 
-#: ui/config/search.py:151
+#: ui/config/search.py:176
 msgid ""
 "<p>A query of consonants alone finds a name by each syllable's first "
 "consonant: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells "
@@ -4145,11 +4145,11 @@ msgstr ""
 "<p>자음만 입력하면 각 음절의 첫 자음으로 이름을 찾습니다: ㄷㅅㅁㄴ은 다시 만난 세계를, ㅅㅂㅅㅋㄹ은 千本桜(독음의 한국식 표기"
 " 센본사쿠라)를 찾습니다.</p>"
 
-#: ui/config/search.py:153
+#: ui/config/search.py:178
 msgid "초성 search typed without 한/영"
 msgstr "초성 검색 (한/영 전환 없이 입력)"
 
-#: ui/config/search.py:155
+#: ui/config/search.py:180
 msgid ""
 "<p>Three or more consonants' keys typed on the 2-set keyboard in English "
 "mode are a 초성 search too: etas as ㄷㅅㅁㄴ. An English word may be one, so "
@@ -4158,11 +4158,11 @@ msgstr ""
 "<p>두벌식 자판의 영문 모드로 자음 자리 키를 세 개 이상 입력해도 초성 검색이 됩니다: etas는 ㄷㅅㅁㄴ. 영어 단어도 이렇게"
 " 될 수 있어서, 그 결과는 다른 결과에 더해집니다.</p>"
 
-#: ui/config/search.py:160
+#: ui/config/search.py:184
 msgid "Initials"
 msgstr "초성"
 
-#: ui/config/search.py:165
+#: ui/config/search.py:190
 msgid "Index tracks when analyzing"
 msgstr "분석할 때 트랙 색인"
 
@@ -4170,17 +4170,17 @@ msgstr "분석할 때 트랙 색인"
 # | melody " "(the lead and the top line) and fingerprints of its sound, about
 # 6
 # | " "seconds more a track.</p>"
-#: ui/config/search.py:167
+#: ui/config/search.py:192
 msgid ""
 "<p>The analysis also indexes each track for Search by Music, about 6 "
 "seconds more a track.</p>"
 msgstr "<p>분석할 때 각 트랙을 음악으로 검색용으로도 색인합니다. 트랙당 약 6초가 더 걸립니다.</p>"
 
-#: ui/config/search.py:172 ui/config/search.py:181
+#: ui/config/search.py:197 ui/config/search.py:206
 msgid " s"
 msgstr " 초"
 
-#: ui/config/search.py:174
+#: ui/config/search.py:199
 msgid ""
 "<p>While listening, the search looks at this many seconds of what was "
 "heard last. A melody is found best from 8 to 15 seconds of it.</p>"
@@ -4188,20 +4188,20 @@ msgstr "<p>듣는 동안 가장 최근에 들린 소리를 이 길이만큼 검�
 
 # | msgid "Split the current segment at the playhead"
 # | msgid "Split at the playhead"
-#: ui/config/search.py:176
+#: ui/config/search.py:201
 msgid "Listen to the last"
 msgstr "검색할 길이"
 
-#: ui/config/search.py:182
+#: ui/config/search.py:207
 msgid "<p>While listening, a search is made this often.</p>"
 msgstr "<p>듣는 동안 이 간격마다 검색합니다.</p>"
 
 # | msgid "Search Query"
-#: ui/config/search.py:183
+#: ui/config/search.py:208
 msgid "Search every"
 msgstr "검색 간격"
 
-#: ui/config/search.py:187
+#: ui/config/search.py:212
 msgid "Index Now"
 msgstr "지금 색인"
 
@@ -4221,7 +4221,7 @@ msgstr "지금 색인"
 # Music
 # | or the " "Variants, in the background. Tracks gone from the library leave
 # | the " "index.</p>"
-#: ui/config/search.py:189
+#: ui/config/search.py:214
 msgid ""
 "<p>Index the library's tracks not indexed yet for Search by Music or the "
 "Variants, in the background. Tracks gone from the library leave the "
@@ -4230,7 +4230,7 @@ msgstr ""
 "<p>음악으로 검색, 다른 버전 찾기용 색인이 아직 없는 트랙을 백그라운드에서 색인합니다. 라이브러리에서 빠진 트랙은 색인에서도 "
 "빠집니다.</p>"
 
-#: ui/config/search.py:303
+#: ui/config/search.py:328
 #, python-brace-format
 msgid "{indexed} of {total} library tracks are indexed."
 msgstr "라이브러리 트랙 {total}개 중 {indexed}개가 색인되어 있습니다."
@@ -5449,18 +5449,18 @@ msgstr "아트워크"
 #: ui/library/common.py:22 ui/library/tabs/edit_song.py:125
 #: ui/library/tabs/export.py:101 ui/library/tabs/sync.py:82
 #: ui/library/tabs/sync.py:95 ui/library/tabs/tieup_editor.py:141
-#: ui/library/tabs/track_search_index.py:69 ui/windows/tieup_works.py:78
+#: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:78
 msgid "Title"
 msgstr "제목"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:126
 #: ui/library/tabs/export.py:102 ui/library/tabs/sync.py:83
-#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:69
+#: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr "아티스트"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:127
-#: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:69
+#: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:70
 msgid "Album"
 msgstr "앨범"
 
@@ -6018,7 +6018,7 @@ msgid "<p>The tracks with a tie-up to a work the loaded track's tie-ups name.</p
 msgstr "<p>로드한 곡의 타이업 작품에 타이업된 곡입니다.</p>"
 
 # | msgid "Alias"
-#: ui/library/sources.py:356 ui/library/tabs/track_search_index.py:103
+#: ui/library/sources.py:356 ui/library/tabs/track_search_index.py:104
 msgid "Variants"
 msgstr "다른 버전"
 
@@ -7099,8 +7099,8 @@ msgid "Give the work a title."
 msgstr "작품 제목을 입력하세요."
 
 # | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:478
-#: ui/library/tabs/tieup_editor.py:485
+#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:481
+#: ui/library/tabs/tieup_editor.py:488
 msgid "Tie-ups on the Web"
 msgstr "웹의 타이업"
 
@@ -7131,7 +7131,7 @@ msgstr "추가…"
 msgid "Edit…"
 msgstr "편집…"
 
-#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:472
+#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:475
 msgid "Find on the Web"
 msgstr "웹에서 찾기"
 
@@ -7141,7 +7141,7 @@ msgid ""
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr "<p>일본어 위키백과와 Wikidata에서 이 트랙을 찾아(제목과 아티스트가 전송됨) 추가할 타이업을 고릅니다.</p>"
 
-#: ui/library/tabs/tieup_editor.py:417
+#: ui/library/tabs/tieup_editor.py:420
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7153,19 +7153,19 @@ msgstr[0] "여기서 추가한 타이업은 이 트랙의 다른 버전 {n}개�
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:420
+#: ui/library/tabs/tieup_editor.py:423
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "이 트랙의 다른 버전 {n}개(Variants)."
 
-#: ui/library/tabs/tieup_editor.py:467
+#: ui/library/tabs/tieup_editor.py:470
 msgid "Looking up…"
 msgstr "찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:478
+#: ui/library/tabs/tieup_editor.py:481
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7174,11 +7174,11 @@ msgstr ""
 "찾지 못했습니다:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:485
+#: ui/library/tabs/tieup_editor.py:488
 msgid "Wikipedia has no tie-up for this track."
 msgstr "위키백과에 이 트랙의 타이업이 없습니다."
 
-#: ui/library/tabs/track_search_index.py:66
+#: ui/library/tabs/track_search_index.py:67
 msgid "Readings"
 msgstr "발음"
 
@@ -7188,7 +7188,7 @@ msgstr "발음"
 # | read " "from the text in Settings > Search's languages. Type in a cell to
 # | add a " "reading of yours; empty a cell (Delete) or type over it to remove
 # | its " "reading for good, and type it again to bring it back.</p>"
-#: ui/library/tabs/track_search_index.py:76
+#: ui/library/tabs/track_search_index.py:77
 msgid ""
 "<p>How the title, artist and album read in Latin letters: the search "
 "finds the track by them. Type in a cell to add a reading; empty it to "
@@ -7198,64 +7198,64 @@ msgstr ""
 " 칸을 비우면 지웁니다.</p>"
 
 # | msgid "Audio engine"
-#: ui/library/tabs/track_search_index.py:93
+#: ui/library/tabs/track_search_index.py:94
 msgid "Audio Fingerprints"
 msgstr "오디오 핑거프린트"
 
 # | msgid "" "The selected track's Variants fingerprint and Search by Music
 # | index made " "again (Index Now indexes it)."
-#: ui/library/tabs/track_search_index.py:99
+#: ui/library/tabs/track_search_index.py:100
 msgid ""
 "<p>The track's Variants fingerprint and its Search by Music index made "
 "again.</p>"
 msgstr "<p>이 트랙의 다른 버전 핑거프린트와 음악으로 검색 색인을 다시 만듭니다.</p>"
 
-#: ui/library/tabs/track_search_index.py:284
+#: ui/library/tabs/track_search_index.py:288
 msgid "Rebuilt."
 msgstr "다시 만들었습니다."
 
-#: ui/library/tabs/track_search_index.py:285
+#: ui/library/tabs/track_search_index.py:289
 msgid "Not rebuilt: Index Now could not index the track."
 msgstr "다시 만들지 못했습니다: 지금 색인이 이 트랙을 색인하지 못했습니다."
 
-#: ui/library/tabs/track_search_index.py:289
+#: ui/library/tabs/track_search_index.py:293
 msgid "Fingerprinted"
 msgstr "핑거프린트 있음"
 
 # | msgid "Not Loaded"
-#: ui/library/tabs/track_search_index.py:289
-#: ui/library/tabs/track_search_index.py:290
+#: ui/library/tabs/track_search_index.py:293
+#: ui/library/tabs/track_search_index.py:294
 msgid "Not indexed"
 msgstr "색인 안 됨"
 
 # | msgid "Index Now"
-#: ui/library/tabs/track_search_index.py:290
+#: ui/library/tabs/track_search_index.py:294
 msgid "Indexed"
 msgstr "색인됨"
 
-#: ui/library/tabs/track_search_index.py:298
+#: ui/library/tabs/track_search_index.py:302
 msgid "The audio file is not there: the fingerprints cannot be made again."
 msgstr "오디오 파일이 없어서 핑거프린트를 다시 만들 수 없습니다."
 
-#: ui/library/tabs/track_search_index.py:302
+#: ui/library/tabs/track_search_index.py:306
 msgid "Taking the track out of the indexes…"
 msgstr "색인에서 트랙을 빼는 중…"
 
-#: ui/library/tabs/track_search_index.py:310
-#: ui/library/tabs/track_search_index.py:334
+#: ui/library/tabs/track_search_index.py:314
+#: ui/library/tabs/track_search_index.py:338
 #, python-brace-format
 msgid "Not rebuilt: {error}"
 msgstr "다시 만들지 못했습니다: {error}"
 
 # | msgid "Index Now"
-#: ui/library/tabs/track_search_index.py:313
+#: ui/library/tabs/track_search_index.py:317
 msgid "Indexing…"
 msgstr "색인 중…"
 
 # | msgid "Loading Track"
 # | msgid "Indexing {n} track"
 # | msgid_plural "Indexing {n} tracks"
-#: ui/library/tabs/track_search_index.py:320
+#: ui/library/tabs/track_search_index.py:324
 #, python-brace-format
 msgid "Indexing… {percent}%"
 msgstr "색인 중… {percent}%"
@@ -7698,7 +7698,7 @@ msgstr ""
 "라이브러리 옆 패널로 갔다가 돌아옵니다. 위 / 아래로 둘러보고, 왼쪽 / 오른쪽으로 폴더를 닫고 / 열고, 로드 키로 강조된 것을"
 " 띄웁니다."
 
-#: ui/config/search.py:200 ui/shortcuts.py:152
+#: ui/config/search.py:225 ui/shortcuts.py:152
 msgid "Search"
 msgstr "검색"
 
@@ -7756,7 +7756,7 @@ msgstr "검색 색인"
 msgid "The track panel's Search Index tab with the selected track."
 msgstr "선택한 트랙을 트랙 패널의 검색 색인 탭에서 엽니다."
 
-#: ui/library/tabs/track_search_index.py:97 ui/shortcuts.py:162
+#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:162
 msgid "Rebuild Audio Fingerprints"
 msgstr "오디오 핑거프린트 다시 만들기"
 
@@ -8281,6 +8281,16 @@ msgstr "이 컴퓨터의 다른 프로그램이 {keys}를 가져가서 이 단�
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr "{keys}가 여러 동작에 지정되어 있습니다 (설정 > 단축키)."
+
+#: ui/widgets/analysis_progress.py:36
+msgid "The analyses of this batch; Workers lists each one."
+msgstr "이번에 맡긴 분석의 진행입니다. 작업 창에 하나씩 나옵니다."
+
+#: ui/widgets/analysis_progress.py:68
+#, python-brace-format
+msgid "{left} of {total} track left"
+msgid_plural "{left} of {total} tracks left"
+msgstr[0] "{total}곡 중 {left}곡 남음"
 
 # | msgid "Audio engine"
 # | msgid "Engine"

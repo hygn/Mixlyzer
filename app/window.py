@@ -40,6 +40,7 @@ from core.workflows.tieup_web import TieupWebLookup
 from .metronome import MetronomeController
 from ui.window_visibility import is_window_fully_hidden
 from ui.widgets import tooltips
+from ui.widgets.analysis_progress import AnalysisProgress
 from audioengine.volume import slider_percent_to_linear, trim_dbfs_to_linear, trim_knob_to_db
 from core.marks.phrases import set_phrase_label_names
 
@@ -410,6 +411,8 @@ class AppWindow(QtWidgets.QMainWindow):
         self.taskmanager = taskmanager(self.bus)
 
         status_bar = self.statusBar()
+        self.analysis_progress = AnalysisProgress(self.bus, status_bar)
+        status_bar.addPermanentWidget(self.analysis_progress)
         self.segment_reanalysis_workflow = SegmentReanalysisWorkflow(
             bus=self.bus,
             model=self.model,
