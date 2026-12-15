@@ -44,6 +44,38 @@ def development_modules():
     return notices.development_modules()
 
 
+def own_binaries(binaries):
+    """The package's binaries, each from the repository (its environment) or the Python it runs on: PyInstaller finds
+    a library's DLL by the build computer's search path, so another program's file of the same name would be packaged
+    in place of Python's own (an OpenSSL an installer left in a system folder, the C runtime beside a JDK). On
+    Windows one found elsewhere is replaced by the Python installation's of that name; Windows' own C runtime
+    (ucrtbase, api-ms-win-*: a part of Windows 10 and later) is left to Windows; any other stops the build."""
+    sys.path.insert(0, REPO)
+    from system import os_support
+    if not os_support.IS_WINDOWS:   # elsewhere the system's libraries are the ones Python and Qt are linked to
+        return binaries
+    roots = [os.path.normcase(os.path.abspath(root)) + os.sep for root in (REPO, sys.prefix, sys.base_prefix)]
+    out, refused = [], []
+    for dest, source, kind in binaries:
+        if os.path.normcase(os.path.abspath(source)).startswith(tuple(roots)):
+            out.append((dest, source, kind))
+            continue
+        name = os.path.basename(source)
+        if name.lower() == 'ucrtbase.dll' or name.lower().startswith('api-ms-win-'):
+            continue
+        own = [path for path in (os.path.join(sys.base_prefix, name), os.path.join(sys.base_prefix, 'DLLs', name))
+               if os.path.isfile(path)]
+        if own:
+            print(f"{dest}: Python's own ({own[0]}), not {source}")
+            out.append((dest, own[0], kind))
+        else:
+            refused.append(source)
+    if refused:
+        sys.exit("not packaged, as these are neither the repository's nor Python's (found through the search path "
+                 "of this computer):\n  " + "\n  ".join(refused))
+    return out
+
+
 a = Analysis(
     ['../app/main.py'],
     pathex=['.'],
@@ -88,6 +120,7 @@ a = Analysis(
                     | set(development_modules())),
     noarchive=False,
 )
+a.binaries = own_binaries(a.binaries)
 
 # Include assets/ recursively
 #from PyInstaller.building.datastruct import Tree

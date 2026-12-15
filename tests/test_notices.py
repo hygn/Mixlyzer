@@ -46,7 +46,9 @@ class NoticesTests(unittest.TestCase):
         # the package holds the packages the app runs on alone, which the notices name: every other installed one
         # (a development group's) is left out
         self.assertIn("set(development_modules())", spec)
-        project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        # and its binaries are the repository's and Python's own, none found on the build computer's search path
+        self.assertIn("a.binaries = own_binaries(a.binaries)", spec)
+        project =tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
         declared = {re.split(r"[<>=!~ ;\[]", d, 1)[0].lower() for d in project["dependencies"]}
         self.assertEqual(declared & {"pyinstaller", "setuptools", "pillow", "matplotlib", "torch", "babel"}, set())
         # the Cantonese readings are the tables written out (build/cantonese.py) with their data's licences; none of
