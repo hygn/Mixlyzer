@@ -12,7 +12,8 @@ from typing import Callable, Optional
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QDialogButtonBox, QFormLayout, QGroupBox, QHeaderView, QLabel, QPushButton, QTableWidget,
+    QAbstractItemView, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView, QLabel, QPushButton,
+    QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -102,7 +103,10 @@ class SearchIndexPanel(QWidget):
         self.lbl_rebuild.setWordWrap(True)
         audio_form.addRow(tr("Variants"), self.lbl_variants)
         audio_form.addRow(tr("Search by Music"), self.lbl_music)
-        audio_form.addRow("", self.btn_rebuild)
+        rebuild_row = QHBoxLayout()   # a row of its own: beside the labels' column it outgrows the panel
+        rebuild_row.addWidget(self.btn_rebuild)
+        rebuild_row.addStretch(1)
+        audio_form.addRow(rebuild_row)
         audio_form.addRow(self.lbl_rebuild)
         if bus is not None:
             bus.sig_music_index_progress.connect(self._on_index_progress)

@@ -6353,7 +6353,7 @@ msgstr "<p>オーディオファイルのパスをファイルに書き込みま
 # | msgid "Prerender JumpCUE Audio"
 #: ui/library/tabs/export.py:230
 msgid "Include track UID"
-msgstr "トラックの UID を含める"
+msgstr "トラック UID を含める"
 
 #: ui/library/tabs/export.py:232
 msgid "<p>The track's ID in this library written into the file.</p>"
