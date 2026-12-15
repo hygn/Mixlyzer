@@ -9,8 +9,20 @@ import analyzer.phrase.phrase_analyzer as phrase
 from analyzer.audio.running_median import median_filter_1d
 
 
+def reflected_median(x: np.ndarray, size: int, axis: int) -> np.ndarray:
+    """``median_filter(x, mode="reflect")`` along ``axis`` by its definition: the axis extended by reflection (numpy's
+    "symmetric", repeated for a window longer than the axis), each window's middle value."""
+    half = size // 2
+    pad = [(0, 0), (0, 0)]
+    pad[axis] = (half, half)
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(x, pad, mode="symmetric"), size, axis=axis)
+    return np.sort(windows, axis=-1)[..., half]
+
+
 class RunningMedianTests(unittest.TestCase):
     def test_equals_scipy(self):
+        """Against scipy where the window fits in the axis; past that against the definition only: scipy reads outside
+        the array there (a (3, 7) array, a window of 31 along axis 0: another allocation's values, NaN at times)."""
         rng = np.random.default_rng(0)
         for shape in ((5, 1), (1, 1), (3, 7), (7, 3), (20, 40), (64, 300)):
             for size in (1, 3, 31):
@@ -22,8 +34,11 @@ class RunningMedianTests(unittest.TestCase):
                         x[:, ::2] = 0
                     for axis in (0, 1):
                         with self.subTest(shape=shape, size=size, kind=kind, axis=axis):
-                            want = median_filter(x, size=(1, size) if axis == 1 else (size, 1), mode="reflect")
-                            np.testing.assert_array_equal(median_filter_1d(x, size, axis), want)
+                            got = median_filter_1d(x, size, axis)
+                            np.testing.assert_array_equal(got, reflected_median(x, size, axis))
+                            if size <= x.shape[axis]:
+                                want = median_filter(x, size=(1, size) if axis == 1 else (size, 1), mode="reflect")
+                                np.testing.assert_array_equal(got, want)
 
 
 class TreeKernelTests(unittest.TestCase):
