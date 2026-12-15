@@ -932,8 +932,8 @@ _JA_ONSET = {"k": "ㄱ", "g": "ㄱ", "ky": "ㄱ", "gy": "ㄱ", "kw": "ㄱ", "gw"
 _JA_LONG = frozenset({("o", "u"), ("u", "u"), ("o", "o"), ("a", "a"), ("e", "e"), ("i", "i")})
 
 
-_KOREAN_OR_HAN = re.compile(r"[가-힣㐀-䶿一-鿿豈-﫿]")
-_INITIALS_RUNS = re.compile(r"[가-힣]+|[㐀-䶿一-鿿豈-﫿]+|\s+|[^가-힣㐀-䶿一-鿿豈-﫿\s]+")
+_KOREAN_OR_HAN = re.compile(r"[가-힣㐀-䶿一-鿿豈-﫿]")
+_INITIALS_RUNS = re.compile(r"[가-힣]+|[㐀-䶿一-鿿豈-﫿]+|\s+|[^가-힣㐀-䶿一-鿿豈-﫿\s]+")
 
 
 def _joined(parts: list[str]) -> str:
@@ -1278,7 +1278,7 @@ def sort_key(text: str, readings: Iterable[str], japanese: Iterable[str], order:
 
 # a field's stored keys (library.db track_name_keys): made when its readings are written, again when NAME_KEYS_RULES
 # changes (raise it with any change to how initials_keys or sort_key make them)
-NAME_KEYS_RULES = 5
+NAME_KEYS_RULES = 6
 JAPANESE_SOURCES = ("ja", "user")    # the readings read as Japanese for the keys: Japanese's, and the user's own
 
 

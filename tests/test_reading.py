@@ -1,3 +1,4 @@
+import re
 import sys
 import tempfile
 import unittest
@@ -417,6 +418,16 @@ class InitialsTests(unittest.TestCase):
         self.assertTrue(initials_found("ㅅㄱㅁ", "月見"))
         self.assertTrue(initials_found("ㅊㅋㅁ", "月見"))
         self.assertFalse(initials_found("ㄷㅅㅁㄴㅅㄱ", "Butter-Fly"))
+
+    def test_hangul_after_han_characters_is_its_own_run(self):
+        # the Han ranges end at the compatibility ideographs (U+F900 - U+FAFF) and hold no Hangul
+        self.assertEqual(reading.text_initials("大韓민국"), "ㄷㅎ" + reading._BREAK + "ㅁㄱ")
+        self.assertEqual(reading.text_initials("민국大韓").strip(reading._BREAK), "ㅁㄱㄷㅎ")
+        for pattern in (reading._KOREAN_OR_HAN, reading._INITIALS_RUNS):
+            ranges = [(ord(a), ord(b)) for a, b in re.findall(r"(.)-(.)", pattern.pattern)
+                      if ord(a) > 127]
+            self.assertEqual(sorted(set(ranges)),
+                             [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xAC00, 0xD7A3), (0xF900, 0xFAFF)])
 
 
 class NameSortTests(unittest.TestCase):
