@@ -88,7 +88,7 @@ class _AudioWorker(QtCore.QObject):
         "deck_action", "set_tempo", "set_volume", "set_volume_trim", "set_marks",
         "jump_to", "call_at", "set_peak_meter_gain",
         "set_refresh_fps", "set_timestretch", "set_clip", "set_buffer_ms", "set_output_device",
-        "set_output_mode", "set_exclusive_rate", "set_process",
+        "set_output_mode", "set_exclusive_rate", "set_process", "set_stretch_profile",
         "tone_hold", "midi_open", "midi_map", "midi_options", "set_midi_learn", "set_routing",
         "set_knob", "set_mixer", "restart_engine", "set_spectrum", "set_key_shift",
     })

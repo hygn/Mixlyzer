@@ -18,7 +18,7 @@ realfft = "3.5.0"
 volk = "0.2.2"
 num-complex = "0.4.6"
 
-# Linux: rtalloc.rs's pages made resident (madvise), and the pmu feature's counters (perf_event_open)
+# Linux: the pmu feature's counters (perf_event_open)
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2.191"
 

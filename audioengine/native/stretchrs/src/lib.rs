@@ -45,7 +45,7 @@
 mod check;
 mod keyshift;
 pub mod resample;
-#[allow(dead_code)] // (the tests' counting allocator; its pools the engines' own copies)
+#[cfg(test)]
 mod rtalloc;
 mod source;
 mod split;

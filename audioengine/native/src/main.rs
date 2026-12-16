@@ -110,9 +110,9 @@ fn main() {
     log_line!("mixlyzer-audio {} (protocol {}), VOLK {} ({machine}), engine thread {}", env!("CARGO_PKG_VERSION"),
               ipc::VERSION, volk::volk_version(), sched::state_name(sched.engine_state()));
     // the output device asked for (None: the system's default); the session's format is its own
-    let mut wanted_device: Option<String> = arg(&args, "--device").filter(|n| !n.is_empty());
+    let wanted_device: Option<String> = arg(&args, "--device").filter(|n| !n.is_empty());
     let code = |name: &str| arg(&args, name).and_then(|m| m.parse::<u32>().ok()).unwrap_or(0);
-    let mut wanted_mode = device::Mode::from_codes(code("--api"), code("--exclusive"));
+    let wanted_mode = device::Mode::from_codes(code("--api"), code("--exclusive"));
     // the session's format: the device's, at the rate asked for in exclusive mode (the GUI decodes for it)
     let asked_rate = code("--rate");
     let format = device::default_format(wanted_device.as_deref(), wanted_mode)
@@ -138,28 +138,11 @@ fn main() {
     let params = Arc::new(MixParams::new(out_ch));
     ring.attach_mixer(params.clone());
     let _ = port.engine_thread.set(std::thread::current());
-    let mut current_device = String::new();
-    // the master: on the system's default while its device is not there (device::find); a reopen's failure said
-    // once until it changes
-    let mut last_error = String::new();
-    let mut output = match device::open(ring.clone(), rate, out_ch, wanted_device.as_deref(), wanted_mode) {
-        Ok((o, name)) => {
-            log_line!("master on {name}: {}, {rate} Hz, {out_ch} ch (the deck {ch} ch)", o.mode.label());
-            current_device = name;
-            Some(o)
-        }
-        Err(e) => {
-            log_line!("device open failed: {e}");
-            last_error = e;
-            None
-        }
-    };
+    let mut master = Master::open(ring.clone(), rate, out_ch, wanted_device, wanted_mode);
     let mut slot = Slot::new(rate, ch, ring.clone(), params.strip.clone());
     let mut spectrum = spectrum::Analyzer::new(rate as f64);
     let mut controller = Controller::new();
     let mut cmd_done = 0u64;
-    let mut device_errors = 0u32;
-    let mut reopen_at = 0.0;
     let mut parent_checked = 0.0;
     ctl.state_begin();
     ctl.put_u32(st::RATE, rate);
@@ -170,16 +153,17 @@ fn main() {
 
     let mut trace = Trace::new();
     let mut last_op = (0u32, 0.0f64);
-    // the device lists asked for, made on threads of their own (an API enumerating its endpoints takes tens of
-    // ms: the engine thread never waits for it), published here when done
-    let (listed_tx, listed_rx) = std::sync::mpsc::channel::<(Option<(String, usize)>, Vec<(String, usize)>)>();
-    // the MIDI inputs listed the same way (WinMM / CoreMIDI take as long)
+    // the device lists and the MIDI inputs asked for, made on threads of their own (an API enumerating its endpoints
+    // takes tens of ms, WinMM / CoreMIDI as long: the engine thread never waits for them), published here when done
+    let (listed_tx, listed_rx) = std::sync::mpsc::channel::<DeviceList>();
     let (midi_tx, midi_rx) = std::sync::mpsc::channel::<Vec<String>>();
+    // each tick: the lists made meanwhile published, the commands taken, the output kept open, the deck's tick (its
+    // controller's messages, its rendering), the state published
     loop {
         let tick_start = clock::now();
         let level_before = ring.level();
         while let Ok((default, listed)) = listed_rx.try_recv() {
-            ctl.put_devices(&current_device, default.as_ref(), &listed);
+            ctl.put_devices(&master.current, default.as_ref(), &listed);
         }
         while let Ok(ports) = midi_rx.try_recv() {
             ctl.put_midi_ports(&ports);
@@ -191,76 +175,41 @@ fn main() {
         for (i, cmd) in batch.iter().enumerate() {
             cmd_done = cmd.seq;
             last_op = (cmd.op, clock::now());
-            if cmd.op == op::SHUTDOWN {
-                slot.engine.pause();
-                controller.close_midi();
-                publish(&ctl, &mut slot, &controller, cmd_done, device_errors, output.as_ref(), &sched, &params);
-                return;
-            }
-            // a seek another one in this batch overrides (a drag's positions come faster than the ticks): only
-            // the last is made, each one costs a crossfade, with the time stretch a new stream
-            let superseded = cmd.op == op::SEEK
-                && batch[i + 1..].iter().any(|c| matches!(c.op, op::SEEK | op::STOP | op::LOAD | op::UNLOAD));
+            let (payload, mut r) = (&cmd.payload[..], Reader::new(&cmd.payload));
             match cmd.op {
-                op::SET_DEVICE => {
-                    // opened again on the next lines, at the session's format; what the ring holds plays on there
-                    wanted_device = Reader::new(&cmd.payload).str().filter(|n| !n.is_empty());
-                    output = None;
-                    reopen_at = 0.0;
+                op::SHUTDOWN => {
+                    slot.engine.pause();
+                    controller.close_midi();
+                    publish(&ctl, &mut slot, &controller, cmd_done, &master, &sched, &params);
+                    return;
                 }
-                op::SET_OUTPUT_MODE => {
-                    let mut r = Reader::new(&cmd.payload);
-                    wanted_mode = device::Mode::from_codes(r.u32().unwrap_or(0), r.u32().unwrap_or(0));
-                    output = None;
-                    reopen_at = 0.0;
-                }
-                op::LIST_DEVICES => {
-                    // the devices of the API asked for (none: the main output's)
-                    let mode = match Reader::new(&cmd.payload).u32() {
-                        Some(api) => device::Mode::from_codes(api, 0),
-                        None => wanted_mode,
-                    };
-                    let tx = listed_tx.clone();
-                    std::thread::spawn(move || {
-                        let _ = tx.send(device::list(mode));
-                    });
-                }
-                op::SET_PROCESS => {
-                    let mut r = Reader::new(&cmd.payload);
-                    sched.set(r.u32().unwrap_or(sched::PRIORITY_HIGH), r.u32().unwrap_or(0) != 0, &port);
-                }
+                op::SET_DEVICE | op::SET_OUTPUT_MODE | op::LIST_DEVICES => master.command(cmd.op, r, &listed_tx),
+                op::SET_PROCESS => sched.set(r.u32().unwrap_or(sched::PRIORITY_HIGH), r.u32().unwrap_or(0) != 0, &port),
+                // the controller's input and its options
                 op::MIDI_LIST => {
                     let tx = midi_tx.clone();
                     std::thread::spawn(move || {
                         let _ = tx.send(midi::ports());
                     });
                 }
-                op::MIDI_OPEN => {
-                    let name = Reader::new(&cmd.payload).str().unwrap_or_default();
-                    controller.open_midi(&name, port.engine_thread.get().cloned());
-                }
-                op::MIDI_MAP => controller.set_bindings(&cmd.payload),
+                op::MIDI_OPEN => controller.open_midi(&r.str().unwrap_or_default(), port.engine_thread.get().cloned()),
+                op::MIDI_MAP => controller.set_bindings(payload),
                 op::MIDI_OPTIONS => {
-                    let mut r = Reader::new(&cmd.payload);
                     slot.deck.set_jog_ticks(r.u32().unwrap_or(720));
                     if let Some(vinyl) = r.u32() {
                         slot.deck.set_jog_vinyl(&mut slot.engine, vinyl != 0);
                     }
                 }
-                op::SET_METER_GAIN => controller.set_meter_gain(Reader::new(&cmd.payload).f64().unwrap_or(1.0)),
-                op::SET_TIMESTRETCH => slot.engine.set_timestretch(Reader::new(&cmd.payload).u32().unwrap_or(0) != 0),
-                op::SET_CLIP => params.set_clip(Clip::from_code(Reader::new(&cmd.payload).u32().unwrap_or(0))),
-                op::SET_BUFFER_MS => slot.engine.set_buffer_ms(Reader::new(&cmd.payload).f64().unwrap_or(40.0)),
-                // the mix (the output callback's)
+                op::SET_METER_GAIN => controller.set_meter_gain(r.f64().unwrap_or(1.0)),
+                // the mix past the deck's strip (the output callback's)
+                op::SET_CLIP => params.set_clip(Clip::from_code(r.u32().unwrap_or(0))),
                 op::SET_MIXER => {
-                    let mut r = Reader::new(&cmd.payload);
                     if let (Some(key), Some(value)) = (r.u32(), r.f64()) {
                         params.set(key as usize, value);
                     }
                 }
-                op::SET_SPECTRUM => params.tap.set_on(Reader::new(&cmd.payload).u32().unwrap_or(0) != 0),
+                op::SET_SPECTRUM => params.tap.set_on(r.u32().unwrap_or(0) != 0),
                 op::SET_ROUTING => {
-                    let mut r = Reader::new(&cmd.payload);
                     let mut routes = Vec::with_capacity(mixer::ROUTES);
                     while routes.len() < mixer::ROUTES {
                         let Some(c) = r.u8() else { break };
@@ -268,40 +217,21 @@ fn main() {
                     }
                     params.set_routes(&routes);
                 }
-                // the deck's
-                _ if !superseded => {
+                // the player's settings (no response measured from them)
+                op::SET_TIMESTRETCH => slot.engine.set_timestretch(r.u32().unwrap_or(0) != 0),
+                op::SET_BUFFER_MS => slot.engine.set_buffer_ms(r.f64().unwrap_or(40.0)),
+                // the deck's: a seek another one in this batch overrides (a drag's positions come faster than the
+                // ticks): only the last is made, each one costs a crossfade, with the time stretch a new stream
+                _ if cmd.op == op::SEEK
+                    && batch[i + 1..].iter().any(|c| matches!(c.op, op::SEEK | op::STOP | op::LOAD | op::UNLOAD)) => {}
+                _ => {
                     slot.engine.command_at = cmd.sent_at;
-                    handle(&mut slot, cmd.op, &cmd.payload);
+                    handle(&mut slot, cmd.op, payload);
                 }
-                _ => {}
             }
         }
         let now = clock::now();
-        // the device: started again when it failed (device loss; at most once a second); it runs throughout
-        if port.failed.load(Ordering::Relaxed) || output.is_none() {
-            if now >= reopen_at {
-                reopen_at = now + 1.0;
-                output = None;
-                port.failed.store(false, Ordering::Relaxed);
-                match device::open(ring.clone(), rate, out_ch, wanted_device.as_deref(), wanted_mode) {
-                    Ok((o, name)) => {
-                        if name != current_device || !last_error.is_empty() {
-                            log_line!("master on {name}: {}", o.mode.label());
-                            current_device = name;
-                        }
-                        output = Some(o);
-                        last_error.clear();
-                    }
-                    Err(e) => {
-                        device_errors += 1;
-                        if e != last_error {
-                            log_line!("device reopen failed: {e} (tried again each second)");
-                            last_error = e;
-                        }
-                    }
-                }
-            }
-        }
+        master.keep_open(now);
         port.sound_due.store(slot.engine.sound_due(), Ordering::Relaxed);
         sched.follow_output(&port);
         // the controller's messages as soon as they come (its input thread wakes this one)
@@ -311,13 +241,13 @@ fn main() {
         slot.engine.take_peak();
         slot.deck.publish_bpm(&slot.engine);
         controller.tick(&slot, &params);
-        publish(&ctl, &mut slot, &controller, cmd_done, device_errors, output.as_ref(), &sched, &params);
+        publish(&ctl, &mut slot, &controller, cmd_done, &master, &sched, &params);
         // the master's spectrum, while the GUI asks (after the tick's own work: a frame is ~50 us)
         if let Some(frame) = spectrum.tick(&params.tap) {
             ctl.put_spectrum(&frame);
         }
         let playing = slot.engine.playing();
-        trace.tick(&ring, tick_start, level_before, last_op, playing, output.as_ref().map(|o| o.mode.code()));
+        trace.tick(&ring, tick_start, level_before, last_op, playing, master.output.as_ref().map(|o| o.mode.code()));
         if now - parent_checked > 0.5 {
             parent_checked = now;
             if parent.as_ref().is_some_and(|p| !p.alive()) {
@@ -329,6 +259,93 @@ fn main() {
         let fast = slot.engine.scratching() || slot.engine.small_buffer() || slot.deck.wants_fast_ticks();
         std::thread::park_timeout(Duration::from_micros(if fast { 1000 } else { 2000 }));
     }
+}
+
+/// device::list's: the API's default device and every device, each with its channels.
+type DeviceList = (Option<(String, usize)>, Vec<(String, usize)>);
+
+/// The master's output: the device asked for (None: the system's default) in the mode asked for, at the session's
+/// format; the one it is on; opened again when it failed or another was asked for. It runs throughout: on the
+/// system's default while its device is not there (device::find), tried again at most once a second, a failure
+/// said once until it changes.
+struct Master {
+    ring: Arc<device::Ring>,
+    rate: u32,
+    channels: usize,
+    wanted: Option<String>,
+    mode: device::Mode,
+    output: Option<device::Output>,
+    current: String,    // the device it is on
+    last_error: String, // the last opening's failure ("" when it opened)
+    reopen_at: f64,
+    errors: u32, // the openings again that failed
+}
+
+impl Master {
+    fn open(ring: Arc<device::Ring>, rate: u32, channels: usize, wanted: Option<String>, mode: device::Mode) -> Master {
+        let mut m = Master {
+            ring, rate, channels, wanted, mode,
+            output: None, current: String::new(), last_error: String::new(), reopen_at: 0.0, errors: 0,
+        };
+        m.keep_open(0.0);
+        m
+    }
+
+    fn command(&mut self, op_code: u32, mut r: Reader, listed: &std::sync::mpsc::Sender<DeviceList>) {
+        match op_code {
+            // the devices of the API asked for (none: the master's)
+            op::LIST_DEVICES => {
+                let mode = r.u32().map_or(self.mode, |api| device::Mode::from_codes(api, 0));
+                let tx = listed.clone();
+                std::thread::spawn(move || {
+                    let _ = tx.send(device::list(mode));
+                });
+                return;
+            }
+            op::SET_DEVICE => self.wanted = r.str().filter(|n| !n.is_empty()),
+            op::SET_OUTPUT_MODE => self.mode = device::Mode::from_codes(r.u32().unwrap_or(0), r.u32().unwrap_or(0)),
+            _ => return,
+        }
+        // opened again in this tick's keep_open, at the session's format; what the ring holds plays on there
+        self.output = None;
+        self.reopen_at = 0.0;
+    }
+
+    /// Opened (again) when it failed (device loss) or is closed, at most once a second.
+    fn keep_open(&mut self, now: f64) {
+        let port = &self.ring.port;
+        if !(port.failed.load(Ordering::Relaxed) || self.output.is_none()) || now < self.reopen_at {
+            return;
+        }
+        self.reopen_at = now + 1.0;
+        self.output = None;
+        port.failed.store(false, Ordering::Relaxed);
+        match device::open(self.ring.clone(), self.rate, self.channels, self.wanted.as_deref(), self.mode) {
+            Ok((o, name)) => {
+                if name != self.current || !self.last_error.is_empty() {
+                    log_line!("master on {name}: {}, {} Hz, {} ch", o.mode.label(), self.rate, self.channels);
+                    self.current = name;
+                }
+                self.output = Some(o);
+                self.last_error.clear();
+            }
+            Err(e) => {
+                self.errors += 1;
+                if e != self.last_error {
+                    log_line!("device open failed: {e} (tried again each second)");
+                    self.last_error = e;
+                }
+            }
+        }
+    }
+}
+
+/// The time stretch's profiles by SET_STRETCH_PROFILE's code (ipc.rs), with their names as Settings shows them.
+const PROFILES: [(stretchrs::Profile, &str); 3] =
+    [(stretchrs::Profile::Hq, "HQ"), (stretchrs::Profile::Ll, "LL"), (stretchrs::Profile::Xll, "xLL")];
+
+fn profile_name(p: stretchrs::Profile) -> &'static str {
+    PROFILES.iter().find(|(q, _)| *q == p).map_or("?", |(_, name)| name)
 }
 
 /// Offline: a raw float32 stereo file (interleaved) as the deck through the mixer (mixer.rs), its master written
@@ -632,14 +649,13 @@ fn handle(slot: &mut Slot, op_code: u32, payload: &[u8]) {
         op::SET_VOLUME => deck.set_volume(e, r.f64().unwrap_or(1.0)),
         op::SET_KEY_SHIFT => e.set_key_shift(r.f64().unwrap_or(f64::NAN)),
         op::SET_STRETCH_PROFILE => {
-            let profile = match r.u32() {
-                Some(0) => Some(stretchrs::Profile::Hq),
-                Some(1) => Some(stretchrs::Profile::Ll),
-                Some(2) => Some(stretchrs::Profile::Xll),
-                _ => None,
-            };
-            if let Some(p) = profile {
-                e.set_stretch_profile(p);
+            if let Some(&(p, _)) = r.u32().and_then(|c| PROFILES.get(c as usize)) {
+                if e.set_stretch_profile(p) {
+                    log_line!("time stretch profile {}", profile_name(p));
+                } else {
+                    log_line!("time stretch profile {} (a track is loaded: {} at the next start)",
+                              profile_name(e.stretch_profile()), profile_name(p));
+                }
             }
         }
         op::DECK_MARKS => deck.set_marks(payload),
@@ -742,9 +758,9 @@ fn handle(slot: &mut Slot, op_code: u32, payload: &[u8]) {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
-fn publish(ctl: &Control, slot: &mut Slot, controller: &Controller, cmd_done: u64, device_errors: u32,
-           out: Option<&device::Output>, sched: &sched::Sched, params: &MixParams) {
+fn publish(ctl: &Control, slot: &mut Slot, controller: &Controller, cmd_done: u64, master: &Master,
+           sched: &sched::Sched, params: &MixParams) {
+    let (device_errors, out) = (master.errors, master.output.as_ref());
     let now = clock::now();
     let Slot { engine: e, deck } = slot;
     let (display, display_rate) = e.display_frame(now);
