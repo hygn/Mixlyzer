@@ -17,7 +17,7 @@ import soundfile
 from PySide6.QtWidgets import QApplication
 
 from core.analysis_library.store import FeatureNPZStore
-from core.analysis_library.stored import StoredAnalysis
+from core.analysis_library.stored import SCHEMA, StoredAnalysis
 from core.library.version import CURRENT_LIBRARY_VERSION, LibraryVersionError, check_current, \
     prepare_new_library, read_library_version, write_library_version
 from migration import chain, process
@@ -87,7 +87,7 @@ class StatusTests(unittest.TestCase):
         old = self.folder("old")
         make_v0_1_0_library(old, self.folder("audio"))
         status = inspect(old)
-        self.assertEqual((status.state, status.version, status.steps), (State.MIGRATE, "0.1.0", 1))
+        self.assertEqual((status.state, status.version, status.steps), (State.MIGRATE, "0.1.0", len(chain.VERSIONS) - 1))
         for version, state in ((CURRENT_LIBRARY_VERSION, State.CURRENT), ("99.0.0", State.NEWER),
                                ("0.5.0", State.UNSUPPORTED), ("dev", State.UNSUPPORTED)):
             folder = self.folder(version)
@@ -136,7 +136,7 @@ class MigrationTests(unittest.TestCase):
         os.makedirs(self.audio)
         self.tracks = make_v0_1_0_library(self.lib, self.audio)
 
-    def check_migrated(self, summary=None):
+    def check_migrated(self, summary=None, first="0.1.0"):
         self.assertEqual(read_library_version(self.lib), CURRENT_LIBRARY_VERSION)
         self.assertIs(inspect(self.lib).state, State.CURRENT)
         store = FeatureNPZStore(self.lib)
@@ -154,6 +154,7 @@ class MigrationTests(unittest.TestCase):
             con.close()
         for uid, path in self.tracks.items():
             a = StoredAnalysis.from_arrays(store.load(uid))
+            self.assertEqual(a.schema, SCHEMA)
             np.testing.assert_array_equal(a.beats, np.arange(0.0, 20.0, 0.5))
             np.testing.assert_array_equal(a.tempo_segments, [[0.0, 20.0, 120.0, 0.0, 4.0, 120.0]])
             np.testing.assert_array_equal(a.key_segments, [[4.0, 0.0, 0.0, 10.0], [9.0, 1.0, 10.0, 20.0]])
@@ -167,7 +168,7 @@ class MigrationTests(unittest.TestCase):
             kept = os.path.join(self.lib, chain.BACKUP_FOLDER, "0.1.0", f"{uid}.npz")
             with np.load(kept) as old:
                 self.assertIn("wave_img_np", old.files)     # v0.1.0's file kept as it was
-        self.assertTrue(os.path.isfile(os.path.join(self.lib, chain.BACKUP_FOLDER, "0.1.0", "library.db")))
+        self.assertTrue(os.path.isfile(os.path.join(self.lib, chain.BACKUP_FOLDER, first, "library.db")))
         if summary is not None:
             self.assertEqual((summary.source, summary.target), ("0.1.0", CURRENT_LIBRARY_VERSION))
             self.assertEqual(summary.steps[-1][2].converted, 2)
@@ -189,6 +190,20 @@ class MigrationTests(unittest.TestCase):
         self.check_migrated(summary)
         again = chain.plan(read_library_version(self.lib))
         self.assertEqual(again, ())
+
+    def test_a_0_7_0_library_migrated(self):
+        """The development's library (0.7.0, its stored analyses (0, 3)) brought to the release's."""
+        upgrade_0_7_0.run(StepContext(self.lib, os.path.join(self.lib, chain.BACKUP_FOLDER, "0.1.0"),
+                                      lambda f, t: None))
+        write_library_version(self.lib, "0.7.0")
+        status = inspect(self.lib)
+        self.assertEqual((status.state, status.version, status.steps), (State.MIGRATE, "0.7.0", 1))
+        summary = process.run(self.lib, lambda fraction, text: None)
+        self.check_migrated(first="0.7.0")
+        self.assertEqual((summary.source, summary.target), ("0.7.0", CURRENT_LIBRARY_VERSION))
+        for uid in self.tracks:
+            with np.load(os.path.join(self.lib, chain.BACKUP_FOLDER, "0.7.0", f"{uid}.npz")) as kept:
+                self.assertEqual((int(kept["schema_stable"]), int(kept["schema_dev"])), (0, 3))
 
     def test_the_apps_owner_opens_no_earlier_library(self):
         with self.assertRaises(LibraryVersionError):

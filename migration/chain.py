@@ -37,7 +37,7 @@ from migration.step import Report, StepContext, StepReport
 from system.i18n import tr
 
 # every library version, in order (migration/versions/<name>); the last is this app's
-VERSIONS = ("v0_1_0", "v0_7_0")
+VERSIONS = ("v0_1_0", "v0_7_0", "v1_0_0")
 BACKUP_FOLDER = "migration_backups"
 UNVERSIONED = "v0_1_0"      # v0.1.0 wrote no VERSION: a library.db without one is its
 

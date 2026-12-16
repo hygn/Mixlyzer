@@ -38,7 +38,7 @@ class LibraryStatus:
 
 
 def parse_version(text: str) -> Optional[tuple[int, ...]]:
-    """``"0.7.0"`` as (0, 7, 0), ordered as the versions are; None when it is no version."""
+    """``"1.0.0"`` as (1, 0, 0), ordered as the versions are; None when it is no version."""
     parts = str(text).strip().split(".")
     if not all(p.isdigit() for p in parts):
         return None

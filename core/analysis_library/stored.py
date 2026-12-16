@@ -55,10 +55,10 @@ class Schema:
         return self.dev == 0
 
 
-# the format this app writes: v0.1.0's (stable 0) and three steps of development since (2: the detail waveform's
-# three-band scale, wave_detail_band_ref, no longer stored; 3: the loudness and peak ReplayGain takes); a release makes
-# it (n + 1, 0)
-SCHEMA = Schema(0, 3)
+# the format this app writes: v0.2.0's release (1, 0) (library version 1.0.0, migration/versions/v1_0_0: the
+# development's last, (0, 3) of library version 0.7.0, migrated to it); a development's format after it is (1, n), its
+# release (2, 0)
+SCHEMA = Schema(1, 0)
 # the development formats a migration is written for (none: the development's formats are not kept up with)
 DEV_MIGRATIONS: frozenset[Schema] = frozenset()
 

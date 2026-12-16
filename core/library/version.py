@@ -12,7 +12,7 @@ from typing import Optional
 from system.atomic_io import atomic_write_text
 
 
-CURRENT_LIBRARY_VERSION = "0.7.0"
+CURRENT_LIBRARY_VERSION = "1.0.0"
 VERSION_FILENAME = "VERSION"
 DB_FILENAME = "library.db"
 
