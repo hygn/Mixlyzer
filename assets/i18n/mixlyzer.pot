@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 23:17+0900\n"
+"POT-Creation-Date: 2026-12-16 23:48+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -172,48 +172,36 @@ msgstr ""
 msgid "Time stretch"
 msgstr ""
 
-#: app/startup.py:259
-msgid "ffmpeg: a short silent decode"
-msgstr ""
-
-#: app/startup.py:270
-msgid "Language names for the tie-ups' language pickers"
-msgstr ""
-
-#: app/startup.py:283
-msgid "library.db: readings"
-msgstr ""
-
-#: app/startup.py:293
+#: app/startup.py:290
 #, python-brace-format
 msgid "Search keys: {tracks} tracks, {done} / {total} readings"
 msgstr ""
 
-#: app/startup.py:314
+#: app/startup.py:311
 msgid "Loading libraries"
 msgstr ""
 
-#: app/startup.py:315
-msgid "Compiling audio kernels (JIT)"
+#: app/startup.py:312
+msgid "Compiling audio kernels"
 msgstr ""
 
-#: app/startup.py:316
+#: app/startup.py:313
 msgid "Starting FFmpeg"
 msgstr ""
 
-#: app/startup.py:317
+#: app/startup.py:314
 msgid "Loading search readers"
 msgstr ""
 
-#: app/startup.py:318
+#: app/startup.py:315
 msgid "Measuring language names"
 msgstr ""
 
-#: app/startup.py:319
+#: app/startup.py:316
 msgid "Loading the library"
 msgstr ""
 
-#: app/startup.py:320
+#: app/startup.py:317
 msgid "Building the window"
 msgstr ""
 
@@ -225,7 +213,7 @@ msgstr ""
 msgid "Main view, editor and library"
 msgstr ""
 
-#: app/window.py:131 app/window.py:297 ui/config/window.py:63
+#: app/window.py:131 app/window.py:299 ui/config/window.py:63
 msgid "Settings"
 msgstr ""
 
@@ -243,118 +231,118 @@ msgid ""
 "The library is in a folder {service} syncs:\n"
 "{path}\n"
 "\n"
-"A sync while Mixlyzer writes the library can damage its database "
-"(library.db), and a track kept online only is downloaded each time it is "
-"opened. Keep the library in a folder that is not synced (Settings > "
-"Library > Backup makes a copy you can restore elsewhere), or pause the "
-"sync while Mixlyzer runs."
+"A sync while Mixlyzer writes the library can damage its database, and a "
+"track kept online only is downloaded each time it is opened. Keep the "
+"library in a folder that is not synced (Settings > Library > Backup makes"
+" a copy you can restore elsewhere), or pause the sync while Mixlyzer "
+"runs."
 msgstr ""
 
-#: app/window.py:187
+#: app/window.py:189
 msgid "Don't show this again for this folder"
 msgstr ""
 
-#: app/window.py:298 ui/windows/workers.py:31
+#: app/window.py:300 ui/windows/workers.py:31
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:299 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: app/window.py:301 ui/shortcuts.py:163 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr ""
 
-#: app/window.py:300
+#: app/window.py:302
 msgid "Open Source"
 msgstr ""
 
-#: app/window.py:301 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:303 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr ""
 
-#: app/window.py:302
+#: app/window.py:304
 msgid "About"
 msgstr ""
 
-#: app/window.py:319 core/controls/midi.py:56
+#: app/window.py:321 core/controls/midi.py:56
 msgid "Mixer"
 msgstr ""
 
-#: app/window.py:359
+#: app/window.py:361
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:498
+#: app/window.py:500
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:500
+#: app/window.py:502
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:531 ui/pane.py:142
+#: app/window.py:533 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:546
+#: app/window.py:548
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:553
+#: app/window.py:555
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:553
+#: app/window.py:555
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:605
+#: app/window.py:607
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:607
+#: app/window.py:609
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:611
+#: app/window.py:613
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:612
+#: app/window.py:614
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:672
+#: app/window.py:674
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:673
+#: app/window.py:675
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:674
+#: app/window.py:676
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:687
+#: app/window.py:689
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:706 app/window.py:768
+#: app/window.py:708 app/window.py:770
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:749
+#: app/window.py:751
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:753
+#: app/window.py:755
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -365,15 +353,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:771
+#: app/window.py:773
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:814 app/window.py:839 app/window.py:861
+#: app/window.py:816 app/window.py:841 app/window.py:863
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:815
+#: app/window.py:817
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -382,85 +370,85 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:819
+#: app/window.py:821
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:829
+#: app/window.py:831
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:871 app/window.py:889
+#: app/window.py:873 app/window.py:891
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:874
+#: app/window.py:876
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:885
+#: app/window.py:887
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:897
+#: app/window.py:899
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:903
+#: app/window.py:905
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:919
+#: app/window.py:921
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:925
+#: app/window.py:927
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:930
+#: app/window.py:932
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:972
+#: app/window.py:974
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:974
+#: app/window.py:976
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:982 ui/windows/library_backup.py:57
+#: app/window.py:984 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:983 app/window.py:999
+#: app/window.py:985 app/window.py:1001
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:993
+#: app/window.py:995
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:995 app/window.py:998 app/window.py:1005 app/window.py:1012
-#: app/window.py:1054 ui/windows/library_backup.py:137
+#: app/window.py:997 app/window.py:1000 app/window.py:1007 app/window.py:1014
+#: app/window.py:1056 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:1035
+#: app/window.py:1037
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -471,32 +459,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1038
+#: app/window.py:1040
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1042
+#: app/window.py:1044
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1046
+#: app/window.py:1048
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1050
+#: app/window.py:1052
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:1052
+#: app/window.py:1054
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -527,7 +515,7 @@ msgid "Beat jump"
 msgstr ""
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:137
+#: ui/library/tabs/export.py:136
 msgid "Tempo"
 msgstr ""
 
@@ -583,7 +571,7 @@ msgid "Deck {deck}: MASTER TEMPO"
 msgstr ""
 
 #: core/controls/midi.py:89
-msgid "Key lock: the time stretch keeps the pitch."
+msgid "Key lock: a tempo change keeps the pitch."
 msgstr ""
 
 #: core/controls/midi.py:90
@@ -759,7 +747,7 @@ msgstr ""
 msgid "Deck {deck}: KEY RESET"
 msgstr ""
 
-#: core/controls/midi.py:140 ui/shortcuts.py:97
+#: core/controls/midi.py:140 ui/shortcuts.py:93
 msgid "The track's own key."
 msgstr ""
 
@@ -1021,7 +1009,7 @@ msgid "The written tags did not read back as written; the file is unchanged."
 msgstr ""
 
 #: core/tags/writer.py:282 core/tags/writer.py:315 core/tags/writer.py:397
-#: core/tags/writer.py:1566 ui/library/tabs/sync.py:516
+#: core/tags/writer.py:1566 ui/library/tabs/sync.py:512
 msgid "Tags cannot be written to this file's format."
 msgstr ""
 
@@ -1199,7 +1187,7 @@ msgid "Processing Waveform"
 msgstr ""
 
 #: core/workers/analysis_texts.py:15 ui/config/pipeline_map.py:32
-#: ui/config/view.py:172 ui/config/view.py:214
+#: ui/config/view.py:169 ui/config/view.py:208
 msgid "Waveform"
 msgstr ""
 
@@ -1211,9 +1199,9 @@ msgstr ""
 msgid "Phrase Boundary Analyzing"
 msgstr ""
 
-#: core/workers/analysis_texts.py:17 ui/config/analysis.py:272
+#: core/workers/analysis_texts.py:17 ui/config/analysis.py:269
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
-#: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
+#: ui/edit_panel/panel.py:62 ui/library/search.py:270 ui/library/search.py:330
 #: ui/shortcuts.py:38
 msgid "Phrase"
 msgstr ""
@@ -1226,9 +1214,9 @@ msgstr ""
 msgid "Analyzing Keys"
 msgstr ""
 
-#: core/workers/analysis_texts.py:19 ui/config/analysis.py:271
+#: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:169
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:168
 msgid "Key"
 msgstr ""
 
@@ -1236,7 +1224,7 @@ msgstr ""
 msgid "Indexing for Search by Music"
 msgstr ""
 
-#: core/workers/analysis_texts.py:20 ui/config/search.py:188
+#: core/workers/analysis_texts.py:20 ui/config/search.py:185
 #: ui/library/tabs/track_search_index.py:105
 msgid "Search by Music"
 msgstr ""
@@ -1283,7 +1271,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:39
 #, python-brace-format
-msgid "Audio decode failed via FFmpeg and SoundFile: {path}"
+msgid "The audio could not be decoded: {path}"
 msgstr ""
 
 #: core/workers/analysis_texts.py:40
@@ -1676,8 +1664,8 @@ msgstr ""
 msgid "relative or absolute .json path"
 msgstr ""
 
-#: ui/config/analysis.py:39 ui/config/analysis.py:151 ui/config/library.py:266
-#: ui/config/view.py:212
+#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:263
+#: ui/config/view.py:206
 msgid "General"
 msgstr ""
 
@@ -1728,14 +1716,14 @@ msgstr ""
 msgid "Reads {low} - {high} BPM"
 msgstr ""
 
-#: ui/config/analysis.py:77 ui/config/analysis.py:147
+#: ui/config/analysis.py:77 ui/config/analysis.py:144
 #: ui/windows/reanalyze_dialog.py:39 ui/windows/reanalyze_dialog.py:49
 msgid "Dynamic Analysis"
 msgstr ""
 
-#: ui/config/analysis.py:79 ui/windows/reanalyze_dialog.py:41
+#: ui/config/analysis.py:79
 msgid ""
-"Checked: tempo changes within a track (sections, ramps).\n"
+"Checked: tempo changes within a track.\n"
 "Unchecked: one steady BPM for the whole track."
 msgstr ""
 
@@ -1750,313 +1738,307 @@ msgid ""
 msgstr ""
 
 #: ui/config/analysis.py:100
-msgid "The model (.npz) that places the tracker's tempo changes."
+msgid "The model that places the tracker's tempo changes."
 msgstr ""
 
 #: ui/config/analysis.py:105
-msgid "The model (.npz) that hears the beats and downbeats."
+msgid "The model that hears the beats and downbeats."
 msgstr ""
 
 #: ui/config/analysis.py:110
-msgid "The model (.npz) that judges 3:2 / 4:3 readings."
+msgid "The model that judges 3:2 / 4:3 readings."
 msgstr ""
 
-#: ui/config/analysis.py:115
-msgid "The decoder's costs (.json)."
+#: ui/config/analysis.py:117
+msgid "The model that places the bars' downbeats."
 msgstr ""
 
-#: ui/config/analysis.py:120
-msgid "The downbeat model (.npz) the tracker's bars read."
-msgstr ""
-
-#: ui/config/analysis.py:125 ui/windows/reanalyze_dialog.py:89
+#: ui/config/analysis.py:122 ui/windows/reanalyze_dialog.py:89
 msgid "BPM min"
 msgstr ""
 
-#: ui/config/analysis.py:130 ui/config/analysis.py:160
-#: ui/config/analysis.py:174 ui/config/library.py:259 ui/config/library.py:276
-#: ui/config/playback.py:119 ui/config/view.py:207
+#: ui/config/analysis.py:127 ui/config/analysis.py:157
+#: ui/config/analysis.py:171 ui/config/library.py:256 ui/config/library.py:273
+#: ui/config/playback.py:112 ui/config/view.py:201
 msgid "Advanced"
 msgstr ""
 
-#: ui/config/analysis.py:132
+#: ui/config/analysis.py:129
 msgid "Tempo-change onset (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:133
+#: ui/config/analysis.py:130
 msgid "Beat TCN (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:134
+#: ui/config/analysis.py:131
 msgid "Metronome critic (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:135
+#: ui/config/analysis.py:132
 msgid "Downbeat model (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:136
+#: ui/config/analysis.py:133
 msgid "Decoder costs (JSON)"
 msgstr ""
 
-#: ui/config/analysis.py:149 ui/windows/reanalyze_dialog.py:51
+#: ui/config/analysis.py:146 ui/windows/reanalyze_dialog.py:51
 msgid ""
 "Key changes within a track. Off: one key for the whole track, the key of "
 "its intro, outro and interludes."
 msgstr ""
 
-#: ui/config/analysis.py:158
-msgid "The key model (.npz). A missing file means the shipped model."
+#: ui/config/analysis.py:155
+msgid "Empty or missing: the shipped model."
 msgstr ""
 
-#: ui/config/analysis.py:162
+#: ui/config/analysis.py:159
 msgid "Key model (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:173
-msgid "Learned phrase model (.npz)."
+#: ui/config/analysis.py:170
+msgid "The learned phrase model."
 msgstr ""
 
-#: ui/config/analysis.py:176 ui/config/analysis.py:236
+#: ui/config/analysis.py:173 ui/config/analysis.py:233
 msgid "Parameters (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:186 ui/windows/reanalyze_dialog.py:55
+#: ui/config/analysis.py:183 ui/windows/reanalyze_dialog.py:55
 msgid "CUE point"
 msgstr ""
 
-#: ui/config/analysis.py:188 ui/config/analysis.py:340 ui/config/playback.py:73
+#: ui/config/analysis.py:185 ui/config/analysis.py:337 ui/config/playback.py:70
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr ""
 
-#: ui/config/analysis.py:190 ui/windows/reanalyze_dialog.py:59
-msgid ""
-"The mark the analysis puts at the automatic start position (the lead-in "
-"end, the first downbeat or 0:00)."
+#: ui/config/analysis.py:187
+msgid "The mark the analysis puts at the automatic start position."
 msgstr ""
 
-#: ui/config/analysis.py:194 ui/windows/reanalyze_dialog.py:97
+#: ui/config/analysis.py:191 ui/windows/reanalyze_dialog.py:97
 msgid "Automatic start"
 msgstr ""
 
-#: ui/config/analysis.py:195
+#: ui/config/analysis.py:192
 msgid "Automatic JumpCUE"
 msgstr ""
 
-#: ui/config/analysis.py:197 ui/windows/reanalyze_dialog.py:62
+#: ui/config/analysis.py:194 ui/windows/reanalyze_dialog.py:62
 msgid "Analyze JumpCUEs"
 msgstr ""
 
-#: ui/config/analysis.py:198 ui/windows/reanalyze_dialog.py:63
+#: ui/config/analysis.py:195 ui/windows/reanalyze_dialog.py:63
 msgid "Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."
 msgstr ""
 
-#: ui/config/analysis.py:201
+#: ui/config/analysis.py:198
 msgid "First CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:201 ui/config/analysis.py:205
+#: ui/config/analysis.py:198 ui/config/analysis.py:202
 msgid "Any CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:201 ui/config/analysis.py:205
+#: ui/config/analysis.py:198 ui/config/analysis.py:202
 msgid "Anywhere"
 msgstr ""
 
-#: ui/config/analysis.py:203
+#: ui/config/analysis.py:200
 msgid "Where the earlier point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:205
+#: ui/config/analysis.py:202
 msgid "Last CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:207
+#: ui/config/analysis.py:204
 msgid "Where the later point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:210
+#: ui/config/analysis.py:207
 msgid "A point this many beats before or after a section still counts as in it."
 msgstr ""
 
-#: ui/config/analysis.py:215
+#: ui/config/analysis.py:212
 msgid "Below this score the analysis makes no JumpCUE."
 msgstr ""
 
-#: ui/config/analysis.py:216
+#: ui/config/analysis.py:213
 msgid "Earlier point"
 msgstr ""
 
-#: ui/config/analysis.py:217
+#: ui/config/analysis.py:214
 msgid "Later point"
 msgstr ""
 
-#: ui/config/analysis.py:218
+#: ui/config/analysis.py:215
 msgid "Section margin (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:219
+#: ui/config/analysis.py:216
 msgid "Minimum score"
 msgstr ""
 
-#: ui/config/analysis.py:222
-msgid "Learned JumpCUE model (.npz)."
+#: ui/config/analysis.py:219
+msgid "The learned JumpCUE model."
 msgstr ""
 
-#: ui/config/analysis.py:225
+#: ui/config/analysis.py:222
 msgid "The two points are at least this many beats apart."
 msgstr ""
 
-#: ui/config/analysis.py:228
+#: ui/config/analysis.py:225
 msgid "No point within this many beats of where the singing first starts."
 msgstr ""
 
-#: ui/config/analysis.py:229
+#: ui/config/analysis.py:226
 msgid "Move a JumpCUE off CUE points"
 msgstr ""
 
-#: ui/config/analysis.py:230
+#: ui/config/analysis.py:227
 msgid "When both points sit on CUE points, the JumpCUE moves 8 beats earlier."
 msgstr ""
 
-#: ui/config/analysis.py:231
+#: ui/config/analysis.py:228
 msgid "JumpCUE Advanced"
 msgstr ""
 
-#: ui/config/analysis.py:233
+#: ui/config/analysis.py:230
 msgid "Least gap (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:234
+#: ui/config/analysis.py:231
 msgid "Clear after the first singing (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:237 ui/config/analysis.py:328
+#: ui/config/analysis.py:234 ui/config/analysis.py:325
 msgid "Applies to tracks analyzed (or reanalyzed) from now on."
 msgstr ""
 
-#: ui/config/analysis.py:269
+#: ui/config/analysis.py:266
 msgid "Global"
 msgstr ""
 
-#: ui/config/analysis.py:270 ui/config/pipeline_map.py:23
+#: ui/config/analysis.py:267 ui/config/pipeline_map.py:23
 #: ui/windows/reanalyze_dialog.py:87
 msgid "Beat"
 msgstr ""
 
-#: ui/config/analysis.py:273 ui/config/pipeline_map.py:25
+#: ui/config/analysis.py:270 ui/config/pipeline_map.py:25
 #: ui/config/pipeline_map.py:26
 msgid "CUE"
 msgstr ""
 
-#: ui/config/analysis.py:286 ui/windows/workers.py:25
+#: ui/config/analysis.py:283 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr ""
 
-#: ui/config/analysis.py:293
-msgid "CUE points (set by the analysis from the phrases)"
+#: ui/config/analysis.py:290
+msgid "CUE points by phrase label"
 msgstr ""
 
-#: ui/config/analysis.py:296
+#: ui/config/analysis.py:293
 msgid "Between two of them"
 msgstr ""
 
-#: ui/config/analysis.py:297
+#: ui/config/analysis.py:294
 msgid "from the first"
 msgstr ""
 
-#: ui/config/analysis.py:298
+#: ui/config/analysis.py:295
 msgid "from the last"
 msgstr ""
 
-#: ui/config/analysis.py:302
+#: ui/config/analysis.py:299
 msgid "At start"
 msgstr ""
 
-#: ui/config/analysis.py:303
+#: ui/config/analysis.py:300
 msgid "At end"
 msgstr ""
 
-#: ui/config/analysis.py:306
+#: ui/config/analysis.py:303
 #, python-brace-format
 msgid "A CUE point where a {label} phrase starts"
 msgstr ""
 
-#: ui/config/analysis.py:307
+#: ui/config/analysis.py:304
 #, python-brace-format
 msgid "A CUE point where a {label} phrase ends"
 msgstr ""
 
-#: ui/config/analysis.py:308
+#: ui/config/analysis.py:305
 #, python-brace-format
 msgid ""
 "Where {label} phrases follow each other: how many of the boundaries "
 "between them, counted from the first, get a CUE point."
 msgstr ""
 
-#: ui/config/analysis.py:310
+#: ui/config/analysis.py:307
 #, python-brace-format
 msgid ""
 "Where {label} phrases follow each other: how many of the boundaries "
 "between them, counted from the last, get a CUE point."
 msgstr ""
 
-#: ui/config/analysis.py:336
+#: ui/config/analysis.py:333
 msgid "CUE point limits"
 msgstr ""
 
-#: ui/config/analysis.py:341
+#: ui/config/analysis.py:338
 msgid "No two CUE points closer than this many bars."
 msgstr ""
 
-#: ui/config/analysis.py:344
+#: ui/config/analysis.py:341
 msgid "No limit"
 msgstr ""
 
-#: ui/config/analysis.py:345
+#: ui/config/analysis.py:342
 msgid "AutoCUE's CUE point counts toward it and is always kept."
 msgstr ""
 
-#: ui/config/analysis.py:346
+#: ui/config/analysis.py:343
 msgid "Least gap (bars)"
 msgstr ""
 
-#: ui/config/analysis.py:347
+#: ui/config/analysis.py:344
 msgid "Most CUE points"
 msgstr ""
 
-#: ui/config/analysis.py:352
+#: ui/config/analysis.py:349
 msgid ""
 "CUE points of the labels higher in the list are kept first. Drag one to "
 "move it."
 msgstr ""
 
-#: ui/config/analysis.py:360 ui/config/view.py:233
+#: ui/config/analysis.py:357 ui/config/view.py:227
 msgid "Up"
 msgstr ""
 
-#: ui/config/analysis.py:360 ui/config/view.py:233
+#: ui/config/analysis.py:357 ui/config/view.py:227
 msgid "Down"
 msgstr ""
 
-#: ui/config/analysis.py:366
+#: ui/config/analysis.py:363
 msgid "Priority"
 msgstr ""
 
-#: ui/config/analysis.py:369
+#: ui/config/analysis.py:366
 msgid "Later ones"
 msgstr ""
 
-#: ui/config/analysis.py:370
+#: ui/config/analysis.py:367
 msgid "Earlier ones"
 msgstr ""
 
-#: ui/config/analysis.py:371
+#: ui/config/analysis.py:368
 msgid "Of CUE points of one priority, the ones dropped first."
 msgstr ""
 
-#: ui/config/analysis.py:372
+#: ui/config/analysis.py:369
 msgid "Dropped first"
 msgstr ""
 
@@ -2104,7 +2086,7 @@ msgstr ""
 msgid "Fader"
 msgstr ""
 
-#: ui/config/audio_overview.py:191 ui/config/playback.py:199
+#: ui/config/audio_overview.py:191 ui/config/playback.py:192
 msgid "Master"
 msgstr ""
 
@@ -2116,7 +2098,7 @@ msgstr ""
 msgid "Soft Clip"
 msgstr ""
 
-#: ui/config/audio_overview.py:206 ui/config/output_group.py:215
+#: ui/config/audio_overview.py:206 ui/config/output_group.py:213
 msgid "Limiter"
 msgstr ""
 
@@ -2138,7 +2120,7 @@ msgstr ""
 msgid "D1 {rate} kHz: {device}"
 msgstr ""
 
-#: ui/config/audio_overview.py:302 ui/config/output_group.py:91
+#: ui/config/audio_overview.py:302 ui/config/output_group.py:89
 #: ui/library/music_search.py:210
 msgid "System default"
 msgstr ""
@@ -2151,13 +2133,13 @@ msgstr ""
 msgid "not opened: retried every second"
 msgstr ""
 
-#: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:150
+#: ui/config/audio_overview.py:314 ui/config/output_group.py:61
+#: ui/config/playback.py:143
 msgid "Shared"
 msgstr ""
 
-#: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:151
+#: ui/config/audio_overview.py:314 ui/config/output_group.py:61
+#: ui/config/playback.py:144
 msgid "Exclusive"
 msgstr ""
 
@@ -2255,15 +2237,15 @@ msgstr ""
 #: ui/config/backups.py:84
 msgid ""
 "<p>The copies made before the Sync tab writes a file's tags or "
-"rekordbox's analysis (as its confirmation asks). Restore from Backup "
-"there puts one back; delete those you no longer need here.</p>"
+"rekordbox's analysis. Restore from Backup there puts one back; delete "
+"those you no longer need here.</p>"
 msgstr ""
 
 #: ui/config/backups.py:90
 msgid "Kind"
 msgstr ""
 
-#: ui/config/backups.py:90 ui/config/library.py:201
+#: ui/config/backups.py:90 ui/config/library.py:199
 #: ui/windows/library_backup.py:150
 msgid "Backup"
 msgstr ""
@@ -2337,7 +2319,7 @@ msgid "Index for Search by Music and Variants"
 msgstr ""
 
 #: ui/config/dialogs/music_index.py:20
-msgid "Starting the indexing workers"
+msgid "Starting the indexing…"
 msgstr ""
 
 #: ui/config/dialogs/music_index.py:25
@@ -2377,11 +2359,11 @@ msgid ""
 msgstr ""
 
 #: ui/config/dialogs/readings.py:20 ui/config/dialogs/readings.py:36
-msgid "Starting the reading worker"
+msgid "Starting the re-read…"
 msgstr ""
 
 #: ui/config/dialogs/readings.py:25
-msgid "Close this window; the re-read goes on in the background."
+msgid "The re-read goes on in the background."
 msgstr ""
 
 #: ui/config/dialogs/readings.py:40
@@ -2403,7 +2385,7 @@ msgid ""
 msgstr ""
 
 #: ui/config/dialogs/rekordbox.py:19
-msgid "Waiting for Rekordbox XML worker"
+msgid "Waiting to sync Rekordbox XML"
 msgstr ""
 
 #: ui/config/dialogs/rekordbox.py:41
@@ -2415,12 +2397,7 @@ msgstr ""
 msgid "Done — {count} XML entries"
 msgstr ""
 
-#: ui/config/dialogs/rekordbox.py:48
-#, python-brace-format
-msgid ", {count} unchanged entries reused"
-msgstr ""
-
-#: ui/config/dialogs/rekordbox.py:54
+#: ui/config/dialogs/rekordbox.py:52
 #, python-brace-format
 msgid ""
 "Rekordbox XML sync failed:\n"
@@ -2470,11 +2447,11 @@ msgstr ""
 
 #: ui/config/library.py:102
 msgid ""
-"<p>Each track's comment in the XML with its song's tie-ups after it, as "
-"[Title OP; Other ED]; the library's comment stays as it is.</p>"
+"<p>Each track's comment in the XML with its song's tie-ups after it; the "
+"library's comment stays as it is.</p>"
 msgstr ""
 
-#: ui/config/library.py:104 ui/config/library.py:175
+#: ui/config/library.py:104 ui/config/library.py:173
 msgid "Sync Now"
 msgstr ""
 
@@ -2482,127 +2459,125 @@ msgstr ""
 msgid "Logging settings apply on next app launch."
 msgstr ""
 
-#: ui/config/library.py:106
-msgid "Use Sync Now to rebuild the whole XML explicitly."
+#: ui/config/library.py:108
+msgid ""
+"The folder holding the library's database and each track's stored "
+"analysis."
 msgstr ""
 
-#: ui/config/library.py:110
-msgid "Folder holding library.db and the per-track feature files (.npz)."
-msgstr ""
-
-#: ui/config/library.py:113
+#: ui/config/library.py:111
 msgid "Root folders shown under Local Folders in the library browser."
 msgstr ""
 
-#: ui/config/library.py:115
+#: ui/config/library.py:113
 msgid "Add a local music root folder."
 msgstr ""
 
-#: ui/config/library.py:116
+#: ui/config/library.py:114
 msgid "Remove the selected root folders."
 msgstr ""
 
-#: ui/config/library.py:117
+#: ui/config/library.py:115
 msgid "Write console output to a log file."
 msgstr ""
 
-#: ui/config/library.py:118
+#: ui/config/library.py:116
 msgid "Log file written when 'Write log to file' is on."
 msgstr ""
 
-#: ui/config/library.py:120
+#: ui/config/library.py:118
 msgid ""
 "Keep a Rekordbox XML file updated with the library's beat grids, keys and"
 " cues."
 msgstr ""
 
-#: ui/config/library.py:123
+#: ui/config/library.py:121
 msgid "Rekordbox XML file to write. Import it in Rekordbox to use the analysis."
 msgstr ""
 
-#: ui/config/library.py:126
+#: ui/config/library.py:124
 msgid "Save these settings and rebuild the whole XML from the library now."
 msgstr ""
 
-#: ui/config/library.py:131
+#: ui/config/library.py:129
 msgid "Library Path"
 msgstr ""
 
-#: ui/config/library.py:142
+#: ui/config/library.py:140
 msgid "Local Music Folders"
 msgstr ""
 
-#: ui/config/library.py:143
+#: ui/config/library.py:141
 msgid "Add a tie-up to the track's versions too"
 msgstr ""
 
-#: ui/config/library.py:145
+#: ui/config/library.py:143
 msgid ""
 "<p>A tie-up added in the Edit tab is added to the track's other versions "
 "as well.</p>"
 msgstr ""
 
-#: ui/config/library.py:147
+#: ui/config/library.py:145
 msgid "Look up a new track's tie-ups on Wikipedia"
 msgstr ""
 
-#: ui/config/library.py:149
+#: ui/config/library.py:147
 msgid ""
 "<p>After a new track's analysis, its tie-ups are looked up on Japanese "
 "Wikipedia and Wikidata and the ones found for certain are added. Its "
 "title and artist are sent there.</p>"
 msgstr ""
 
-#: ui/config/library.py:152
+#: ui/config/library.py:150
 msgid "Clear Web Lookup Cache"
 msgstr ""
 
-#: ui/config/library.py:154
+#: ui/config/library.py:152
 msgid ""
 "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: "
 "each track is looked up again the next time. The tie-ups already added "
 "stay.</p>"
 msgstr ""
 
-#: ui/config/library.py:161
+#: ui/config/library.py:159
 msgid "The interface's language"
 msgstr ""
 
-#: ui/config/library.py:163
+#: ui/config/library.py:161
 msgid ""
 "<p>The language a tie-up's work is shown in: its title in that language "
 "where the work has one, else another of its titles.</p>"
 msgstr ""
 
-#: ui/config/library.py:165
+#: ui/config/library.py:163
 msgid "Tie-up Titles"
 msgstr ""
 
-#: ui/config/library.py:166 ui/config/library.py:211
+#: ui/config/library.py:164 ui/config/library.py:209
 msgid "As the tie-up titles"
 msgstr ""
 
-#: ui/config/library.py:168
+#: ui/config/library.py:166
 msgid ""
 "<p>The language of the tie-ups the Sync tab writes after a file's "
 "comment.</p>"
 msgstr ""
 
-#: ui/config/library.py:169
+#: ui/config/library.py:167
 msgid "Exported Tie-ups"
 msgstr ""
 
-#: ui/config/library.py:172
+#: ui/config/library.py:170
 msgid "Update the library database when the editor saves"
 msgstr ""
 
-#: ui/config/library.py:174
+#: ui/config/library.py:172
 msgid ""
 "<p>The editor's save also writes the track's BPM, key and search tables "
 "into the library database.</p>"
 msgstr ""
 
-#: ui/config/library.py:177
+#: ui/config/library.py:175
 msgid ""
 "<p>Every track's BPM, key and search tables in the library database made "
 "again from its stored analysis. A BPM or key typed in the Edit Track tab "
@@ -2610,15 +2585,15 @@ msgid ""
 "touched.</p>"
 msgstr ""
 
-#: ui/config/library.py:180
+#: ui/config/library.py:178
 msgid "Library Database"
 msgstr ""
 
-#: ui/config/library.py:186
+#: ui/config/library.py:184
 msgid "Back Up Library…"
 msgstr ""
 
-#: ui/config/library.py:188
+#: ui/config/library.py:186
 msgid ""
 "<p>The library packed into one file: its database, every track's stored "
 "analysis, the thumbnails, the search indexes, the settings, your "
@@ -2626,149 +2601,147 @@ msgid ""
 "are not packed.</p>"
 msgstr ""
 
-#: ui/config/library.py:191
+#: ui/config/library.py:189
 msgid "Restore Library…"
 msgstr ""
 
-#: ui/config/library.py:193
+#: ui/config/library.py:191
 msgid ""
 "<p>A backup unpacked into a new library folder, then Mixlyzer restarts on"
 " it. The library in use now is kept as it is.</p>"
 msgstr ""
 
-#: ui/config/library.py:205
+#: ui/config/library.py:203
 msgid "Rekordbox XML"
 msgstr ""
 
-#: ui/config/library.py:208
+#: ui/config/library.py:206
 msgid "XML Path"
 msgstr ""
 
-#: ui/config/library.py:209
+#: ui/config/library.py:207
 msgid "Tempo ramp tolerance"
 msgstr ""
 
-#: ui/config/library.py:213
+#: ui/config/library.py:211
 msgid ""
 "<p>The language of the tie-ups written after each track's comment in the "
 "XML.</p>"
 msgstr ""
 
-#: ui/config/library.py:215
+#: ui/config/library.py:213
 msgid "Tie-up Language"
 msgstr ""
 
-#: ui/config/library.py:219
+#: ui/config/library.py:216
 msgid "Rekordbox Phrases"
 msgstr ""
 
-#: ui/config/library.py:221
+#: ui/config/library.py:218
 msgid ""
 "<p>How the Sync tab writes the phrases into rekordbox's analysis: "
-"rekordbox's mood, and the phrase each label becomes. rekordbox's phrases "
-"have fixed names per mood.</p>"
+"rekordbox's mood, and the phrase each label becomes.</p>"
 msgstr ""
 
-#: ui/config/library.py:225
+#: ui/config/library.py:222
 msgid "High (Intro, Up, Down, Chorus, Outro)"
 msgstr ""
 
-#: ui/config/library.py:226
+#: ui/config/library.py:223
 msgid "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 msgstr ""
 
-#: ui/config/library.py:227
+#: ui/config/library.py:224
 msgid "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 msgstr ""
 
-#: ui/config/library.py:229
+#: ui/config/library.py:226
 msgid "Mood"
 msgstr ""
 
-#: ui/config/library.py:238 ui/config/library.py:274
+#: ui/config/library.py:235 ui/config/library.py:271
 msgid "Serato"
 msgstr ""
 
-#: ui/config/library.py:241
+#: ui/config/library.py:238
 msgid "JumpCUEs (A-H in their slots)"
 msgstr ""
 
-#: ui/config/library.py:242
+#: ui/config/library.py:239
 msgid "CUE points (in time order)"
 msgstr ""
 
-#: ui/config/library.py:243
+#: ui/config/library.py:240
 msgid "JumpCUEs, then CUE points in the slots left"
 msgstr ""
 
-#: ui/config/library.py:246
+#: ui/config/library.py:243
 msgid ""
 "<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato "
 "has no memory cues: CUE points written there become hot cues.</p>"
 msgstr ""
 
-#: ui/config/library.py:248
+#: ui/config/library.py:245
 msgid "Keep the file's Serato hot cues in the slots left"
 msgstr ""
 
-#: ui/config/library.py:250
+#: ui/config/library.py:247
 msgid ""
 "<p>Hot cues set in Serato stay in the slots the written ones leave, and "
-"so do those written before (a JumpCUE removed since stays in Serato); "
-"off, every hot cue is replaced.</p>"
+"so do those written before; off, every hot cue is replaced.</p>"
 msgstr ""
 
-#: ui/config/library.py:252
+#: ui/config/library.py:249
 msgid "Lock the beatgrid"
 msgstr ""
 
-#: ui/config/library.py:254
+#: ui/config/library.py:251
 msgid ""
 "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it"
 " is.</p>"
 msgstr ""
 
-#: ui/config/library.py:255
+#: ui/config/library.py:252
 msgid "Hot Cues"
 msgstr ""
 
-#: ui/config/library.py:262
+#: ui/config/library.py:259
 msgid "Log Path"
 msgstr ""
 
-#: ui/config/library.py:267
+#: ui/config/library.py:264
 msgid "Database"
 msgstr ""
 
-#: ui/config/library.py:269
+#: ui/config/library.py:266
 msgid "Backups"
 msgstr ""
 
-#: ui/config/library.py:275 ui/config/local_api.py:30
+#: ui/config/library.py:272 ui/config/local_api.py:30
 msgid "Local Apps"
 msgstr ""
 
-#: ui/config/library.py:318
+#: ui/config/library.py:315
 #, python-brace-format
 msgid "The cache could not be cleared: {error}"
 msgstr ""
 
-#: ui/config/library.py:319
+#: ui/config/library.py:316
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/config/library.py:330
+#: ui/config/library.py:327
 msgid "Add Local Music Folder"
 msgstr ""
 
-#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:393
+#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:390
 msgid "Sync Library Database"
 msgstr ""
 
-#: ui/config/library.py:394
+#: ui/config/library.py:391
 msgid ""
 "Every track's BPM, key and search tables in the library database will be "
 "made again from its stored analysis. A BPM or key typed in the Edit Track"
@@ -2777,21 +2750,21 @@ msgid ""
 "Sync now?"
 msgstr ""
 
-#: ui/config/library.py:439
+#: ui/config/library.py:436
 msgid "Enable Sync with Rekordbox XML first."
 msgstr ""
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:439
-#: ui/config/library.py:444
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:436
+#: ui/config/library.py:441
 msgid "Sync Rekordbox XML"
 msgstr ""
 
-#: ui/config/library.py:444
+#: ui/config/library.py:441
 msgid "Rekordbox XML Path is empty."
 msgstr ""
 
-#: ui/config/library.py:478
-msgid "Rekordbox XML worker started"
+#: ui/config/library.py:475
+msgid "Writing the Rekordbox XML…"
 msgstr ""
 
 #: ui/config/local_api.py:15
@@ -2812,140 +2785,138 @@ msgstr ""
 
 #: ui/config/local_api.py:34
 msgid ""
-"<p>A paired program on this computer sends a file's path over HTTP "
-"(127.0.0.1) and gets its analysis as JAMS.</p>"
+"<p>A paired app on this computer sends an audio file's path and gets its "
+"analysis as JAMS.</p>"
 msgstr ""
 
-#: ui/config/local_api.py:38
+#: ui/config/local_api.py:37
 msgid "<p>The port on 127.0.0.1 the apps connect to.</p>"
 msgstr ""
 
-#: ui/config/local_api.py:42
+#: ui/config/local_api.py:41
 msgid "Pair an App…"
 msgstr ""
 
-#: ui/config/local_api.py:44
+#: ui/config/local_api.py:43
 msgid ""
 "<p>For two minutes an app may ask to pair: type the 4-digit code it "
 "shows.</p>"
 msgstr ""
 
-#: ui/config/local_api.py:46
+#: ui/config/local_api.py:45
 msgid "App"
 msgstr ""
 
-#: ui/config/local_api.py:46
+#: ui/config/local_api.py:45
 msgid "Permissions"
 msgstr ""
 
-#: ui/config/local_api.py:46
+#: ui/config/local_api.py:45
 msgid "Paired"
 msgstr ""
 
-#: ui/config/local_api.py:46
+#: ui/config/local_api.py:45
 msgid "Last Used"
 msgstr ""
 
-#: ui/config/local_api.py:52 ui/config/local_api.py:253
+#: ui/config/local_api.py:51 ui/config/local_api.py:251
 msgid "Unpair"
 msgstr ""
 
+#: ui/config/local_api.py:52
+msgid "<p>The selected apps lose access at once.</p>"
+msgstr ""
+
 #: ui/config/local_api.py:53
-msgid "<p>The selected apps' tokens stop working at once.</p>"
+msgid "The apps reach Mixlyzer only while it runs."
 msgstr ""
 
-#: ui/config/local_api.py:54
-msgid ""
-"The apps reach Mixlyzer while it runs. Mixlyzer takes a full path to an "
-"audio file on this computer, never a network path."
-msgstr ""
-
-#: ui/config/local_api.py:59 ui/windows/deck_monitor.py:669
+#: ui/config/local_api.py:57 ui/windows/deck_monitor.py:669
 msgid "Port"
 msgstr ""
 
-#: ui/config/local_api.py:83
+#: ui/config/local_api.py:81
 msgid "Pair an App"
 msgstr ""
 
-#: ui/config/local_api.py:89
+#: ui/config/local_api.py:87
 msgid "The name is the one the app gave: pair only an app you started."
 msgstr ""
 
-#: ui/config/local_api.py:101
+#: ui/config/local_api.py:99
 msgid "Pair"
 msgstr ""
 
-#: ui/config/local_api.py:104
+#: ui/config/local_api.py:102
 msgid "Refuse"
 msgstr ""
 
 #: ui/config/dialogs/library_sync.py:25 ui/config/dialogs/music_index.py:24
 #: ui/config/dialogs/readings.py:24 ui/config/dialogs/rekordbox.py:23
-#: ui/config/local_api.py:106 ui/edit_panel/jumpcue_editor.py:45
+#: ui/config/local_api.py:104 ui/edit_panel/jumpcue_editor.py:45
 #: ui/windows/library_backup.py:67
 msgid "Close"
 msgstr ""
 
-#: ui/config/local_api.py:108
+#: ui/config/local_api.py:106
 msgid "Code shown in the app"
 msgstr ""
 
-#: ui/config/local_api.py:142
+#: ui/config/local_api.py:140
 #, python-brace-format
 msgid "Waiting for an app to ask to pair ({time} left)…"
 msgstr ""
 
-#: ui/config/local_api.py:144
+#: ui/config/local_api.py:142
 #, python-brace-format
 msgid ""
 "{name} asks to pair, with these permissions: {permissions}. Type the code"
 " it shows ({time} left)."
 msgstr ""
 
-#: ui/config/local_api.py:151
+#: ui/config/local_api.py:149
 #, python-brace-format
 msgid "{name} is paired."
 msgstr ""
 
-#: ui/config/local_api.py:152
+#: ui/config/local_api.py:150
 msgid "The pairing was refused."
 msgstr ""
 
-#: ui/config/local_api.py:153
+#: ui/config/local_api.py:151
 msgid "The time ran out: pair again to let an app ask."
 msgstr ""
 
-#: ui/config/local_api.py:154
+#: ui/config/local_api.py:152
 msgid "Pairing is closed."
 msgstr ""
 
-#: ui/config/local_api.py:168
+#: ui/config/local_api.py:166
 #, python-brace-format
 msgid "Wrong code: {count} try left."
 msgid_plural "Wrong code: {count} tries left."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/config/local_api.py:207
+#: ui/config/local_api.py:205
 #, python-brace-format
 msgid "Listening on {address}."
 msgstr ""
 
-#: ui/config/local_api.py:209
+#: ui/config/local_api.py:207
 #, python-brace-format
 msgid "Port {port} could not be opened: {error}"
 msgstr ""
 
-#: ui/config/local_api.py:211
+#: ui/config/local_api.py:209
 msgid "Off. Turn it on and apply to pair an app."
 msgstr ""
 
-#: ui/config/local_api.py:213
+#: ui/config/local_api.py:211
 msgid "The paired apps' file could not be read: every app pairs again."
 msgstr ""
 
-#: ui/config/local_api.py:254
+#: ui/config/local_api.py:252
 #, python-brace-format
 msgid "Unpair {names}? It pairs again to use Mixlyzer."
 msgid_plural "Unpair {count} apps ({names})? They pair again to use Mixlyzer."
@@ -3004,7 +2975,7 @@ msgid ""
 "the selected action."
 msgstr ""
 
-#: ui/config/midi.py:134 ui/library/search.py:276
+#: ui/config/midi.py:134 ui/library/search.py:275
 #: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr ""
@@ -3021,7 +2992,7 @@ msgstr ""
 msgid "The selected action's shipped MIDI messages again."
 msgstr ""
 
-#: ui/config/midi.py:138 ui/config/midi.py:311
+#: ui/config/midi.py:138 ui/config/midi.py:309
 msgid "Import rekordbox CSV..."
 msgstr ""
 
@@ -3040,38 +3011,35 @@ msgid "Every action's shipped MIDI messages again."
 msgstr ""
 
 #: ui/config/midi.py:192
-msgid ""
-"The native audio engine reads the controller itself: its deck controls "
-"answer at once, whatever the app is doing. Deck 1's controls and mixer "
-"channel 1's fader and EQ are supported."
+msgid "Deck 1's controls and mixer channel 1's fader and EQ are supported."
 msgstr ""
 
-#: ui/config/midi.py:194
+#: ui/config/midi.py:193
 msgid ""
-"A MIDI controller needs the native audio engine (Settings > Audio > "
-"Engine); the Python engine (the compatibility mode) has no MIDI."
+"A MIDI controller needs the native audio engine: Settings > Audio > "
+"Engine."
 msgstr ""
 
-#: ui/config/midi.py:213 ui/library/tabs/sync.py:1012
-#: ui/library/tabs/sync.py:1079
+#: ui/config/midi.py:211 ui/library/tabs/sync.py:1007
+#: ui/library/tabs/sync.py:1074
 msgid "None"
 msgstr ""
 
-#: ui/config/midi.py:218 ui/config/output_group.py:95
+#: ui/config/midi.py:216 ui/config/output_group.py:93
 #: ui/library/music_search.py:212
 #, python-brace-format
 msgid "{name} (not connected)"
 msgstr ""
 
-#: ui/config/midi.py:224
+#: ui/config/midi.py:222
 msgid "Open."
 msgstr ""
 
-#: ui/config/midi.py:224
+#: ui/config/midi.py:222
 msgid "Could not be opened (in use by another program, or disconnected)."
 msgstr ""
 
-#: ui/config/midi.py:289 ui/config/shortcuts.py:220
+#: ui/config/midi.py:287 ui/config/shortcuts.py:221
 #, python-brace-format
 msgid ""
 "Already used:\n"
@@ -3080,32 +3048,30 @@ msgid ""
 "Use them here instead (taken from those actions)?"
 msgstr ""
 
-#: ui/config/midi.py:311
+#: ui/config/midi.py:309
 msgid "rekordbox MIDI mapping (*.csv)"
 msgstr ""
 
-#: ui/config/midi.py:317 ui/library/tabs/sync.py:622
+#: ui/config/midi.py:315 ui/library/tabs/sync.py:618
 #, python-brace-format
 msgid "The file could not be read: {error}"
 msgstr ""
 
-#: ui/config/midi.py:320
+#: ui/config/midi.py:318
 msgid "No deck 1 control in this file that Mixlyzer has."
 msgstr ""
 
-#: ui/config/midi.py:326
+#: ui/config/midi.py:324
 #, python-brace-format
-msgid ""
-"{count} MIDI messages for {actions} actions imported (kept with OK / "
-"Apply)."
+msgid "{count} MIDI messages for {actions} actions imported."
 msgstr ""
 
-#: ui/config/midi.py:329
+#: ui/config/midi.py:327
 #, python-brace-format
 msgid "Not taken (another deck, or a function Mixlyzer has not): {names}"
 msgstr ""
 
-#: ui/config/midi.py:355
+#: ui/config/midi.py:353
 msgid "Move or press a control ..."
 msgstr ""
 
@@ -3139,38 +3105,36 @@ msgstr ""
 
 #: ui/config/output_group.py:43
 msgid ""
-"<p>The audio API the native engine plays through. WASAPI: its own, with a"
-" low-latency shared stream or exclusive mode. WASAPI (cpal): the usual "
-"shared stream (more latency), for a device the other one cannot open. "
-"JACK (Linux): through the JACK or PipeWire server.</p>"
+"<p>The audio API the native engine plays through. WASAPI: low latency, "
+"shared or exclusive. WASAPI (cpal): more latency, for a device WASAPI "
+"cannot open. JACK (Linux): through the JACK or PipeWire server.</p>"
 msgstr ""
 
-#: ui/config/output_group.py:51
+#: ui/config/output_group.py:50
 msgid ""
-"<p>Shared: with other apps, at the smallest period the driver allows. "
-"Exclusive: the device to Mixlyzer alone, the shortest latency; other apps"
-" cannot play on it meanwhile. A mode the device cannot open falls back to"
-" the usual shared stream.</p>"
+"<p>Shared: with other apps. Exclusive: the device to Mixlyzer alone, the "
+"shortest latency; other apps cannot play on it meanwhile. A mode the "
+"device cannot open falls back to the shared stream.</p>"
 msgstr ""
 
-#: ui/config/output_group.py:64
+#: ui/config/output_group.py:62
 #, python-brace-format
 msgid ""
 "Opened as {api}, {mode} (the output asked for could not be opened on this"
 " device)"
 msgstr ""
 
-#: ui/config/output_group.py:80
+#: ui/config/output_group.py:78
 #, python-brace-format
 msgid "Channels {pair}"
 msgstr ""
 
-#: ui/config/output_group.py:82
+#: ui/config/output_group.py:80
 #, python-brace-format
 msgid "Channels {pair} (not on this device)"
 msgstr ""
 
-#: ui/config/output_group.py:112
+#: ui/config/output_group.py:110
 #, python-brace-format, python-format
 msgid ""
 "<p>The time the output buffer spent at each level over the last {seconds}"
@@ -3178,37 +3142,37 @@ msgid ""
 "yellow: the 1% low.</p>"
 msgstr ""
 
-#: ui/config/output_group.py:115
+#: ui/config/output_group.py:113
 msgid "Average audio queued in the output buffer."
 msgstr ""
 
-#: ui/config/output_group.py:116
+#: ui/config/output_group.py:114
 #, python-format
 msgid "Buffer level the output stayed above 99% of the time in the recent window."
 msgstr ""
 
-#: ui/config/output_group.py:117
+#: ui/config/output_group.py:115
 msgid "Waiting for playback..."
 msgstr ""
 
-#: ui/config/output_group.py:118
+#: ui/config/output_group.py:116
 msgid "Audio queued in the output device buffer while playing, 0 ms = dropout."
 msgstr ""
 
-#: ui/config/output_group.py:125
+#: ui/config/output_group.py:123
 msgid "Output buffer"
 msgstr ""
 
-#: ui/config/output_group.py:126
+#: ui/config/output_group.py:124
 #, python-brace-format, python-format
 msgid "1% low ({seconds} s)"
 msgstr ""
 
-#: ui/config/output_group.py:127
+#: ui/config/output_group.py:125
 msgid "Histogram"
 msgstr ""
 
-#: ui/config/output_group.py:200
+#: ui/config/output_group.py:198
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} µs   1% low {low} µs   lowest {lowest} µs "
@@ -3216,40 +3180,36 @@ msgid ""
 "Dropout since opened {dropout} ms   Device latency {device} ms"
 msgstr ""
 
-#: ui/config/output_group.py:215
+#: ui/config/output_group.py:213
 msgid "Hard clip"
 msgstr ""
 
-#: ui/config/output_group.py:215
+#: ui/config/output_group.py:213
 msgid "Soft clip (tanh)"
 msgstr ""
 
-#: ui/config/output_group.py:220
+#: ui/config/output_group.py:218
 #, python-brace-format
 msgid "+{ms:g} ms latency"
 msgstr ""
 
-#: ui/config/output_group.py:221
+#: ui/config/output_group.py:219
 msgid ""
 "<p>The limiter looks this far ahead: this output is heard that much "
 "later. On the master the playhead counts it.</p>"
 msgstr ""
 
-#: ui/config/output_group.py:226
+#: ui/config/output_group.py:224
 #, python-brace-format
 msgid ""
-"<p>What keeps this output at 0 dBFS at most, so the system's mixer never "
-"has to limit it on its way to the device.</p><p>Hard clip: nothing "
+"<p>What keeps this output at 0 dBFS at most.</p><p>Hard clip: nothing "
 "changes under 0 dBFS; an over is cut flat (heard as distortion). Soft "
-"clip (tanh): an over is rounded off above -1.9 dBFS; the top 2 dB are a "
-"little compressed. Limiter: the level is brought down smoothly just "
-"before an over and back up over 100 ms; nothing changes under 0 dBFS; the"
-" output is heard {ms:g} ms later (its look ahead).</p><p>The Python "
-"engine plays the master alone, and the soft clip in place of the "
-"limiter.</p>"
+"clip (tanh): an over is rounded off above -1.9 dBFS. Limiter: the level "
+"is brought down smoothly just before an over; nothing changes under 0 "
+"dBFS; the output is heard {ms:g} ms later.</p>"
 msgstr ""
 
-#: ui/config/pipeline_map.py:22 ui/config/view.py:219
+#: ui/config/pipeline_map.py:22 ui/config/view.py:213
 msgid "View"
 msgstr ""
 
@@ -3277,7 +3237,7 @@ msgstr ""
 msgid "overview levels"
 msgstr ""
 
-#: ui/config/pipeline_map.py:32 ui/config/playback.py:283
+#: ui/config/pipeline_map.py:32 ui/config/playback.py:276
 msgid "Audio"
 msgstr ""
 
@@ -3324,7 +3284,7 @@ msgstr ""
 msgid "Native first"
 msgstr ""
 
-#: ui/config/playback.py:50 ui/config/playback.py:362
+#: ui/config/playback.py:50 ui/config/playback.py:355
 msgid "Python"
 msgstr ""
 
@@ -3343,312 +3303,295 @@ msgctxt "process priority"
 msgid "High"
 msgstr ""
 
-#: ui/config/playback.py:58
+#: ui/config/playback.py:58 ui/config/playback.py:66
 msgid ""
-"<p>The priority class of the native engine's process. High: its threads "
-"run ahead of the analysis and other apps, so it wakes on time when the "
-"computer is busy (fewer dropouts at small buffers). Applied at once.</p>"
+"<p>The native engine's priority. Higher: fewer dropouts at small buffers "
+"when the computer is busy.</p>"
 msgstr ""
 
-#: ui/config/playback.py:63
+#: ui/config/playback.py:62
 msgid ""
-"<p>The priority of the native engine's threads (its own and the ALSA "
-"output's; JACK's is the server's). High: real-time, else nice -10; Above "
-"normal: nice -5. What the user may not set (without the audio group's "
-"limits) is asked of rtkit. Applied at once; what was got is shown under "
-"the meter.</p>"
+"<p>The native engine's priority. Higher: fewer dropouts at small buffers "
+"when the computer is busy. What the system gave is shown under the "
+"meter.</p>"
 msgstr ""
 
-#: ui/config/playback.py:69
-msgid ""
-"<p>The priority of the native engine's thread. High: real-time (a time "
-"constraint, as CoreAudio's own output thread); Above normal: QoS user-"
-"interactive; Normal: QoS default. Applied at once.</p>"
-msgstr ""
-
-#: ui/config/playback.py:74
+#: ui/config/playback.py:71
 msgid "The system's choice"
 msgstr ""
 
-#: ui/config/playback.py:77
+#: ui/config/playback.py:74
 msgid ""
-"<p>Whether Windows may power-throttle the native engine's process "
-"(EcoQoS: efficiency cores, lower clocks, coarser timers) to save power. "
-"Off: it runs at full speed with the 1 ms timer, so it wakes on time. "
-"Applied at once.</p>"
+"<p>Whether Windows may slow the native engine to save power. Off: it runs"
+" at full speed and wakes on time.</p>"
+msgstr ""
+
+#: ui/config/playback.py:78
+msgid ""
+"<p>Whether Linux may slow the native engine to save power. Off: it runs "
+"at full speed and wakes on time.</p>"
 msgstr ""
 
 #: ui/config/playback.py:82
 msgid ""
-"<p>Whether Linux may save power on the native engine's threads. Off: a 1 "
-"ns timer slack, and uclamp keeping the CPU clock up while they run (Linux"
-" 5.3 and later, with the schedutil governor). Applied at once.</p>"
+"<p>Whether macOS may slow the native engine to save power. Off: it runs "
+"at full speed and wakes on time.</p>"
 msgstr ""
 
 #: ui/config/playback.py:87
-msgid ""
-"<p>Whether macOS may save power on the native engine (App Nap, timer "
-"coalescing). Off: a latency-critical activity keeps both off (the "
-"computer may still sleep when idle). Applied at once.</p>"
-msgstr ""
-
-#: ui/config/playback.py:93
 msgctxt "time stretch profile"
 msgid "HQ"
 msgstr ""
 
-#: ui/config/playback.py:94
+#: ui/config/playback.py:88
 msgctxt "time stretch profile"
 msgid "LL"
 msgstr ""
 
-#: ui/config/playback.py:95
+#: ui/config/playback.py:89
 msgctxt "time stretch profile"
 msgid "xLL"
 msgstr ""
 
-#: ui/config/playback.py:97
+#: ui/config/playback.py:91
 msgid ""
 "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound "
 "worse. Its delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
 msgstr ""
 
-#: ui/config/playback.py:100 ui/config/playback.py:278
+#: ui/config/playback.py:94 ui/config/playback.py:271
 msgid "Engine"
 msgstr ""
 
-#: ui/config/playback.py:102
+#: ui/config/playback.py:96
 msgid "Audio engine"
 msgstr ""
 
-#: ui/config/playback.py:103
+#: ui/config/playback.py:97
 msgid "Process priority"
 msgstr ""
 
-#: ui/config/playback.py:103
+#: ui/config/playback.py:97
 msgid "Thread priority"
 msgstr ""
 
-#: ui/config/playback.py:105
+#: ui/config/playback.py:99
 msgid "Power throttling"
 msgstr ""
 
-#: ui/config/playback.py:106
+#: ui/config/playback.py:100
 msgid "Time stretch profile"
 msgstr ""
 
-#: ui/config/playback.py:108
+#: ui/config/playback.py:102
 msgid "Restart Audio Engine"
 msgstr ""
 
-#: ui/config/playback.py:110
-msgid ""
-"<p>Stops the native audio engine and starts it again on the same outputs."
-" For when playback goes wrong.</p>"
+#: ui/config/playback.py:104
+msgid "<p>Starts the native audio engine again, for when playback goes wrong.</p>"
 msgstr ""
 
-#: ui/config/playback.py:124
+#: ui/config/playback.py:117
 msgid "Show or hide the settings of the audio engine not playing."
 msgstr ""
 
-#: ui/config/playback.py:145
+#: ui/config/playback.py:138
 msgid "<p>The device the player plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:154
+#: ui/config/playback.py:147
 msgid "The device's"
 msgstr ""
 
-#: ui/config/playback.py:158
+#: ui/config/playback.py:151
 msgid ""
 "<p>The sample rate the device runs at in exclusive mode. Applied from the"
 " next track loaded.</p>"
 msgstr ""
 
-#: ui/config/playback.py:164
+#: ui/config/playback.py:157
 msgid "<p>The device's channels the master plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:168
+#: ui/config/playback.py:161
 msgid ""
 "<p>The native engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:172
+#: ui/config/playback.py:165
 msgid ""
 "<p>The Python engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:185 ui/config/playback.py:279
+#: ui/config/playback.py:178 ui/config/playback.py:272
 msgid "Main output"
 msgstr ""
 
-#: ui/config/playback.py:187
+#: ui/config/playback.py:180
 msgid "Output device"
 msgstr ""
 
-#: ui/config/playback.py:190
+#: ui/config/playback.py:183
 msgid "Audio API"
 msgstr ""
 
-#: ui/config/playback.py:190
+#: ui/config/playback.py:183
 msgid "Output mode"
 msgstr ""
 
-#: ui/config/playback.py:191
+#: ui/config/playback.py:184
 msgid "Sample rate (exclusive)"
 msgstr ""
 
-#: ui/config/playback.py:192
+#: ui/config/playback.py:185
 msgid "Channels"
 msgstr ""
 
-#: ui/config/playback.py:196
+#: ui/config/playback.py:189
 msgid "Buffer size"
 msgstr ""
 
-#: ui/config/playback.py:201
+#: ui/config/playback.py:194
 msgid "Output limiting"
 msgstr ""
 
-#: ui/config/playback.py:213
+#: ui/config/playback.py:206
 msgid "Shift metronome clicks relative to the beat (positive = earlier)"
 msgstr ""
 
-#: ui/config/playback.py:228
+#: ui/config/playback.py:221
 msgid "Duck music under metronome clicks"
 msgstr ""
 
-#: ui/config/playback.py:231
+#: ui/config/playback.py:224
 msgid "Lowers the music by up to 6 dB, following each click"
 msgstr ""
 
-#: ui/config/playback.py:234
+#: ui/config/playback.py:227
 msgid "WAV file used as the metronome click."
 msgstr ""
 
-#: ui/config/playback.py:235
+#: ui/config/playback.py:228
 msgid "Click volume on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:237
+#: ui/config/playback.py:230
 msgid "Pitch shift of the click on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:239
+#: ui/config/playback.py:232
 msgid "Click volume on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:240
+#: ui/config/playback.py:233
 msgid "Pitch shift of the click on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:242 ui/config/playback.py:280
+#: ui/config/playback.py:235 ui/config/playback.py:273
 msgid "Metronome"
 msgstr ""
 
-#: ui/config/playback.py:244
+#: ui/config/playback.py:237
 msgid "On / off: the editor's metronome button."
 msgstr ""
 
-#: ui/config/playback.py:250
+#: ui/config/playback.py:243
 msgid "WAV path"
 msgstr ""
 
-#: ui/config/playback.py:251
+#: ui/config/playback.py:244
 msgid "Offset (ms)"
 msgstr ""
 
-#: ui/config/playback.py:253
+#: ui/config/playback.py:246
 msgid "Downbeat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:256
+#: ui/config/playback.py:249
 msgid "Downbeat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:258
+#: ui/config/playback.py:251
 msgid "Beat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:260
+#: ui/config/playback.py:253
 msgid "Beat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:277
+#: ui/config/playback.py:270
 msgctxt "settings page"
 msgid "Overview"
 msgstr ""
 
-#: ui/config/playback.py:306
+#: ui/config/playback.py:299
 msgid "Restarting..."
 msgstr ""
 
-#: ui/config/playback.py:311
+#: ui/config/playback.py:304
 msgid "Restarted."
 msgstr ""
 
-#: ui/config/playback.py:312
+#: ui/config/playback.py:305
 msgid "The engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: ui/config/playback.py:360
+#: ui/config/playback.py:353
 msgid "Buffer size, Python engine"
 msgstr ""
 
-#: ui/config/playback.py:361
+#: ui/config/playback.py:354
 msgid "Buffer size, native engine"
 msgstr ""
 
-#: ui/config/playback.py:362
+#: ui/config/playback.py:355
 msgid "Native"
 msgstr ""
 
-#: ui/config/playback.py:364
+#: ui/config/playback.py:357
 #, python-brace-format
 msgid ""
-"<p>Native: the audio engine in a process of its own (no dropouts when the"
-" computer is busy, smaller buffers); the Python engine where it is not "
-"built or cannot start. Python: the Python engine only. Applied at the "
-"next start.</p><p>Playing now: {engine}.</p>"
+"<p>Native: fewer dropouts and smaller buffers; the Python engine where it"
+" cannot start. Python: the Python engine only. Applied at the next "
+"start.</p><p>Playing now: {engine}.</p>"
 msgstr ""
 
-#: ui/config/playback.py:370
+#: ui/config/playback.py:362
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
 msgstr ""
 
-#: ui/config/playback.py:465
+#: ui/config/playback.py:457
 msgid ""
 "The output device could not be opened (another app may hold it in "
 "exclusive mode); it is tried again every second."
 msgstr ""
 
-#: ui/config/playback.py:483
+#: ui/config/playback.py:475
 #, python-brace-format
 msgid "Late output wake-ups: {count} (longest gap {gap} ms)"
 msgstr ""
 
-#: ui/config/playback.py:486
+#: ui/config/playback.py:478
 #, python-brace-format
 msgid "Engine thread: {engine}   Output thread: {output}"
 msgstr ""
 
-#: ui/config/playback.py:490
+#: ui/config/playback.py:482
 msgid "Power throttling could be turned off only in part."
 msgstr ""
 
-#: ui/config/playback.py:492
+#: ui/config/playback.py:484
 msgid "Power throttling could not be turned off."
 msgstr ""
 
-#: ui/config/playback.py:497
+#: ui/config/playback.py:489
 #, python-brace-format
 msgid "Response measured: play {play} ms   pause {pause} ms   seek {seek} ms"
 msgstr ""
 
-#: ui/config/playback.py:500
+#: ui/config/playback.py:492
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} ms   1% low {low} ms   lowest {lowest} ms "
@@ -3657,7 +3600,7 @@ msgid ""
 msgstr ""
 
 #: ui/config/search.py:24
-msgid "Japanese, by word (SudachiDict): 東京 toukyou."
+msgid "Japanese, by word: 東京 toukyou."
 msgstr ""
 
 #: ui/config/search.py:25
@@ -3669,11 +3612,11 @@ msgid "Cantonese Jyutping, tones dropped: 東京 dung ging."
 msgstr ""
 
 #: ui/config/search.py:27
-msgid "Korean Hanja reading (Unihan), spelled as a word: 東京 donggyeong."
+msgid "Korean Hanja reading, spelled as a word: 東京 donggyeong."
 msgstr ""
 
 #: ui/config/search.py:28
-msgid "Sino-Vietnamese reading (Unihan), diacritics dropped: 東京 dong kinh."
+msgid "Sino-Vietnamese reading, diacritics dropped: 東京 dong kinh."
 msgstr ""
 
 #: ui/config/search.py:29
@@ -3691,7 +3634,7 @@ msgid ""
 "saved.</p>"
 msgstr ""
 
-#: ui/config/search.py:93 ui/config/search.py:151
+#: ui/config/search.py:93 ui/config/search.py:149
 msgid "Han Characters"
 msgstr ""
 
@@ -3734,151 +3677,148 @@ msgstr ""
 #: ui/config/search.py:123
 msgid ""
 "<p>How the library's Title, Artist and Album columns sort. By reading, "
-"every script in one order by sound: ABC by the first reading's letters; "
-"가나다 with a Japanese title as Korean spells its reading (千本桜 센본사쿠라); 五十音 "
-"by the Japanese reading. A Latin name is read by its spelling (ClariS "
-"among the く), digits come first.</p>"
+"every script in one order by sound: ABC by the reading's letters, 가나다 by "
+"its Korean spelling, 五十音 by its Japanese reading.</p>"
 msgstr ""
 
-#: ui/config/search.py:127
+#: ui/config/search.py:125
 msgid "Sort Names"
 msgstr ""
 
-#: ui/config/dialogs/readings.py:17 ui/config/search.py:128
+#: ui/config/dialogs/readings.py:17 ui/config/search.py:126
 msgid "Re-read Library"
 msgstr ""
 
-#: ui/config/search.py:130
+#: ui/config/search.py:128
 msgid ""
 "<p>Save these settings and read every track's title, artist and album "
 "again, in the background. Readings set in Edit Track are kept.</p>"
 msgstr ""
 
-#: ui/config/search.py:132
+#: ui/config/search.py:130
 msgid "Rebuild Sort Index"
 msgstr ""
 
-#: ui/config/search.py:134
+#: ui/config/search.py:132
 msgid ""
-"<p>Make every title's, artist's, album's and tie-up's sort and 초성 keys "
-"again from its text and its readings as stored, in the background. The "
-"readings are not read again (Re-read Library does).</p>"
+"<p>Make the sort and 초성 keys again from the stored readings, in the "
+"background. The readings are not read again (Re-read Library does).</p>"
 msgstr ""
 
-#: ui/config/search.py:145
+#: ui/config/search.py:143
 msgid "Search Query"
 msgstr ""
 
-#: ui/config/search.py:149
+#: ui/config/search.py:147
 msgid ""
 "<p>The languages Han characters in a query are read in: a track is found "
 "when any of them matches any of its readings.</p>"
 msgstr ""
 
-#: ui/config/search.py:154
+#: ui/config/search.py:152
 msgid "As Korean"
 msgstr ""
 
-#: ui/config/search.py:156
+#: ui/config/search.py:154
 msgid ""
 "<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by"
 " its Korean Hanja reading.</p>"
 msgstr ""
 
-#: ui/config/search.py:158
+#: ui/config/search.py:156
 msgid "As a foreign word"
 msgstr ""
 
-#: ui/config/search.py:160
+#: ui/config/search.py:158
 msgid ""
-"<p>Hangul read as Korean spells a foreign word (ㅓ o, ㅡ u, ㅐ e): 도쿄 finds "
-"東京, 아노네 finds あのね.</p>"
+"<p>Hangul read as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds "
+"あのね.</p>"
 msgstr ""
 
-#: ui/config/search.py:162
+#: ui/config/search.py:159
 msgid "Typed without 한/영"
 msgstr ""
 
-#: ui/config/search.py:164
+#: ui/config/search.py:161
 msgid ""
 "<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input "
 "mode is also read as meant: tkghl as 사회, 무ㅐㅜㄷ as anone.</p>"
 msgstr ""
 
-#: ui/config/search.py:170
+#: ui/config/search.py:167
 msgid "Hangul"
 msgstr ""
 
-#: ui/config/search.py:174
+#: ui/config/search.py:171
 msgid "초성 search"
 msgstr ""
 
-#: ui/config/search.py:176
+#: ui/config/search.py:173
 msgid ""
 "<p>A query of consonants alone finds a name by each syllable's first "
 "consonant: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells "
 "its reading).</p>"
 msgstr ""
 
-#: ui/config/search.py:178
+#: ui/config/search.py:175
 msgid "초성 search typed without 한/영"
 msgstr ""
 
-#: ui/config/search.py:180
+#: ui/config/search.py:177
 msgid ""
 "<p>Three or more consonants' keys typed on the 2-set keyboard in English "
 "mode are a 초성 search too: etas as ㄷㅅㅁㄴ. An English word may be one, so "
 "its tracks are found besides the others.</p>"
 msgstr ""
 
-#: ui/config/search.py:184
+#: ui/config/search.py:181
 msgid "Initials"
 msgstr ""
 
-#: ui/config/search.py:190
+#: ui/config/search.py:187
 msgid "Index tracks when analyzing"
 msgstr ""
 
-#: ui/config/search.py:192
+#: ui/config/search.py:189
 msgid ""
 "<p>The analysis also indexes each track for Search by Music, about 6 "
 "seconds more a track.</p>"
 msgstr ""
 
-#: ui/config/search.py:197 ui/config/search.py:206
+#: ui/config/search.py:194 ui/config/search.py:203
 msgid " s"
 msgstr ""
 
-#: ui/config/search.py:199
+#: ui/config/search.py:196
 msgid ""
 "<p>While listening, the search looks at this many seconds of what was "
 "heard last. A melody is found best from 8 to 15 seconds of it.</p>"
 msgstr ""
 
-#: ui/config/search.py:201
+#: ui/config/search.py:198
 msgid "Listen to the last"
 msgstr ""
 
-#: ui/config/search.py:207
+#: ui/config/search.py:204
 msgid "<p>While listening, a search is made this often.</p>"
 msgstr ""
 
-#: ui/config/search.py:208
+#: ui/config/search.py:205
 msgid "Search every"
 msgstr ""
 
-#: ui/config/search.py:212
+#: ui/config/search.py:209
 msgid "Index Now"
 msgstr ""
 
-#: ui/config/search.py:214
+#: ui/config/search.py:211
 msgid ""
 "<p>Index the library's tracks not indexed yet for Search by Music or the "
 "Variants, in the background. Tracks gone from the library leave the "
 "index.</p>"
 msgstr ""
 
-#: ui/config/search.py:328
+#: ui/config/search.py:325
 #, python-brace-format
 msgid "{indexed} of {total} library tracks are indexed."
 msgstr ""
@@ -3916,7 +3856,7 @@ msgid "Alternative"
 msgstr ""
 
 #: ui/config/shortcuts.py:107 ui/config/shortcuts.py:208
-#: ui/config/shortcuts.py:219
+#: ui/config/shortcuts.py:220
 msgid "Shortcuts"
 msgstr ""
 
@@ -3933,8 +3873,8 @@ msgstr ""
 #: ui/config/shortcuts.py:209
 #, python-brace-format
 msgid ""
-"Another program on this computer takes {keys} (a graphics card overlay, "
-"for one): Mixlyzer never receives it.\n"
+"Another program on this computer takes {keys}: Mixlyzer never receives "
+"it.\n"
 "\n"
 "Use it anyway?"
 msgstr ""
@@ -3981,19 +3921,17 @@ msgid "Lower waveform for quieter tracks"
 msgstr ""
 
 #: ui/config/view.py:77
-msgid ""
-"<p>RGB: a quieter track's waveform is drawn lower. Off: every track at "
-"the same height.</p>"
+msgid "<p>RGB style only. Off: every track at the same height.</p>"
 msgstr ""
 
-#: ui/config/view.py:80
+#: ui/config/view.py:79
 msgid ""
 "RGB: the waveform colored by its low / mid / high mix.\n"
 "RGB Phrase: the same mix in shades of each phrase's color.\n"
-"3Band: the low (blue), mid (amber) and high (white) bands drawn as layers."
+"3Band: the low, mid and high bands drawn as layers."
 msgstr ""
 
-#: ui/config/view.py:90
+#: ui/config/view.py:89
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is up to "
@@ -4001,7 +3939,7 @@ msgid ""
 "Smaller is more detailed."
 msgstr ""
 
-#: ui/config/view.py:93
+#: ui/config/view.py:92
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4009,7 +3947,7 @@ msgid ""
 "Smaller is more detailed."
 msgstr ""
 
-#: ui/config/view.py:96
+#: ui/config/view.py:95
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4017,230 +3955,216 @@ msgid ""
 "Smaller is more detailed."
 msgstr ""
 
-#: ui/config/view.py:104
+#: ui/config/view.py:103
 msgid ""
 "Order of the main view waveform's band filters. Higher separates the "
 "bands more sharply."
 msgstr ""
 
-#: ui/config/view.py:107
+#: ui/config/view.py:106
 msgid "Use output volume as peak meter input"
 msgstr ""
 
-#: ui/config/view.py:109
+#: ui/config/view.py:108
 msgid "Reduce FPS when occluded"
 msgstr ""
 
-#: ui/config/view.py:115
+#: ui/config/view.py:114
 msgid "Waiting for FPS..."
 msgstr ""
 
-#: ui/config/view.py:117
+#: ui/config/view.py:116
 msgid ""
-"<p>Measured from the main view's repaint intervals. The view moves by "
-"whole pixels and is redrawn only when it moves, so a long view (fewer "
-"pixels a second than the FPS) reads lower without losing frames.</p>"
+"<p>The main view's measured redraw rate. A wide view moves less often, so"
+" it reads lower without losing frames.</p>"
 msgstr ""
 
-#: ui/config/view.py:120
+#: ui/config/view.py:119
 msgid "Show the detailed waveform view."
 msgstr ""
 
-#: ui/config/view.py:121
-msgid "Show the beat grid view."
-msgstr ""
-
-#: ui/config/view.py:122
+#: ui/config/view.py:120
 msgid "Show the key strip (detected key over time)."
 msgstr ""
 
-#: ui/config/view.py:123
+#: ui/config/view.py:121
 msgid "Show the JumpCUE view (detected repeat jump points)."
 msgstr ""
 
-#: ui/config/view.py:124
-msgid "Overlay the detected phrases on the views."
-msgstr ""
-
-#: ui/config/view.py:126
+#: ui/config/view.py:123
 msgid ""
-"<p>The overview's and the main view's BPM and keys as heard: the tempo "
-"changed by the fader, the key moved by the key shift (and by the tempo "
-"with MT off). Off: the track's own.</p>"
+"<p>The BPM and keys shown as heard, with the tempo fader and the key "
+"shift (and the tempo with MT off). Off: the track's own.</p>"
 msgstr ""
 
-#: ui/config/view.py:128
+#: ui/config/view.py:125
 msgid "<p>Where the marks changed blinks.</p>"
 msgstr ""
 
-#: ui/config/view.py:130
+#: ui/config/view.py:127
 msgid ""
 "Checked: the peak meter follows the volume slider (what you hear).\n"
 "Unchecked: the peak meter shows the level after Trim only."
 msgstr ""
 
-#: ui/config/view.py:134
+#: ui/config/view.py:131
 msgid ""
 "Lower the redraw rate while the window is hidden behind other windows\n"
 "or minimized, to save CPU."
 msgstr ""
 
-#: ui/config/view.py:137
+#: ui/config/view.py:134
 msgid "Target redraw rate of the views."
 msgstr ""
 
-#: ui/config/view.py:139
+#: ui/config/view.py:136
 msgid "Image drawn as the spinning record when a track has no album art."
 msgstr ""
 
-#: ui/config/view.py:142 ui/config/view.py:144
+#: ui/config/view.py:139 ui/config/view.py:141
 #: ui/library/tabs/tieup_editor.py:141 ui/library/tabs/tieup_editor.py:144
 #: ui/windows/tieup_works.py:78 ui/windows/tieup_works.py:81
 msgid "Language"
 msgstr ""
 
-#: ui/config/view.py:146 ui/config/view.py:213
+#: ui/config/view.py:143 ui/config/view.py:207
 msgid "Display"
 msgstr ""
 
-#: ui/config/view.py:166
+#: ui/config/view.py:163
 msgid "lo"
 msgstr ""
 
-#: ui/config/view.py:167
+#: ui/config/view.py:164
 msgid "hi"
 msgstr ""
 
-#: ui/config/view.py:174
-msgid "Low / mid / high bands of the waveforms' colors."
-msgstr ""
-
-#: ui/config/view.py:177
+#: ui/config/view.py:171
 msgid "Waveform style"
 msgstr ""
 
-#: ui/config/view.py:180
+#: ui/config/view.py:174
 msgid ""
 "<p>The master output's spectrum as it plays. Drag a band's edges to set "
 "it.</p>"
 msgstr ""
 
-#: ui/config/view.py:183
+#: ui/config/view.py:177
 msgid "Frame, close view (ms)"
 msgstr ""
 
-#: ui/config/view.py:184
+#: ui/config/view.py:178
 msgid "Frame, short view (ms)"
 msgstr ""
 
-#: ui/config/view.py:185
+#: ui/config/view.py:179
 msgid "Frame, long view (ms)"
 msgstr ""
 
-#: ui/config/view.py:186
+#: ui/config/view.py:180
 msgid "Filter order"
 msgstr ""
 
-#: ui/config/view.py:188
+#: ui/config/view.py:182
 msgid ""
 "<p>The loaded track at the playhead, drawn with these settings. What is "
 "already drawn keeps the settings it was drawn with.</p>"
 msgstr ""
 
-#: ui/config/view.py:192
+#: ui/config/view.py:186
 msgid "Low"
 msgstr ""
 
-#: ui/config/view.py:192
+#: ui/config/view.py:186
 msgid "Frequency range (Hz) drawn as the low band of the waveform."
 msgstr ""
 
-#: ui/config/view.py:193
+#: ui/config/view.py:187
 msgid "Lower edge of the low band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:193
+#: ui/config/view.py:187
 msgid "Upper edge of the low band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:195
+#: ui/config/view.py:189
 msgid "Mid"
 msgstr ""
 
-#: ui/config/view.py:195
+#: ui/config/view.py:189
 msgid "Frequency range (Hz) drawn as the mid band of the waveform."
 msgstr ""
 
-#: ui/config/view.py:196
+#: ui/config/view.py:190
 msgid "Lower edge of the mid band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:196
+#: ui/config/view.py:190
 msgid "Upper edge of the mid band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:198
+#: ui/config/view.py:192
 msgid "High"
 msgstr ""
 
-#: ui/config/view.py:198
+#: ui/config/view.py:192
 msgid "Frequency range (Hz) drawn as the high band of the waveform."
 msgstr ""
 
-#: ui/config/view.py:199
+#: ui/config/view.py:193
 msgid "Lower edge of the high band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:199
+#: ui/config/view.py:193
 msgid "Upper edge of the high band (Hz)."
 msgstr ""
 
-#: ui/config/view.py:201
+#: ui/config/view.py:195
 msgid "Performance"
 msgstr ""
 
-#: ui/config/view.py:205
+#: ui/config/view.py:199
 msgid "Actual FPS"
 msgstr ""
 
-#: ui/config/view.py:209
+#: ui/config/view.py:203
 msgid "Record image path"
 msgstr ""
 
-#: ui/config/view.py:215 ui/config/view.py:274
+#: ui/config/view.py:209 ui/config/view.py:268
 msgid "Phrase labels"
 msgstr ""
 
-#: ui/config/view.py:224
+#: ui/config/view.py:218
 msgid "Library columns"
 msgstr ""
 
-#: ui/config/view.py:230
+#: ui/config/view.py:224
 msgid "The columns the library shows, in this order. Drag one to move it."
 msgstr ""
 
-#: ui/config/view.py:277 ui/library/tabs/tieup_editor.py:144
+#: ui/config/view.py:271 ui/library/tabs/tieup_editor.py:144
 #: ui/windows/tieup_works.py:81
 msgid "Alias"
 msgstr ""
 
-#: ui/config/view.py:278
+#: ui/config/view.py:272
 msgid "Overview"
 msgstr ""
 
-#: ui/config/view.py:284
+#: ui/config/view.py:278
 #, python-brace-format
 msgid "Shown in place of {label} (empty: {label})"
 msgstr ""
 
-#: ui/config/view.py:289
+#: ui/config/view.py:283
 #, python-brace-format
 msgid ""
 "{label} in the overview, numbered when it occurs more than once\n"
 "(empty: the first letter of its name)"
 msgstr ""
 
-#: ui/config/view.py:376
+#: ui/config/view.py:370
 msgid "The spectrum needs the native audio engine."
 msgstr ""
 
@@ -4410,7 +4334,7 @@ msgid "Bar.Beat of the current playhead position"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:28
-msgid "Shift the whole beatgrid (every segment) half a beat earlier"
+msgid "Shift the whole beatgrid half a beat earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:29
@@ -4418,7 +4342,7 @@ msgid "Shift the current segment half a beat earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:30
-msgid "Shift the whole beatgrid (every segment) 10 ms earlier"
+msgid "Shift the whole beatgrid 10 ms earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:31
@@ -4426,7 +4350,7 @@ msgid "Shift the current segment 10 ms earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:32
-msgid "Shift the whole beatgrid (every segment) 1 ms earlier"
+msgid "Shift the whole beatgrid 1 ms earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:33
@@ -4434,7 +4358,7 @@ msgid "Shift the current segment 1 ms earlier"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:34
-msgid "Shift the whole beatgrid (every segment) 1 ms later"
+msgid "Shift the whole beatgrid 1 ms later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:35
@@ -4442,7 +4366,7 @@ msgid "Shift the current segment 1 ms later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:36
-msgid "Shift the whole beatgrid (every segment) 10 ms later"
+msgid "Shift the whole beatgrid 10 ms later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:37
@@ -4450,7 +4374,7 @@ msgid "Shift the current segment 10 ms later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:38
-msgid "Shift the whole beatgrid (every segment) half a beat later"
+msgid "Shift the whole beatgrid half a beat later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:39
@@ -4458,7 +4382,7 @@ msgid "Shift the current segment half a beat later"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:40
-msgid "Halve the BPM of the whole beatgrid (every segment); the downbeats stay"
+msgid "Halve the BPM of the whole beatgrid; the downbeats stay"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:41
@@ -4466,7 +4390,7 @@ msgid "Halve the BPM of the current segment; the downbeats stay"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:42
-msgid "Double the BPM of the whole beatgrid (every segment); the downbeats stay"
+msgid "Double the BPM of the whole beatgrid; the downbeats stay"
 msgstr ""
 
 #: ui/edit_panel/beatgrid.py:43
@@ -4533,22 +4457,22 @@ msgstr ""
 
 #: ui/edit_panel/beatgrid.py:512
 msgid ""
-"Tap to set reference BPM (WARNING! Tempo factor is not 1. RefBPM Will be "
-"scaled accordingly)"
+"Tap to set the reference BPM. The tempo is not 100 %: the tapped BPM is "
+"scaled to the track's own."
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:513
+#: ui/edit_panel/beatgrid.py:514
 msgid ""
-"Reference BPM for Analysis and BPM Assigning (WARNING! Tempo factor is "
-"not 1. RefBPM Will be scaled accordingly)"
+"Reference BPM for reanalysis and BPM assignment. The tempo is not 100 %: "
+"it is scaled to the track's own."
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:517
-msgid "Tap to set reference BPM"
+#: ui/edit_panel/beatgrid.py:519
+msgid "Tap to set the reference BPM"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:518
-msgid "Reference BPM for Analysis and BPM Assigning"
+#: ui/edit_panel/beatgrid.py:520
+msgid "Reference BPM for reanalysis and BPM assignment"
 msgstr ""
 
 #: ui/edit_panel/cue_slots.py:240
@@ -4580,7 +4504,7 @@ msgstr ""
 msgid "CUE color / delete"
 msgstr ""
 
-#: ui/edit_panel/cuepoint.py:69 ui/edit_panel/jumpcue.py:131
+#: ui/edit_panel/cuepoint.py:69 ui/edit_panel/jumpcue.py:130
 #, python-brace-format
 msgid "{time} - double-click to rename"
 msgstr ""
@@ -4604,24 +4528,22 @@ msgid "Reanalyze the JumpCUEs with the current beatgrid"
 msgstr ""
 
 #: ui/edit_panel/jumpcue.py:60
-msgid ""
-"Comment, color (its group), beat and bar moves, delete. Drag it onto "
-"another slot to move it there."
+msgid "Click to edit this JumpCUE. Drag it onto another slot to move it there."
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:122
-msgid "SET: a JumpCUE in this slot at the nearest beat or track edge"
+#: ui/edit_panel/jumpcue.py:121
+msgid "SET: a JumpCUE in this slot at the nearest beat"
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:127
+#: ui/edit_panel/jumpcue.py:126
 msgid "Jump here on the next beat (when stopped: move the playhead here)"
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:269
+#: ui/edit_panel/jumpcue.py:268
 msgid "Two JumpCUEs cannot share a point."
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:275 ui/edit_panel/panel.py:597
+#: ui/edit_panel/jumpcue.py:274 ui/edit_panel/panel.py:597
 msgid "Invalid JumpCUE Label"
 msgstr ""
 
@@ -4770,57 +4692,51 @@ msgid "Reanalyze the keys of the whole track (dynamic)"
 msgstr ""
 
 #: ui/edit_panel/key.py:87
-msgid "Key changes (pick, semitone, fifth, relative) apply to the whole track"
+msgid "Key changes apply to the whole track"
 msgstr ""
 
 #: ui/edit_panel/key.py:88
-msgid "Key changes (pick, semitone, fifth, relative) apply to the current segment"
+msgid "Key changes apply to the current segment"
 msgstr ""
 
-#: ui/edit_panel/key.py:112
+#: ui/edit_panel/key.py:113
 msgid ""
-"Root: hold the current key's root (and its octave) under the music.\n"
-"The plainest check of the tonic: it should feel like the note the music "
-"rests on."
+"Root: hold the current key's root under the music.\n"
+"In the right key it feels like the note the music rests on."
 msgstr ""
 
-#: ui/edit_panel/key.py:118
+#: ui/edit_panel/key.py:119
 msgid ""
 "Root and fifth: hold the current key's root and fifth under the music.\n"
-"In the right key it sounds at home all the way through; a lasting clash\n"
-"means a wrong tonic (try semitone / fifth steps) or a key change."
+"A lasting clash means a wrong tonic or a key change."
 msgstr ""
 
 #: ui/edit_panel/key.py:125
 msgid ""
 "Tonic chord: hold the current key's major / minor triad under the music.\n"
-"Tests the third: if the drone fits but the chord clashes, try the other "
-"mode\n"
-"on the same root; if the melody keeps resolving elsewhere, try the "
-"relative key."
+"If the drone fits but the chord clashes, try the other mode on the same "
+"root."
 msgstr ""
 
-#: ui/edit_panel/key.py:131 ui/edit_panel/key.py:257
+#: ui/edit_panel/key.py:130 ui/edit_panel/key.py:256
 msgid "-- | Seg -- | Elapsed: 00:00.00 | Left: 00:00.00"
 msgstr ""
 
-#: ui/edit_panel/key.py:212
+#: ui/edit_panel/key.py:211
 msgid ""
 "(WARNING! The key heard is not the track's: the keys changed here are the"
 " track's own.)"
 msgstr ""
 
+#: ui/edit_panel/key.py:221
+msgid "Pick one key for the whole track: it becomes one segment in that key"
+msgstr ""
+
 #: ui/edit_panel/key.py:222
-msgid ""
-"Pick one key for the whole track: it becomes one segment in that key "
-"(Alphanumeric wheel)"
+msgid "Pick the current segment's key"
 msgstr ""
 
-#: ui/edit_panel/key.py:223
-msgid "Pick the current segment's key (Alphanumeric wheel)"
-msgstr ""
-
-#: ui/edit_panel/key.py:271
+#: ui/edit_panel/key.py:270
 #, python-brace-format
 msgid "{key} | Seg {index} | Elapsed: {elapsed} | Left: {left}"
 msgstr ""
@@ -4941,7 +4857,7 @@ msgstr ""
 msgid ""
 "Replace the CUE points with the ones the CUE rules give the current "
 "phrases\n"
-"(Settings > Analysis > CUE, as the full analysis makes them)"
+"(Settings > Analysis > CUE)"
 msgstr ""
 
 #: ui/edit_panel/phrase.py:100 ui/edit_panel/phrase.py:215
@@ -4990,9 +4906,9 @@ msgstr[1] ""
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:471
-#: ui/library/tabs/export.py:657 ui/library/tabs/sync.py:347
-#: ui/library/tabs/sync.py:546
+#: ui/library/actions.py:306 ui/library/tabs/export.py:468
+#: ui/library/tabs/export.py:654 ui/library/tabs/sync.py:343
+#: ui/library/tabs/sync.py:542
 msgid "The track's analysis could not be read."
 msgstr ""
 
@@ -5098,7 +5014,7 @@ msgstr ""
 msgid "Keys"
 msgstr ""
 
-#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:151
+#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:148
 msgid "Phrases"
 msgstr ""
 
@@ -5142,7 +5058,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1097
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1092
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr ""
@@ -5307,19 +5223,19 @@ msgstr ""
 #: ui/library/music_search.py:317
 msgid ""
 "No track is indexed for Search by Music yet: Settings > Search > Index "
-"Now (new tracks are indexed when analyzed)."
+"Now."
 msgstr ""
 
-#: ui/library/music_search.py:356
+#: ui/library/music_search.py:355
 msgid "No microphone found."
 msgstr ""
 
-#: ui/library/music_search.py:444
+#: ui/library/music_search.py:443
 #, python-brace-format
 msgid "The search failed: {error}"
 msgstr ""
 
-#: ui/library/music_search.py:452
+#: ui/library/music_search.py:451
 msgid "Nothing found yet: hum or whistle for 8 seconds or more, or play the song."
 msgstr ""
 
@@ -5395,94 +5311,91 @@ msgstr ""
 
 #: ui/library/search.py:261
 msgid ""
-"<p>Also find a similar pronunciation (from six letters of the reading on:"
-" about one sound in five off). Off: the reading must match, up to its "
-"spelling.</p>"
+"<p>Also find a similar pronunciation. Off: the reading must match, up to "
+"its spelling.</p>"
 msgstr ""
 
 #: ui/library/search.py:265
-msgid ""
-"<p>Find the text as it is written, not by its reading. Symbols a keyboard"
-" does not type (♡ ☆ 〜) are skipped.</p>"
+msgid "<p>Find the text as it is written, not by its reading.</p>"
 msgstr ""
 
-#: ui/library/search.py:271
+#: ui/library/search.py:270
 msgid "Tracks with a phrase of this label (optionally at a BPM / key)"
 msgstr ""
 
-#: ui/library/search.py:272
+#: ui/library/search.py:271
 msgid "Tracks whose BPM changes from one tempo to another"
 msgstr ""
 
-#: ui/library/search.py:273
+#: ui/library/search.py:272
 msgid "Tracks whose key changes from one key to another"
 msgstr ""
 
-#: ui/library/search.py:277
+#: ui/library/search.py:276
 msgid "Remove every search condition (text and filters)"
 msgstr ""
 
-#: ui/library/search.py:284
+#: ui/library/search.py:283
 msgid "Also require this BPM inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:289
+#: ui/library/search.py:288
 msgid "Phrase BPM tolerance"
 msgstr ""
 
-#: ui/library/search.py:290
+#: ui/library/search.py:289
 msgid "Also require this key inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:292
+#: ui/library/search.py:291
 msgid "Key inside the selected phrase (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:294
+#: ui/library/search.py:293
 msgid ""
 "Also match harmonically compatible keys (±1 on the Alphanumeric wheel, "
 "relative key)"
 msgstr ""
 
-#: ui/library/search.py:294 ui/library/search.py:320
+#: ui/library/search.py:293 ui/library/search.py:319
 msgid "Compat"
 msgstr ""
 
-#: ui/library/search.py:303
+#: ui/library/search.py:302
 msgid "BPM transition tolerance"
 msgstr ""
 
-#: ui/library/search.py:305
+#: ui/library/search.py:304
 msgid "Require the transition to start at the first BPM segment"
 msgstr ""
 
-#: ui/library/search.py:305 ui/library/search.py:318
+#: ui/library/search.py:304 ui/library/search.py:317
 msgid "1st"
 msgstr ""
 
-#: ui/library/search.py:309
+#: ui/library/search.py:308
 msgid "Key before the change (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:312
+#: ui/library/search.py:311
 msgid "Key after the change (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:318
+#: ui/library/search.py:317
 msgid "Require the transition to start at the first key segment"
 msgstr ""
 
-#: ui/library/search.py:320
+#: ui/library/search.py:319
 msgid ""
 "Also match harmonically compatible keys at both ends (±1 on the "
 "Alphanumeric wheel, relative key)"
 msgstr ""
 
-#: ui/library/search.py:329 ui/library/search.py:342
+#: ui/library/search.py:328 ui/library/search.py:341
 msgid "Minimum duration of both sides of each enabled transition"
 msgstr ""
 
-#: ui/library/search.py:341
+#: ui/library/search.py:340
 msgid "Min seg"
 msgstr ""
 
@@ -5510,9 +5423,8 @@ msgstr ""
 
 #: ui/library/sources.py:350
 msgid ""
-"<p>The tracks crediting an artist the loaded track credits: in the artist"
-" field (each name of \"A feat. B\", \"A &amp; B\", a character and its "
-"voice actor) or as featured in the title.</p>"
+"<p>The tracks crediting an artist the loaded track credits, in the artist"
+" field or as featured in the title.</p>"
 msgstr ""
 
 #: ui/library/sources.py:352
@@ -5672,250 +5584,247 @@ msgid "Tempo Change"
 msgstr ""
 
 #: ui/library/tabs/export.py:108
+#, python-format
 msgid ""
-"<p>The tempo the audio is rendered at and the tempo map written for: a "
-"change of ±100% at most from the track's, as the deck's tempo fader in "
-"WIDE, or the BPM aimed at.</p>"
+"<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
+"the track's, or a target BPM.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:138
+#: ui/library/tabs/export.py:137
 msgid "Target BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:142
+#: ui/library/tabs/export.py:141
 msgid "Key Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:143
+#: ui/library/tabs/export.py:142
 #, python-brace-format
 msgid ""
-"<p>The key the audio is rendered in and the tempo map's keys: a shift of "
-"±{max} semitones at most from the track's, as the deck's KEY, or the key "
-"aimed at.</p>"
+"<p>The key for the rendered audio and the tempo map: up to ±{max} "
+"semitones from the track's, or a target key.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:154
+#: ui/library/tabs/export.py:153
 msgid " semitones"
 msgstr ""
 
-#: ui/library/tabs/export.py:157
+#: ui/library/tabs/export.py:156
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr ""
 
-#: ui/library/tabs/export.py:170
+#: ui/library/tabs/export.py:169
 msgid "Target Key"
 msgstr ""
 
-#: ui/library/tabs/export.py:173
+#: ui/library/tabs/export.py:172
 msgid "Render Audio"
 msgstr ""
 
-#: ui/library/tabs/export.py:174
+#: ui/library/tabs/export.py:173
 msgid ""
-"<p>The track written as a WAV file: as it is, with a JumpCUE's jump baked"
-" in (the audio up to the cue jumped from, then on from the cue jumped "
-"to), at the tempo and / or the key changed, or all of them.</p>"
+"<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
+"the tempo or the key changed.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:177
+#: ui/library/tabs/export.py:175
 msgid "No jump"
 msgstr ""
 
-#: ui/library/tabs/export.py:179
+#: ui/library/tabs/export.py:177
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr ""
 
-#: ui/library/tabs/export.py:180
+#: ui/library/tabs/export.py:178
 msgid "The JumpCUE the audio jumps to."
 msgstr ""
 
-#: ui/library/tabs/export.py:182 ui/library/tabs/export.py:207
+#: ui/library/tabs/export.py:180 ui/library/tabs/export.py:205
 msgid "At the changed tempo"
 msgstr ""
 
-#: ui/library/tabs/export.py:184 ui/library/tabs/export.py:211
+#: ui/library/tabs/export.py:182 ui/library/tabs/export.py:209
 msgid "At the changed key"
 msgstr ""
 
-#: ui/library/tabs/export.py:190
+#: ui/library/tabs/export.py:188
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:192
+#: ui/library/tabs/export.py:190
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:193
+#: ui/library/tabs/export.py:191
 msgid "Render"
 msgstr ""
 
-#: ui/library/tabs/export.py:196
+#: ui/library/tabs/export.py:194
 msgid "Jump from"
 msgstr ""
 
-#: ui/library/tabs/export.py:197
+#: ui/library/tabs/export.py:195
 msgid "Jump to"
 msgstr ""
 
-#: ui/library/tabs/export.py:203
+#: ui/library/tabs/export.py:201
 msgid "DAW Tempo Map"
 msgstr ""
 
-#: ui/library/tabs/export.py:205
+#: ui/library/tabs/export.py:203
 msgid ""
-"<p>A MIDI file of the track's beatgrid for a DAW: its tempo (ramps too), "
-"bars and key changes. Put the audio at the project's start and import the"
-" file's tempo map there.</p>"
+"<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
+"the audio at the project's start and import the file's tempo map "
+"there.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:209
+#: ui/library/tabs/export.py:207
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:213
+#: ui/library/tabs/export.py:211
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:215
+#: ui/library/tabs/export.py:213
 msgid "Export MIDI"
 msgstr ""
 
-#: ui/library/tabs/export.py:221
+#: ui/library/tabs/export.py:219
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
-"music analysis tools, naming its audio file by path and by a hash of its "
-"audio, which tags do not change.</p>"
+"music analysis tools.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:226
+#: ui/library/tabs/export.py:223
 msgid "Include file path"
 msgstr ""
 
-#: ui/library/tabs/export.py:228
+#: ui/library/tabs/export.py:225
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:230
+#: ui/library/tabs/export.py:227
 msgid "Include track UID"
 msgstr ""
 
-#: ui/library/tabs/export.py:232
+#: ui/library/tabs/export.py:229
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:319
+#: ui/library/tabs/export.py:316
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:320
+#: ui/library/tabs/export.py:317
 msgid "The track has no BPM."
 msgstr ""
 
-#: ui/library/tabs/export.py:380
+#: ui/library/tabs/export.py:377
 #, python-brace-format
 msgid "from {key}"
 msgstr ""
 
-#: ui/library/tabs/export.py:381
+#: ui/library/tabs/export.py:378
 msgid "The track has no key."
 msgstr ""
 
-#: ui/library/tabs/export.py:411 ui/library/tabs/export.py:524
-#: ui/library/tabs/export.py:567
+#: ui/library/tabs/export.py:408 ui/library/tabs/export.py:521
+#: ui/library/tabs/export.py:564
 msgid "Source file not found at the specified path."
 msgstr ""
 
-#: ui/library/tabs/export.py:414
+#: ui/library/tabs/export.py:411
 msgid "Source path is invalid."
 msgstr ""
 
-#: ui/library/tabs/export.py:422
+#: ui/library/tabs/export.py:419
 msgid "Select Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:431
+#: ui/library/tabs/export.py:428
 msgid "No track is selected."
 msgstr ""
 
-#: ui/library/tabs/export.py:435
+#: ui/library/tabs/export.py:432
 msgid "Please select a destination folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:441
+#: ui/library/tabs/export.py:438
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:452
+#: ui/library/tabs/export.py:449
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
 "Overwrite?"
 msgstr ""
 
-#: ui/library/tabs/export.py:508
+#: ui/library/tabs/export.py:505
 msgid "The track has no beatgrid to write."
 msgstr ""
 
-#: ui/library/tabs/export.py:510 ui/library/tabs/export.py:551
-#: ui/library/tabs/sync.py:740 ui/library/tabs/sync.py:743
-#: ui/library/tabs/sync.py:806 ui/library/tabs/sync.py:809
+#: ui/library/tabs/export.py:507 ui/library/tabs/export.py:548
+#: ui/library/tabs/sync.py:736 ui/library/tabs/sync.py:739
+#: ui/library/tabs/sync.py:802 ui/library/tabs/sync.py:805
 #: ui/windows/diagnostics_dialog.py:59
 #, python-brace-format
 msgid "The file could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:544
+#: ui/library/tabs/export.py:541
 msgid "The audio file could not be read."
 msgstr ""
 
-#: ui/library/tabs/export.py:553
+#: ui/library/tabs/export.py:550
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:574
+#: ui/library/tabs/export.py:571
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr ""
 
-#: ui/library/tabs/export.py:582
+#: ui/library/tabs/export.py:579
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
 "rendered."
 msgstr ""
 
-#: ui/library/tabs/export.py:591
+#: ui/library/tabs/export.py:588
 msgid "The track's own file is not written over."
 msgstr ""
 
-#: ui/library/tabs/export.py:604
+#: ui/library/tabs/export.py:601
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:617
+#: ui/library/tabs/export.py:614
 msgid "Rendering the audio..."
 msgstr ""
 
-#: ui/library/tabs/export.py:617
+#: ui/library/tabs/export.py:614
 msgid "Writing the tempo map..."
 msgstr ""
 
-#: ui/library/tabs/export.py:618
+#: ui/library/tabs/export.py:615
 msgid "Writing the JAMS file..."
 msgstr ""
 
-#: ui/library/tabs/export.py:628
+#: ui/library/tabs/export.py:625
 #, python-brace-format
 msgid ""
 "Export completed:\n"
@@ -5943,131 +5852,126 @@ msgstr ""
 
 #: ui/library/tabs/sync.py:111
 msgid ""
-"<p>The comment written with the song's tie-ups after it, as [Title OP; "
-"Other ED]; the library's comment stays as it is.</p>"
+"<p>The comment written with the song's tie-ups after it; the library's "
+"comment stays as it is.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:116
+#: ui/library/tabs/sync.py:115
 msgid "Serato beatgrid and hot cues"
 msgstr ""
 
-#: ui/library/tabs/sync.py:118
+#: ui/library/tabs/sync.py:117
 msgid ""
-"<p>Serato DJ's beatgrid and hot cues, in the file's tags where Serato "
-"reads them: the grid from the first downbeat (a ramp a marker a beat), "
-"the hot cues made of the JumpCUEs, the CUE points or both, as Settings > "
-"Library > Serato says. The file's Serato loops and track colour are "
-"kept.</p>"
+"<p>Serato DJ's beatgrid and hot cues, written into the file's tags; the "
+"hot cues as Settings > Library > Serato says. The file's Serato loops and"
+" track colour are kept.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:122
+#: ui/library/tabs/sync.py:120
 msgid "Serato beatgrid"
 msgstr ""
 
-#: ui/library/tabs/sync.py:122
+#: ui/library/tabs/sync.py:120
 msgid "Serato hot cues"
 msgstr ""
 
-#: ui/library/tabs/sync.py:123
+#: ui/library/tabs/sync.py:121
 msgid "Serato's old hot cues (A-E)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:124
+#: ui/library/tabs/sync.py:122
 msgid "Serato's tempo map"
 msgstr ""
 
-#: ui/library/tabs/sync.py:127 ui/library/tabs/sync.py:554
-#: ui/library/tabs/sync.py:757 ui/library/tabs/sync.py:1096
+#: ui/library/tabs/sync.py:125 ui/library/tabs/sync.py:550
+#: ui/library/tabs/sync.py:753 ui/library/tabs/sync.py:1091
 msgid "Write Tags"
 msgstr ""
 
-#: ui/library/tabs/sync.py:128
+#: ui/library/tabs/sync.py:126
 msgid "Write the checked fields' stored values into the file's tags."
 msgstr ""
 
-#: ui/library/tabs/sync.py:130 ui/library/tabs/sync.py:171
+#: ui/library/tabs/sync.py:128 ui/library/tabs/sync.py:167
 msgid "Restore from Backup..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:132
+#: ui/library/tabs/sync.py:130
 msgid ""
-"<p>Put the track's file back as a backup made before writing its tags "
-"holds it: a tag backup (.mxtags) or a copy of the whole file.</p>"
+"<p>Put the track's file back as it was before its tags were written, from"
+" its backup.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:149
+#: ui/library/tabs/sync.py:146
 msgid ""
-"<p>The track written into the Rekordbox XML again, as saving an edit "
-"does: its beatgrid, CUE points, JumpCUEs and values as stored now. The "
-"XML's file and its options are in Settings > Library.</p>"
+"<p>The track written into the Rekordbox XML again: its beatgrid, CUE "
+"points, JumpCUEs and values as stored now.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:153
+#: ui/library/tabs/sync.py:150
 msgid ""
-"<p>The track's phrases written into rekordbox's own analysis of it (the "
-"XML has no phrases), on the beatgrid rekordbox holds: import the XML's "
-"beatgrid first. rekordbox must be closed; a preview shows what is "
-"written, and its analysis file is copied first. The phrases' mood and "
-"names: Settings > Library > Rekordbox.</p>"
+"<p>The track's phrases written into rekordbox's own analysis of it, on "
+"the beatgrid rekordbox holds: import the XML's beatgrid first. rekordbox "
+"must be closed; a preview shows what is written, and its analysis file is"
+" backed up first.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:162
+#: ui/library/tabs/sync.py:158
 msgid "Sync"
 msgstr ""
 
-#: ui/library/tabs/sync.py:163
+#: ui/library/tabs/sync.py:159
 msgid "Sync what is checked: the XML at once, the phrases after a preview."
 msgstr ""
 
-#: ui/library/tabs/sync.py:173
+#: ui/library/tabs/sync.py:169
 msgid ""
-"<p>Put the track's rekordbox analysis back as a backup made before "
-"writing its phrases holds it (the track's backups, newest first). "
-"rekordbox must be closed.</p>"
+"<p>Put the track's rekordbox analysis back as it was before its phrases "
+"were written, from its backup. rekordbox must be closed.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:265
+#: ui/library/tabs/sync.py:261
 msgid ""
 "Sync with Rekordbox XML is off, or has no file: Settings > Library > "
 "Rekordbox."
 msgstr ""
 
-#: ui/library/tabs/sync.py:295
+#: ui/library/tabs/sync.py:291
 msgid "Sync to Rekordbox XML"
 msgstr ""
 
-#: ui/library/tabs/sync.py:296
+#: ui/library/tabs/sync.py:292
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
 "Sync anyway?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:302
+#: ui/library/tabs/sync.py:298
 msgid "Writing the track into the Rekordbox XML..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:316
+#: ui/library/tabs/sync.py:312
 #, python-brace-format
 msgid "Written into {path}."
 msgstr ""
 
-#: ui/library/tabs/sync.py:322
+#: ui/library/tabs/sync.py:318
 #, python-brace-format
 msgid "The Rekordbox XML could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:362 ui/library/tabs/sync.py:434
+#: ui/library/tabs/sync.py:358 ui/library/tabs/sync.py:430
 msgid "Reading rekordbox's analysis of the track..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:372 ui/library/tabs/sync.py:376
-#: ui/library/tabs/sync.py:446
+#: ui/library/tabs/sync.py:368 ui/library/tabs/sync.py:372
+#: ui/library/tabs/sync.py:442
 #, python-brace-format
 msgid "rekordbox's analysis file could not be read: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:387
+#: ui/library/tabs/sync.py:383
 #, python-brace-format
 msgid ""
 "The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is "
@@ -6075,287 +5979,286 @@ msgid ""
 " the phrases again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:399
+#: ui/library/tabs/sync.py:395
 msgid "Writing the phrases..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:409 ui/library/tabs/sync.py:413
-#: ui/library/tabs/sync.py:485 ui/library/tabs/sync.py:489
+#: ui/library/tabs/sync.py:405 ui/library/tabs/sync.py:409
+#: ui/library/tabs/sync.py:481 ui/library/tabs/sync.py:485
 #, python-brace-format
 msgid "rekordbox's analysis file could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:420
+#: ui/library/tabs/sync.py:416
 #, python-brace-format
 msgid ""
 "The phrases were written into rekordbox's analysis.\n"
 "Its backup: {path}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:421
+#: ui/library/tabs/sync.py:417
 msgid "The phrases were written into rekordbox's analysis."
 msgstr ""
 
-#: ui/library/tabs/sync.py:424 ui/library/tabs/sync.py:976
+#: ui/library/tabs/sync.py:420 ui/library/tabs/sync.py:971
 msgid "Write Phrases to rekordbox"
 msgstr ""
 
-#: ui/library/tabs/sync.py:461
+#: ui/library/tabs/sync.py:457
 msgid "There is no backup of the track's rekordbox analysis."
 msgstr ""
 
-#: ui/library/tabs/sync.py:464 ui/library/tabs/sync.py:471
-#: ui/library/tabs/sync.py:501 ui/library/tabs/sync.py:770
-#: ui/library/tabs/sync.py:776 ui/library/tabs/sync.py:783
-#: ui/library/tabs/sync.py:817
+#: ui/library/tabs/sync.py:460 ui/library/tabs/sync.py:467
+#: ui/library/tabs/sync.py:497 ui/library/tabs/sync.py:766
+#: ui/library/tabs/sync.py:772 ui/library/tabs/sync.py:779
+#: ui/library/tabs/sync.py:813
 msgid "Restore from Backup"
 msgstr ""
 
-#: ui/library/tabs/sync.py:465 ui/library/tabs/sync.py:776
+#: ui/library/tabs/sync.py:461 ui/library/tabs/sync.py:772
 msgid "The backup to put back:"
 msgstr ""
 
-#: ui/library/tabs/sync.py:472
+#: ui/library/tabs/sync.py:468
 #, python-brace-format
 msgid "Put the track's rekordbox analysis back as the backup of {when} holds it?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:477
+#: ui/library/tabs/sync.py:473
 msgid "Putting the files back..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:497
+#: ui/library/tabs/sync.py:493
 #, python-brace-format
 msgid "Put back as the backup holds it: {files}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:537
+#: ui/library/tabs/sync.py:533
 msgid "Check the fields to write."
 msgstr ""
 
-#: ui/library/tabs/sync.py:555
+#: ui/library/tabs/sync.py:551
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
 "Write the tags anyway?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:563
+#: ui/library/tabs/sync.py:559
 msgid "Reading the file's tags..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:584
+#: ui/library/tabs/sync.py:580
 msgid "The track is no longer in the library."
 msgstr ""
 
-#: ui/library/tabs/sync.py:682
+#: ui/library/tabs/sync.py:678
 #, python-brace-format
 msgid ""
-"Also written to {place}, the field DJ software (rekordbox ...) reads. It "
-"holds now: {value}"
+"Also written to {place}, the field DJ software reads. It holds now: "
+"{value}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:683 ui/windows/changes_dialog.py:115
+#: ui/library/tabs/sync.py:679 ui/windows/changes_dialog.py:115
 msgid "(empty)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:685
+#: ui/library/tabs/sync.py:681
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:688
+#: ui/library/tabs/sync.py:684
 msgid ""
 "Older Serato versions read the hot cues from here: the first five (A-E), "
 "without names; the file's old loops kept."
 msgstr ""
 
-#: ui/library/tabs/sync.py:694
+#: ui/library/tabs/sync.py:690
 msgid "The file's tags already hold these values."
 msgstr ""
 
-#: ui/library/tabs/sync.py:706
+#: ui/library/tabs/sync.py:702
 msgid "Writing the tags..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:737
+#: ui/library/tabs/sync.py:733
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "the tags were not written. Close it there, then write again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:752
+#: ui/library/tabs/sync.py:748
 #, python-brace-format
 msgid ""
 "The tags were written to the file.\n"
 "Its backup: {path}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:753
+#: ui/library/tabs/sync.py:749
 msgid "The tags were written to the file."
 msgstr ""
 
-#: ui/library/tabs/sync.py:773
+#: ui/library/tabs/sync.py:769
 msgid "There is no backup of this file's tags."
 msgstr ""
 
-#: ui/library/tabs/sync.py:781
+#: ui/library/tabs/sync.py:777
 #, python-brace-format
 msgid "Put '{file}' back as the backup of {when} holds it?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:791
+#: ui/library/tabs/sync.py:787
 msgid "Putting the file back..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:803
+#: ui/library/tabs/sync.py:799
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "it was not put back. Close it there, then restore again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:815
+#: ui/library/tabs/sync.py:811
 msgid "The file was put back as the backup holds it."
 msgstr ""
 
-#: ui/library/tabs/sync.py:829 ui/library/tabs/sync.py:841
+#: ui/library/tabs/sync.py:825 ui/library/tabs/sync.py:837
 msgid "(not read)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:830
+#: ui/library/tabs/sync.py:826
 #, python-brace-format
 msgid "{count} grid marker from {start}, {bpm} BPM at the end"
 msgid_plural "{count} grid markers from {start}, {bpm} BPM at the end"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:836 ui/library/tabs/sync.py:847
+#: ui/library/tabs/sync.py:832 ui/library/tabs/sync.py:843
 msgid "no hot cues"
 msgstr ""
 
-#: ui/library/tabs/sync.py:837
+#: ui/library/tabs/sync.py:833
 msgid "BPM locked"
 msgstr ""
 
-#: ui/library/tabs/sync.py:842
+#: ui/library/tabs/sync.py:838
 #, python-brace-format
 msgid "{count} tempo segment from {start}, {bpm} BPM at the end"
 msgid_plural "{count} tempo segments from {start}, {bpm} BPM at the end"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:859
+#: ui/library/tabs/sync.py:855
 msgid ""
-"Serato counts 4-beat bars from the first downbeat: the bars of another "
-"length here (a 3-beat bar, 7/4) are not kept."
+"Serato counts 4-beat bars from the first downbeat: bars of another length"
+" are not kept."
 msgstr ""
 
-#: ui/library/tabs/sync.py:863
+#: ui/library/tabs/sync.py:858
 msgid "Serato has 8 hot cues: the JumpCUEs past H are left out."
 msgstr ""
 
-#: ui/library/tabs/sync.py:865
+#: ui/library/tabs/sync.py:860
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:868
+#: ui/library/tabs/sync.py:863
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr ""
 
-#: ui/library/tabs/sync.py:884 ui/library/tabs/sync.py:1013
+#: ui/library/tabs/sync.py:879 ui/library/tabs/sync.py:1008
 msgid "The analysis file (.EXT)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:884 ui/library/tabs/sync.py:1014
+#: ui/library/tabs/sync.py:879 ui/library/tabs/sync.py:1009
 msgid "The track's analysis folder"
 msgstr ""
 
-#: ui/library/tabs/sync.py:891 ui/library/tabs/sync.py:1080
+#: ui/library/tabs/sync.py:886 ui/library/tabs/sync.py:1075
 msgid "The tags only"
 msgstr ""
 
-#: ui/library/tabs/sync.py:891 ui/library/tabs/sync.py:1083
+#: ui/library/tabs/sync.py:886 ui/library/tabs/sync.py:1078
 msgid "The whole file"
 msgstr ""
 
-#: ui/library/tabs/sync.py:902
+#: ui/library/tabs/sync.py:897
 #, python-brace-format
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:904
+#: ui/library/tabs/sync.py:899
 msgid ""
 "The mood has no more verses: the verse runs past its last verse are its "
 "last verse."
 msgstr ""
 
-#: ui/library/tabs/sync.py:950 ui/library/tabs/sync.py:1001
+#: ui/library/tabs/sync.py:945 ui/library/tabs/sync.py:996
 msgid "(none)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:981
+#: ui/library/tabs/sync.py:976
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr ""
 
-#: ui/library/tabs/sync.py:985
+#: ui/library/tabs/sync.py:980
 msgid "rekordbox now"
 msgstr ""
 
-#: ui/library/tabs/sync.py:986 ui/library/tabs/sync.py:1098
+#: ui/library/tabs/sync.py:981 ui/library/tabs/sync.py:1093
 msgid "Written"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1008 ui/library/tabs/sync.py:1075
+#: ui/library/tabs/sync.py:1003 ui/library/tabs/sync.py:1070
 msgid "Backup before writing"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1013
+#: ui/library/tabs/sync.py:1008
 msgid "The one file the phrases are written into."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1015
-msgid "All of rekordbox's analysis files of the track (.DAT, .EXT, .2EX, .3EX)."
+#: ui/library/tabs/sync.py:1010
+msgid "All of rekordbox's analysis files of the track."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1024
+#: ui/library/tabs/sync.py:1019
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1032
+#: ui/library/tabs/sync.py:1027
 msgid "Write Phrases"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1046
+#: ui/library/tabs/sync.py:1041
 #, python-brace-format
 msgid ""
-"The file's hot cues {slots} stay: Settings > Library > Serato keeps the "
-"file's hot cues in the slots left, those written here before too (a "
-"JumpCUE removed since). Turn that off to replace them all."
+"The file's hot cues {slots} stay, as Settings > Library > Serato keeps "
+"the file's hot cues in the slots left. Turn that off to replace them all."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1073
+#: ui/library/tabs/sync.py:1068
 #, python-brace-format
 msgid "{field}: {warning}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1081
+#: ui/library/tabs/sync.py:1076
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1083
+#: ui/library/tabs/sync.py:1078
 msgid "A copy of the whole file, as large as it is."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1091
+#: ui/library/tabs/sync.py:1086
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr ""
@@ -6675,7 +6578,7 @@ msgid ""
 "until let go; playing, back to the cue point and stop"
 msgstr ""
 
-#: ui/pane.py:430 ui/shortcuts.py:89
+#: ui/pane.py:430 ui/shortcuts.py:85
 msgid "Tempo reset (100%)"
 msgstr ""
 
@@ -6691,7 +6594,7 @@ msgstr ""
 msgid "Playback"
 msgstr ""
 
-#: ui/config/library.py:129 ui/config/library.py:291 ui/config/view.py:216
+#: ui/config/library.py:127 ui/config/library.py:288 ui/config/view.py:210
 #: ui/library/sources.py:340 ui/shortcuts.py:33
 msgid "Library"
 msgstr ""
@@ -6733,751 +6636,711 @@ msgid "One beat back"
 msgstr ""
 
 #: ui/shortcuts.py:80
-msgid "The playhead one beat back."
-msgstr ""
-
-#: ui/shortcuts.py:81
 msgid "One beat forward"
 msgstr ""
 
-#: ui/shortcuts.py:82
-msgid "The playhead one beat forward."
-msgstr ""
-
-#: ui/shortcuts.py:83
+#: ui/shortcuts.py:81
 msgid "One bar back"
 msgstr ""
 
-#: ui/shortcuts.py:84
-msgid "The playhead one bar back."
-msgstr ""
-
-#: ui/shortcuts.py:85
+#: ui/shortcuts.py:82
 msgid "One bar forward"
 msgstr ""
 
-#: ui/shortcuts.py:86
-msgid "The playhead one bar forward."
-msgstr ""
-
-#: ui/shortcuts.py:87
+#: ui/shortcuts.py:83
 msgid "Tempo -1%"
 msgstr ""
 
-#: ui/shortcuts.py:88
+#: ui/shortcuts.py:84
 msgid "Tempo +1%"
 msgstr ""
 
-#: ui/shortcuts.py:90
+#: ui/shortcuts.py:86
 msgid "Tempo range"
 msgstr ""
 
-#: ui/shortcuts.py:91
+#: ui/shortcuts.py:87
 msgid "The tempo fader's range, the next one: ±6% / ±10% / ±16% / WIDE."
 msgstr ""
 
-#: ui/shortcuts.py:92
+#: ui/shortcuts.py:88
 msgid "Master tempo on / off"
 msgstr ""
 
-#: ui/shortcuts.py:93
+#: ui/shortcuts.py:89
 msgid "Key −1"
 msgstr ""
 
-#: ui/shortcuts.py:94
-msgid ""
-"The key a semitone down, the tempo kept (the native audio engine's key "
-"shift)."
+#: ui/shortcuts.py:90
+msgid "The key a semitone down, the tempo kept (native audio engine only)."
 msgstr ""
 
-#: ui/shortcuts.py:95
+#: ui/shortcuts.py:91
 msgid "Key +1"
 msgstr ""
 
-#: ui/shortcuts.py:96
-msgid ""
-"The key a semitone up, the tempo kept (the native audio engine's key "
-"shift)."
+#: ui/shortcuts.py:92
+msgid "The key a semitone up, the tempo kept (native audio engine only)."
 msgstr ""
 
-#: ui/shortcuts.py:97
+#: ui/shortcuts.py:93
 msgid "Key reset"
 msgstr ""
 
-#: ui/shortcuts.py:98
+#: ui/shortcuts.py:94
 msgid "Key −5 cents"
 msgstr ""
 
-#: ui/shortcuts.py:99
-msgid ""
-"The key 5 cents down, the tempo kept (the native audio engine's key "
-"shift)."
+#: ui/shortcuts.py:95
+msgid "The key 5 cents down, the tempo kept (native audio engine only)."
 msgstr ""
 
-#: ui/shortcuts.py:100
+#: ui/shortcuts.py:96
 msgid "Key +5 cents"
 msgstr ""
 
-#: ui/shortcuts.py:101
-msgid "The key 5 cents up, the tempo kept (the native audio engine's key shift)."
+#: ui/shortcuts.py:97
+msgid "The key 5 cents up, the tempo kept (native audio engine only)."
 msgstr ""
 
-#: ui/shortcuts.py:102
+#: ui/shortcuts.py:98
 #, python-brace-format
 msgid "Key {shift}"
 msgstr ""
 
-#: ui/shortcuts.py:103
+#: ui/shortcuts.py:99
 #, python-brace-format
 msgid "The key shifted by {shift} semitones at once."
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:152 ui/shortcuts.py:105
+#: ui/edit_panel/beatgrid.py:152 ui/shortcuts.py:101
 msgid "Metronome on / off"
 msgstr ""
 
-#: ui/shortcuts.py:106
+#: ui/shortcuts.py:102
 msgid "Zoom in"
 msgstr ""
 
-#: ui/shortcuts.py:107
+#: ui/shortcuts.py:103
 msgid "Zoom out"
 msgstr ""
 
-#: ui/shortcuts.py:108
+#: ui/shortcuts.py:104
 msgid "Unload the track"
 msgstr ""
 
-#: ui/shortcuts.py:109
+#: ui/shortcuts.py:105
 msgid "MIDI input on / off"
 msgstr ""
 
-#: ui/shortcuts.py:110
-msgid "The MIDI controller read or not."
-msgstr ""
-
-#: ui/shortcuts.py:111 ui/windows/deck_monitor.py:760
+#: ui/shortcuts.py:106 ui/windows/deck_monitor.py:760
 msgid "Deck Monitor"
 msgstr ""
 
-#: ui/shortcuts.py:112
+#: ui/shortcuts.py:107
 msgid "Shows or closes the window of another DJ program's decks."
 msgstr ""
 
-#: ui/shortcuts.py:113
+#: ui/shortcuts.py:108
 msgid "Restart the audio engine"
 msgstr ""
 
-#: ui/shortcuts.py:114
+#: ui/shortcuts.py:109
 msgid ""
 "The native audio engine stopped and started again. For when playback goes"
 " wrong."
 msgstr ""
 
-#: ui/shortcuts.py:116
+#: ui/shortcuts.py:111
 #, python-brace-format
 msgid "JUMP: JumpCUE {letter}"
 msgstr ""
 
-#: ui/shortcuts.py:117
+#: ui/shortcuts.py:112
 #, python-brace-format
 msgid "Jump to JumpCUE {letter} on the next beat."
 msgstr ""
 
-#: ui/shortcuts.py:119
+#: ui/shortcuts.py:114
 msgid "CALL: the previous CUE point"
 msgstr ""
 
-#: ui/shortcuts.py:120
+#: ui/shortcuts.py:115
 msgid "Move the playhead to the CUE point before it (while stopped)."
 msgstr ""
 
-#: ui/shortcuts.py:121
+#: ui/shortcuts.py:116
 msgid "CALL: the next CUE point"
 msgstr ""
 
-#: ui/shortcuts.py:122
+#: ui/shortcuts.py:117
 msgid "Move the playhead to the CUE point after it (while stopped)."
 msgstr ""
 
-#: ui/shortcuts.py:123
+#: ui/shortcuts.py:118
 #, python-brace-format
 msgid "SET: JumpCUE {letter}"
 msgstr ""
 
-#: ui/shortcuts.py:124
+#: ui/shortcuts.py:119
 #, python-brace-format
 msgid ""
 "JumpCUE {letter} at the nearest beat or track edge, when its slot is "
 "empty."
 msgstr ""
 
-#: ui/shortcuts.py:126
+#: ui/shortcuts.py:121
 msgid "MEMORY: a CUE point"
 msgstr ""
 
-#: ui/edit_panel/cuepoint.py:31 ui/shortcuts.py:127
+#: ui/edit_panel/cuepoint.py:31 ui/shortcuts.py:122
 msgid "MEMORY: set a CUE point at the nearest beat or track edge"
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:223 ui/shortcuts.py:128
+#: ui/edit_panel/jumpcue.py:222 ui/shortcuts.py:123
 #, python-brace-format
 msgid "Delete JumpCUE {letter}"
 msgstr ""
 
-#: ui/shortcuts.py:129
+#: ui/shortcuts.py:124
 msgid "Delete the CUE point at the playhead"
 msgstr ""
 
-#: ui/shortcuts.py:130
+#: ui/shortcuts.py:125
 msgid "The CUE point the playhead is on, as after CALL."
 msgstr ""
 
-#: ui/shortcuts.py:132
+#: ui/shortcuts.py:127
 msgid "JumpCUE editor: its color one bar earlier"
 msgstr ""
 
-#: ui/shortcuts.py:133 ui/shortcuts.py:135 ui/shortcuts.py:137
-#: ui/shortcuts.py:139
+#: ui/shortcuts.py:128 ui/shortcuts.py:130 ui/shortcuts.py:132
+#: ui/shortcuts.py:134
 msgid "The JumpCUEs of the color open in the JumpCUE editor."
 msgstr ""
 
-#: ui/shortcuts.py:134
+#: ui/shortcuts.py:129
 msgid "JumpCUE editor: its color one beat earlier"
 msgstr ""
 
-#: ui/shortcuts.py:136
+#: ui/shortcuts.py:131
 msgid "JumpCUE editor: its color one beat later"
 msgstr ""
 
-#: ui/shortcuts.py:138
+#: ui/shortcuts.py:133
 msgid "JumpCUE editor: its color one bar later"
 msgstr ""
 
-#: ui/shortcuts.py:142
+#: ui/shortcuts.py:137
 msgid "Sound Color FX: the next effect"
 msgstr ""
 
-#: ui/shortcuts.py:143
+#: ui/shortcuts.py:138
 msgid "Sound Color FX: the previous effect"
 msgstr ""
 
-#: ui/shortcuts.py:145
+#: ui/shortcuts.py:140
 msgid "Previous track"
 msgstr ""
 
-#: ui/shortcuts.py:146
+#: ui/shortcuts.py:141
 msgid "Next track"
 msgstr ""
 
-#: ui/shortcuts.py:147
+#: ui/shortcuts.py:142
 msgid "Load the selected track"
 msgstr ""
 
-#: ui/shortcuts.py:148
+#: ui/shortcuts.py:143
 msgid ""
 "In the sources panel: the highlighted playlist or folder shown in the "
 "library."
 msgstr ""
 
-#: ui/shortcuts.py:149
+#: ui/shortcuts.py:144
 msgid "Sources panel"
 msgstr ""
 
-#: ui/shortcuts.py:150
+#: ui/shortcuts.py:145
 msgid ""
 "To the panel beside the library and back. Up / Down browse, Left / Right "
 "close / open a folder, the load key shows the highlighted one."
 msgstr ""
 
-#: ui/config/search.py:225 ui/shortcuts.py:152
+#: ui/config/search.py:222 ui/shortcuts.py:147
 msgid "Search"
 msgstr ""
 
-#: ui/shortcuts.py:153
+#: ui/shortcuts.py:148
 msgid "Search by Music: microphone on / off"
 msgstr ""
 
-#: ui/shortcuts.py:154
-msgid "The search field's microphone on or off."
-msgstr ""
-
-#: ui/shortcuts.py:155
+#: ui/shortcuts.py:149
 msgid "Back to the tracks"
 msgstr ""
 
-#: ui/shortcuts.py:156
+#: ui/shortcuts.py:150
 msgid ""
 "To the track list from the search field, the sources panel or the track "
 "panel."
 msgstr ""
 
-#: ui/shortcuts.py:157
+#: ui/shortcuts.py:151
 msgid "Select the loaded track"
 msgstr ""
 
 #: ui/library/actions.py:49 ui/library/tabs/edit_song.py:249
-#: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:158
+#: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:152
 msgid "Edit Track"
 msgstr ""
 
-#: ui/shortcuts.py:159
+#: ui/shortcuts.py:153
 msgid "The track panel's Edit tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:160
+#: ui/shortcuts.py:154
 msgid "Search Index"
 msgstr ""
 
-#: ui/shortcuts.py:161
+#: ui/shortcuts.py:155
 msgid "The track panel's Search Index tab with the selected track."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:162
+#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:156
 msgid "Rebuild Audio Fingerprints"
 msgstr ""
 
-#: ui/shortcuts.py:163
+#: ui/shortcuts.py:157
 msgid ""
 "The selected track's Variants fingerprint and Search by Music index made "
 "again."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:350 ui/shortcuts.py:164
+#: ui/library/tabs/tieup_editor.py:350 ui/shortcuts.py:158
 msgid "Tie-ups"
 msgstr ""
 
-#: ui/shortcuts.py:165
+#: ui/shortcuts.py:159
 msgid "The track panel's Tie-ups tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:166
+#: ui/shortcuts.py:160
 msgid "Find Tie-ups on the Web"
 msgstr ""
 
-#: ui/shortcuts.py:167
+#: ui/shortcuts.py:161
 msgid ""
 "The selected track looked up on Japanese Wikipedia and Wikidata, the tie-"
 "ups found offered to add."
 msgstr ""
 
-#: ui/shortcuts.py:170
+#: ui/shortcuts.py:164
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:431
-#: ui/library/tabs/export.py:435 ui/library/tabs/export.py:441
-#: ui/library/tabs/export.py:451 ui/library/tabs/export.py:471
-#: ui/library/tabs/export.py:524 ui/library/tabs/export.py:567
-#: ui/library/tabs/export.py:573 ui/library/tabs/export.py:581
-#: ui/library/tabs/export.py:591 ui/library/tabs/export.py:625
-#: ui/library/tabs/export.py:627 ui/shortcuts.py:171
+#: ui/library/actions.py:54 ui/library/tabs/export.py:428
+#: ui/library/tabs/export.py:432 ui/library/tabs/export.py:438
+#: ui/library/tabs/export.py:448 ui/library/tabs/export.py:468
+#: ui/library/tabs/export.py:521 ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:570 ui/library/tabs/export.py:578
+#: ui/library/tabs/export.py:588 ui/library/tabs/export.py:622
+#: ui/library/tabs/export.py:624 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr ""
 
-#: ui/shortcuts.py:172
+#: ui/shortcuts.py:166
 msgid "The track panel's Export tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:173
+#: ui/shortcuts.py:167
 msgid "Sync Track"
 msgstr ""
 
-#: ui/shortcuts.py:174
+#: ui/shortcuts.py:168
 msgid "The track panel's Sync tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:175
+#: ui/shortcuts.py:169
 msgid "Write Tags to File"
 msgstr ""
 
-#: ui/shortcuts.py:176
+#: ui/shortcuts.py:170
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr ""
 
 #: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
-#: ui/library/actions.py:275 ui/shortcuts.py:177
+#: ui/library/actions.py:275 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr ""
 
-#: ui/shortcuts.py:178
+#: ui/shortcuts.py:172
 msgid "The fields you choose read again from the selected tracks' files."
 msgstr ""
 
-#: ui/shortcuts.py:179
+#: ui/shortcuts.py:173
 msgid "Sync Track to Rekordbox XML"
 msgstr ""
 
-#: ui/shortcuts.py:180
-msgid ""
-"The selected track written into the Rekordbox XML again, as saving an "
-"edit does."
+#: ui/shortcuts.py:174
+msgid "The selected track written into the Rekordbox XML again."
 msgstr ""
 
-#: ui/shortcuts.py:181
+#: ui/shortcuts.py:175
 msgid "Export DAW Tempo Map"
 msgstr ""
 
-#: ui/shortcuts.py:182
+#: ui/shortcuts.py:176
 msgid ""
 "The selected track's beatgrid written as a MIDI file into the Export "
 "tab's folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:235 ui/shortcuts.py:183
+#: ui/library/tabs/export.py:232 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr ""
 
-#: ui/shortcuts.py:184
+#: ui/shortcuts.py:178
 msgid ""
 "The selected track's marks written as a JAMS file into the Export tab's "
 "folder."
 msgstr ""
 
-#: ui/shortcuts.py:185
+#: ui/shortcuts.py:179
 msgid "Render Track Audio"
 msgstr ""
 
-#: ui/shortcuts.py:186
+#: ui/shortcuts.py:180
 msgid ""
-"The selected track's audio rendered as the Export tab is set (a JumpCUE's"
-" jump, the tempo changed) into its folder."
+"The selected track's audio rendered as the Export tab is set, into its "
+"folder."
 msgstr ""
 
-#: ui/library/actions.py:46 ui/shortcuts.py:188
+#: ui/library/actions.py:46 ui/shortcuts.py:181
 msgid "Show in Explorer"
 msgstr ""
 
-#: ui/library/actions.py:47 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:182
 msgid "Show in Finder"
 msgstr ""
 
-#: ui/library/actions.py:47 ui/shortcuts.py:189
+#: ui/library/actions.py:47 ui/shortcuts.py:182
 msgid "Show in File Manager"
 msgstr ""
 
 #: ui/library/playlists.py:21 ui/library/playlists.py:26
-#: ui/library/sources.py:673 ui/shortcuts.py:190
+#: ui/library/sources.py:673 ui/shortcuts.py:183
 msgid "New Playlist"
 msgstr ""
 
-#: ui/shortcuts.py:191
+#: ui/shortcuts.py:184
 msgid "A new playlist in the folder shown."
 msgstr ""
 
-#: ui/shortcuts.py:192
+#: ui/shortcuts.py:185
 msgid "New Playlist Folder"
 msgstr ""
 
-#: ui/shortcuts.py:193
+#: ui/shortcuts.py:186
 msgid "A new playlist folder in the folder shown."
 msgstr ""
 
-#: ui/library/actions.py:51 ui/shortcuts.py:194
+#: ui/library/actions.py:51 ui/shortcuts.py:187
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr ""
 
-#: ui/shortcuts.py:195
+#: ui/shortcuts.py:188
 msgid ""
 "A full analysis of the selected tracks: their stored analysis and edits "
 "are replaced."
 msgstr ""
 
-#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:196
+#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:189
 msgid "Remove from Library"
 msgstr ""
 
-#: ui/library/actions.py:57 ui/shortcuts.py:197
+#: ui/library/actions.py:57 ui/shortcuts.py:190
 msgid "Remove from Playlist"
 msgstr ""
 
-#: ui/shortcuts.py:199
+#: ui/shortcuts.py:192
 #, python-brace-format
 msgid "Show the {page} page"
 msgstr ""
 
-#: ui/shortcuts.py:200
-msgid "It becomes the current page."
-msgstr ""
-
-#: ui/edit_panel/panel.py:226 ui/shortcuts.py:202
+#: ui/edit_panel/panel.py:226 ui/shortcuts.py:194
 msgid "Undo Changes"
 msgstr ""
 
-#: ui/edit_panel/panel.py:230 ui/shortcuts.py:203
+#: ui/edit_panel/panel.py:230 ui/shortcuts.py:195
 msgid "Redo Changes"
 msgstr ""
 
-#: ui/edit_panel/panel.py:234 ui/shortcuts.py:204
+#: ui/edit_panel/panel.py:234 ui/shortcuts.py:196
 msgid "Save Edits"
 msgstr ""
 
-#: ui/shortcuts.py:207
+#: ui/shortcuts.py:199
 msgid "Start earlier"
 msgstr ""
 
-#: ui/shortcuts.py:208 ui/shortcuts.py:210
+#: ui/shortcuts.py:200 ui/shortcuts.py:202
 msgid ""
 "Key, Phrase: the current segment's start, by a beat or a bar (the "
 "boundary step)."
 msgstr ""
 
-#: ui/shortcuts.py:209
+#: ui/shortcuts.py:201
 msgid "Start later"
 msgstr ""
 
-#: ui/shortcuts.py:211
+#: ui/shortcuts.py:203
 msgid "End earlier"
 msgstr ""
 
-#: ui/shortcuts.py:212 ui/shortcuts.py:214
+#: ui/shortcuts.py:204 ui/shortcuts.py:206
 msgid ""
 "Key, Phrase: the current segment's end, by a beat or a bar (the boundary "
 "step)."
 msgstr ""
 
-#: ui/shortcuts.py:213
+#: ui/shortcuts.py:205
 msgid "End later"
 msgstr ""
 
-#: ui/shortcuts.py:215
+#: ui/shortcuts.py:207
 msgid "Split at the playhead"
 msgstr ""
 
-#: ui/shortcuts.py:216
+#: ui/shortcuts.py:208
 msgid "Beatgrid, Key, Phrase: the current segment."
 msgstr ""
 
-#: ui/shortcuts.py:217
+#: ui/shortcuts.py:209
 msgid "Merge the previous segment"
 msgstr ""
 
-#: ui/shortcuts.py:218
+#: ui/shortcuts.py:210
 msgid "Beatgrid, Key, Phrase: the previous segment into the current one."
 msgstr ""
 
-#: ui/shortcuts.py:219
+#: ui/shortcuts.py:211
 msgid "Merge the next segment"
 msgstr ""
 
-#: ui/shortcuts.py:220
+#: ui/shortcuts.py:212
 msgid "Beatgrid, Key, Phrase: the next segment into the current one."
 msgstr ""
 
-#: ui/shortcuts.py:221
+#: ui/shortcuts.py:213
 msgid "Reanalyze the current segment"
 msgstr ""
 
-#: ui/shortcuts.py:222 ui/shortcuts.py:225 ui/shortcuts.py:227
+#: ui/shortcuts.py:214 ui/shortcuts.py:217 ui/shortcuts.py:219
 msgid "Beatgrid, Key."
 msgstr ""
 
-#: ui/shortcuts.py:223
+#: ui/shortcuts.py:215
 msgid "Reanalyze the whole track"
 msgstr ""
 
-#: ui/shortcuts.py:224
+#: ui/shortcuts.py:216
 msgid "Key, Phrase; on the CUE page, the JumpCUEs."
 msgstr ""
 
-#: ui/shortcuts.py:225
+#: ui/shortcuts.py:217
 msgid "Edit scope: the whole track"
 msgstr ""
 
-#: ui/shortcuts.py:226
+#: ui/shortcuts.py:218
 msgid "Edit scope: the current segment"
 msgstr ""
 
-#: ui/shortcuts.py:228
+#: ui/shortcuts.py:220
 msgid "Boundary step: one beat"
 msgstr ""
 
-#: ui/shortcuts.py:228 ui/shortcuts.py:229
+#: ui/shortcuts.py:220 ui/shortcuts.py:221
 msgid "Key, Phrase."
 msgstr ""
 
-#: ui/shortcuts.py:229
+#: ui/shortcuts.py:221
 msgid "Boundary step: one bar"
 msgstr ""
 
-#: ui/shortcuts.py:231
+#: ui/shortcuts.py:223
 msgid "Shift half a beat earlier"
 msgstr ""
 
-#: ui/shortcuts.py:232
+#: ui/shortcuts.py:224
 msgid "Shift 10 ms earlier"
 msgstr ""
 
-#: ui/shortcuts.py:233
+#: ui/shortcuts.py:225
 msgid "Shift 1 ms earlier"
 msgstr ""
 
-#: ui/shortcuts.py:234
+#: ui/shortcuts.py:226
 msgid "Shift 1 ms later"
 msgstr ""
 
-#: ui/shortcuts.py:235
+#: ui/shortcuts.py:227
 msgid "Shift 10 ms later"
 msgstr ""
 
-#: ui/shortcuts.py:236
+#: ui/shortcuts.py:228
 msgid "Shift half a beat later"
 msgstr ""
 
-#: ui/shortcuts.py:237
+#: ui/shortcuts.py:229
 msgid "ZERO"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:237
+#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:229
 msgid "Clear the reference BPM and the tap history"
 msgstr ""
 
-#: ui/shortcuts.py:238
+#: ui/shortcuts.py:230
 msgid "TAP"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:238
+#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:230
 msgid "Tap the beat to set the reference BPM"
 msgstr ""
 
-#: ui/shortcuts.py:239
+#: ui/shortcuts.py:231
 msgid "Assign the reference BPM"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:240
+#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:232
 msgid "Assign the reference BPM to the current segment (downbeat at its start)"
 msgstr ""
 
-#: ui/shortcuts.py:241
+#: ui/shortcuts.py:233
 msgid "Ramp: the starting tempo"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:106 ui/shortcuts.py:242
+#: ui/edit_panel/beatgrid.py:106 ui/shortcuts.py:234
 msgid ""
 "Make the reference BPM the current segment's starting tempo (a ramp to "
 "its end tempo; its first beat stays)"
 msgstr ""
 
-#: ui/shortcuts.py:244
+#: ui/shortcuts.py:236
 msgid "Ramp: the ending tempo"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:245
+#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:237
 msgid ""
 "Make the reference BPM the current segment's ending tempo (a ramp from "
 "its start tempo; its first beat stays)"
 msgstr ""
 
-#: ui/shortcuts.py:247
+#: ui/shortcuts.py:239
 msgid "Downbeat at the playhead"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:114 ui/shortcuts.py:248
+#: ui/edit_panel/beatgrid.py:114 ui/shortcuts.py:240
 msgid "Make the beat nearest the playhead the current segment's downbeat"
 msgstr ""
 
-#: ui/shortcuts.py:249
+#: ui/shortcuts.py:241
 msgid "BPM x1/2"
 msgstr ""
 
-#: ui/shortcuts.py:250
+#: ui/shortcuts.py:242
 msgid "BPM x2"
 msgstr ""
 
-#: ui/shortcuts.py:251
+#: ui/shortcuts.py:243
 #, python-brace-format
 msgid "Time signature {meter}"
 msgstr ""
 
-#: ui/shortcuts.py:254
+#: ui/edit_panel/key.py:98 ui/shortcuts.py:246
 msgid "Pick the key"
 msgstr ""
 
-#: ui/edit_panel/key.py:97 ui/edit_panel/key_picker.py:86 ui/shortcuts.py:254
+#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:246
 msgid "Pick the key (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/shortcuts.py:256
+#: ui/shortcuts.py:248
 msgid "A semitone down"
 msgstr ""
 
-#: ui/shortcuts.py:257
+#: ui/shortcuts.py:249
 msgid "A semitone up"
 msgstr ""
 
-#: ui/shortcuts.py:258
+#: ui/shortcuts.py:250
 msgid "Circle of fifths -1"
 msgstr ""
 
-#: ui/shortcuts.py:259
+#: ui/shortcuts.py:251
 msgid "One step down the circle of fifths (Alphanumeric -1)"
 msgstr ""
 
-#: ui/shortcuts.py:260
+#: ui/shortcuts.py:252
 msgid "Circle of fifths +1"
 msgstr ""
 
-#: ui/shortcuts.py:261
+#: ui/shortcuts.py:253
 msgid "One step up the circle of fifths (Alphanumeric +1)"
 msgstr ""
 
-#: ui/shortcuts.py:262
+#: ui/shortcuts.py:254
 msgid "Relative major / minor"
 msgstr ""
 
-#: ui/shortcuts.py:262
-msgid "Relative major / minor (C <-> Am)"
-msgstr ""
-
-#: ui/shortcuts.py:263
+#: ui/shortcuts.py:255
 msgid "Merge the same keys"
 msgstr ""
 
-#: ui/edit_panel/key.py:82 ui/shortcuts.py:264
+#: ui/edit_panel/key.py:82 ui/shortcuts.py:256
 msgid "Merge every run of neighboring segments with the same key"
 msgstr ""
 
-#: ui/shortcuts.py:265
+#: ui/shortcuts.py:257
 msgid "Listening aid: root"
 msgstr ""
 
-#: ui/shortcuts.py:266
+#: ui/shortcuts.py:258
 msgid "Listening aid: root and fifth"
 msgstr ""
 
-#: ui/shortcuts.py:267
+#: ui/shortcuts.py:259
 msgid "Listening aid: tonic chord"
 msgstr ""
 
-#: ui/shortcuts.py:269
+#: ui/shortcuts.py:261
 msgid "CUE points from the phrases"
 msgstr ""
 
-#: ui/shortcuts.py:270
+#: ui/shortcuts.py:262
 msgid ""
 "Replace the CUE points with the ones the CUE rules give the current "
 "phrases"
 msgstr ""
 
-#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:271
+#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:263
 msgid "Unassign the current phrase (UNASSIGNED)"
 msgstr ""
 
-#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:272
+#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:264
 #, python-brace-format
 msgid "Label the current phrase {label}"
 msgstr ""
 
-#: ui/shortcuts.py:346
+#: ui/shortcuts.py:338
 #, python-brace-format
 msgid ""
 "Another program on this computer takes {keys}: these shortcuts do not "
 "work (Settings > Shortcuts)."
 msgstr ""
 
-#: ui/shortcuts.py:389
+#: ui/shortcuts.py:381
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr ""
@@ -7690,9 +7553,7 @@ msgid "Latin"
 msgstr ""
 
 #: ui/widgets/language_picker.py:118
-msgid ""
-"Type a language's name in any language, or its tag (language-REGION: ko-"
-"KR)."
+msgid "Type a language's name in any language, or its tag (ko-KR)."
 msgstr ""
 
 #: ui/windows/about_dialog.py:185
@@ -7723,7 +7584,7 @@ msgstr ""
 
 #: ui/windows/about_dialog.py:237
 #, python-brace-format
-msgid "The notices file is missing ({path}); build/notices.py makes it."
+msgid "The notices file is missing: {path}"
 msgstr ""
 
 #: ui/windows/changes_dialog.py:52
@@ -8092,6 +7953,18 @@ msgid "Its stored analysis and edits are replaced; this cannot be undone."
 msgid_plural "Their stored analysis and edits are replaced; this cannot be undone."
 msgstr[0] ""
 msgstr[1] ""
+
+#: ui/windows/reanalyze_dialog.py:41
+msgid ""
+"Checked: tempo changes within a track (sections, ramps).\n"
+"Unchecked: one steady BPM for the whole track."
+msgstr ""
+
+#: ui/windows/reanalyze_dialog.py:59
+msgid ""
+"The mark the analysis puts at the automatic start position (the lead-in "
+"end, the first downbeat or 0:00)."
+msgstr ""
 
 #: ui/windows/reanalyze_dialog.py:101
 msgid "Reanalyze"

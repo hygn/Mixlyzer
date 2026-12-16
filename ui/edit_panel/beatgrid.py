@@ -25,21 +25,21 @@ TS_PRESETS = (3, 4, 5, 7)
 # the tools whose target follows the edit scope: icon name -> (tooltip with the whole grid, with the current
 # segment), translated where shown
 SCOPED_TOOLS = {
-    "shift_half_back": (tr_mark("Shift the whole beatgrid (every segment) half a beat earlier"),
+    "shift_half_back": (tr_mark("Shift the whole beatgrid half a beat earlier"),
                         tr_mark("Shift the current segment half a beat earlier")),
-    "shift_coarse_back": (tr_mark("Shift the whole beatgrid (every segment) 10 ms earlier"),
+    "shift_coarse_back": (tr_mark("Shift the whole beatgrid 10 ms earlier"),
                           tr_mark("Shift the current segment 10 ms earlier")),
-    "shift_fine_back": (tr_mark("Shift the whole beatgrid (every segment) 1 ms earlier"),
+    "shift_fine_back": (tr_mark("Shift the whole beatgrid 1 ms earlier"),
                         tr_mark("Shift the current segment 1 ms earlier")),
-    "shift_fine_fwd": (tr_mark("Shift the whole beatgrid (every segment) 1 ms later"),
+    "shift_fine_fwd": (tr_mark("Shift the whole beatgrid 1 ms later"),
                        tr_mark("Shift the current segment 1 ms later")),
-    "shift_coarse_fwd": (tr_mark("Shift the whole beatgrid (every segment) 10 ms later"),
+    "shift_coarse_fwd": (tr_mark("Shift the whole beatgrid 10 ms later"),
                          tr_mark("Shift the current segment 10 ms later")),
-    "shift_half_fwd": (tr_mark("Shift the whole beatgrid (every segment) half a beat later"),
+    "shift_half_fwd": (tr_mark("Shift the whole beatgrid half a beat later"),
                        tr_mark("Shift the current segment half a beat later")),
-    "bpm_half": (tr_mark("Halve the BPM of the whole beatgrid (every segment); the downbeats stay"),
+    "bpm_half": (tr_mark("Halve the BPM of the whole beatgrid; the downbeats stay"),
                  tr_mark("Halve the BPM of the current segment; the downbeats stay")),
-    "bpm_double": (tr_mark("Double the BPM of the whole beatgrid (every segment); the downbeats stay"),
+    "bpm_double": (tr_mark("Double the BPM of the whole beatgrid; the downbeats stay"),
                    tr_mark("Double the BPM of the current segment; the downbeats stay")),
 }
 
@@ -509,13 +509,15 @@ class BeatgridEditMixin:
 
     def _on_playback_tempo_changed(self, tempofactor):
         if abs(tempofactor - 1) > 0.0001:
-            self.btn_tapBPM.setToolTip(tr("Tap to set reference BPM (WARNING! Tempo factor is not 1. RefBPM Will be scaled accordingly)"))
-            self.inp_refBPM.setToolTip(tr("Reference BPM for Analysis and BPM Assigning (WARNING! Tempo factor is not 1. RefBPM Will be scaled accordingly)"))
+            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM. The tempo is not 100 %: the tapped BPM is "
+                                          "scaled to the track's own."))
+            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment. The tempo is not 100 %: "
+                                          "it is scaled to the track's own."))
             self.btn_tapBPM.setStyleSheet(WARNING_BUTTON_STYLESHEET + _TAP_STYLE)
             self.btn_tapBPM.setIcon(icon("beatgrid_tap", inverted=True))  # dark on yellow
         else:
-            self.btn_tapBPM.setToolTip(tr("Tap to set reference BPM"))
-            self.inp_refBPM.setToolTip(tr("Reference BPM for Analysis and BPM Assigning"))
+            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM"))
+            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment"))
             self.btn_tapBPM.setStyleSheet(BUTTON_STYLESHEET + _TAP_STYLE)
             self.btn_tapBPM.setIcon(icon("beatgrid_tap"))
         self.tempo_multiplier = tempofactor

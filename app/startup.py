@@ -256,7 +256,6 @@ def _compile_audio_kernels(progress: Progress) -> None:
 
 def _warm_ffmpeg(progress: Progress) -> None:
     from analyzer.audio.decoder import warm_ffmpeg_decoder
-    progress(0.0, tr("ffmpeg: a short silent decode"))
     warm_ffmpeg_decoder()
 
 
@@ -267,7 +266,6 @@ def _load_readers(progress: Progress) -> None:
 
 def _warm_language_names(progress: Progress) -> None:
     from ui.widgets import language_picker
-    progress(0.0, tr("Language names for the tie-ups' language pickers"))
     language_picker.warm_up()
 
 
@@ -280,7 +278,6 @@ def _open_library(libpath: str, held: dict, search=None) -> Callable[[Progress],
         from core.search import reading
         from core.library.service import LibraryService
         from core.library import jobs
-        progress(0.0, tr("library.db: readings"))
         library = LibraryService(libpath, settings=(lambda: search) if search is not None else None)
         library.write(jobs.check_stores)    # the stores beside library.db made to agree with it, first
         library.refresh()
@@ -312,7 +309,7 @@ def startup_tasks(cfg) -> list[StartupTask]:
     # weights: the measured times (s) of a start with the files in the OS cache
     tasks = [
         StartupTask(tr("Loading libraries"), 3.0, _import_libraries),
-        StartupTask(tr("Compiling audio kernels (JIT)"), 0.4, _compile_audio_kernels),
+        StartupTask(tr("Compiling audio kernels"), 0.4, _compile_audio_kernels),
         StartupTask(tr("Starting FFmpeg"), 0.1, _warm_ffmpeg),
         StartupTask(tr("Loading search readers"), 0.45, _load_readers),
         StartupTask(tr("Measuring language names"), 0.6, _warm_language_names),

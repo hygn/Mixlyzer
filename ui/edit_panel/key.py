@@ -84,8 +84,9 @@ class KeyEditMixin:
         self.key_reanalyze = _btn("key_reanalyze_all", tr("Reanalyze the keys of the whole track (dynamic)"))
 
         # what key changes apply to: the current segment or the whole track
-        self.key_scope_all = _btn("beatgrid_scope_all", tr("Key changes (pick, semitone, fifth, relative) apply to the whole track"), checkable=True)
-        self.key_scope_segment = _btn("beatgrid_scope_segment", tr("Key changes (pick, semitone, fifth, relative) apply to the current segment"), checkable=True)
+        self.key_scope_all = _btn("beatgrid_scope_all", tr("Key changes apply to the whole track"), checkable=True)
+        self.key_scope_segment = _btn("beatgrid_scope_segment", tr("Key changes apply to the current segment"),
+                                      checkable=True)
         self.key_scope_segment.setChecked(True)
         self._key_scope_group = QtWidgets.QButtonGroup(self)
         self._key_scope_group.setExclusive(True)
@@ -94,7 +95,7 @@ class KeyEditMixin:
 
         # the key
         self.key_pick = QtWidgets.QToolButton()
-        self.key_pick.setToolTip(tr("Pick the key (Alphanumeric wheel)"))
+        self.key_pick.setToolTip(tr("Pick the key"))
         self.key_pick.setText("--")
         self._key_picker = KeyPickerPopup(self)
         self._key_picker.picked.connect(self._write_key_scoped)
@@ -109,22 +110,20 @@ class KeyEditMixin:
         # (also while paused). Held tones follow the key under the playhead and every edit.
         self.key_root = _btn(
             "key_root",
-            tr("Root: hold the current key's root (and its octave) under the music.\n"
-               "The plainest check of the tonic: it should feel like the note the music rests on."),
+            tr("Root: hold the current key's root under the music.\n"
+               "In the right key it feels like the note the music rests on."),
             checkable=True,
         )
         self.key_drone = _btn(
             "key_drone",
             tr("Root and fifth: hold the current key's root and fifth under the music.\n"
-               "In the right key it sounds at home all the way through; a lasting clash\n"
-               "means a wrong tonic (try semitone / fifth steps) or a key change."),
+               "A lasting clash means a wrong tonic or a key change."),
             checkable=True,
         )
         self.key_chord = _btn(
             "key_chord",
             tr("Tonic chord: hold the current key's major / minor triad under the music.\n"
-               "Tests the third: if the drone fits but the chord clashes, try the other mode\n"
-               "on the same root; if the melody keeps resolving elsewhere, try the relative key."),
+               "If the drone fits but the chord clashes, try the other mode on the same root."),
             checkable=True,
         )
 
@@ -219,8 +218,8 @@ class KeyEditMixin:
             btn.setStyleSheet(WARNING_BUTTON_STYLESHEET if moved else "")
         self._show_picker_key(getattr(self, "_picker_key", None))
         self.key_pick.setToolTip((
-            tr("Pick one key for the whole track: it becomes one segment in that key (Alphanumeric wheel)") if whole
-            else tr("Pick the current segment's key (Alphanumeric wheel)")) + warning)
+            tr("Pick one key for the whole track: it becomes one segment in that key") if whole
+            else tr("Pick the current segment's key")) + warning)
         by_bar = self.key_step_bar.isChecked()
         for btn, name in ((self.key_start_back, "key_start_back"), (self.key_start_fwd, "key_start_fwd"),
                           (self.key_end_back, "key_end_back"), (self.key_end_fwd, "key_end_fwd")):

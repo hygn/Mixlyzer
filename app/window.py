@@ -178,11 +178,13 @@ class AppWindow(QtWidgets.QMainWindow):
             return
         box = QtWidgets.QMessageBox(
             QtWidgets.QMessageBox.Warning, tr("Library in a Synced Folder"),
-            tr("The library is in a folder {service} syncs:\n{path}\n\n"
-               "A sync while Mixlyzer writes the library can damage its database (library.db), and a track kept "
-               "online only is downloaded each time it is opened. Keep the library in a folder that is not synced "
-               "(Settings > Library > Backup makes a copy you can restore elsewhere), or pause the sync while "
-               "Mixlyzer runs.").format(service=service, path=os.path.abspath(libpath)),
+            tr("The library is in a folder {service} syncs:\n"
+               "{path}\n"
+               "\n"
+               "A sync while Mixlyzer writes the library can damage its database, and a track kept online only is "
+               "downloaded each time it is opened. Keep the library in a folder that is not synced (Settings > "
+               "Library > Backup makes a copy you can restore elsewhere), or pause the sync while Mixlyzer runs."
+            ).format(service=service, path=os.path.abspath(libpath)),
             QtWidgets.QMessageBox.Ok, self)
         again = QtWidgets.QCheckBox(tr("Don't show this again for this folder"))
         box.setCheckBox(again)

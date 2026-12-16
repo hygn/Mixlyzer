@@ -82,7 +82,7 @@ class PhraseEditMixin:
         self.phrase_cue_assign = _btn(
             "phrase_cue_assign",
             tr("Replace the CUE points with the ones the CUE rules give the current phrases\n"
-               "(Settings > Analysis > CUE, as the full analysis makes them)"),
+               "(Settings > Analysis > CUE)"),
             wide=True,
         )
 

@@ -234,7 +234,7 @@ class AboutDialog(QtWidgets.QDialog):
         try:
             text = resource_path(NOTICES).read_text(encoding="utf-8")
         except OSError:
-            text = tr("The notices file is missing ({path}); build/notices.py makes it.").format(path=NOTICES)
+            text = tr("The notices file is missing: {path}").format(path=NOTICES)
         self.notices_box.setPlainText(text)
 
     def _find_next(self) -> None:

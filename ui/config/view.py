@@ -74,12 +74,11 @@ def build_view_tab(dialog) -> None:
     style_row.addStretch(1)
     dialog.rb_waveform_style["rgb"].setChecked(True)
     dialog.cb_waveform_loudness = QCheckBox(tr("Lower waveform for quieter tracks"))
-    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB: a quieter track's waveform is drawn lower. Off: every track "
-                                              "at the same height.</p>"))
+    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB style only. Off: every track at the same height.</p>"))
     dialog.waveform_style_box.setToolTip(tr(
         "RGB: the waveform colored by its low / mid / high mix.\n"
         "RGB Phrase: the same mix in shades of each phrase's color.\n"
-        "3Band: the low (blue), mid (amber) and high (white) bands drawn as layers."
+        "3Band: the low, mid and high bands drawn as layers."
     ))
     dialog.sp_mainview_wave_frame_ms_close = QDoubleSpinBox()
     dialog.sp_mainview_wave_frame_ms_short = QDoubleSpinBox()
@@ -114,17 +113,15 @@ def build_view_tab(dialog) -> None:
     dialog.ed_record_img_path = QLineEdit()
     dialog.lbl_fps = QLabel(tr("Waiting for FPS..."))
     dialog.lbl_fps.setToolTip(tr(
-        "<p>Measured from the main view's repaint intervals. The view moves by whole pixels and is redrawn only "
-        "when it moves, so a long view (fewer pixels a second than the FPS) reads lower without losing frames.</p>"
+        "<p>The main view's measured redraw rate. A wide view moves less often, so it reads lower without losing "
+        "frames.</p>"
     ))
     dialog.cb_waveform.setToolTip(tr("Show the detailed waveform view."))
-    dialog.cb_beatgrid.setToolTip(tr("Show the beat grid view."))
     dialog.cb_keystrip.setToolTip(tr("Show the key strip (detected key over time)."))
     dialog.cb_JumpCUE.setToolTip(tr("Show the JumpCUE view (detected repeat jump points)."))
-    dialog.cb_phrase.setToolTip(tr("Overlay the detected phrases on the views."))
     dialog.cb_played_tempo_key.setToolTip(tr(
-        "<p>The overview's and the main view's BPM and keys as heard: the tempo changed by the fader, the key moved "
-        "by the key shift (and by the tempo with MT off). Off: the track's own.</p>"))
+        "<p>The BPM and keys shown as heard, with the tempo fader and the key shift (and the tempo with MT off). "
+        "Off: the track's own.</p>"))
     dialog.cb_highlight_changes.setToolTip(tr("<p>Where the marks changed blinks.</p>"))
     dialog.cb_use_output_volume_as_peak_meter_input.setToolTip(tr(
         "Checked: the peak meter follows the volume slider (what you hear).\n"
@@ -170,9 +167,6 @@ def build_view_tab(dialog) -> None:
     # the waveform, top to bottom: its style, the spectrum under the bands' sliders, the main view's frames and filter
     # order (a slider beside each field), the preview drawn with them, the bands' edges typed
     grp_wave_bands = QGroupBox(tr("Waveform"))
-    grp_wave_bands.setToolTip(tr(
-        "Low / mid / high bands of the waveforms' colors."
-    ))
     f_wave_bands = QFormLayout(grp_wave_bands)
     f_wave_bands.addRow(tr("Waveform style"), dialog.waveform_style_box)
     f_wave_bands.addRow(dialog.cb_waveform_loudness)

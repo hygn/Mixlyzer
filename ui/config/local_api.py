@@ -31,8 +31,7 @@ def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     form = QtWidgets.QFormLayout(group)
     dialog.cb_local_api = QtWidgets.QCheckBox(tr("Let apps on this computer ask for analyses"))
     dialog.cb_local_api.setToolTip(tr(
-        "<p>A paired program on this computer sends a file's path over HTTP (127.0.0.1) and gets its analysis as "
-        "JAMS.</p>"))
+        "<p>A paired app on this computer sends an audio file's path and gets its analysis as JAMS.</p>"))
     dialog.sp_local_api_port = QtWidgets.QSpinBox()
     dialog.sp_local_api_port.setRange(1024, 65535)
     dialog.sp_local_api_port.setToolTip(tr("<p>The port on 127.0.0.1 the apps connect to.</p>"))
@@ -50,9 +49,8 @@ def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     dialog.tbl_paired_apps.horizontalHeader().setStretchLastSection(True)
     dialog.tbl_paired_apps.setMinimumHeight(140)
     dialog.btn_unpair_apps = QtWidgets.QPushButton(tr("Unpair"))
-    dialog.btn_unpair_apps.setToolTip(tr("<p>The selected apps' tokens stop working at once.</p>"))
-    dialog.lbl_local_api_note = QtWidgets.QLabel(tr("The apps reach Mixlyzer while it runs. Mixlyzer takes a full "
-                                                    "path to an audio file on this computer, never a network path."))
+    dialog.btn_unpair_apps.setToolTip(tr("<p>The selected apps lose access at once.</p>"))
+    dialog.lbl_local_api_note = QtWidgets.QLabel(tr("The apps reach Mixlyzer only while it runs."))
     dialog.lbl_local_api_note.setWordWrap(True)
 
     form.addRow(dialog.cb_local_api)

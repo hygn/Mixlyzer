@@ -17,7 +17,7 @@ class MusicIndexProgressDialog(QDialog):
         self.setWindowTitle(tr("Index for Search by Music and Variants"))
         self.setModal(False)
 
-        self.lbl_status = QLabel(tr("Starting the indexing workers"))
+        self.lbl_status = QLabel(tr("Starting the indexing…"))
         self.lbl_status.setWordWrap(True)
         self.bar_progress = QProgressBar()
         self.bar_progress.setRange(0, 100)

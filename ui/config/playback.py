@@ -55,38 +55,32 @@ def _engine_group(dialog) -> QGroupBox:
     dialog.cb_native_priority.addItem(tr_ctx("process priority", "High"), "high")
     if os_support.IS_WINDOWS:
         priority_tip = tr(
-            "<p>The priority class of the native engine's process. High: its threads run ahead of the analysis and "
-            "other apps, so it wakes on time when the computer is busy (fewer dropouts at small buffers). Applied at "
-            "once.</p>")
+            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is "
+            "busy.</p>")
     elif os_support.IS_LINUX:
         priority_tip = tr(
-            "<p>The priority of the native engine's threads (its own and the ALSA output's; JACK's is the "
-            "server's). High: real-time, else nice -10; Above normal: nice -5. What the user may not set (without "
-            "the audio group's limits) is asked of rtkit. Applied at once; what was got is shown under the "
-            "meter.</p>")
+            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is busy. "
+            "What the system gave is shown under the meter.</p>")
     else:
         priority_tip = tr(
-            "<p>The priority of the native engine's thread. High: real-time (a time constraint, as CoreAudio's own "
-            "output thread); Above normal: QoS user-interactive; Normal: QoS default. Applied at once.</p>")
+            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is "
+            "busy.</p>")
     dialog.cb_native_priority.setToolTip(priority_tip)
     dialog.cb_native_power = QComboBox()
     dialog.cb_native_power.addItem(tr("Off"), False)
     dialog.cb_native_power.addItem(tr("The system's choice"), True)
     if os_support.IS_WINDOWS:
         power_tip = tr(
-            "<p>Whether Windows may power-throttle the native engine's process (EcoQoS: efficiency cores, lower "
-            "clocks, coarser timers) to save power. Off: it runs at full speed with the 1 ms timer, so it wakes on "
-            "time. Applied at once.</p>")
+            "<p>Whether Windows may slow the native engine to save power. Off: it runs at full speed and wakes on "
+            "time.</p>")
     elif os_support.IS_LINUX:
         power_tip = tr(
-            "<p>Whether Linux may save power on the native engine's threads. Off: a 1 ns timer slack, and uclamp "
-            "keeping the CPU clock up while they run (Linux 5.3 and later, with the schedutil governor). Applied "
-            "at once.</p>")
+            "<p>Whether Linux may slow the native engine to save power. Off: it runs at full speed and wakes on "
+            "time.</p>")
     else:
         power_tip = tr(
-            "<p>Whether macOS may save power on the native engine (App Nap, timer coalescing). Off: a "
-            "latency-critical activity keeps both off (the computer may still sleep when idle). Applied at "
-            "once.</p>")
+            "<p>Whether macOS may slow the native engine to save power. Off: it runs at full speed and wakes on "
+            "time.</p>")
     dialog.cb_native_power.setToolTip(power_tip)
     # the native engine's time stretch profile (stretchrs::Profile), taken in while playing
     dialog.cb_stretch_profile = QComboBox()
@@ -107,8 +101,7 @@ def _engine_group(dialog) -> QGroupBox:
     # the last resort: the native engine started again (a device or the engine stuck)
     dialog.btn_restart_engine = QPushButton(tr("Restart Audio Engine"))
     dialog.btn_restart_engine.setToolTip(tr(
-        "<p>Stops the native audio engine and starts it again on the same outputs. For when playback goes "
-        "wrong.</p>"))
+        "<p>Starts the native audio engine again, for when playback goes wrong.</p>"))
     dialog.lbl_restart_engine = QLabel()
     restart_row = QHBoxLayout()
     restart_row.addWidget(dialog.btn_restart_engine)
@@ -361,9 +354,8 @@ class PlaybackSettingsMixin:
                                       else tr("Buffer size, native engine"))
         playing = tr("Native") if native else tr("Python")
         tip = tr(
-            "<p>Native: the audio engine in a process of its own (no dropouts when the computer is busy, smaller "
-            "buffers); the Python engine where it is not built or cannot start. Python: the Python engine only. "
-            "Applied at the next start.</p><p>Playing now: {engine}.</p>"
+            "<p>Native: fewer dropouts and smaller buffers; the Python engine where it cannot start. Python: the "
+            "Python engine only. Applied at the next start.</p><p>Playing now: {engine}.</p>"
         ).format(engine=playing)
         if not os_support.IS_WINDOWS:
             # developed and measured on Windows; on Linux and macOS it is built and checked, not yet measured

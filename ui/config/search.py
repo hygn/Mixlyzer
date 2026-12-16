@@ -21,11 +21,11 @@ from ui.config.scroll import scroll_page
 from system.i18n import tr, tr_mark
 
 _LANGUAGE_TIPS = {
-    "ja": tr_mark("Japanese, by word (SudachiDict): 東京 toukyou."),
+    "ja": tr_mark("Japanese, by word: 東京 toukyou."),
     "zh": tr_mark("Mandarin pinyin, tones dropped: 東京 dong jing."),
     "yue": tr_mark("Cantonese Jyutping, tones dropped: 東京 dung ging."),
-    "ko-hanja": tr_mark("Korean Hanja reading (Unihan), spelled as a word: 東京 donggyeong."),
-    "vi": tr_mark("Sino-Vietnamese reading (Unihan), diacritics dropped: 東京 dong kinh."),
+    "ko-hanja": tr_mark("Korean Hanja reading, spelled as a word: 東京 donggyeong."),
+    "vi": tr_mark("Sino-Vietnamese reading, diacritics dropped: 東京 dong kinh."),
     "zh-tw": tr_mark("Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."),
 }
 
@@ -121,9 +121,7 @@ def build_search_tab(dialog) -> None:
         dialog.cmb_name_sort.addItem(label, value)
     dialog.cmb_name_sort.setToolTip(
         tr("<p>How the library's Title, Artist and Album columns sort. By reading, every script in one order by "
-           "sound: ABC by the first reading's letters; 가나다 with a Japanese title as Korean spells its reading "
-           "(千本桜 센본사쿠라); 五十音 by the Japanese reading. A Latin name is read by its spelling (ClariS among "
-           "the く), digits come first.</p>"))
+           "sound: ABC by the reading's letters, 가나다 by its Korean spelling, 五十音 by its Japanese reading.</p>"))
     f_db.addRow(tr("Sort Names"), dialog.cmb_name_sort)
     dialog.btn_reread_library = QPushButton(tr("Re-read Library"))
     dialog.btn_reread_library.setToolTip(
@@ -131,8 +129,8 @@ def build_search_tab(dialog) -> None:
            "background. Readings set in Edit Track are kept.</p>"))
     dialog.btn_rebuild_sort_index = QPushButton(tr("Rebuild Sort Index"))
     dialog.btn_rebuild_sort_index.setToolTip(
-        tr("<p>Make every title's, artist's, album's and tie-up's sort and 초성 keys again from its text and its "
-           "readings as stored, in the background. The readings are not read again (Re-read Library does).</p>"))
+        tr("<p>Make the sort and 초성 keys again from the stored readings, in the background. The readings are not "
+           "read again (Re-read Library does).</p>"))
     buttons = QWidget()
     row = QHBoxLayout(buttons)
     row.setContentsMargins(0, 0, 0, 0)
@@ -157,8 +155,7 @@ def build_search_tab(dialog) -> None:
            "Hanja reading.</p>"))
     dialog.cb_query_hangul_foreign = QCheckBox(tr("As a foreign word"))
     dialog.cb_query_hangul_foreign.setToolTip(
-        tr("<p>Hangul read as Korean spells a foreign word (ㅓ o, ㅡ u, ㅐ e): 도쿄 finds 東京, 아노네 "
-           "finds あのね.</p>"))
+        tr("<p>Hangul read as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds あのね.</p>"))
     dialog.cb_query_keyboard_layout = QCheckBox(tr("Typed without 한/영"))
     dialog.cb_query_keyboard_layout.setToolTip(
         tr("<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input mode is also read as meant: tkghl "

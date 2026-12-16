@@ -86,7 +86,7 @@ def _deck_actions() -> list[Action]:
         Action("deck1.load", DECK, tr_mark("Deck {deck}: LOAD (the selected track)"), BUTTON, gui=("library.load",),
                args=a),
         Action("deck1.master_tempo", DECK, tr_mark("Deck {deck}: MASTER TEMPO"), BUTTON, gui=("playback.master_tempo",),
-               args=a, tip=tr_mark("Key lock: the time stretch keeps the pitch.")),
+               args=a, tip=tr_mark("Key lock: a tempo change keeps the pitch.")),
         Action("deck1.tempo_fader", TEMPO, tr_mark("Deck {deck}: TEMPO slider"), FADER, engine.ACT_TEMPO_FADER, args=a,
                tip=tr_mark("The tempo over the tempo range; its middle is 100%.")),
         Action("deck1.tempo_range", TEMPO, tr_mark("Deck {deck}: TEMPO RANGE"), BUTTON, engine.ACT_TEMPO_RANGE, args=a,

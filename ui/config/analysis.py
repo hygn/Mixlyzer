@@ -76,7 +76,7 @@ def _beat_page(dialog) -> QWidget:
     )
     dialog.cb_bpm_dynamic = QCheckBox(tr("Dynamic Analysis"))
     dialog.cb_bpm_dynamic.setToolTip(tr(
-        "Checked: tempo changes within a track (sections, ramps).\n"
+        "Checked: tempo changes within a track.\n"
         "Unchecked: one steady BPM for the whole track."
     ))
     dialog.cb_dynamic_downbeat = QCheckBox(tr("Dynamic Downbeat"))
@@ -97,27 +97,24 @@ def _beat_page(dialog) -> QWidget:
     dialog.ed_refine_onset_parameter_path = QLineEdit()
     dialog.ed_refine_onset_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_refine_onset_parameter_path.setToolTip(tr(
-        "The model (.npz) that places the tracker's tempo changes."
+        "The model that places the tracker's tempo changes."
     ))
     dialog.ed_beat_tcn_parameter_path = QLineEdit()
     dialog.ed_beat_tcn_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_beat_tcn_parameter_path.setToolTip(tr(
-        "The model (.npz) that hears the beats and downbeats."
+        "The model that hears the beats and downbeats."
     ))
     dialog.ed_beat_critic_parameter_path = QLineEdit()
     dialog.ed_beat_critic_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_beat_critic_parameter_path.setToolTip(tr(
-        "The model (.npz) that judges 3:2 / 4:3 readings."
+        "The model that judges 3:2 / 4:3 readings."
     ))
     dialog.ed_beat_decoder_parameter_path = QLineEdit()
     dialog.ed_beat_decoder_parameter_path.setPlaceholderText(json_hint)
-    dialog.ed_beat_decoder_parameter_path.setToolTip(tr(
-        "The decoder's costs (.json)."
-    ))
     dialog.ed_downbeat_ctx_parameter_path = QLineEdit()
     dialog.ed_downbeat_ctx_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_downbeat_ctx_parameter_path.setToolTip(tr(
-        "The downbeat model (.npz) the tracker's bars read."
+        "The model that places the bars' downbeats."
     ))
 
     grp_bpm = QGroupBox("BPM")
@@ -155,7 +152,7 @@ def _key_page(dialog) -> QWidget:
     dialog.ed_key_parameter_path = QLineEdit()
     dialog.ed_key_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_key_parameter_path.setToolTip(tr(
-        "The key model (.npz). A missing file means the shipped model."
+        "Empty or missing: the shipped model."
     ))
     grp_key_advanced = QGroupBox(tr("Advanced"))
     f_key_advanced = QFormLayout(grp_key_advanced)
@@ -170,7 +167,7 @@ def _phrase_page(dialog) -> QWidget:
     tab_phrase = QWidget(); f_phrase = QFormLayout(tab_phrase)
     dialog.ed_phrase_parameter_path = QLineEdit()
     dialog.ed_phrase_parameter_path.setPlaceholderText(npz_hint)
-    dialog.ed_phrase_parameter_path.setToolTip(tr("Learned phrase model (.npz)."))
+    dialog.ed_phrase_parameter_path.setToolTip(tr("The learned phrase model."))
     grp_phrase_advanced = QGroupBox(tr("Advanced"))
     f_phrase_advanced = QFormLayout(grp_phrase_advanced)
     f_phrase_advanced.addRow(tr("Parameters (NPZ)"), dialog.ed_phrase_parameter_path)
@@ -187,7 +184,7 @@ def _cue_page(dialog) -> QWidget:
     dialog.cmb_autocue.addItem("JumpCUE", "jumpcue")
     dialog.cmb_autocue.addItem(tr("Off"), "off")
     dialog.cmb_autocue.setToolTip(tr(
-        "The mark the analysis puts at the automatic start position (the lead-in end, the first downbeat or 0:00)."
+        "The mark the analysis puts at the automatic start position."
     ))
     grp_autocue = QGroupBox("AutoCUE")
     f_autocue = QFormLayout(grp_autocue)
@@ -219,7 +216,7 @@ def _cue_page(dialog) -> QWidget:
     f_jumpcue.addRow(tr("Minimum score"), dialog.sp_jumpcue_min_score)
     dialog.ed_jumpcue_pairs_parameter_path = QLineEdit()
     dialog.ed_jumpcue_pairs_parameter_path.setPlaceholderText(npz_hint)
-    dialog.ed_jumpcue_pairs_parameter_path.setToolTip(tr("Learned JumpCUE model (.npz)."))
+    dialog.ed_jumpcue_pairs_parameter_path.setToolTip(tr("The learned JumpCUE model."))
     dialog.sp_jumpcue_min_gap_beats = QSpinBox()
     dialog.sp_jumpcue_min_gap_beats.setRange(8, 256)
     dialog.sp_jumpcue_min_gap_beats.setToolTip(tr("The two points are at least this many beats apart."))
@@ -290,7 +287,7 @@ def build_analysis_tab(dialog) -> None:
 def _build_cue_point_rules(dialog) -> QGroupBox:
     """Per phrase label: a CUE point at its start / end, and in a run of phrases of that label, how many of the
     boundaries between them get one, from the run's start and from its end."""
-    grp = QGroupBox(tr("CUE points (set by the analysis from the phrases)"))
+    grp = QGroupBox(tr("CUE points by phrase label"))
     grid = QGridLayout(grp)
     grid.setHorizontalSpacing(16)
     grid.addWidget(QLabel(tr("Between two of them")), 0, 3, 1, 2)

@@ -17,12 +17,12 @@ class ReadingRefreshProgressDialog(QDialog):
         self.setWindowTitle(tr("Re-read Library"))
         self.setModal(False)
 
-        self.lbl_status = QLabel(tr("Starting the reading worker"))
+        self.lbl_status = QLabel(tr("Starting the re-read…"))
         self.lbl_status.setWordWrap(True)
         self.bar_progress = QProgressBar()
         self.bar_progress.setRange(0, 100)
         self.btn_close = QPushButton(tr("Close"))
-        self.btn_close.setToolTip(tr("Close this window; the re-read goes on in the background."))
+        self.btn_close.setToolTip(tr("The re-read goes on in the background."))
         self.btn_close.clicked.connect(self.accept)
 
         layout = QVBoxLayout(self)
@@ -33,7 +33,7 @@ class ReadingRefreshProgressDialog(QDialog):
 
     def set_started(self) -> None:
         self.bar_progress.setValue(0)
-        self.lbl_status.setText(tr("Starting the reading worker"))
+        self.lbl_status.setText(tr("Starting the re-read…"))
 
     def set_progress(self, value: int, text: str) -> None:
         self.bar_progress.setValue(max(0, min(100, int(value))))

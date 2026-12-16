@@ -108,16 +108,14 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._field_names[field] = label
         self.cb_comment_tieups = QtWidgets.QCheckBox(tr("Tie-ups after the comment"))
         self.cb_comment_tieups.setToolTip(tr(
-            "<p>The comment written with the song's tie-ups after it, as [Title OP; Other ED]; the library's "
-            "comment stays as it is.</p>"))
+            "<p>The comment written with the song's tie-ups after it; the library's comment stays as it is.</p>"))
         self.cb_comment_tieups.setEnabled(False)
         self.tag_fields["comment"].toggled.connect(lambda _on: self._update_tag_controls())
         grid.addWidget(self.cb_comment_tieups, (len(self.tag_fields) + 1) // 2, 0, 1, 2)
         self.cb_serato = QtWidgets.QCheckBox(tr("Serato beatgrid and hot cues"))
         self.cb_serato.setToolTip(tr(
-            "<p>Serato DJ's beatgrid and hot cues, in the file's tags where Serato reads them: the grid from the "
-            "first downbeat (a ramp a marker a beat), the hot cues made of the JumpCUEs, the CUE points or both, as "
-            "Settings > Library > Serato says. The file's Serato loops and track colour are kept.</p>"))
+            "<p>Serato DJ's beatgrid and hot cues, written into the file's tags; the hot cues as Settings > Library "
+            "> Serato says. The file's Serato loops and track colour are kept.</p>"))
         grid.addWidget(self.cb_serato, (len(self.tag_fields) + 1) // 2 + 1, 0, 1, 2)
         self._field_names.update({"serato_beatgrid": tr("Serato beatgrid"), "serato_markers": tr("Serato hot cues"),
                                   "serato_markers_old": tr("Serato's old hot cues (A-E)"),
@@ -129,8 +127,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self.btn_write_tags.clicked.connect(lambda: self.write_tags())
         self.btn_restore_tags = QtWidgets.QPushButton(tr("Restore from Backup..."))
         self.btn_restore_tags.setToolTip(tr(
-            "<p>Put the track's file back as a backup made before writing its tags holds it: a tag backup "
-            "(.mxtags) or a copy of the whole file.</p>"))
+            "<p>Put the track's file back as it was before its tags were written, from its backup.</p>"))
         self.btn_restore_tags.clicked.connect(self.restore_tags)
         # one above the other, the panel's width each (side by side they widened a narrow panel)
         tag_btns = QtWidgets.QVBoxLayout()
@@ -146,14 +143,13 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self.cb_rekordbox_xml = QtWidgets.QCheckBox("Rekordbox XML")
         self.cb_rekordbox_xml.setChecked(True)
         self.cb_rekordbox_xml.setToolTip(tr(
-            "<p>The track written into the Rekordbox XML again, as saving an edit does: its beatgrid, CUE points, "
-            "JumpCUEs and values as stored now. The XML's file and its options are in Settings > Library.</p>"))
+            "<p>The track written into the Rekordbox XML again: its beatgrid, CUE points, JumpCUEs and values as "
+            "stored now.</p>"))
         self.cb_rekordbox_phrases = QtWidgets.QCheckBox(tr("Phrases"))
         self.cb_rekordbox_phrases.setToolTip(tr(
-            "<p>The track's phrases written into rekordbox's own analysis of it (the XML has no phrases), on the "
-            "beatgrid rekordbox holds: import the XML's beatgrid first. rekordbox must be closed; a preview shows "
-            "what is written, and its analysis file is copied first. The phrases' mood and names: Settings > "
-            "Library > Rekordbox.</p>"))
+            "<p>The track's phrases written into rekordbox's own analysis of it, on the beatgrid rekordbox holds: "
+            "import the XML's beatgrid first. rekordbox must be closed; a preview shows what is written, and its "
+            "analysis file is backed up first.</p>"))
         self.rekordbox_note = QtWidgets.QLabel("")
         self.rekordbox_note.setWordWrap(True)
         self.phrase_note = QtWidgets.QLabel("")
@@ -170,8 +166,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         rekordbox_layout.addWidget(self.btn_rekordbox_sync)
         self.btn_rekordbox_restore = QtWidgets.QPushButton(tr("Restore from Backup..."))
         self.btn_rekordbox_restore.setToolTip(tr(
-            "<p>Put the track's rekordbox analysis back as a backup made before writing its phrases holds it (the "
-            "track's backups, newest first). rekordbox must be closed.</p>"))
+            "<p>Put the track's rekordbox analysis back as it was before its phrases were written, from its backup. "
+            "rekordbox must be closed.</p>"))
         self.btn_rekordbox_restore.clicked.connect(self.restore_rekordbox)
         rekordbox_layout.addWidget(self.btn_rekordbox_restore)
         rekordbox_layout.addWidget(self.rekordbox_note)
@@ -679,8 +675,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
             own = next((p for p in places or () if p[4] == "own"), None)
             if own is not None and any(p[4] == "source" for p in places) and own[2] != own[3]:
                 there = " / ".join(v.strip() for v in own[2] if v.strip())
-                warning = tr("Also written to {place}, the field DJ software (rekordbox ...) reads. It holds "
-                             "now: {value}").format(place=own[1], value=there or tr("(empty)"))
+                warning = tr("Also written to {place}, the field DJ software reads. It holds now: {value}").format(
+                    place=own[1], value=there or tr("(empty)"))
             if field == "serato_markers_old" and not new:
                 warning = tr("Serato reads this before the hot cues written here: it is emptied (its loops and "
                              "names are in the hot cues' tag too).")
@@ -856,8 +852,7 @@ def _serato_losses(field: str, losses: list[str]) -> list[str]:
     """What Serato cannot hold of the field's marks (third_party.serato's losses), said."""
     out = []
     if field == "serato_beatgrid" and "bars" in losses:
-        out.append(tr("Serato counts 4-beat bars from the first downbeat: the bars of another length here (a 3-beat "
-                      "bar, 7/4) are not kept."))
+        out.append(tr("Serato counts 4-beat bars from the first downbeat: bars of another length are not kept."))
     if field == "serato_markers":
         if "slots" in losses:
             out.append(tr("Serato has 8 hot cues: the JumpCUEs past H are left out."))
@@ -1012,7 +1007,7 @@ class PhraseWriteDialog(QtWidgets.QDialog):
             ("", tr("None"), ""),
             ("ext", tr("The analysis file (.EXT)"), tr("The one file the phrases are written into.")),
             ("folder", tr("The track's analysis folder"),
-             tr("All of rekordbox's analysis files of the track (.DAT, .EXT, .2EX, .3EX)."))):
+             tr("All of rekordbox's analysis files of the track."))):
             radio = QtWidgets.QRadioButton(text)
             radio.setToolTip(tip)
             radio.setChecked(kind == backup)
@@ -1043,8 +1038,8 @@ class PhraseWriteDialog(QtWidgets.QDialog):
 def _kept_note(slots: str) -> str:
     """The hot cues the file holds kept in the slots the marks leave (``slots``: their letters), said: those
     written before by Mixlyzer among them."""
-    return tr("The file's hot cues {slots} stay: Settings > Library > Serato keeps the file's hot cues in the slots "
-              "left, those written here before too (a JumpCUE removed since). Turn that off to replace them all."
+    return tr("The file's hot cues {slots} stay, as Settings > Library > Serato keeps the file's hot cues in the "
+              "slots left. Turn that off to replace them all."
               ).format(slots=", ".join(slots))
 
 

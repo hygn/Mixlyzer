@@ -347,8 +347,8 @@ class SourcesMixin:
         tree.addTopLevelItem(related_item)
         for kind, name, tip in (
                 (SourceKind.SAME_ARTIST, tr("Same Artist"), tr(
-                    "<p>The tracks crediting an artist the loaded track credits: in the artist field (each name of "
-                    "\"A feat. B\", \"A &amp; B\", a character and its voice actor) or as featured in the title.</p>")),
+                    "<p>The tracks crediting an artist the loaded track credits, in the artist field or as featured "
+                    "in the title.</p>")),
                 (SourceKind.SAME_ALBUM, tr("Same Album"), tr(
                     "<p>The tracks of the loaded track's album (by its name).</p>")),
                 (SourceKind.SAME_WORK, tr("Same Tie-up Work"), tr(

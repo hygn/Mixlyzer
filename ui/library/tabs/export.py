@@ -105,9 +105,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         # the tempo change: the rendering's and the tempo map's (each says whether it takes it)
         tempo = QtWidgets.QGroupBox(tr("Tempo Change"))
-        tempo.setToolTip(tr("<p>The tempo the audio is rendered at and the tempo map written for: a change of "
-                            "±100% at most from the track's, as the deck's tempo fader in WIDE, or the BPM aimed "
-                            "at.</p>"))
+        tempo.setToolTip(tr("<p>The tempo for the rendered audio and the tempo map: up to ±100% from the track's, "
+                            "or a target BPM.</p>"))
         self.sld_tempo = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.sld_tempo.setRange(-int(round(CHANGE_MAX * 100)), int(round(CHANGE_MAX * 100)))
         self.sld_tempo.setValue(0)
@@ -140,8 +139,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
         # the key change, with the tempo's or alone: the rendering's and the tempo map's keys (each says whether it
         # takes it)
         key = QtWidgets.QGroupBox(tr("Key Change"))
-        key.setToolTip(tr("<p>The key the audio is rendered in and the tempo map's keys: a shift of ±{max} semitones "
-                          "at most from the track's, as the deck's KEY, or the key aimed at.</p>").format(
+        key.setToolTip(tr("<p>The key for the rendered audio and the tempo map: up to ±{max} semitones from the "
+                          "track's, or a target key.</p>").format(
                               max=KEY_SHIFT_MAX))
         self.sld_key = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.sld_key.setRange(-KEY_SHIFT_MAX * 100, KEY_SHIFT_MAX * 100)      # in cents
@@ -171,9 +170,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         # the track's audio rendered
         render = QtWidgets.QGroupBox(tr("Render Audio"))
-        render.setToolTip(tr("<p>The track written as a WAV file: as it is, with a JumpCUE's jump baked in (the "
-                             "audio up to the cue jumped from, then on from the cue jumped to), at the tempo and / or "
-                             "the key changed, or all of them.</p>"))
+        render.setToolTip(tr("<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, the tempo or "
+                             "the key changed.</p>"))
         self.btn_jump_from = JumpCuePickButton(none_text=tr("No jump"))
         self.btn_jump_to = JumpCuePickButton()
         self.btn_jump_from.setToolTip(tr("The JumpCUE the audio jumps from (No jump: the whole track)."))
@@ -202,8 +200,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         tempo_map = QtWidgets.QGroupBox(tr("DAW Tempo Map"))
         tempo_map.setToolTip(tr(
-            "<p>A MIDI file of the track's beatgrid for a DAW: its tempo (ramps too), bars and key changes. Put the "
-            "audio at the project's start and import the file's tempo map there.</p>"))
+            "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put the audio at the project's "
+            "start and import the file's tempo map there.</p>"))
         self.chk_map_tempo = QtWidgets.QCheckBox(tr("At the changed tempo"))
         self.chk_map_tempo.setChecked(True)
         self.chk_map_tempo.setToolTip(tr("<p>The tempo map of the audio rendered at the tempo changed; off, of the "
@@ -219,8 +217,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         jams = QtWidgets.QGroupBox("JAMS")
         jams.setToolTip(tr("<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for music analysis "
-                           "tools, naming its audio file by path and by a hash of its audio, which tags do not "
-                           "change.</p>"))
+                           "tools.</p>"))
         # what it holds as last checked (deck.json: deckconfig's export_jams_ values)
         deck = settings_store.current().deckconfig
         self.chk_jams_path = QtWidgets.QCheckBox(tr("Include file path"))

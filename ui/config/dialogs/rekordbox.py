@@ -16,7 +16,7 @@ class RekordboxSyncProgressDialog(QDialog):
         self.setModal(False)
         self._running = True
 
-        self.lbl_status = QLabel(tr("Waiting for Rekordbox XML worker"))
+        self.lbl_status = QLabel(tr("Waiting to sync Rekordbox XML"))
         self.lbl_status.setWordWrap(True)
         self.bar_progress = QProgressBar()
         self.bar_progress.setRange(0, 100)
@@ -44,8 +44,6 @@ class RekordboxSyncProgressDialog(QDialog):
         self._running = False
         self.bar_progress.setValue(100)
         summary = tr("Done — {count} XML entries").format(count=result.entry_count)
-        if result.reused_count:
-            summary += tr(", {count} unchanged entries reused").format(count=result.reused_count)
         self.lbl_status.setText(f"{summary}\n{result.output_path}")
         self.btn_close.setEnabled(True)
 

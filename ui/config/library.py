@@ -99,15 +99,13 @@ def build_library_tab(dialog) -> None:
     ))
     dialog.cb_rekordbox_comment_tieups = QCheckBox(tr("Tie-ups after the comment"))
     dialog.cb_rekordbox_comment_tieups.setToolTip(tr(
-        "<p>Each track's comment in the XML with its song's tie-ups after it, as [Title OP; Other ED]; the "
-        "library's comment stays as it is.</p>"))
+        "<p>Each track's comment in the XML with its song's tie-ups after it; the library's comment stays as it "
+        "is.</p>"))
     dialog.btn_rekordbox_sync_now = QPushButton(tr("Sync Now"))
     dialog.lbl_log_note = QLabel(tr("Logging settings apply on next app launch."))
-    dialog.lbl_rekordbox_note = QLabel(tr("Use Sync Now to rebuild the whole XML explicitly."))
     dialog.lbl_log_note.setWordWrap(True)
-    dialog.lbl_rekordbox_note.setWordWrap(True)
     dialog.ed_libpath.setToolTip(
-        tr("Folder holding library.db and the per-track feature files (.npz).")
+        tr("The folder holding the library's database and each track's stored analysis.")
     )
     dialog.list_local_music_directories.setToolTip(
         tr("Root folders shown under Local Folders in the library browser.")
@@ -214,12 +212,11 @@ def build_library_tab(dialog) -> None:
     dialog.cb_rekordbox_comment_tieups.toggled.connect(dialog.cmb_rekordbox_tieup_language.setEnabled)
     f_rekordbox.addRow(tr("Tie-up Language"), dialog.cmb_rekordbox_tieup_language)
     f_rekordbox.addRow("", dialog.btn_rekordbox_sync_now)
-    f_rekordbox.addRow(dialog.lbl_rekordbox_note)
 
     grp_phrases = QGroupBox(tr("Rekordbox Phrases"))
     grp_phrases.setToolTip(tr(
         "<p>How the Sync tab writes the phrases into rekordbox's analysis: rekordbox's mood, and the phrase each "
-        "label becomes. rekordbox's phrases have fixed names per mood.</p>"))
+        "label becomes.</p>"))
     f_phrases = QFormLayout(grp_phrases)
     dialog.cmb_rekordbox_phrase_mood = QtWidgets.QComboBox()
     for value, text in (("high", tr("High (Intro, Up, Down, Chorus, Outro)")),
@@ -247,8 +244,8 @@ def build_library_tab(dialog) -> None:
         "written there become hot cues.</p>"))
     dialog.cb_serato_keep_cues = QCheckBox(tr("Keep the file's Serato hot cues in the slots left"))
     dialog.cb_serato_keep_cues.setToolTip(tr(
-        "<p>Hot cues set in Serato stay in the slots the written ones leave, and so do those written before (a "
-        "JumpCUE removed since stays in Serato); off, every hot cue is replaced.</p>"))
+        "<p>Hot cues set in Serato stay in the slots the written ones leave, and so do those written before; off, "
+        "every hot cue is replaced.</p>"))
     dialog.cb_serato_bpm_lock = QCheckBox(tr("Lock the beatgrid"))
     dialog.cb_serato_bpm_lock.setToolTip(tr(
         "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it is.</p>"))
@@ -475,7 +472,7 @@ class LibrarySettingsMixin:
         self._rekordbox_progress_request = request
         dialog = self._rekordbox_sync_dialog
         if dialog is not None:
-            dialog.set_progress(0, tr("Rekordbox XML worker started"))
+            dialog.set_progress(0, tr("Writing the Rekordbox XML…"))
             dialog.show()
             dialog.raise_()
 

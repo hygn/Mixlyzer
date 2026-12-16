@@ -57,8 +57,7 @@ class JumpCUEEditMixin:
 
         self.jc_slots = page.slots[0]
         for i, slot in enumerate(self.jc_slots):
-            slot.squircle.setToolTip(tr("Comment, color (its group), beat and bar moves, delete. Drag it onto "
-                                        "another slot to move it there."))
+            slot.squircle.setToolTip(tr("Click to edit this JumpCUE. Drag it onto another slot to move it there."))
             slot.squircle_clicked.connect(lambda i=i: self._jc_open_editor(i))
             slot.action_clicked.connect(lambda i=i: self._jc_set_or_jump(i))
             slot.renamed.connect(lambda name, i=i: self._rename_jumpcue(i, name))
@@ -119,7 +118,7 @@ class JumpCUEEditMixin:
                 slot.show_cue(None)
                 slot.setEnabled(self._jc_slot_letter(i) is not None)
                 slot.btn_action.setEnabled(editable)
-                slot.btn_action.setToolTip(tr("SET: a JumpCUE in this slot at the nearest beat or track edge"))
+                slot.btn_action.setToolTip(tr("SET: a JumpCUE in this slot at the nearest beat"))
                 slot.set_action_lit(False)
                 continue
             slot.setEnabled(True)

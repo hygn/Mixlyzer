@@ -40,17 +40,15 @@ def add_native_api_items(combo: QComboBox) -> None:
 
 def native_api_tip() -> str:
     return tr(
-        "<p>The audio API the native engine plays through. WASAPI: its own, with a low-latency shared stream "
-        "or exclusive mode. WASAPI (cpal): the usual shared stream (more latency), for a device the other one "
-        "cannot open. JACK (Linux): through the JACK or PipeWire server.</p>"
+        "<p>The audio API the native engine plays through. WASAPI: low latency, shared or exclusive. WASAPI (cpal): "
+        "more latency, for a device WASAPI cannot open. JACK (Linux): through the JACK or PipeWire server.</p>"
     )
 
 
 def output_mode_tip() -> str:
     return tr(
-        "<p>Shared: with other apps, at the smallest period the driver allows. Exclusive: the device to Mixlyzer "
-        "alone, the shortest latency; other apps cannot play on it meanwhile. A mode the device cannot open falls "
-        "back to the usual shared stream.</p>"
+        "<p>Shared: with other apps. Exclusive: the device to Mixlyzer alone, the shortest latency; other apps "
+        "cannot play on it meanwhile. A mode the device cannot open falls back to the shared stream.</p>"
     )
 
 
@@ -223,12 +221,10 @@ class ClipChoice(QWidget):
         row.addWidget(self.lbl_delay)
         row.addStretch(1)
         tip = tr(
-            "<p>What keeps this output at 0 dBFS at most, so the system's mixer never has to limit it on its way to "
-            "the device.</p><p>Hard clip: nothing changes under 0 dBFS; an over is cut flat (heard as distortion). "
-            "Soft clip (tanh): an over is rounded off above -1.9 dBFS; the top 2 dB are a little compressed. "
-            "Limiter: the level is brought down smoothly just before an over and back up over 100 ms; nothing "
-            "changes under 0 dBFS; the output is heard {ms:g} ms later (its look ahead).</p>"
-            "<p>The Python engine plays the master alone, and the soft clip in place of the limiter.</p>").format(
+            "<p>What keeps this output at 0 dBFS at most.</p><p>Hard clip: nothing changes under 0 dBFS; an over is "
+            "cut flat (heard as distortion). Soft clip (tanh): an over is rounded off above -1.9 dBFS. Limiter: the "
+            "level is brought down smoothly just before an over; nothing changes under 0 dBFS; the output is heard "
+            "{ms:g} ms later.</p>").format(
             ms=LIMITER_DELAY_SEC * 1000.0)
         for w in (self, *self._buttons.values()):
             w.setToolTip(tip)

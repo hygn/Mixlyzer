@@ -189,10 +189,8 @@ class MidiSettingsMixin:
         self._midi_ports_provider = ports
         self._midi_learn_setter = learn
         self.lbl_midi_note.setText(
-            tr("The native audio engine reads the controller itself: its deck controls answer at once, whatever the "
-               "app is doing. Deck 1's controls and mixer channel 1's fader and EQ are supported.") if available else
-            tr("A MIDI controller needs the native audio engine (Settings > Audio > Engine); the Python "
-               "engine (the compatibility mode) has no MIDI."))
+            tr("Deck 1's controls and mixer channel 1's fader and EQ are supported.") if available else
+            tr("A MIDI controller needs the native audio engine: Settings > Audio > Engine."))
         for w in (self.cb_midi_input, self.btn_midi_refresh, self.sp_midi_jog_ticks, self.ed_midi_filter,
                   self.tree_midi, self.btn_midi_learn, self.btn_midi_clear, self.btn_midi_revert,
                   self.btn_midi_import, self.btn_midi_revert_all):
@@ -323,7 +321,7 @@ class MidiSettingsMixin:
                           **{a: list(imported.get(a, [])) for a in self._midi_items}}
         self._refresh_midi_items()
         n = sum(len(v) for v in imported.values())
-        message = tr("{count} MIDI messages for {actions} actions imported (kept with OK / Apply).").format(
+        message = tr("{count} MIDI messages for {actions} actions imported.").format(
             count=n, actions=len(imported))
         if skipped:
             message += "\n\n" + tr("Not taken (another deck, or a function Mixlyzer has not): {names}").format(

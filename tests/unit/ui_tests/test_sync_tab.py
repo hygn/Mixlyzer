@@ -185,7 +185,7 @@ class WriteTagsTests(unittest.TestCase):
         self.panel._library.row = TrackRow(uid=UID, path=str(wav), comment="JASRAC / ASOBINOTES [ヴヴヴ OP]")
         self.panel.set_track(self.panel._library.row)
         self.write(accept=False)
-        warning = "Also written to ICMT, the field DJ software (rekordbox ...) reads. It holds now: (empty)"
+        warning = "Also written to ICMT, the field DJ software reads. It holds now: (empty)"
         places = [("info:ICMT", "ICMT", ""), ("id3:COMM", "COMM", "JASRAC / ASOBINOTES")]
         self.assertEqual(self.shown[0].changes,
                          [("comment", "Comment", places, "JASRAC / ASOBINOTES [ヴヴヴ OP]", warning)])

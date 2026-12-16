@@ -258,12 +258,11 @@ class SearchMixin:
         self.cb_column.setToolTip(tr("Column the text search looks in"))
         self.cb_column.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToContents)
         self.cb_fuzzy = self._chip(
-            tr("Fuzzy"), tr("<p>Also find a similar pronunciation (from six letters of the reading on: about one "
-                            "sound in five off). Off: the reading must match, up to its spelling.</p>"))
+            tr("Fuzzy"), tr("<p>Also find a similar pronunciation. Off: the reading must match, up to its "
+                            "spelling.</p>"))
         self.cb_fuzzy.setChecked(True)
         self.cb_as_written = self._chip(
-            tr("As written"), tr("<p>Find the text as it is written, not by its reading. Symbols a keyboard does not "
-                                 "type (♡ ☆ 〜) are skipped.</p>"))
+            tr("As written"), tr("<p>Find the text as it is written, not by its reading.</p>"))
 
 
         # Filter toggles (row 1)

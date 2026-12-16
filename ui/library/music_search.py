@@ -314,8 +314,7 @@ class MusicListener(QtCore.QObject):
             old.close()
         indexed = len(set(self._index.uids) & self._library) if self._index is not None else 0
         if not indexed:
-            self.status.emit(tr("No track is indexed for Search by Music yet: Settings > Search > Index Now "
-                                "(new tracks are indexed when analyzed)."))
+            self.status.emit(tr("No track is indexed for Search by Music yet: Settings > Search > Index Now."))
         if self._stale:
             self._load_index()
 

@@ -206,8 +206,9 @@ class ShortcutSettingsMixin:
         if held:
             answer = QMessageBox.question(
                 self, tr("Shortcuts"),
-                tr("Another program on this computer takes {keys} (a graphics card overlay, for one): Mixlyzer "
-                   "never receives it.\n\nUse it anyway?").format(keys=_native(held)))
+                tr("Another program on this computer takes {keys}: Mixlyzer never receives it.\n"
+                   "\n"
+                   "Use it anyway?").format(keys=_native(held)))
             if answer != QMessageBox.Yes:
                 self._show_selected_shortcut()
                 return

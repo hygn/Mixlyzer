@@ -36,7 +36,7 @@ REANALYSIS_STAGES = {
 }
 
 ERRORS = {
-    errors.DECODE_FAILED: tr_mark("Audio decode failed via FFmpeg and SoundFile: {path}"),
+    errors.DECODE_FAILED: tr_mark("The audio could not be decoded: {path}"),
     errors.SEGMENT_TOO_SHORT: tr_mark("segment too short for reanalysis"),
     errors.SELECTION_TOO_SHORT: tr_mark("selection duration too small"),
     errors.PHRASE_TOO_FEW_BEATS: tr_mark("the phrase analysis needs at least {count} beats"),

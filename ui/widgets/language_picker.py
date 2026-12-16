@@ -115,7 +115,7 @@ class LanguageCombo(QComboBox):
         self.setMinimumContentsLength(7)
         self.setCompleter(None)
         self._searchable = False
-        self.setToolTip(tr("Type a language's name in any language, or its tag (language-REGION: ko-KR)."))
+        self.setToolTip(tr("Type a language's name in any language, or its tag (ko-KR)."))
         # its label shown from its start, the tag (an editable combo shows a set text's end: "...nese (Japan)")
         self.currentIndexChanged.connect(self._show_start)
         self.set_tag(tag or tieup.LANGUAGES[0])
