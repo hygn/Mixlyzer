@@ -1,6 +1,6 @@
-//! What a deck's streams read (stretch.rs, keyshift.rs, split.rs, dsp.rs read_at_into): its track's samples
-//! (interleaved). ``read`` is the one way to its samples, in pieces of SPAN_MAX frames at most (the standalone
-//! player's engine, whose time stretch this is, reads another source there as well: the reads were kept as they are).
+//! What a stream reads (stretch.rs, keyshift.rs, split.rs, resample.rs): the track's samples (interleaved). ``read``
+//! is the one way to its samples, in pieces of SPAN_MAX frames at most, so another kind of source (one made as it is
+//! read) can stand in its place without the streams changing.
 
 use std::ops::Deref;
 

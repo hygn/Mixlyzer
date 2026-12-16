@@ -1170,10 +1170,107 @@ mod tests {
             let step = largest_step(&r.heard(50, |_, _| ()));
             assert!(step < 1.5 * steady, "after {code}: a step of {step} against {steady}");
         }
-        // the deck stopped at 0: the original again, as if the key had never moved
+        // back at 0: the original heard again (the stream its shadow)
+        r.heard(10, |_, _| ());
+        assert!(!r.s.engine.stream_heard(), "MT off, the key at 0: the original heard");
+    }
+
+    /// The rig's track's samples (Rig::new's) from frame ``at``, ``n`` of them.
+    fn rig_track(at: usize, n: usize) -> Vec<f32> {
+        (2 * at..2 * (at + n)).map(|i| 0.1 * ((i / 2) as f32 * 0.05).sin()).collect()
+    }
+
+    /// The blocks queued since the log was last taken that were the original at unity, each against the track's
+    /// samples from the frame nearest its place: (blocks, the largest difference).
+    fn unity_blocks_against_the_track(r: &mut Rig) -> (usize, f32) {
+        let log = std::mem::take(&mut r.s.engine.queued_log);
+        let mut worst = 0f32;
+        let mut count = 0;
+        for (_, at, _, out) in log.iter().filter(|b| b.2 == 1.0 && b.1 >= 0.0) {
+            let track = rig_track((at + 0.5).floor() as usize, out.len() / 2);
+            worst = out.iter().zip(&track).map(|(a, b)| (a - b).abs()).fold(worst, f32::max);
+            count += 1;
+        }
+        (count, worst)
+    }
+
+    #[test]
+    fn at_unity_the_original_is_heard_as_it_is() {
+        // MT on and off, the stream running behind it (the shadow), and after the key moved and came back (the place
+        // between frames then: the frame nearest, never interpolated)
+        for mt in [false, true] {
+            let mut r = Rig::new(20.0, false, &[], &[]);
+            r.s.engine.set_timestretch(mt);
+            r.tap(act::PLAY_PAUSE);
+            r.heard(5, |_, _| ());
+            r.s.engine.queued_log.clear(); // the start's fade
+            r.heard(100, |_, _| ());
+            let (blocks, worst) = unity_blocks_against_the_track(&mut r);
+            assert!(blocks > 50 && worst == 0.0, "MT {mt}: {blocks} blocks, {worst} off");
+            r.s.engine.set_key_shift(1.0);
+            r.heard(100, |_, _| ());
+            assert!(r.s.engine.stream_heard(), "MT {mt}: the key shifted, the stream");
+            r.s.engine.set_key_shift(0.0);
+            r.heard(10, |_, _| ()); // the fade back
+            r.s.engine.queued_log.clear();
+            r.heard(100, |_, _| ());
+            assert!(!r.s.engine.stream_heard(), "MT {mt}: the key back at 0, the original");
+            let (blocks, worst) = unity_blocks_against_the_track(&mut r);
+            assert!(blocks > 50 && worst == 0.0, "MT {mt}, the key back: {blocks} blocks, {worst} off");
+        }
+    }
+
+    /// The speed of each block queued since the log was last taken (input frames per output frame, where its frames
+    /// are heard from: a stream warming up reads the original at unity, then catches up).
+    fn queued_speeds(r: &mut Rig) -> Vec<f64> {
+        std::mem::take(&mut r.s.engine.queued_log).iter().map(|b| b.2).collect()
+    }
+
+    #[test]
+    fn a_tempo_moved_from_unity_with_mt_on_is_the_tempo_at_once() {
+        // the stream already running at unity (the shadow): its frames made ahead at unity heard (the stretcher's
+        // own lag, as between two tempos: 3 blocks), not a warm-up reading the original at unity after them (5 here)
+        let mut r = Rig::new(20.0, false, &[], &[]);
+        r.s.engine.set_timestretch(true);
         r.tap(act::PLAY_PAUSE);
-        r.tap(act::PLAY_PAUSE);
-        assert!(!r.s.engine.has_stretcher(), "MT off, the key at 0, stopped once: no stretcher left");
+        r.heard(100, |_, _| ());
+        r.s.engine.queued_log.clear();
+        r.s.engine.set_tempo(1.06);
+        let heard = r.heard(20, |_, _| ());
+        let speeds = queued_speeds(&mut r);
+        let at_unity = speeds.iter().take_while(|&&s| (s - 1.0).abs() < 1e-3).count();
+        assert!(at_unity <= 3, "{at_unity} blocks at unity: {speeds:?}");
+        assert!(r.s.engine.stream_heard());
+        let level = heard.iter().map(|v| v.abs()).fold(0f32, f32::max);
+        assert!(level < 0.125, "{level}");
+    }
+
+    #[test]
+    fn mt_switched_at_a_tempo_keeps_the_tempo_without_a_click() {
+        // MT off at +5 % (the original, varispeed; the shadow joined behind it), then on and off again; and the same
+        // after a seek (the shadow joined again from there)
+        for seek in [false, true] {
+            let mut r = Rig::new(20.0, false, &[], &[]);
+            r.s.engine.set_tempo(1.05);
+            r.tap(act::PLAY_PAUSE);
+            let steady = largest_step(&r.heard(100, |_, _| ())[24000..]);
+            if seek {
+                r.seek(8.0);
+                r.heard(40, |_, _| ()); // the join JOIN_LEAD_SEC on, its stream prepared meanwhile
+            }
+            for mt in [true, false] {
+                r.s.engine.queued_log.clear();
+                r.s.engine.set_timestretch(mt);
+                let heard = r.heard(20, |_, _| ());
+                // every block at the tempo (a warm-up read the original at unity, then caught up at +8 %)
+                let speeds = queued_speeds(&mut r);
+                let off = speeds.iter().map(|s| (s - 1.05).abs()).fold(0.0, f64::max);
+                assert!(off < 0.003, "seek {seek}, MT {mt}: {speeds:?}");
+                assert_eq!(r.s.engine.stream_heard(), mt, "seek {seek}, MT {mt}");
+                let step = largest_step(&heard);
+                assert!(step < 1.5 * steady, "seek {seek}, MT {mt}: a step of {step} against {steady}");
+            }
+        }
     }
 
     impl Rig {

@@ -1,0 +1,31 @@
+[package]
+name = "stretchrs"
+version = "0.1.0"
+edition = "2024"
+license-file = "LICENSE"
+publish = false
+description = "Real-time time stretch and key shift for a track held in memory"
+
+[features]
+default = ["hq"]
+# the profiles, one a build (lib.rs): hq the default; ll / xll with --no-default-features
+hq = []
+ll = []
+xll = []
+# the stretch's per-stage CPU counters (Linux perf; MIXLYZER_STRETCH_PMU set at run time)
+pmu = []
+
+[dependencies]
+realfft = "3.5.0"
+volk = "0.2.2"
+num-complex = "0.4.6"
+
+# Linux: rtalloc.rs's pages made resident (madvise), and the pmu feature's counters (perf_event_open)
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2.191"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = "line-tables-only"

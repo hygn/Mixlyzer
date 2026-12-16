@@ -28,7 +28,6 @@ mod engine;
 mod filters;
 mod fxkit;
 mod ipc;
-mod keyshift;
 mod midi;
 mod mixer;
 mod mixers;
@@ -36,20 +35,11 @@ mod monitor;
 mod sched;
 mod shm;
 mod simd;
-mod source;
 mod spectrum;
-mod split;
-mod stretch;
 mod timeline;
-mod vk;
-#[cfg(test)]
-mod rtalloc;
-
-/// (tests) the allocations a real-time section makes counted (rtalloc.rs: a stream allocates nothing on the deck's
-/// thread); the release build keeps the system's allocator as it is
-#[cfg(test)]
-#[global_allocator]
-static ALLOC: rtalloc::Counting = rtalloc::Counting;
+// the time stretch and the key shift (stretchrs: audioengine/native/stretchrs; a stream allocating nothing on the
+// deck's thread is its test), its VOLK kernels the mixer's too
+use stretchrs::{keyshift, stretch, vk};
 #[cfg(windows)]
 mod wasapi;
 
@@ -67,8 +57,14 @@ fn arg(args: &[String], name: &str) -> Option<String> {
     args.iter().position(|a| a == name).and_then(|i| args.get(i + 1).cloned())
 }
 
+/// A breach of stretchrs' checks said as the engine's own are (check.rs): queued, once a place.
+fn report_stretch_check(what: &'static str) {
+    log_line!("CHECK FAILED: {what} (recovered; said once)");
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
+    stretchrs::check::set_reporter(report_stretch_check);
     if let Some(frames) = arg(&args, "--probe-device") {
         probe_device(frames.parse().unwrap_or(0));
         return;

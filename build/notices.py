@@ -273,7 +273,9 @@ def crates() -> str:
         ws = set(meta["workspace_members"])
         used = {n["id"] for n in meta["resolve"]["nodes"]}
         for p in meta["packages"]:
-            if p["id"] in used and p["id"] not in ws:
+            # a crate of the repository's own (a path dependency: stretchrs, the time stretch) is Mixlyzer's, under
+            # its licence, as the engine is: not a third party's
+            if p["id"] in used and p["id"] not in ws and p.get("source") is not None:
                 found[p["id"]] = p
     standard = rust_licenses()
     seen: dict[str, str] = {}      # a text's hash -> the crate it was first given with

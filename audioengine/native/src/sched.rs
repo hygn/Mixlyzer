@@ -247,11 +247,6 @@ pub fn background() {
     mac::qos(libc::qos_class_t::QOS_CLASS_BACKGROUND);
 }
 
-/// A background thread's pace (the standalone player paces its detector to a share of a core, for its battery): a
-/// desktop's background thread runs at the lowest priority alone, so nothing here.
-#[inline(always)]
-pub fn pace() {}
-
 /// In the output callback (Linux): its thread id for the engine thread, and the timer slack it was asked for.
 #[cfg(target_os = "linux")]
 pub fn output_thread(port: &Port) {

@@ -6,7 +6,7 @@
 
 use std::collections::VecDeque;
 use std::f64::consts::PI;
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use num_complex::{Complex32, Complex64};
@@ -73,23 +73,132 @@ mod frame_stats {
         STAGE_NS[i].fetch_add(ns as u64, Relaxed); // wrapping: a negative part comes off
     }
 
-    /// The time since ``t`` as stage ``i``'s, ``t`` now.
+    /// The time since ``t`` as stage ``i``'s, ``t`` now (and the PMU's counts since the last stage's).
     pub fn stage(i: usize, t: &mut Option<std::time::Instant>) {
         if let Some(t0) = t {
             let now = std::time::Instant::now();
             STAGE_NS[i].fetch_add((now - *t0).as_nanos() as u64, Relaxed);
             *t = Some(now);
+            pmu::stage(i);
         }
     }
 
-    /// A stage timer's start (None: the stats off).
+    /// A stage timer's start (None: the stats off), the PMU's counts taken there.
     pub fn start() -> Option<std::time::Instant> {
         if !on() {
             return None;
         }
+        pmu::mark();
         Some(std::time::Instant::now())
     }
 
+    /// Without the pmu feature: nothing counted.
+    #[cfg(not(feature = "pmu"))]
+    pub mod pmu {
+        #[inline(always)]
+        pub fn stage(_i: usize) {}
+        #[inline(always)]
+        pub fn mark() {}
+        pub fn report(_n: u64) -> Option<String> {
+            None
+        }
+    }
+
+    /// The Cortex-A55's PMU (MIXLYZER_STRETCH_PMU): each stage's counts (this thread's, user mode).
+    #[cfg(feature = "pmu")]
+    pub mod pmu {
+        use super::STAGES;
+        use std::cell::RefCell;
+        use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+        use std::sync::OnceLock;
+        /// ARMv8's common events: CPU_CYCLES, INST_RETIRED, L1D_CACHE_REFILL, L2D_CACHE_REFILL, BR_MIS_PRED,
+        /// STALL_BACKEND
+        const EVENTS: [u64; 6] = [0x11, 0x08, 0x03, 0x17, 0x10, 0x24];
+        pub static COUNTS: [[AtomicU64; 6]; STAGES.len()] = [const { [const { AtomicU64::new(0) }; 6] }; STAGES.len()];
+        thread_local! {
+            static FDS: RefCell<Option<Vec<i32>>> = const { RefCell::new(None) };
+            static LAST: RefCell<[u64; 6]> = const { RefCell::new([0; 6]) };
+        }
+
+        pub fn on() -> bool {
+            static ON: OnceLock<bool> = OnceLock::new();
+            *ON.get_or_init(|| std::env::var_os("MIXLYZER_STRETCH_PMU").is_some_and(|v| !v.is_empty()))
+        }
+
+        #[cfg(target_os = "linux")]
+        fn open(config: u64) -> i32 {
+            // perf_event_attr: type PERF_TYPE_RAW (4), its size, the event; user mode alone (exclude_kernel,
+            // exclude_hv); this thread on any CPU
+            let mut attr = [0u8; 128];
+            attr[0..4].copy_from_slice(&4u32.to_ne_bytes());
+            attr[4..8].copy_from_slice(&128u32.to_ne_bytes());
+            attr[8..16].copy_from_slice(&config.to_ne_bytes());
+            attr[40..48].copy_from_slice(&((1u64 << 5) | (1u64 << 6)).to_ne_bytes());
+            // SAFETY: ``attr`` a live local, 128 bytes as its size field says (all the kernel reads); no other pointer
+            unsafe { libc::syscall(libc::SYS_perf_event_open, attr.as_ptr(), 0, -1, -1, 0) as i32 }
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        fn open(_config: u64) -> i32 {
+            -1
+        }
+
+        fn read() -> Option<[u64; 6]> {
+            FDS.with(|f| {
+                let mut f = f.borrow_mut();
+                let fds = f.get_or_insert_with(|| EVENTS.iter().map(|&e| open(e)).collect());
+                let mut out = [0u64; 6];
+                for (o, &fd) in out.iter_mut().zip(fds.iter()) {
+                    if fd < 0 {
+                        return None;
+                    }
+                    // SAFETY: ``o`` one u64 of ``out`` (a live local): the 8 bytes read; ``fd`` our counter (>= 0)
+                    #[cfg(target_os = "linux")]
+                    unsafe {
+                        libc::read(fd, o as *mut u64 as *mut libc::c_void, 8);
+                    }
+                }
+                Some(out)
+            })
+        }
+
+        pub fn mark() {
+            if on() {
+                if let Some(now) = read() {
+                    LAST.with(|l| *l.borrow_mut() = now);
+                }
+            }
+        }
+
+        pub fn stage(i: usize) {
+            if !on() {
+                return;
+            }
+            if let Some(now) = read() {
+                LAST.with(|l| {
+                    let mut l = l.borrow_mut();
+                    for k in 0..6 {
+                        COUNTS[i][k].fetch_add(now[k].wrapping_sub(l[k]), Relaxed);
+                    }
+                    *l = now;
+                });
+            }
+        }
+
+        /// Each stage's counts a frame over ``n`` frames, taken: cycles (thousands), instructions a cycle, L1D and
+        /// L2 refills, branch mispredictions, the back-end's stalls as a share of the cycles.
+        pub fn report(n: u64) -> Option<String> {
+            if !on() {
+                return None;
+            }
+            let parts: Vec<String> = STAGES.iter().zip(COUNTS.iter()).filter_map(|(name, c)| {
+                let v: Vec<f64> = c.iter().map(|a| a.swap(0, Relaxed) as f64 / n as f64).collect();
+                (v[0] > 0.0).then(|| format!("{name} {:.0}k ipc {:.2} l1 {:.0} l2 {:.0} br {:.0} be {:.0}%", v[0] / 1e3,
+                                             v[1] / v[0], v[2], v[3], v[4], 100.0 * v[5] / v[0]))
+            }).collect();
+            Some(parts.join("\n  "))
+        }
+    }
     static SINCE: OnceLock<std::sync::Mutex<std::time::Instant>> = OnceLock::new();
 
     pub fn on() -> bool {
@@ -122,6 +231,9 @@ mod frame_stats {
             let parts: Vec<String> = STAGES.iter().zip(STAGE_NS.iter())
                 .map(|(name, ns)| format!("{name} {:.0}", ns.swap(0, Relaxed) as f64 / n as f64 / 1000.0)).collect();
             eprintln!("[stretch] us a frame: {}", parts.join(", "));
+            if let Some(r) = pmu::report(n) {
+                eprintln!("[stretch] PMU a frame:\n  {r}");
+            }
             *at = std::time::Instant::now();
         }
     }
@@ -143,11 +255,19 @@ fn wrap(v: f64) -> f64 {
 
 /// ``x.round_ties_even()`` (a zero's sign aside) without a library call: x86-64 without SSE4.1 has no rounding
 /// instruction, and ``rint`` was called per bin (RTPGHI, the phase locking, the detector). Under 2^51, the addition
-/// of 1.5 * 2^52 rounds x to an integer itself (the f64's step is 1 there, ties to even).
+/// of 1.5 * 2^52 rounds x to an integer itself (the f64's step is 1 there, ties to even). Aarch64's own:
+/// FRINTN, one instruction and no branch, so the loops that wrap phases vectorise (the same values).
 #[inline(always)]
 fn round_even(x: f64) -> f64 {
-    const MAGIC: f64 = 6_755_399_441_055_744.0;
-    if x.abs() < 2_251_799_813_685_248.0 { (x + MAGIC) - MAGIC } else { x.round_ties_even() }
+    #[cfg(target_arch = "aarch64")]
+    {
+        x.round_ties_even()
+    }
+    #[cfg(not(target_arch = "aarch64"))]
+    {
+        const MAGIC: f64 = 6_755_399_441_055_744.0;
+        if x.abs() < 2_251_799_813_685_248.0 { (x + MAGIC) - MAGIC } else { x.round_ties_even() }
+    }
 }
 
 fn periodic_hann(n: usize) -> Vec<f32> {
@@ -287,8 +407,8 @@ fn centred(output: &[f32], wl: usize, k: usize) -> f32 {
 /// tangent of its half width; ``Detector::compute_frame``). z_m = X_m conj(P_m), w = z_{m+1} conj(z_m) turned back
 /// by the middle: within half the width of the real axis. The last bin is between it and the one below (bin
 /// bins - 2's pair). The spectra as they are: |w| under 1e15 (|X| a few thousand at most), the bins whose products
-/// underflow far under the floor. Nothing stored but the spectrum kept (the run-by-run arrays it replaced streamed
-/// through the cache).
+/// underflow far under the floor. Four bins a NEON register (LD2: re, im), the bin below's z and magnitude by EXT,
+/// no store but the spectrum kept (the run-by-run arrays streamed through the A55's L1: 0.5 instructions a cycle).
 fn percussive_sums(x: &[Complex32], prev: &mut [Complex32], mag: &[f32], floor: f32, (mc, ms, mt): (f32, f32, f32))
                    -> (f64, f64) {
     let bins = x.len();
@@ -297,6 +417,44 @@ fn percussive_sums(x: &[Complex32], prev: &mut [Complex32], mag: &[f32], floor: 
     // the bin before's z and magnitude, and the z before it (none before bin 0: zeros, no hit)
     let (mut za, mut zb, mut ma) = ((0f32, 0f32), (0f32, 0f32), 0f32);
     let mut k = 0;
+    // SAFETY: NEON is aarch64's baseline; k + 4 < bins: bins k .. k + 3 of x, prev (Complex32: repr(C) pairs) and mag
+    // inside (their lengths asserted), prev ours alone (&mut)
+    #[cfg(target_arch = "aarch64")]
+    unsafe {
+        use core::arch::aarch64::*;
+        let (vmc, vms, vmt, vfloor) = (vdupq_n_f32(mc), vdupq_n_f32(ms), vdupq_n_f32(mt), vdupq_n_f32(floor));
+        let (mut lr, mut li, mut lm) = (vdupq_n_f32(0.0), vdupq_n_f32(0.0), vdupq_n_f32(0.0));
+        let (mut hacc, mut tacc) = (vdupq_n_f32(0.0), vdupq_n_f32(0.0));
+        let xp = x.as_ptr() as *const f32;
+        let pp = prev.as_mut_ptr() as *mut f32;
+        // (one bin at least left to the scalar part: it ends with the last bin's pair)
+        while k + 4 < bins {
+            let xv = vld2q_f32(xp.add(2 * k));
+            let pv = vld2q_f32(pp.add(2 * k));
+            vst2q_f32(pp.add(2 * k), xv);
+            let zr = vfmaq_f32(vmulq_f32(xv.0, pv.0), xv.1, pv.1);
+            let zi = vfmsq_f32(vmulq_f32(xv.1, pv.0), xv.0, pv.1);
+            let m = vld1q_f32(mag.as_ptr().add(k));
+            // the bins below: k - 1 .. k + 2
+            let (z0r, z0i, m0) = (vextq_f32(lr, zr, 3), vextq_f32(li, zi, 3), vextq_f32(lm, m, 3));
+            let wr = vfmaq_f32(vmulq_f32(zr, z0r), zi, z0i);
+            let wi = vfmsq_f32(vmulq_f32(zi, z0r), zr, z0i);
+            let tr = vfmaq_f32(vmulq_f32(wr, vmc), wi, vms);
+            let ti = vfmsq_f32(vmulq_f32(wi, vmc), wr, vms);
+            let hit = vandq_u32(vcltq_f32(vabsq_f32(ti), vmulq_f32(vmt, tr)), vcgtq_f32(m0, vfloor));
+            hacc = vaddq_f32(hacc, vreinterpretq_f32_u32(vandq_u32(hit, vreinterpretq_u32_f32(m0))));
+            tacc = vaddq_f32(tacc, m);
+            (lr, li, lm) = (zr, zi, m);
+            k += 4;
+        }
+        hits += vaddvq_f32(hacc) as f64;
+        total += vaddvq_f32(tacc) as f64;
+        if k > 0 {
+            za = (vgetq_lane_f32(lr, 3), vgetq_lane_f32(li, 3));
+            zb = (vgetq_lane_f32(lr, 2), vgetq_lane_f32(li, 2));
+            ma = vgetq_lane_f32(lm, 3);
+        }
+    }
     percussive_rest(x, prev, mag, floor, (mc, ms, mt), &mut k, &mut za, &mut zb, &mut ma, &mut hits, &mut total);
     (hits, total)
 }
@@ -333,8 +491,8 @@ fn percussive_rest(x: &[Complex32], prev: &mut [Complex32], mag: &[f32], floor: 
     }
 }
 
-/// The sum of the squares of ``v`` (magnitudes: their power) by eight lanes (LLVM keeps the order of a plain sum,
-/// one add waiting on the last), the lanes then added in f64.
+/// The sum of the squares of ``v`` (magnitudes: their power) by eight lanes (NEON's two registers;
+/// LLVM keeps the order of a plain sum, one add waiting on the last), the lanes then added in f64.
 fn lane_power(v: &[f32]) -> f64 {
     let mut acc = [0f32; 8];
     let mut chunks = v.chunks_exact(8);
@@ -347,11 +505,25 @@ fn lane_power(v: &[f32]) -> f64 {
 }
 
 /// The local maxima of ``v``'s inner values (v[i + 1] at least both its neighbours; at most 64 of them): bit i.
+/// Four compares a NEON register, their lanes made bits by a weighted sum.
 fn local_maxima(v: &[f32]) -> u64 {
     let n = v.len().saturating_sub(2);
     debug_assert!(n <= 64);
     let mut bits = 0u64;
     let mut i = 0;
+    // SAFETY: NEON is aarch64's baseline; i + 4 <= n = v.len() - 2: the loads end at v[i + 5], inside; ``weights``
+    // read from a 4-lane temporary alive through its statement
+    #[cfg(target_arch = "aarch64")]
+    unsafe {
+        use core::arch::aarch64::*;
+        let weights = vld1q_u32([1u32, 2, 4, 8].as_ptr());
+        while i + 4 <= n {
+            let (l, m, r) = (vld1q_f32(v.as_ptr().add(i)), vld1q_f32(v.as_ptr().add(i + 1)), vld1q_f32(v.as_ptr().add(i + 2)));
+            let c = vandq_u32(vcgeq_f32(m, l), vcgeq_f32(m, r));
+            bits |= (vaddvq_u32(vandq_u32(c, weights)) as u64) << i;
+            i += 4;
+        }
+    }
     while i < n {
         bits |= (((v[i + 1] >= v[i]) & (v[i + 1] >= v[i + 2])) as u64) << i;
         i += 1;
@@ -477,6 +649,18 @@ pub fn two_tones_enabled() -> bool {
     !matches!(std::env::var("MIXLYZER_STRETCH_TWO_TONES").as_deref(), Ok("0") | Ok("off"))
 }
 
+impl Config {
+    /// A profile's configuration (the build's own is Config::default).
+    pub fn of(profile: crate::Profile) -> Config {
+        Config {
+            attack_window_ms: profile.attack_ms(),
+            attack_after_ms: profile.attack_ms(),
+            attack_reset: profile.attack_reset(),
+            ..Config::default()
+        }
+    }
+}
+
 impl Default for Config {
     fn default() -> Self {
         Config {
@@ -512,11 +696,8 @@ impl Default for Config {
             partial_peak_db: 8.0,
             partial_lobe_hz: 50.0,
             partial_from_hz: 1100.0,
-            // 20 ms, not the standalone player's 10: a quiet texture before the hits kept (its 10 ms frames cut it
-            // 1.6 dB: tests/test_native_engine.py test_quiet_texture_kept_around_hits); the look-ahead 100 ms (132
-            // with the 80 ms low window, 74 the player's)
-            attack_window_ms: 20.0,
-            attack_after_ms: 20.0,
+            attack_window_ms: crate::PROFILE.attack_ms(),
+            attack_after_ms: crate::PROFILE.attack_ms(),
             attack_smoothing_hz: 150.0,
             attack_bass_hz: 200.0,
             attack_whole_hz: 6500.0,
@@ -530,7 +711,7 @@ impl Default for Config {
             two_tone_hold: 3,
             two_tone_floor: 0.03,
             two_tone_top_hz: 6500.0,
-            attack_reset: false,
+            attack_reset: crate::PROFILE.attack_reset(),
             restore_from: 0.03,
             restore_off: 0.02,
         }
@@ -562,7 +743,7 @@ impl Samples for Vec<f32> {
 /// none of its work (on the device about 29 % of a frame's cycles, a quarter of its memory traffic), a loop's
 /// passes and the jumps' warm-ups none again, and the events are the same wherever a stream starts (the detector's
 /// level held from the track's start). Made in the track's order as fast as the thread is given the time (about 14
-/// times real time on the standalone player's Cortex-A55; much faster here); a stream that starts past what is made yet detects its own as before
+/// times real time on an idle A55); a stream that starts past what is made yet detects its own as before
 /// (``Detector``, inline), and so does one from where it would catch up with it.
 pub struct DetectorTable {
     source: (usize, usize), // the samples' address and length: a stream's source must be these
@@ -572,6 +753,10 @@ pub struct DetectorTable {
     events_until: AtomicI64,   // the frames below it: their event (or none) confirmed there
     cancelled: AtomicBool,
     done: AtomicBool,
+    /// a deck's stems' mix of the track (stems.rs: its frames at other levels, read in its place), its
+    /// address and length (0: none): its streams read the track's events and partials, none detected again on the mix
+    /// (the user's, 2026-11-24: none made again at a stem's change)
+    mix: [AtomicUsize; 2],
 }
 
 /// The table's frames: each one's event (its strength and kick, f64 bits; the strength NaN where none) and its
@@ -599,6 +784,7 @@ impl DetectorTable {
             events_until: AtomicI64::new(-Self::BEFORE),
             cancelled: AtomicBool::new(false),
             done: AtomicBool::new(false),
+            mix: [AtomicUsize::new(0), AtomicUsize::new(0)],
         });
         let t = table.clone();
         let spawned = std::thread::Builder::new().name("detector".into()).spawn(move || {
@@ -612,9 +798,22 @@ impl DetectorTable {
         table
     }
 
-    /// A stream of ``source`` (its address and length) reads the table: the track's.
+    /// Made of ``source`` (its samples' address and length: a track's block).
+    pub fn is_of(&self, source: &[f32]) -> bool {
+        self.source == (source.as_ptr() as usize, source.len())
+    }
+
+    ///  ``mix``, a deck's stems' mix of the track (Engine::keep_stems), read as the track: its streams
+    /// take the table's events.
+    pub fn serve_mix(&self, mix: (usize, usize)) {
+        self.mix[0].store(mix.0, Ordering::Relaxed);
+        self.mix[1].store(mix.1, Ordering::Relaxed);
+    }
+
+    /// A stream of ``source`` (its address and length) reads the table: the track's, or its stems' mix.
     fn serves(&self, source: (usize, usize)) -> bool {
-        self.source == source
+        let mix = (self.mix[0].load(Ordering::Relaxed), self.mix[1].load(Ordering::Relaxed));
+        self.source == source || (mix.0 != 0 && mix == source)
     }
 
     /// Stops the thread making it (the track unloaded).
@@ -622,11 +821,34 @@ impl DetectorTable {
         self.cancelled.store(true, Ordering::Relaxed);
     }
 
+    /// Made whole (or given up: cancelled, no thread).
+    pub fn is_done(&self) -> bool {
+        self.done.load(Ordering::Acquire)
+    }
+
     /// Waits for the thread to finish (an offline render's, the tests').
     pub fn wait(&self) {
         while !self.done.load(Ordering::Acquire) {
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
+    }
+
+    /// (its tests) the table as made, to compare one detector with another: a line a frame with an event
+    /// ("frame strength kick"), then the partials' words, every frame's in order (little-endian u64s), in ``path``
+    /// and ``path``.bits.
+    pub fn dump(&self, path: &str) -> std::io::Result<()> {
+        let Some(d) = self.data.get() else { return Ok(()) };
+        let (partials, events) = self.made();
+        let mut text = String::new();
+        for j in self.first..events {
+            if let Some(e) = self.event(j) {
+                text.push_str(&format!("{j} {:.6} {:.6}\n", e.strength, e.kick));
+            }
+        }
+        std::fs::write(path, text)?;
+        let n = ((partials - self.first).max(0) as usize).min(d.frames) * d.words;
+        let bits: Vec<u8> = d.partials[..n].iter().flat_map(|w| w.load(Ordering::Relaxed).to_le_bytes()).collect();
+        std::fs::write(format!("{path}.bits"), bits)
     }
 
     /// The frames made so far: their partials, their events (below each).
@@ -688,7 +910,7 @@ impl DetectorTable {
                 return;
             }
             // at most its share of a core (sched::background's thread; any other: nothing)
-            crate::sched::pace();
+            crate::pace();
             d.ensure(Src::Plain(source), ch, frame);
             let mut lap = frame_stats::start();
             while partials_done < d.next_raw.min(last) {
@@ -714,6 +936,9 @@ impl DetectorTable {
         }
         if frame_stats::on() {
             eprintln!("[stretch] DT {} frames: {}", last - self.first, frame_stats::detector_report((last - self.first) as u64));
+            if let Some(r) = frame_stats::pmu::report((last - self.first) as u64) {
+                eprintln!("[stretch] DT PMU a frame:\n  {r}");
+            }
         }
     }
 }
@@ -1126,7 +1351,7 @@ impl Detector {
         if let Some((p, pr, pl)) = self.last_computed {
             // a measure between two frames sits at their midpoint (c's at c - STEP / 2), and a frame's raw value is the
             // measure's half a frame before it (the one-hop measure's place, between it and the frame before): the
-            // measures' line read there (the frame after the stream's first: c's; its first: none, 0). Then
+            // measures' line read there (the frame after the stream's first: c's; its first: none, 0). 
             // each frame after the last kept (next_raw is p's from the second computed frame on)
             debug_assert_eq!(self.next_raw.max(p), self.first + self.raw.len() as i64);
             for k in self.next_raw.max(p)..c {
@@ -1210,7 +1435,8 @@ impl Detector {
         if of != self.mono_of || lo < self.mono_lo || lo > self.mono_hi {
             (self.mono_of, self.mono_lo, self.mono_hi) = (of, lo, lo);
         }
-        // the samples new to the ring by runs (no wrap within one, zeros outside the source)
+        // the samples new to the ring by runs (no wrap within one, zeros outside the source): a pair's
+        // mean a lane on NEON
         let len = self.mono.len();
         let mut i = self.mono_hi.max(lo);
         while i < hi {
@@ -1661,8 +1887,8 @@ fn rtpghi_neighbours(m: usize, acc: &mut [f32], fd: &[f32], heads: &mut [u32], b
 
 /// One rotation per bin shared by all channels (the input's L/R phase relation kept): the synthesis phases
 /// and the analysis coefficients turned by that rotation. Vectorised on VOLK: each channel's rotation from its
-/// analysis phase (f32: its sine and cosine to 1e-7), their magnitude-weighted sum, its angle and norm.
-/// A run of bins at a time (``RUN``: seven spectra's buffers out of the frame's working set).
+/// analysis phase (f32: its sine and cosine to 1e-7), their magnitude-weighted sum, its angle and norm. 
+/// a run of bins at a time (``RUN``: seven spectra's buffers out of the frame's working set).
 fn coherent_synthesis(
     phase: &mut [f32],
     analysis: &[f32],
@@ -2741,7 +2967,7 @@ impl UpperVocoder {
         // each channel's window read from the source straight into the FFT's input, centred
         // (``put_centred``; 0 outside the source), its spectrum straight into the coefficients
         let (k0, k1) = ((-left).clamp(0, wl as i64) as usize, (frames - left).clamp(0, wl as i64) as usize);
-        // the window's samples read once
+        // the window's samples read once (a stems' mix made there first: stems.rs Src)
         let seg = if k0 < k1 {
             source.read((left + k0 as i64) as usize * ch, (left + k1 as i64) as usize * ch)
         } else {
@@ -3040,6 +3266,9 @@ pub struct Stretcher {
     /// there warmed up (a discontinuity at unity: from the original while it warms, at the very tempo), so a bend
     /// from 0 % is the stream's at once (it warmed up first, the original at unity meanwhile: the bend came late)
     pub keep_streaming: bool,
+    /// its source a deck's stems' mix off the track's levels (Engine::keep_stems): its attacks' frames'
+    /// phases reset, none restored (the restoration for the track as it is only: the user's, 2026-11-24)
+    stems_mixed: bool,
 
     // per-frame work
     coeff: Vec<Complex32>,       // [ch, bins]
@@ -3102,7 +3331,7 @@ impl Clone for Stretcher {
             restoring: self.restoring,
             restore_frames: self.restore_frames,
             steer: self.steer,
-            keep_streaming: self.keep_streaming,
+            keep_streaming: self.keep_streaming, stems_mixed: self.stems_mixed,
             coeff: self.coeff.clone(),
             analysis_phase: self.analysis_phase.clone(),
             synthesis_phase: self.synthesis_phase.clone(),
@@ -3133,7 +3362,7 @@ impl Clone for Stretcher {
             streaming: _, stream_gain: _, gain_target: _, unity_frames: _, handover_at: _, anchor_in: _, anchor_out: _,
             warming: _, content: _, warm_out: _, warm_carried: _, slow: _, restoring: _, restore_frames: _,
             steer: _,
-            keep_streaming: _, coeff: _, analysis_phase: _, synthesis_phase: _, magnitude: _, joint: _,
+            keep_streaming: _, stems_mixed: _, coeff: _, analysis_phase: _, synthesis_phase: _, magnitude: _, joint: _,
             phase_work: _, light: _, onset_energy: _, onset_sums: _,
         } = source;
         self.ch = *ch;
@@ -3176,7 +3405,7 @@ impl Stretcher {
     fn clone_stream_from(&mut self, source: &Stretcher) {
         let Stretcher {
             streaming, stream_gain, gain_target, unity_frames, handover_at, anchor_in, anchor_out, warming, content,
-            warm_out, warm_carried, slow, restoring, restore_frames, steer, keep_streaming, phase_work, light,
+            warm_out, warm_carried, slow, restoring, restore_frames, steer, keep_streaming, stems_mixed, phase_work, light,
             ..
         } = source;
         self.streaming = *streaming;
@@ -3195,6 +3424,7 @@ impl Stretcher {
         self.restore_frames = *restore_frames;
         self.steer = *steer;
         self.keep_streaming = *keep_streaming;
+        self.stems_mixed = *stems_mixed;
         self.phase_work.clone_from(phase_work);
         self.light.clone_from(light);
     }
@@ -3291,13 +3521,6 @@ thread_local! {
     pub static WARM_BURSTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// (the tests') COLD_TRACE set: each stream started whole says where it was started from (read once: Stretcher::new)
-#[cfg(test)]
-fn cold_trace() -> bool {
-    static ON: OnceLock<bool> = OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("COLD_TRACE").is_some())
-}
-
 #[cfg(test)]
 thread_local! {
     /// (the tests') the streams started whole in a render (off unity, away from where the last one ended): a tick's
@@ -3340,7 +3563,7 @@ impl Stretcher {
         })
     }
 
-    /// (Measurements) the configuration with MIXLYZER_STRETCH_CFG's values over the defaults
+    /// (The device's measurements) the configuration with MIXLYZER_STRETCH_CFG's values over the defaults
     /// ("low_window_ms=64,attack_window_ms=10"): the stream's own (its look-ahead, its low band's window), none the
     /// detector's table shares with it (its window, its hop, the oversampling).
     fn config() -> Config {
@@ -3366,13 +3589,18 @@ impl Stretcher {
 
     /// The stretcher at ``sample_rate``, 44.1 kHz or more (ipc::MIN_RATE: the engine plays at no less).
     pub fn new(channels: usize, sample_rate: u32) -> Stretcher {
-        // the settings the environment gives read here, once (a first read allocates: never on the engine's
+        Self::with_config(channels, sample_rate, Self::config())
+    }
+
+    /// The stretcher at ``sample_rate`` with ``cfg`` (Config::default: the build's profile, crate::PROFILE;
+    /// Config::of a profile's).
+    pub fn with_config(channels: usize, sample_rate: u32, cfg: Config) -> Stretcher {
+        // the settings the environment gives read here, once (a first read allocates: never on a
         // real-time path, where a render would read them first)
         frame_stats::on();
         Self::warm_budget();
         #[cfg(test)]
         cold_trace();
-        let cfg = Self::config();
         let rate = sample_rate as f64;
         // the low band decimated to keep the crossover and its transition (and a margin) in its passband
         let mut split = BandSplit::new(channels, sample_rate, cfg.mid_hz + cfg.crossover_width_hz + 50.0)
@@ -3419,7 +3647,7 @@ impl Stretcher {
             pending_events: VecDeque::with_capacity(Self::PENDING_ROOM), streaming: false, stream_gain: 0.0,
             gain_target: 0.0, unity_frames: 0, handover_at: None, anchor_in: 0.0, anchor_out: 0, warming: false,
             content: None, warm_out: 0, warm_carried: false, slow: None, restoring: None, restore_frames: usize::MAX,
-            steer: Steer::default(), keep_streaming: false, coeff: vec![zc; channels * bins],
+            steer: Steer::default(), keep_streaming: false, stems_mixed: false, coeff: vec![zc; channels * bins],
             analysis_phase: vec![0.0; channels * bins], synthesis_phase: vec![0.0; channels * bins],
             magnitude: vec![0.0; channels * bins], joint: vec![0.0; bins], phase_work: PhaseWork::new(channels, bins),
             // (onset: its window two detector hops either side and two envelopes before)
@@ -3511,6 +3739,11 @@ impl Stretcher {
         self.detector.table = table;
     }
 
+    /// Its source a deck's stems' mix off the track's levels, or the track again (``stems_mixed``).
+    pub fn set_stems_mixed(&mut self, mixed: bool) {
+        self.stems_mixed = mixed;
+    }
+
     pub fn expected_input_position(&self) -> Option<f64> {
         self.expected_pos
     }
@@ -3536,6 +3769,37 @@ impl Stretcher {
         let (a, b) = (self.frame_map[i - 1], self.frame_map[i]);
         let f = (out - a.1 as f64) / (b.1 - a.1).max(1) as f64;
         Some(a.0 as f64 + f * (b.0 - a.0) as f64)
+    }
+
+    /// The output frames from the next one read until what is heard reaches input frame ``input``
+    /// (``content_at`` inverted: the frame map's centres, past its ends at the tempo); None where the original is
+    /// heard (not streaming, warming up, faded under it): there the schedule is what is heard. After a tempo change
+    /// the frames made ahead at the old one read the track away from the schedule (and the catch-up takes seconds at
+    /// a large change): a loop's jump taken where the schedule reaches its OUT was heard past it (deck.rs
+    /// a_loop_slowed_within_it_turns_at_its_out).
+    pub fn output_until(&self, input: f64) -> Option<f64> {
+        if !self.streaming || self.warming || self.stream_gain < 0.5 || self.gain_target < 0.5 {
+            return None;
+        }
+        let factor = self.factor.unwrap_or(1.0);
+        let (first, last) = (self.frame_map.front()?, self.frame_map.back()?);
+        let out = if input <= first.0 as f64 {
+            first.1 as f64 - (first.0 as f64 - input) / factor
+        } else if input >= last.0 as f64 {
+            last.1 as f64 + (input - last.0 as f64) / factor
+        } else {
+            let i = self.frame_map.partition_point(|p| (p.0 as f64) <= input);
+            let (a, b) = (self.frame_map[i - 1], self.frame_map[i]);
+            let f = (input - a.0 as f64) / (b.0 - a.0).max(1) as f64;
+            a.1 as f64 + f * (b.1 - a.1) as f64
+        };
+        Some(out - self.output_read as f64)
+    }
+
+    /// (The tests) streaming, warming up.
+    #[cfg(test)]
+    pub fn stream_state(&self) -> (bool, bool) {
+        (self.streaming, self.warming)
     }
 
     /// Input frames per output frame the next call advances: ``factor``, or 1 while a new stream warms up.
@@ -3589,6 +3853,14 @@ impl Stretcher {
         source.token()
     }
 
+    /// The stream's source moved from ``from`` to ``to`` (a deck's stems mixed, read in its track's
+    /// place: stems.rs), the same samples there: a stream of ``from`` goes on reading ``to``, not started again.
+    pub fn rebase_source(&mut self, from: Src, to: Src) {
+        if self.source_token == Some(self.token(from)) {
+            self.source_token = Some(self.token(to));
+        }
+    }
+
     /// One more frame of the stream's work made ahead of its reading (apply.py work-ahead): false when the stream
     /// is ``ahead`` output frames past what was read already, or not streaming (nothing to make ahead).
     pub fn work_ahead<'s>(&mut self, source: impl Into<Src<'s>>, ahead: i64) -> bool {
@@ -3617,7 +3889,7 @@ impl Stretcher {
 
     /// Up to ``max_out`` frames from input ``pos`` (the next sequential call reads from
     /// ``expected_input_position``).
-    #[cfg(test)] // (the deck renders into its own buffers: render_into)
+    #[cfg(test)] // (the device renders into its own buffers: render_into)
     pub fn render<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64, max_out: usize) -> Vec<f32> {
         let source: Src = source.into();
         let mut out = Vec::new();
@@ -3625,14 +3897,14 @@ impl Stretcher {
         out
     }
 
-    /// ``render``'s frames into ``out`` (cleared first): nothing allocated while its room holds them.
+    ///  ``render``'s frames into ``out`` (cleared first): nothing allocated while its room holds them.
     pub fn render_into<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64, max_out: usize, out: &mut Vec<f32>) {
         let source: Src = source.into();
         out.clear();
         self.render_append(source, pos, factor, max_out, out);
     }
 
-    /// ``render``'s frames after those in ``out`` (the key shift's reading's: into its own buffer).
+    ///  ``render``'s frames after those in ``out`` (the key shift's reading's: into its own buffer).
     pub fn render_append<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64, max_out: usize, out: &mut Vec<f32>) {
         let source: Src = source.into();
         let frames = source.len() / self.ch;
@@ -3890,7 +4162,7 @@ impl Stretcher {
         let at = (pos + 0.5).floor() as usize;
         let within = if at < frames { count.min(frames - at) } else { 0 };
         let (heard, after) = stream.split_at_mut(within * ch);
-        // (read in pieces: source.rs SPAN_MAX)
+        // (a stems' mix read in pieces: stems.rs SPAN_MAX)
         for (p, part) in heard.chunks_mut(SPAN_MAX * ch).enumerate() {
             let k0 = p * SPAN_MAX;
             let direct = source.read((at + k0) * ch, (at + k0) * ch + part.len());
@@ -3934,7 +4206,7 @@ impl Stretcher {
         self.frame_map.clear();
         self.pending_events.clear();
         self.restoring = None;
-        self.steer.on = (factor - 1.0).abs() >= self.cfg.restore_from;
+        self.steer.on = !self.stems_mixed && (factor - 1.0).abs() >= self.cfg.restore_from;
         self.steer.ahead = if self.steer.on { self.attack_ahead } else { 0 };
         self.output_read = 0;
         self.finalized_until = 0;
@@ -4349,7 +4621,7 @@ impl Stretcher {
         let frames = source.len() / ch;
         let start = (pos + 0.5).floor() as usize;
         let n = if start < frames { count.min(frames - start) } else { 0 };
-        // (read in pieces: source.rs SPAN_MAX)
+        // (a stems' mix read in pieces: stems.rs SPAN_MAX)
         let (mut a, b) = (start.min(frames), start.min(frames) + n);
         while a < b {
             let e = (a + SPAN_MAX).min(b);
@@ -4400,7 +4672,7 @@ impl Stretcher {
         let w = self.envelope_window as i64;
         let (a, b) = (center - 2 * dh, center + 2 * dh);
         let first = a - 2 * w - 1;
-        // the span's samples read once
+        // the span's samples read once (a stems' mix made there first: stems.rs Src)
         let (lo, hi) = ((first - 1).clamp(0, frames), b.clamp(0, frames));
         let seg = source.read(lo as usize * ch, hi.max(lo) as usize * ch);
         let mono = |i: i64| -> f32 {
@@ -4584,7 +4856,7 @@ impl Stretcher {
         let AttackSpan { at, destination, factor, ch, n, bins, half, fade, boundary, src_boundary, t0, .. } = *span;
         let before = |t: i64, edge: i64| fade_before(fade, t, edge);
         // the two spans the frame reads (about the attack at its own speed, where its music is), each read
-        // once
+        // once (a stems' mix made there first: stems.rs Src)
         let mapped = at - ((destination - (left + half)) as f64 * factor).round() as i64;
         let attack = Frames::of(source, ch, at + left - destination, n);
         let music = Frames::of(source, ch, mapped - half, n);
@@ -4767,19 +5039,19 @@ impl Stretcher {
     /// The attacks restored now: on, its look-ahead whole, the source the track as it is (else their
     /// frames' phases reset: process_frame).
     fn restoring_attacks(&self) -> bool {
-        self.steer.on && self.steer.ahead >= self.attack_ahead
+        self.steer.on && !self.stems_mixed && self.steer.ahead >= self.attack_ahead
     }
 
     /// The attacks' restoration at ``factor`` (Config::restore_from, restore_off): on from restore_from
-    /// off unity, off under restore_off once none is under way; its look-ahead toward
+    /// off unity, off under restore_off (or a stems' mix: stems_mixed) once none is under way; its look-ahead toward
     /// its own (attack_ahead) a hop a call, at once to none.
     fn steer_restoration(&mut self, factor: f64) {
         let off = (factor - 1.0).abs();
         if self.steer.on {
-            if off < self.cfg.restore_off && self.restoring.is_none() {
+            if (off < self.cfg.restore_off || self.stems_mixed) && self.restoring.is_none() {
                 self.steer.on = false;
             }
-        } else if off >= self.cfg.restore_from {
+        } else if off >= self.cfg.restore_from && !self.stems_mixed {
             self.steer.on = true;
         }
         let target = if self.steer.on { self.attack_ahead } else { 0 };
@@ -4815,9 +5087,22 @@ impl Light {
 }
 
 
+/// (the tests') COLD_TRACE set: each stream started whole says where it was started from (read once: Stretcher::new)
+#[cfg(test)]
+fn cold_trace() -> bool {
+    static ON: OnceLock<bool> = OnceLock::new();
+    *ON.get_or_init(|| std::env::var_os("COLD_TRACE").is_some())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A stretcher that restores attacks, in any build (xLL's restores none: LL's windows there).
+    fn restoring() -> Stretcher {
+        let profile = if crate::PROFILE == crate::Profile::Xll { crate::Profile::Ll } else { crate::PROFILE };
+        Stretcher::with_config(2, 48_000, Config::of(profile))
+    }
 
     /// A test track: a held chord over a kick and a hat every quarter of a second, some noise (48 kHz stereo).
     fn track(seconds: f64) -> Vec<f32> {
@@ -4875,6 +5160,50 @@ mod tests {
             let same = a.iter().zip(&b).filter(|(x, y)| x.to_bits() == y.to_bits()).count();
             assert_eq!(same, a.len(), "factor {factor}: {} of {} samples differ", a.len() - same, a.len());
         }
+    }
+
+    /// A deck's stems' mix (another buffer of the track's frames) read as the track by its table: no
+    /// detection of its own (none made again at a stem's change: the user's, 2026-11-24), the track's samples.
+    #[test]
+    fn a_stems_mix_reads_the_tracks_table() {
+        let source = Arc::new(track(4.0));
+        let table = DetectorTable::spawn(source.clone(), 2, 48_000, || {});
+        table.wait();
+        let mix: Vec<f32> = source.to_vec();
+        table.serve_mix((mix.as_ptr() as usize, mix.len()));
+        let (mut a, mut b) = (Stretcher::new(2, 48_000), Stretcher::new(2, 48_000));
+        a.set_detector_table(Some(table.clone()));
+        b.set_detector_table(Some(table));
+        let x = render(&mut a, &source, 0.0, 1.12, 3.0);
+        let y = render(&mut b, &mix, 0.0, 1.12, 3.0);
+        assert!(b.detector.from_table, "the mix's stream read the table");
+        assert!(x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| p.to_bits() == q.to_bits()), "the track's samples");
+    }
+
+    /// A stream of a stems' mix off the track's levels restores no attack off unity: their frames'
+    /// phases reset (the user's, 2026-11-24); the track again: restored as before.
+    #[test]
+    fn a_stems_mix_resets_its_attacks_phases() {
+        let source = track(12.0);
+        let mut s = restoring();
+        let mut pos = 0.0;
+        let mut run = |s: &mut Stretcher, renders: usize| {
+            RESTORE_FRAMES_AT_ONCE.with(|c| c.set(0));
+            for _ in 0..renders {
+                assert!(!s.render(&source, pos, 1.1, 480).is_empty());
+                pos = s.expected_input_position().unwrap();
+            }
+            RESTORE_FRAMES_AT_ONCE.with(|c| c.get())
+        };
+        s.set_stems_mixed(true);
+        assert_eq!(run(&mut s, 400), 0, "a stems' mix: none restored");
+        assert!(!s.steer.on && s.steer.ahead == 0, "none looked ahead for");
+        s.set_stems_mixed(false);
+        assert!(run(&mut s, 400) > 0, "the track again: its attacks restored");
+        assert!(s.steer.on && s.steer.ahead == s.attack_ahead);
+        s.set_stems_mixed(true);
+        run(&mut s, 50);
+        assert!(!s.steer.on && s.steer.ahead == 0, "a stems' mix again: let go");
     }
 
     /// A stream of another source than the table's detects its own (the table is not read).
@@ -4956,7 +5285,7 @@ mod tests {
         let source = track(6.0);
         let sizes = [110usize, 441, 64, 880, 110, 257, 1, 2048];
         let run = |frames: usize, factor: f64| -> (Vec<f32>, usize) {
-            let mut s = Stretcher::new(2, 48_000);
+            let mut s = restoring();
             s.restore_frames = frames;
             RESTORE_FRAMES_AT_ONCE.with(|c| c.set(0));
             let (mut out, mut pos, mut k) = (Vec::new(), 0.0, 0usize);
@@ -4991,7 +5320,7 @@ mod tests {
     #[test]
     fn near_unity_the_attacks_are_not_looked_ahead_for() {
         let source = track(12.0);
-        let mut s = Stretcher::new(2, 48_000);
+        let mut s = restoring();
         let (mut pos, mut most_ahead) = (0.0, 0i64);
         let mut run = |s: &mut Stretcher, factor: f64, renders: usize, most: &mut i64| {
             for _ in 0..renders {

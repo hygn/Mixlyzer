@@ -1,12 +1,12 @@
 //! The key shift: the time stretch's stream (stretch.rs) at the tempo over the pitch ratio, read at the pitch
-//! ratio (dsp::read_at: a Kaiser-windowed sinc, anti-aliased when it reads faster): the tempo as asked, the pitch
+//! ratio (resample::read_at: a Kaiser-windowed sinc, anti-aliased when it reads faster): the tempo as asked, the pitch
 //! moved by the ratio. ``Pitched`` is the stretcher with the same calls (render, prepare, prepare_step, the input
 //! position); at a pitch of 1 it is the stretcher itself, sample for sample, until the pitch first moves; from then
 //! on its stream goes through the reading (at 1 a plain copy where it falls on whole frames) until it starts again
 //! (a seek, a jump, a stop: a new stream), so a key shift taken back to 0 while playing does not jump. The ratio may
 //! change at every call: a key shift moved continuously is the same reading at the ratio of each moment.
 
-use crate::dsp::{self, ReadTables};
+use crate::resample::{self, ReadTables};
 use crate::source::Src;
 use crate::stretch::{Room, Stretcher};
 
@@ -140,6 +140,12 @@ impl Pitched {
         if self.shifting { self.content } else { self.stretcher.last_content() }
     }
 
+    /// The output frames until what is heard reaches input frame ``input`` (Stretcher::output_until);
+    /// None while the key is shifted (its reading's own buffer between) or the original is heard.
+    pub fn output_until(&self, input: f64) -> Option<f64> {
+        if self.shifting { None } else { self.stretcher.output_until(input) }
+    }
+
     /// Input frames per output frame the next call advances.
     pub fn input_step(&self, factor: f64) -> f64 {
         if self.shifting || self.pitch != 1.0 {
@@ -152,6 +158,16 @@ impl Pitched {
     /// The track's detector table (stretch.rs DetectorTable), shared by the deck's stretchers.
     pub fn set_detector_table(&mut self, table: Option<std::sync::Arc<crate::stretch::DetectorTable>>) {
         self.stretcher.set_detector_table(table);
+    }
+
+    /// Its source a deck's stems' mix off the track's levels (stretch.rs set_stems_mixed).
+    pub fn set_stems_mixed(&mut self, mixed: bool) {
+        self.stretcher.set_stems_mixed(mixed);
+    }
+
+    /// The stream's source moved (stretch.rs rebase_source: a deck's stems mixed in its track's place).
+    pub fn rebase_source(&mut self, from: Src, to: Src) {
+        self.stretcher.rebase_source(from, to);
     }
 
     pub fn reset(&mut self) {
@@ -195,10 +211,20 @@ impl Pitched {
         self.stretcher.restore_frames = frames;
     }
 
-    /// (The tests) the stream kept at unity too (Stretcher::keep_streaming; the deck plays the original there).
-    #[cfg(test)]
+    /// The stream kept at unity too (Stretcher::keep_streaming: MT on).
     pub fn set_keep_streaming(&mut self, on: bool) {
         self.stretcher.keep_streaming = on;
+    }
+
+    /// (The tests) the stretcher streaming, warming up.
+    #[cfg(test)]
+    pub fn stream_state(&self) -> (bool, bool) {
+        self.stretcher.stream_state()
+    }
+
+    /// (The trace) the part of the last render that took long (Stretcher::slow), taken.
+    pub fn take_slow(&mut self) -> Option<&'static str> {
+        self.stretcher.slow.take()
     }
 
     /// The stretcher's next frame made ahead (Stretcher::work_ahead): ``ahead`` output frames, the stretched
@@ -218,7 +244,7 @@ impl Pitched {
         out
     }
 
-    /// ``render``'s frames into ``out`` (cleared first): nothing allocated while its room holds them
+    ///  ``render``'s frames into ``out`` (cleared first): nothing allocated while its room holds them
     /// (and a render reads RENDER_MAX frames at most).
     pub fn render_into<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64, max_out: usize, out: &mut Vec<f32>) {
         let source: Src = source.into();
@@ -259,7 +285,7 @@ impl Pitched {
         let n = max_out.min(((last - self.read) / p).floor() as usize + 1);
         self.positions.clear();
         self.positions.extend((0..n).map(|k| self.read + p * k as f64));
-        dsp::read_at_into(out, &self.tables, &self.fifo, ch, &self.positions, Some(self.read - p));
+        resample::read_at_into(out, &self.tables, &self.fifo, ch, &self.positions, Some(self.read - p));
         let heard_from = self.content_at(self.read);
         self.read += p * n as f64;
         self.expected = Some(self.input_at(self.read));
