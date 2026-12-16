@@ -3,6 +3,7 @@ are read: a source of thousands of tracks makes nothing per row), sorted and fil
 and the current row following their tracks."""
 from __future__ import annotations
 
+import enum
 from typing import Callable, Optional, Sequence
 from PySide6 import QtCore, QtGui
 from ui.library.common import Track, key_order
@@ -67,9 +68,17 @@ def sort_key(column: str) -> Callable[[Track], object]:
     return lambda t: text(t).casefold()
 
 
+class Order(enum.Enum):
+    """The rows' order: by the sort column; by how well a typed query matches (the best first, then by the column), a
+    query typed; by the column again once a column is chosen while a query is typed, until the query is cleared."""
+    COLUMN = "column"
+    RELEVANCE = "relevance"
+    COLUMN_CHOSEN = "column chosen"
+
+
 class TrackRows(QtCore.QAbstractTableModel):
     """The tracks of the source shown (set_tracks), sorted by a column (sort, stable: tracks alike keep their order) and
-    the ones the search leaves out taken away (set_allowed). A cell's text, its colour (green the deck's track, dim one
+    the ones the search leaves out taken away (set_allowed), the best matches of a typed query first (Order). A cell's text, its colour (green the deck's track, dim one
     not analyzed: set_loaded) and its row's mark (a tooltip and a background: the Variants' songs, Search by Music's
     matches, the Mix Candidates') are read from the track when the view asks; UserRole is the track's uid."""
 
@@ -85,6 +94,8 @@ class TrackRows(QtCore.QAbstractTableModel):
         self._marks: dict = {}                # uid -> (tooltip, background brush or None)
         self._allowed: Optional[set] = None   # the paths the search leaves (None: every track)
         self._sort: tuple[int, QtCore.Qt.SortOrder] = (-1, QtCore.Qt.SortOrder.AscendingOrder)
+        self._order = Order.COLUMN
+        self._relevance: dict = {}            # path -> how well the query matches it (higher first), in RELEVANCE
         self._loaded: Optional[str] = None
         self._brushes()
 
@@ -141,10 +152,16 @@ class TrackRows(QtCore.QAbstractTableModel):
         return self._text[column](t), foreground, mark[1] if mark is not None else None, t.uid
 
     def sort(self, column: int, order=QtCore.Qt.SortOrder.AscendingOrder) -> None:
-        if (column, order) == self._sort:
+        chosen = self._order is Order.RELEVANCE
+        if (column, order) == self._sort and not chosen:
             return
+        if chosen:
+            self._order = Order.COLUMN_CHOSEN
         self._sort = (column, order)
         self._relayout(self._sorted_tracks(), self._allowed)
+
+    def order(self) -> Order:
+        return self._order
 
     # ---- the tracks ----
     def track(self, row: int) -> Track:
@@ -162,6 +179,8 @@ class TrackRows(QtCore.QAbstractTableModel):
         self._all = list(tracks)
         self._marks = dict(marks or {})
         self._allowed = None
+        self._order = Order.COLUMN
+        self._relevance = {}
         self._sort = (column, order)
         self._sorted = self._sorted_tracks()
         self._rows = self._sorted
@@ -177,9 +196,17 @@ class TrackRows(QtCore.QAbstractTableModel):
         self._all = list(tracks)
         self._relayout(self._sorted_tracks(), self._allowed, key=lambda t: t.uid)
 
-    def set_allowed(self, paths: Optional[set]) -> None:
-        """The tracks of ``paths`` shown, the others taken away (None: all); a row taken away leaves the selection."""
-        if paths != self._allowed:
+    def set_allowed(self, paths: Optional[set], relevance: Optional[dict] = None) -> None:
+        """The tracks of ``paths`` shown, the others taken away (None: all); a row taken away leaves the selection.
+        ``relevance``: a typed query's matches, path -> how well (higher first; a path without one after them), the
+        rows in that order unless a column was chosen since the query was typed; None: no query, the column's order."""
+        if relevance is None:
+            order, relevance = Order.COLUMN, {}
+        else:
+            order = Order.COLUMN_CHOSEN if self._order is Order.COLUMN_CHOSEN else Order.RELEVANCE
+        if paths != self._allowed or order is not self._order or (order is Order.RELEVANCE
+                                                                  and relevance != self._relevance):
+            self._order, self._relevance = order, dict(relevance)
             self._relayout(self._sorted, None if paths is None else set(paths))
 
     def set_loaded(self, uid: Optional[str]) -> None:
@@ -206,6 +233,9 @@ class TrackRows(QtCore.QAbstractTableModel):
         self._sorted = sorted_tracks
         self._allowed = allowed
         self._rows = sorted_tracks if allowed is None else [t for t in sorted_tracks if t.path in allowed]
+        if self._order is Order.RELEVANCE:
+            relevance = self._relevance
+            self._rows = sorted(self._rows, key=lambda t: -relevance.get(t.path, -1))   # stable: the column's after
         where = {key(t): r for r, t in enumerate(self._rows)}
         old = self.persistentIndexList()
         new = []

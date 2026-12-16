@@ -102,6 +102,55 @@ class ReadingTests(unittest.TestCase):
         self.assertFalse(found("사회부적합자", "ZAQ"))   # a short reading is not looked for in the query
 
 
+class AlternativeReadingTests(unittest.TestCase):
+    def test_a_common_noun_read_otherwise_too(self):
+        # the dictionary reads 明日 asu, 私 watakushi; a song sings them ashita, watashi
+        self.assertEqual(reading.read("明日でいいから"), "asu de ii kara")
+        self.assertIn(("ashita de ii kara", "ja"), reading.readings("明日でいいから"))
+        self.assertIn(("watashi no sekai", "ja"), reading.readings("私の世界"))
+        self.assertTrue(found("아시타데이이카라", "明日でいいから"))
+        self.assertTrue(found("ashita", "明日でいいから"))
+
+    def test_one_noun_read_otherwise_at_a_time(self):
+        found_readings = [r for r, _src in reading.readings("今日も明日も")]
+        self.assertIn("kyou mo ashita mo", found_readings)
+        self.assertNotIn("konnichi mo ashita mo", found_readings)
+        self.assertLessEqual(sum(src == "ja" for _r, src in reading.readings("今日も明日も")),
+                             1 + reading.JAPANESE_ALTERNATIVES)
+
+    def test_no_other_reading_of_a_name_or_of_the_same_sound(self):
+        self.assertEqual([src for _r, src in reading.readings("長江里加")].count("ja"), 1)   # a name: the user's to set
+        self.assertNotIn("kokoro no goe", [r for r, _src in reading.readings("心の声")])     # rendaku sounds alike
+
+
+class RankTests(unittest.TestCase):
+    def tiers(self, query: str, texts: list[str]) -> list[int]:
+        keys = [[reading.keys(r) for r, _src in reading.readings(t)] for t in texts]
+        flat = [(n, k) for n, ks in enumerate(keys) for k in ks]
+        best = [-1] * len(texts)
+        for i, tier in reading.rank(reading.query_keys(query), [k for _n, k in flat]).items():
+            best[flat[i][0]] = max(best[flat[i][0]], tier)
+        return best
+
+    def test_the_whole_name_first_then_its_start_then_within(self):
+        whole, start, within = self.tiers("초코", ["ちょこ", "チョコレートグラビティ", "irucaice、ちょこ"])
+        self.assertEqual(whole, reading.TIER["whole"])
+        self.assertGreater(whole, start)
+        self.assertGreater(start, within)
+
+    def test_as_read_before_a_sound_alike(self):
+        exact, alike = self.tiers("choko", ["ちょこ", "そこ"])
+        self.assertGreater(exact, alike)
+        self.assertEqual(alike, reading.TIER["normalized whole"])
+
+    def test_find_is_ranks_readings(self):
+        keys = [reading.keys(r) for t in ("あのね", "東京", "千本桜") for r, _src in reading.readings(t)]
+        for query in ("anone", "도쿄", "senbonzakura", "sakura"):
+            with self.subTest(query=query):
+                q = reading.query_keys(query)
+                self.assertEqual(reading.find(q, keys), set(reading.rank(q, keys)))
+
+
 class EnglishReadingTests(unittest.TestCase):
     """A Latin title found by its katakana or Hangul: its English words spelled from their sounds (CMUdict)."""
 
@@ -316,7 +365,7 @@ class ReadingLanguageTests(unittest.TestCase):
         self.assertEqual([s for _r, s in reading.readings(title, han_run=0)], ["ja", "en-ja"])             # off
         self.assertEqual([s for _r, s in reading.readings(title, ["ja", "zh"])], ["ja", "en-ja"])  # no Korean Hanja
         # 々 repeats a Japanese word, not a Han character to read
-        self.assertEqual(reading.readings("時々不思議だね", han_run=2)[1], ("tokidoki bulsaui da ne", "ko-hanja"))
+        self.assertIn(("tokidoki bulsaui da ne", "ko-hanja"), reading.readings("時々不思議だね", han_run=2))
         # the settings: off is 0; a config.json without the fields takes the defaults
         from core.settings.config import default_cfg, search_settings
         s = default_cfg().searchconfig

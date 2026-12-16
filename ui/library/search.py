@@ -10,6 +10,7 @@ from ui.edit_panel.key_picker import KeyPickButton
 from ui.theme import current_theme
 from system.i18n import tr
 from ui.library.common import READ_COLUMNS, SEARCH_DEBOUNCE_MS
+from ui.library.rows import Order
 
 
 class _FillRowsLayout(QtWidgets.QLayout):
@@ -471,8 +472,15 @@ class SearchMixin:
             "ISRC": "isrc",
         }
         conditions: list[set[str]] = []
+        relevance: Optional[dict[str, int]] = None
         if text:
-            text_paths: set[str] = set()
+            # each track found, with how well (reading.TIER: its best field, as written or by a reading)
+            relevance = {}
+
+            def found(path: str, tier: int) -> None:
+                if tier > relevance.get(path, -1):
+                    relevance[path] = tier
+
             cols = self._search_modes()[1:] if col == "All" else [col]
             read_fields = [] if as_written else [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
             s = self.cfg.searchconfig
@@ -486,27 +494,29 @@ class SearchMixin:
                                        hangul_korean=s.query_hangul_korean, hangul_foreign=s.query_hangul_foreign,
                                        keyboard=s.query_keyboard_layout, han_run=s.han_run()) \
                 if read_fields and not initials else []
+            whole, start, within = reading.TIER["whole"], reading.TIER["start"], reading.TIER["within"]
             for t in self._all_tracks:
                 for name in cols:
                     attr = field_map.get(name)
                     if not attr:
                         continue
                     val = getattr(t, attr, "")
-                    if val and text in fold(str(val)):
-                        text_paths.add(t.path)
-                        break
+                    if val and text in (folded := fold(str(val))):
+                        found(t.path, whole if folded == text else start if folded.startswith(text) else within)
             if read_fields and (initials or typed):
                 # consonant jamo alone: a Korean's 초성 search, on the initials of each field
                 pattern = reading.initials_pattern(text if initials else typed)
-                text_paths.update(t.path for t in self._all_tracks
-                                  if any(pattern.search(k) for f in read_fields for k in t.initials.get(f, ())))
+                for t in self._all_tracks:
+                    if any(pattern.search(k) for f in read_fields for k in t.initials.get(f, ())):
+                        found(t.path, reading.TIER["normalized"])
             if read_fields and not initials:
                 # by sound: the query read like the readings, normalized, exactly or nearly
                 entries = [(t.path, k) for t in self._all_tracks for f in read_fields
                            for k in t.reading_keys.get(f, [])]
-                text_paths.update(entries[i][0] for i in reading.find(
-                    query, [k for _path, k in entries], similar=self.cb_fuzzy.isChecked()))
-            conditions.append(text_paths)
+                for i, tier in reading.rank(query, [k for _path, k in entries],
+                                            similar=self.cb_fuzzy.isChecked()).items():
+                    found(entries[i][0], tier)
+            conditions.append(set(relevance))
 
         structured = self._structured_conditions()
         if structured is None:
@@ -518,7 +528,13 @@ class SearchMixin:
             allowed = set.intersection(*conditions)
         else:
             allowed = set.union(*conditions)
-        self.table.rows.set_allowed(allowed)     # the rows left out taken away, out of the selection too
+        # the rows left out taken away, out of the selection too; a query's best matches first
+        self.table.rows.set_allowed(allowed, relevance)
+        self._show_sort_indicator()
+
+    def _show_sort_indicator(self, *_args) -> None:
+        """The sort column's indicator shown while the rows are in its order (not a query's best matches first)."""
+        self.table.horizontalHeader().setSortIndicatorShown(self.table.rows.order() is not Order.RELEVANCE)
 
     def _sync_filter_ui(self):
         is_phrase = self.cb_phrase_filter.isChecked()

@@ -174,6 +174,8 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self.table.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectRows)
         self.table.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
         self.table.setSortingEnabled(True)
+        # a column chosen while a query's best matches are first: its order (TrackRows.sort), its indicator shown
+        self.table.horizontalHeader().sortIndicatorChanged.connect(self._show_sort_indicator)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.horizontalHeader().setDefaultSectionSize(140)
         # compact rows without grid lines; the header stays plain when a row is selected

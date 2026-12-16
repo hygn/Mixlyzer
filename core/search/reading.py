@@ -9,7 +9,10 @@ Three layers:
    reading twice is kept once.
      Japanese          Sudachi (SudachiDict core) reads each word; kana become wapuro romaji
                        (toukyou, shi, tsu; っ doubles the next consonant, ー repeats the vowel);
-                       the particles は / へ / を read wa / e / o.
+                       the particles は / へ / を read wa / e / o. A noun the dictionary also
+                       reads otherwise as the same part of speech (明日 asu / ashita, 私 watakushi /
+                       watashi; a common noun of two characters or more, a pronoun) gives up to JAPANESE_ALTERNATIVES more Japanese readings, each with
+                       one such noun read otherwise (the first other reading of each, then the second).
      Mandarin          pypinyin (by word: 重庆 chong qing), tones dropped, ü as u.
      Taiwan Mandarin   the Mandarin reading with Taiwan's where Unihan's kMandarin differs
                        (assets/readings/unihan_taiwan_mandarin.tsv: 乾 gan, 万 mo).
@@ -43,9 +46,10 @@ Three layers:
    Japanese k and g alike, rendaku), l = r. Hangul in a query is read twice: as Korean (사회 by
    社会's Korean Hanja reading) and with Korean's spelling of foreign words (ㅓ o, ㅡ u, ㅐ e), as
    a Korean writes a Japanese title.
-3. Matching (``find``): the query's forms against each reading's: contained exactly, or --
+3. Matching (``find``, ``rank``): the query's forms against each reading's: contained exactly, or --
    from SIMILAR_MIN letters on -- nearly (RapidFuzz partial ratio, about one sound in five
-   off), so a similar pronunciation is found too.
+   off), so a similar pronunciation is found too. ``rank`` says how well (MATCH_TIERS): the
+   whole reading, its start, within it; as written, as normalized, nearly.
 """
 from __future__ import annotations
 
@@ -61,6 +65,7 @@ from rapidfuzz import fuzz, process
 from system.i18n import tr, tr_mark
 
 READING_SLOTS = 7  # readings stored per text (language readings and the user's own)
+JAPANESE_ALTERNATIVES = 2   # Japanese readings with a noun's other readings (module notes), at most
 # a reading's source -> its name (translated where shown)
 SOURCES = {"ja": tr_mark("Japanese"), "zh": tr_mark("Mandarin"), "zh-tw": tr_mark("Taiwan Mandarin"),
            "yue": tr_mark("Cantonese"), "ko-hanja": tr_mark("Korean Hanja"), "vi": tr_mark("Sino-Vietnamese"),
@@ -329,17 +334,19 @@ def hangul_to_keys(text: str) -> str | None:
 # ---- Japanese (Sudachi) ----
 
 _tokenizer = None
+_dictionary = None
 _tokenizer_lock = threading.RLock()   # the loader is also called with it held
 _PARTICLES = {"は": "wa", "へ": "e", "を": "o"}
 
 
 def _japanese_tokenizer():
     """SudachiDict core, loaded on first use (memory-mapped: about 0.15 s)."""
-    global _tokenizer
+    global _tokenizer, _dictionary
     with _tokenizer_lock:
         if _tokenizer is None:
             from sudachipy import Dictionary, SplitMode
-            _tokenizer = Dictionary(dict="core").tokenizer(mode=SplitMode.C)
+            _dictionary = Dictionary(dict="core")
+            _tokenizer = _dictionary.tokenizer(mode=SplitMode.C)
         return _tokenizer
 
 
@@ -382,21 +389,59 @@ def _script(ch: str) -> str:
     return "other"
 
 
-def _japanese_tokens(text: str) -> list[tuple[str, str, str]]:
+# the words read otherwise too: a pronoun (私 watakushi / watashi) and a common noun of two characters or more (明日 asu /
+# ashita); a one-character noun's other readings are its readings in compounds (夜 yo, 日 nichi, 桜 ou), one of which the
+# dictionary picked in its context; a verb's are rare ones; a name's many (長江 nagae / choukou): its reading is the
+# user's to set
+def _read_otherwise(surface: str, pos) -> bool:
+    if not any(_is_kanji(c) for c in surface):
+        return False
+    return pos[0] == "代名詞" or (pos[0] == "名詞" and pos[1] == "普通名詞" and len(surface) >= 2)
+
+
+@lru_cache(maxsize=1 << 12)   # a text is read again for each of its other readings
+def _japanese_tokens(text: str) -> tuple[tuple[str, str, str, tuple[str, ...]], ...]:
+    """(surface, reading, part of speech, the other readings) of each word: the other readings a common noun or a
+    pronoun with Han has as the same part of speech in the dictionary (none sounding as its reading does: 心 kokoro's
+    gokoro)."""
     with _tokenizer_lock:   # a tokenizer is not for several threads at once
-        return [(m.surface(), m.reading_form(), m.part_of_speech()[0]) for m in _japanese_tokenizer().tokenize(text)]
+        out = []
+        for m in _japanese_tokenizer().tokenize(text):
+            surface, reading, pos = m.surface(), m.reading_form(), m.part_of_speech()
+            others: list[str] = []
+            if _read_otherwise(surface, pos):
+                heard = {normalize(kana_to_romaji(reading))}
+                for entry in _dictionary.lookup(surface):
+                    other = entry.reading_form()
+                    if entry.surface() != surface or entry.part_of_speech()[:2] != pos[:2] \
+                            or not (other and all(_is_kana(c) for c in other)):
+                        continue
+                    sound = normalize(kana_to_romaji(other))
+                    if sound not in heard:
+                        heard.add(sound)
+                        others.append(other)
+            out.append((surface, reading, pos[0], tuple(others)))
+        return tuple(out)
 
 
-def _read_japanese(text: str) -> str:
+def _read_japanese(text: str, alternative: tuple[int, int] | None = None) -> str:
+    """``text``'s Japanese reading; ``alternative`` (i, n): its i-th noun read otherwise (_japanese_tokens) in its
+    n-th other reading (from 1), the rest as they are."""
     words = []
     tokens = _japanese_tokens(text)
     # a variant character the dictionary does not know in its word (髙橋) read as its standard one; a word it knows
     # with it (種﨑) kept as written
     if any(not (reading and all(_is_kana(c) for c in reading)) and fold_variants(surface) != surface
-           for surface, reading, _pos in tokens):
+           for surface, reading, _pos, _others in tokens):
         tokens = _japanese_tokens(fold_variants(text))
+    if alternative:
+        which, n = alternative
+        nouns = [k for k, (*_word, others) in enumerate(tokens) if others]
+        if which < len(nouns) and n <= len(tokens[nouns[which]][3]):
+            surface, _reading, pos, others = tokens[nouns[which]]
+            tokens = tokens[:nouns[which]] + ((surface, others[n - 1], pos, others),) + tokens[nouns[which] + 1:]
     before = ""
-    for surface, reading, pos in tokens:
+    for surface, reading, pos, _others in tokens:
         # a particle follows a word; a prefix binds to the word after it, so a particle after one is a word the
         # dictionary does not know split in two (おはロック: お + は): read as written
         if pos == "助詞" and surface in _PARTICLES and before != "接頭辞":
@@ -746,11 +791,12 @@ def warm_up(progress: Callable[[float, str], None] | None = None) -> None:
         done += share
 
 
-def _romanize(text: str, *, han: str, foreign_spelling: bool, han_run: int = 0, english: str = "") -> str:
+def _romanize(text: str, *, han: str, foreign_spelling: bool, han_run: int = 0, english: str = "",
+              alternative: tuple[int, int] | None = None) -> str:
     """``text`` in romaji, its Han characters read in ``han`` (one of HAN_LANGUAGES): kana with them
     reads them in Japanese -- in Korean Hanja, a text with kana has its runs of ``han_run`` or
     more Han characters read so and the rest in Japanese; ``english`` ("ja", "ko"): its English
-    words as that language spells them."""
+    words as that language spells them; ``alternative``: its Japanese nouns' other readings (_read_japanese)."""
     text = unicodedata.normalize("NFKC", str(text or ""))
     japanese = any(_is_kana(c) for c in text)
     runs: list[list[str]] = []
@@ -765,7 +811,7 @@ def _romanize(text: str, *, han: str, foreign_spelling: bool, han_run: int = 0, 
         if script == "ja" and han == "ko-hanja" and japanese and han_run:
             parts.append(_read_japanese_korean_hanja(run, han_run))
         elif script == "ja" and (han == "ja" or any(_is_kana(c) for c in run)):
-            parts.append(_read_japanese(run))
+            parts.append(_read_japanese(run, alternative))
         elif script == "ja" and han == "yue":
             parts.append(_read_cantonese(fold_variants(run)))
         elif script == "ja" and han == "ko-hanja":
@@ -824,10 +870,12 @@ def readings(text: str, languages: Iterable[str] | None = None, *,
     with them as Japanese and as Korean spell them too (its first reading so), after the others."""
     out: list[tuple[str, str]] = []
     for lang in _languages(text, languages, han_run):
-        reading = _romanize(text, han=lang if lang in HAN_LANGUAGES else "ja", foreign_spelling=False,
-                            han_run=han_run)
+        han = lang if lang in HAN_LANGUAGES else "ja"
+        reading = _romanize(text, han=han, foreign_spelling=False, han_run=han_run)
         if reading and reading not in [r for r, _src in out]:
             out.append((reading, lang))
+        if lang == "ja" and reading:
+            out += _japanese_alternatives(text, reading, han_run, [r for r, _src in out])
     if out and re.search(r"[A-Za-z]", unicodedata.normalize("NFKC", str(text or ""))):
         lang = out[0][1]
         for spelling in ("ja", "ko"):
@@ -836,6 +884,22 @@ def readings(text: str, languages: Iterable[str] | None = None, *,
             if reading and reading not in [r for r, _src in out]:
                 out.append((reading, f"en-{spelling}"))
     return out[:READING_SLOTS]
+
+
+def _japanese_alternatives(text: str, first: str, han_run: int, taken: list[str]) -> list[tuple[str, str]]:
+    """Up to JAPANESE_ALTERNATIVES readings of ``text`` (its Japanese reading ``first``) with one noun read otherwise:
+    each noun's first other reading, then each one's second, ..., none of ``taken``."""
+    out: list[tuple[str, str]] = []
+    for n in range(1, 4):
+        for which in range(8):
+            reading = _romanize(text, han="ja", foreign_spelling=False, han_run=han_run, alternative=(which, n))
+            if reading == first:
+                break       # no such noun, or none with an n-th other reading from here
+            if reading and reading not in taken and reading not in [r for r, _src in out]:
+                out.append((reading, "ja"))
+                if len(out) == JAPANESE_ALTERNATIVES:
+                    return out
+    return out
 
 
 def read(text: str) -> str:
@@ -1308,6 +1372,13 @@ def _similar_cutoff(n: int) -> float:
     return 100.0 * (1.0 - max(1, n // SIMILAR_EVERY) / n)
 
 
+# how well a query is found in a reading (rank), best last: nearly (a similar pronunciation); its normalized key within
+# the reading's, at its start; its fine key within, at its start (as read beats a sound alike); the whole reading
+# normalized, as read (a name found whole beats one it begins)
+MATCH_TIERS = ("similar", "normalized", "normalized start", "within", "start", "normalized whole", "whole")
+TIER = {name: n for n, name in enumerate(MATCH_TIERS)}
+
+
 def matches(query: list[tuple[str, str]], reading_keys: tuple[str, str]) -> bool:
     """Whether a query (``query_keys``) is found in one reading (its ``keys``)."""
     return bool(find(query, [reading_keys]))
@@ -1318,11 +1389,29 @@ def find(query: list[tuple[str, str]], readings_keys: list[tuple[str, str]], *, 
     is found in: its fine key contained, its normalized key contained (EXACT_MIN letters on), or --
     with ``similar`` (the fuzzy search) -- nearly contained (SIMILAR_MIN letters on: a similar
     pronunciation)."""
-    found: set[int] = set()
+    return set(rank(query, readings_keys, similar=similar))
+
+
+def _tier(q_fine: str, q_norm: str, fine: str, norm: str) -> int:
+    """How well one query reading is found in one reading (TIER), -1 for not exactly."""
+    if q_fine and q_fine in fine:
+        return TIER["whole"] if q_fine == fine else TIER["start"] if fine.startswith(q_fine) else TIER["within"]
+    if len(q_norm) >= EXACT_MIN and q_norm in norm:
+        return TIER["normalized whole"] if q_norm == norm else \
+            TIER["normalized start"] if norm.startswith(q_norm) else TIER["normalized"]
+    return -1
+
+
+def rank(query: list[tuple[str, str]], readings_keys: list[tuple[str, str]], *,
+         similar: bool = True) -> dict[int, int]:
+    """``find``'s readings, each with how well the query is found in it (TIER: its best of the query's readings)."""
+    found: dict[int, int] = {}
     norms = [norm for _fine, norm in readings_keys]
     for q_fine, q_norm in query:
-        found.update(i for i, (fine, norm) in enumerate(readings_keys)
-                     if (q_fine and q_fine in fine) or (len(q_norm) >= EXACT_MIN and q_norm in norm))
+        for i, (fine, norm) in enumerate(readings_keys):
+            tier = _tier(q_fine, q_norm, fine, norm)
+            if tier > found.get(i, -1):
+                found[i] = tier
         if similar and len(q_norm) >= SIMILAR_MIN:
             # the query within a reading: partial_ratio would find a shorter reading within the
             # query instead (zaq in sahoebujeokapja), so the readings shorter than the query by
@@ -1330,5 +1419,6 @@ def find(query: list[tuple[str, str]], readings_keys: list[tuple[str, str]], *, 
             least = len(q_norm) - max(1, len(q_norm) // SIMILAR_EVERY)
             hits = process.extract(q_norm, {i: norm for i, norm in enumerate(norms) if len(norm) >= least},
                                    scorer=fuzz.partial_ratio, score_cutoff=_similar_cutoff(len(q_norm)), limit=None)
-            found.update(index for _choice, _score, index in hits)
+            for _choice, _score, index in hits:
+                found.setdefault(index, TIER["similar"])
     return found

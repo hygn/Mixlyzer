@@ -233,6 +233,26 @@ class LibraryWidgetTests(unittest.TestCase):
         self.library.refresh()
         self.apply_update()
 
+    def test_a_query_shows_its_best_matches_first_until_a_column_is_chosen(self):
+        # newest first (Added): the whole name last; the query puts it first, its sort indicator hidden
+        self.retitle([("ちょこれいと", "x"), ("みんなのちょこ", "x"), ("ちょこ", "x")])
+        self.w.table.sortByColumn(TITLE, QtCore.Qt.DescendingOrder)
+        self.search("초코")
+        header = self.w.table.horizontalHeader()
+        self.assertEqual(self.column(TITLE), ["ちょこ", "ちょこれいと", "みんなのちょこ"])
+        self.assertFalse(header.isSortIndicatorShown())
+        # a column chosen: its order while the query stays
+        self.w.table.sortByColumn(TITLE, QtCore.Qt.AscendingOrder)
+        self.assertTrue(header.isSortIndicatorShown())
+        order = self.column(TITLE)
+        self.search("ちょこ")
+        self.assertEqual(self.column(TITLE), order)
+        # cleared: the column's order; the next query its best matches first again
+        self.search("")
+        self.search("초코")
+        self.assertEqual(self.column(TITLE)[0], "ちょこ")
+        self.assertFalse(header.isSortIndicatorShown())
+
     def test_initials_search(self):
         self.retitle([("千本桜", "黒うさP"), ("다시 만난 세계", "소녀시대"), ("Butter-Fly", "和田光司")])
         self.search("ㄷㅅㅁㄴ")
