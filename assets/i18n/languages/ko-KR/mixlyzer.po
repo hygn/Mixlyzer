@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 23:48+0900\n"
+"POT-Creation-Date: 2026-12-17 00:23+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -45,42 +45,46 @@ msgstr ""
 "\n"
 "라이브러리: {path}"
 
+# | msgid "" "This library was made by an earlier Mixlyzer (library version
+# | {found}). " "This Mixlyzer uses version {required}: the library is
+# migrated
+# | before it " "opens. Each track's audio file is read once, which takes a
+# | while for a " "large library.\n" "\n" "Library: {path}\n" "\n" "The files
+# | the migration replaces are kept in {backup}."
 #: app/library_check.py:34
 #, python-brace-format
 msgid ""
 "This library was made by an earlier Mixlyzer (library version {found}). "
 "This Mixlyzer uses version {required}: the library is migrated before it "
-"opens. Each track's audio file is read once, which takes a while for a "
-"large library.\n"
+"opens.\n"
 "\n"
 "Library: {path}\n"
 "\n"
 "The files the migration replaces are kept in {backup}."
 msgstr ""
 "이 라이브러리는 이전 Mixlyzer가 만든 것입니다(라이브러리 버전 {found}). 이 Mixlyzer는 버전 "
-"{required}를 사용하므로 라이브러리를 열기 전에 마이그레이션합니다. 트랙마다 오디오 파일을 한 번씩 읽으므로 라이브러리가 "
-"크면 시간이 걸립니다.\n"
+"{required}를 사용하므로 라이브러리를 열기 전에 마이그레이션합니다.\n"
 "\n"
 "라이브러리: {path}\n"
 "\n"
 "마이그레이션이 교체하는 파일은 {backup}에 보관됩니다."
 
-#: app/library_check.py:40
+#: app/library_check.py:39
 msgid "Migrate it now?"
 msgstr "지금 마이그레이션할까요?"
 
 # | msgid "Mixlyzer now restarts to open the restored library."
-#: app/library_check.py:41
+#: app/library_check.py:40
 msgid "Mixlyzer restarts to migrate it. Restart now?"
 msgstr "마이그레이션하려면 Mixlyzer를 재시작합니다. 지금 재시작할까요?"
 
-#: app/library_check.py:46
+#: app/library_check.py:45
 #, python-brace-format
 msgid "The library was migrated from version {source} to {target}: {n} track."
 msgid_plural "The library was migrated from version {source} to {target}: {n} tracks."
 msgstr[0] "라이브러리를 버전 {source}에서 {target}(으)로 마이그레이션했습니다: 트랙 {n}개."
 
-#: app/library_check.py:52
+#: app/library_check.py:51
 #, python-brace-format
 msgid ""
 "{n} track has no overview waveform: its audio file was not found. "
@@ -92,7 +96,7 @@ msgstr[0] "트랙 {n}개에 전체 파형이 없습니다: 오디오 파일을 �
 
 # | msgid "Phrase reanalysis completed"
 # | msgid "The track's analysis could not be read: {file}"
-#: app/library_check.py:57
+#: app/library_check.py:56
 #, python-brace-format
 msgid ""
 "{n} track's analysis could not be migrated: it is analyzed again when it "
@@ -102,29 +106,29 @@ msgid_plural ""
 "they are loaded."
 msgstr[0] "트랙 {n}개의 분석을 마이그레이션하지 못했습니다: 불러올 때 다시 분석합니다."
 
-#: app/library_check.py:60
+#: app/library_check.py:59
 #, python-brace-format
 msgid ""
 "The files the migration replaced are kept in {backup}. Once the library "
 "works as it should, that folder can be deleted."
 msgstr "마이그레이션이 교체한 파일은 {backup}에 보관됩니다. 라이브러리가 제대로 동작하면 그 폴더는 지워도 됩니다."
 
-#: app/library_check.py:82 app/library_check.py:115
+#: app/library_check.py:81 app/library_check.py:114
 msgid "Incompatible Library Version"
 msgstr "호환되지 않는 라이브러리 버전"
 
 # | msgid "In the library"
-#: app/library_check.py:84 app/library_check.py:94 app/library_check.py:99
-#: app/library_check.py:117
+#: app/library_check.py:83 app/library_check.py:93 app/library_check.py:98
+#: app/library_check.py:116
 msgid "Migrate the Library"
 msgstr "라이브러리 마이그레이션"
 
 # | msgid "Reading the library"
-#: app/library_check.py:89
+#: app/library_check.py:88
 msgid "Migrating the library"
 msgstr "라이브러리 마이그레이션 중"
 
-#: app/library_check.py:95
+#: app/library_check.py:94
 #, python-brace-format
 msgid ""
 "The library could not be migrated: {error}\n"

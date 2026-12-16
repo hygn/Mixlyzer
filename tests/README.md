@@ -33,6 +33,9 @@ These are the app's tests, each on a library or files of its own. They cover:
 - the library's backup package: packed and restored whole, its music folders joined on another device, and every
   package refused that the app does not make;
 - tags, readings, tie-ups, Variants, and the Mix Candidates;
+- the library migration: a made-up earlier library, and each tagged release's own library (`release_libraries_data/`,
+  made by the release's code from its tag of made-up songs, `release_libraries.py`; their audio made again beside a
+  copy) brought to this version (`test_migration_releases.py`);
 - Deck Monitor's OSC (Basic and Full), its Pro DJ Link player (fake players' packets and a fake dbserver over TCP,
   both cue list formats, an older player's position estimated from its status and beats,
   `test_deck_monitor_prodjlink.py`; one test binds the Pro DJ Link ports, skipped while rekordbox holds them), its

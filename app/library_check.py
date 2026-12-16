@@ -32,9 +32,8 @@ def _backup(status: LibraryStatus) -> str:
 
 def _migrate_question(status: LibraryStatus, now: bool) -> str:
     text = tr("This library was made by an earlier Mixlyzer (library version {found}). This Mixlyzer uses version "
-              "{required}: the library is migrated before it opens. Each track's audio file is read once, which "
-              "takes a while for a large library.\n\nLibrary: {path}\n\nThe files the migration replaces are kept "
-              "in {backup}.").format(found=status.version, required=status.required, path=status.path,
+              "{required}: the library is migrated before it opens.\n\nLibrary: {path}\n\nThe files the migration "
+              "replaces are kept in {backup}.").format(found=status.version, required=status.required, path=status.path,
                                      backup=_backup(status))
     if now:
         return text + "\n\n" + tr("Migrate it now?")

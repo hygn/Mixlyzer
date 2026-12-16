@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 23:48+0900\n"
+"POT-Creation-Date: 2026-12-17 00:23+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,30 +41,29 @@ msgstr ""
 msgid ""
 "This library was made by an earlier Mixlyzer (library version {found}). "
 "This Mixlyzer uses version {required}: the library is migrated before it "
-"opens. Each track's audio file is read once, which takes a while for a "
-"large library.\n"
+"opens.\n"
 "\n"
 "Library: {path}\n"
 "\n"
 "The files the migration replaces are kept in {backup}."
 msgstr ""
 
-#: app/library_check.py:40
+#: app/library_check.py:39
 msgid "Migrate it now?"
 msgstr ""
 
-#: app/library_check.py:41
+#: app/library_check.py:40
 msgid "Mixlyzer restarts to migrate it. Restart now?"
 msgstr ""
 
-#: app/library_check.py:46
+#: app/library_check.py:45
 #, python-brace-format
 msgid "The library was migrated from version {source} to {target}: {n} track."
 msgid_plural "The library was migrated from version {source} to {target}: {n} tracks."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/library_check.py:52
+#: app/library_check.py:51
 #, python-brace-format
 msgid ""
 "{n} track has no overview waveform: its audio file was not found. "
@@ -75,7 +74,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/library_check.py:57
+#: app/library_check.py:56
 #, python-brace-format
 msgid ""
 "{n} track's analysis could not be migrated: it is analyzed again when it "
@@ -86,27 +85,27 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/library_check.py:60
+#: app/library_check.py:59
 #, python-brace-format
 msgid ""
 "The files the migration replaced are kept in {backup}. Once the library "
 "works as it should, that folder can be deleted."
 msgstr ""
 
-#: app/library_check.py:82 app/library_check.py:115
+#: app/library_check.py:81 app/library_check.py:114
 msgid "Incompatible Library Version"
 msgstr ""
 
-#: app/library_check.py:84 app/library_check.py:94 app/library_check.py:99
-#: app/library_check.py:117
+#: app/library_check.py:83 app/library_check.py:93 app/library_check.py:98
+#: app/library_check.py:116
 msgid "Migrate the Library"
 msgstr ""
 
-#: app/library_check.py:89
+#: app/library_check.py:88
 msgid "Migrating the library"
 msgstr ""
 
-#: app/library_check.py:95
+#: app/library_check.py:94
 #, python-brace-format
 msgid ""
 "The library could not be migrated: {error}\n"
