@@ -98,3 +98,25 @@ def build_wave_overview(
     levels = np.power(np.clip(columns / np.where(ref > 0.0, ref, 1.0), 0.0, 1.0), 0.25) * 255.0
     return WaveOverview(np.rint(companded).astype(np.int8), np.asarray([peak], np.float32),
                         np.rint(levels).astype(np.uint8), ref.astype(np.float32))
+
+
+def measure_file(path: str):
+    """The overview of an audio file and the loudness and peak ReplayGain takes (analyzer.audio.loudness.Loudness;
+    None when it fails, never the overview undone), from one stereo decode at WAVE_OVERVIEW_SAMPLE_RATE, not the
+    analysis rate, so the bands are not cut at the analysis Nyquist: (WaveOverview, Loudness | None). The overview
+    reads its mono mix as FFmpeg's downmix makes it (each channel times sqrt(1/2) in float32: the mono decode it was
+    made from before, bit for bit). The full analysis's (analyzer.pipeline.track) and the library migration's. The
+    decoder and the STFT's frame are imported here: the GUI reads this module's WaveOverview without them."""
+    from analyzer.audio.hpss import HPSS_HOP_LENGTH, HPSS_N_FFT
+    from analyzer.audio.load import fast_load
+    from analyzer.audio.loudness import measure as measure_loudness
+    stereo = fast_load(path, WAVE_OVERVIEW_SAMPLE_RATE, stereo=True)
+    half = np.float32(np.sqrt(0.5))
+    wave = build_wave_overview(stereo[:, 0] * half + stereo[:, 1] * half, WAVE_OVERVIEW_SAMPLE_RATE,
+                               n_fft=HPSS_N_FFT, hop_length=HPSS_HOP_LENGTH)
+    try:
+        loudness = measure_loudness(stereo, WAVE_OVERVIEW_SAMPLE_RATE)
+    except Exception as exc:
+        print(f"[Loudness] not measured: {exc}")
+        loudness = None
+    return wave, loudness

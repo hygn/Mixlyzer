@@ -27,6 +27,7 @@ from core.analysis_library.stored import StoredAnalysis
 from core.library import jobs
 from core.library import variants as variant_store
 from core.library.db import LibraryDB
+from core.library.version import CURRENT_LIBRARY_VERSION, write_library_version
 from core.library.records import BpmSegmentRow, TrackRow
 from core.library.service import LibraryService
 from core.settings.config import default_cfg
@@ -83,6 +84,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.lib = self._tmp.name
         self.music = os.path.join(self.lib, "music")
         os.makedirs(self.music)
+        write_library_version(self.lib, CURRENT_LIBRARY_VERSION)     # a library of this version
         db = LibraryDB(os.path.join(self.lib, "library.db"))
         db.connect()
         self.uids, self.paths = [], []

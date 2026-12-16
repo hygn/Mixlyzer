@@ -24,6 +24,7 @@ from core.analysis_library.phrases import build_phrase_segments_np
 from core.analysis_library.store import FeatureNPZStore
 from core.analysis_library.stored import StoredAnalysis
 from core.library.db import LibraryDB
+from core.library.version import CURRENT_LIBRARY_VERSION, write_library_version
 from core.library.records import TrackRow
 from core.library.service import LibraryService
 from core.marks.phrases import UNASSIGNED
@@ -747,6 +748,7 @@ class SaveTests(EditPanelCase):
 
     def library(self):
         self._tmp = tempfile.TemporaryDirectory()
+        write_library_version(self._tmp.name, CURRENT_LIBRARY_VERSION)     # a library of this version
         db = LibraryDB(os.path.join(self._tmp.name, "library.db"))
         db.connect()
         db.upsert(TrackRow(uid=self.UID, path="track.wav", title="t", added_ts=1))

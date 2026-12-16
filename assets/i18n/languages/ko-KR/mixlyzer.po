@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 19:10+0900\n"
+"POT-Creation-Date: 2026-12-16 21:38+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -18,11 +18,130 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:68
+#: app/library_check.py:22
+#, python-brace-format
+msgid ""
+"This library was made by a later Mixlyzer (library version {found}); this"
+" Mixlyzer reads version {required} and the earlier releases' libraries. "
+"Open it with that Mixlyzer or a later one.\n"
+"\n"
+"Library: {path}"
+msgstr ""
+"이 라이브러리는 더 새로운 Mixlyzer가 만든 것입니다(라이브러리 버전 {found}). 이 Mixlyzer는 버전 "
+"{required}와 이전 릴리스의 라이브러리를 읽습니다. 그 Mixlyzer나 더 새로운 버전으로 여세요.\n"
+"\n"
+"라이브러리: {path}"
+
+#: app/library_check.py:25
+#, python-brace-format
+msgid ""
+"This library's version ({found}) is not one this Mixlyzer can migrate "
+"from: only the released versions' libraries are migrated.\n"
+"\n"
+"Library: {path}"
+msgstr ""
+"이 라이브러리의 버전({found})은 이 Mixlyzer가 마이그레이션할 수 없는 버전입니다. 릴리스된 버전의 라이브러리만 "
+"마이그레이션합니다.\n"
+"\n"
+"라이브러리: {path}"
+
+#: app/library_check.py:34
+#, python-brace-format
+msgid ""
+"This library was made by an earlier Mixlyzer (library version {found}). "
+"This Mixlyzer uses version {required}: the library is migrated before it "
+"opens. Each track's audio file is read once, which takes a while for a "
+"large library.\n"
+"\n"
+"Library: {path}\n"
+"\n"
+"The files the migration replaces are kept in {backup}."
+msgstr ""
+"이 라이브러리는 이전 Mixlyzer가 만든 것입니다(라이브러리 버전 {found}). 이 Mixlyzer는 버전 "
+"{required}를 사용하므로 라이브러리를 열기 전에 마이그레이션합니다. 트랙마다 오디오 파일을 한 번씩 읽으므로 라이브러리가 "
+"크면 시간이 걸립니다.\n"
+"\n"
+"라이브러리: {path}\n"
+"\n"
+"마이그레이션이 교체하는 파일은 {backup}에 보관됩니다."
+
+#: app/library_check.py:40
+msgid "Migrate it now?"
+msgstr "지금 마이그레이션할까요?"
+
+# | msgid "Mixlyzer now restarts to open the restored library."
+#: app/library_check.py:41
+msgid "Mixlyzer restarts to migrate it. Restart now?"
+msgstr "마이그레이션하려면 Mixlyzer를 재시작합니다. 지금 재시작할까요?"
+
+#: app/library_check.py:46
+#, python-brace-format
+msgid "The library was migrated from version {source} to {target}: {n} track."
+msgid_plural "The library was migrated from version {source} to {target}: {n} tracks."
+msgstr[0] "라이브러리를 버전 {source}에서 {target}(으)로 마이그레이션했습니다: 트랙 {n}개."
+
+#: app/library_check.py:52
+#, python-brace-format
+msgid ""
+"{n} track has no overview waveform: its audio file was not found. "
+"Reanalyze it once the file is found."
+msgid_plural ""
+"{n} tracks have no overview waveform: their audio files were not found. "
+"Reanalyze them once the files are found."
+msgstr[0] "트랙 {n}개에 전체 파형이 없습니다: 오디오 파일을 찾지 못했습니다. 파일을 찾은 뒤 재분석하세요."
+
+# | msgid "Phrase reanalysis completed"
+# | msgid "The track's analysis could not be read: {file}"
+#: app/library_check.py:57
+#, python-brace-format
+msgid ""
+"{n} track's analysis could not be migrated: it is analyzed again when it "
+"is loaded."
+msgid_plural ""
+"{n} tracks' analyses could not be migrated: they are analyzed again when "
+"they are loaded."
+msgstr[0] "트랙 {n}개의 분석을 마이그레이션하지 못했습니다: 불러올 때 다시 분석합니다."
+
+#: app/library_check.py:60
+#, python-brace-format
+msgid ""
+"The files the migration replaced are kept in {backup}. Once the library "
+"works as it should, that folder can be deleted."
+msgstr "마이그레이션이 교체한 파일은 {backup}에 보관됩니다. 라이브러리가 제대로 동작하면 그 폴더는 지워도 됩니다."
+
+#: app/library_check.py:82 app/library_check.py:115
+msgid "Incompatible Library Version"
+msgstr "호환되지 않는 라이브러리 버전"
+
+# | msgid "In the library"
+#: app/library_check.py:84 app/library_check.py:94 app/library_check.py:99
+#: app/library_check.py:117
+msgid "Migrate the Library"
+msgstr "라이브러리 마이그레이션"
+
+# | msgid "Reading the library"
+#: app/library_check.py:89
+msgid "Migrating the library"
+msgstr "라이브러리 마이그레이션 중"
+
+#: app/library_check.py:95
+#, python-brace-format
+msgid ""
+"The library could not be migrated: {error}\n"
+"\n"
+"What was migrated is kept, and the files replaced are in {backup}. "
+"Mixlyzer goes on from there at the next start."
+msgstr ""
+"라이브러리를 마이그레이션하지 못했습니다: {error}\n"
+"\n"
+"마이그레이션된 부분은 유지되며, 교체된 파일은 {backup}에 있습니다. 다음 시작 때 Mixlyzer가 거기서부터 이어서 "
+"진행합니다."
+
+#: app/main.py:63
 msgid "Unsupported Operating System"
 msgstr "지원하지 않는 운영체제"
 
-#: app/main.py:69
+#: app/main.py:64
 #, python-brace-format
 msgid ""
 "Mixlyzer supports Windows, Linux and macOS; this system ({system}) is not"
@@ -32,11 +151,11 @@ msgstr ""
 "Mixlyzer는 Windows, Linux, macOS를 지원합니다. 이 시스템({system})은 그중 하나가 아닙니다.\n"
 "제대로 동작하지 않을 수 있습니다."
 
-#: app/main.py:75
+#: app/main.py:70
 msgid "Administrator Execution Blocked"
 msgstr "관리자 권한 실행 차단됨"
 
-#: app/main.py:76
+#: app/main.py:71
 msgid ""
 "Mixlyzer cannot run with administrator privileges.\n"
 "Close it and launch again as a normal user."
@@ -44,11 +163,11 @@ msgstr ""
 "Mixlyzer는 관리자 권한으로 실행할 수 없습니다.\n"
 "종료한 뒤 일반 사용자로 다시 실행하세요."
 
-#: app/main.py:88
+#: app/main.py:83
 msgid "Settings Reset"
 msgstr "설정 초기화"
 
-#: app/main.py:89
+#: app/main.py:84
 #, python-brace-format
 msgid ""
 "{name} could not be read, so its settings are back to their defaults.\n"
@@ -63,25 +182,6 @@ msgstr ""
 "{path}\n"
 "\n"
 "설정을 되살리려면 Mixlyzer를 닫은 상태에서 그 파일을 고쳐 {name} 자리에 두세요."
-
-#: app/main.py:104
-msgid "Incompatible Library Version"
-msgstr "호환되지 않는 라이브러리 버전"
-
-#: app/main.py:105
-#, python-brace-format
-msgid ""
-"This library cannot be opened by the current app version.\n"
-"Library: {current}\n"
-"Required: {required}\n"
-"\n"
-"Automatic library migration is not available."
-msgstr ""
-"이 라이브러리는 현재 버전의 앱에서 열 수 없습니다.\n"
-"라이브러리: {current}\n"
-"필요한 버전: {required}\n"
-"\n"
-"자동 라이브러리 마이그레이션은 지원하지 않습니다."
 
 #: app/startup.py:86
 msgid "Starting"
@@ -149,27 +249,27 @@ msgstr "라이브러리 불러오는 중"
 msgid "Building the window"
 msgstr "창 만드는 중"
 
-#: app/window.py:96
+#: app/window.py:97
 msgid "Core objects and playback"
 msgstr "핵심 객체와 재생"
 
-#: app/window.py:124
+#: app/window.py:125
 msgid "Main view, editor and library"
 msgstr "메인 뷰, 편집기, 라이브러리"
 
-#: app/window.py:130 app/window.py:296 ui/config/window.py:63
+#: app/window.py:131 app/window.py:297 ui/config/window.py:63
 msgid "Settings"
 msgstr "설정"
 
-#: app/window.py:132
+#: app/window.py:133
 msgid "Dialogs, workflows and metronome"
 msgstr "대화상자, 워크플로, 메트로놈"
 
-#: app/window.py:179
+#: app/window.py:180
 msgid "Library in a Synced Folder"
 msgstr "동기화 폴더 안의 라이브러리"
 
-#: app/window.py:180
+#: app/window.py:181
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -188,56 +288,56 @@ msgstr ""
 " 열 때마다 내려받습니다. 라이브러리는 동기화하지 않는 폴더에 두거나(설정 > 라이브러리 > 백업으로 사본을 만들어 다른 곳에 "
 "복원할 수 있습니다), Mixlyzer를 쓰는 동안 동기화를 일시 중지하세요."
 
-#: app/window.py:186
+#: app/window.py:187
 msgid "Don't show this again for this folder"
 msgstr "이 폴더에 대해 다시 표시하지 않음"
 
-#: app/window.py:297 ui/windows/workers.py:31
+#: app/window.py:298 ui/windows/workers.py:31
 msgid "Workers"
 msgstr "작업"
 
 # | msgid "Tie-ups"
-#: app/window.py:298 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: app/window.py:299 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr "타이업 작품"
 
-#: app/window.py:299
+#: app/window.py:300
 msgid "Open Source"
 msgstr "오픈 소스"
 
-#: app/window.py:300 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:301 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "진단 정보"
 
-#: app/window.py:301
+#: app/window.py:302
 msgid "About"
 msgstr "정보"
 
-#: app/window.py:318 core/controls/midi.py:56
+#: app/window.py:319 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "믹서"
 
-#: app/window.py:358
+#: app/window.py:359
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "덱 모니터: 다른 DJ 프로그램의 덱을 Mixlyzer의 분석과 함께 봅니다"
 
-#: app/window.py:495
+#: app/window.py:496
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "덱에는 한 번에 한 곡만 로드합니다. 여러 파일을 추가하려면 아래 라이브러리에 드롭하세요."
 
-#: app/window.py:497
+#: app/window.py:498
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "덱에 로드할 수 있는 오디오 파일이 아닙니다. 분석 파일을 가져오려면 아래 라이브러리의 트랙에 드롭하세요."
 
 # | msgid "Unload track"
-#: app/window.py:528 ui/pane.py:142
+#: app/window.py:529 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "덱에 로드"
 
@@ -245,69 +345,69 @@ msgstr "덱에 로드"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:543
+#: app/window.py:544
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI는 Native 오디오 엔진에서만 동작합니다(설정 > 오디오 > 엔진)."
 
 # | msgid "MIDI input"
-#: app/window.py:550
+#: app/window.py:551
 msgid "MIDI input on."
 msgstr "MIDI 입력 켬."
 
 # | msgid "MIDI input"
-#: app/window.py:550
+#: app/window.py:551
 msgid "MIDI input off."
 msgstr "MIDI 입력 끔."
 
-#: app/window.py:602
+#: app/window.py:603
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python 오디오 엔진으로 재생 중입니다. 재시작할 네이티브 엔진이 없습니다."
 
 # | msgid "Starting the reading worker"
-#: app/window.py:604
+#: app/window.py:605
 msgid "Restarting the audio engine..."
 msgstr "오디오 엔진 재시작 중..."
 
 # | msgid "Audio engine"
-#: app/window.py:608
+#: app/window.py:609
 msgid "Audio engine restarted."
 msgstr "오디오 엔진을 재시작했습니다."
 
-#: app/window.py:609
+#: app/window.py:610
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "오디오 엔진이 시작되지 않았습니다. 2초마다 다시 시도합니다."
 
 # | msgid "Save Edits"
-#: app/window.py:669
+#: app/window.py:670
 msgid "Unsaved Edits"
 msgstr "저장하지 않은 편집"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:670
+#: app/window.py:671
 msgid "The loaded track has edits not saved."
 msgstr "로드된 트랙에 저장하지 않은 편집이 있습니다."
 
-#: app/window.py:671
+#: app/window.py:672
 msgid "Save them, discard them, or cancel?"
 msgstr "저장할까요, 버릴까요, 아니면 취소할까요?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:684
+#: app/window.py:685
 msgid "The edits could not be saved now: nothing was done."
 msgstr "지금은 편집을 저장할 수 없어 아무것도 하지 않았습니다."
 
-#: app/window.py:703 app/window.py:765
+#: app/window.py:704 app/window.py:766
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "구간 재분석 취소됨 (트랙이 바뀜)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:746
+#: app/window.py:747
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "트랙의 분석을 읽을 수 없습니다: {file}"
 
-#: app/window.py:750
+#: app/window.py:751
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -317,15 +417,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "슬롯 Z를 넘는 JumpCUE {n}개는 표시되지 않습니다({file}). JumpCUE를 편집하기 전까지는 저장된 그대로 남습니다."
 
-#: app/window.py:768
+#: app/window.py:769
 msgid "Track unloaded."
 msgstr "트랙을 내렸습니다."
 
-#: app/window.py:811 app/window.py:836 app/window.py:858
+#: app/window.py:812 app/window.py:837 app/window.py:859
 msgid "Track File Not Found"
 msgstr "트랙 파일을 찾을 수 없음"
 
-#: app/window.py:812
+#: app/window.py:813
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -338,87 +438,87 @@ msgstr ""
 "\n"
 "파일의 새 위치를 지정할까요?"
 
-#: app/window.py:816
+#: app/window.py:817
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "파일이 없는 곡이 {n}곡 더 있습니다."
 
-#: app/window.py:826
+#: app/window.py:827
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} 찾기"
 
-#: app/window.py:868 app/window.py:886
+#: app/window.py:869 app/window.py:887
 msgid "Analysis saved to library."
 msgstr "분석을 라이브러리에 저장했습니다."
 
-#: app/window.py:871
+#: app/window.py:872
 msgid "Finished"
 msgstr "완료"
 
-#: app/window.py:882
+#: app/window.py:883
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "분석을 라이브러리에 저장했습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 새 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:894
+#: app/window.py:895
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "분석을 라이브러리로 가져왔습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 가져온 분석을 보려면 트랙을 다시 로드하세요."
 
-#: app/window.py:900
+#: app/window.py:901
 msgid "Analysis imported to library."
 msgstr "분석을 라이브러리로 가져왔습니다."
 
-#: app/window.py:911
+#: app/window.py:912
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "위키백과 조사 대기 중"
 
-#: app/window.py:917
+#: app/window.py:918
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "위키백과와 위키데이터에서 찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:922
+#: app/window.py:923
 msgid "The lookup failed."
 msgstr "조사하지 못했습니다."
 
-#: app/window.py:963
+#: app/window.py:965
 msgid "Rebuilding the sort index..."
 msgstr "정렬 색인 다시 만드는 중..."
 
-#: app/window.py:965
+#: app/window.py:967
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:973 ui/windows/library_backup.py:57
+#: app/window.py:975 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
-#: app/window.py:974 app/window.py:990
+#: app/window.py:976 app/window.py:992
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer 라이브러리 백업 (*{suffix})"
 
-#: app/window.py:984
+#: app/window.py:986
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리세요. 복원하면 Mixlyzer가 재시작됩니다."
 
-#: app/window.py:986 app/window.py:989 app/window.py:996 app/window.py:1003
-#: app/window.py:1045 ui/windows/library_backup.py:137
+#: app/window.py:988 app/window.py:991 app/window.py:998 app/window.py:1005
+#: app/window.py:1047 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:1026
+#: app/window.py:1028
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -430,29 +530,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:1029
+#: app/window.py:1031
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:1033
+#: app/window.py:1035
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:1037
+#: app/window.py:1039
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:1041
+#: app/window.py:1043
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:1043
+#: app/window.py:1045
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -1682,6 +1782,30 @@ msgstr "구간 재분석 끝남"
 #, python-brace-format
 msgid "Segment reanalysis failed: {error}"
 msgstr "구간 재분석 실패: {error}"
+
+#: migration/chain.py:123
+#, python-brace-format
+msgid "Library version {source} to {target}"
+msgstr "라이브러리 버전 {source} → {target}"
+
+# | msgid "Syncing tracks {done}/{total}"
+#: migration/finish.py:85
+#, python-brace-format
+msgid "Tracks: {done} / {total}"
+msgstr "트랙: {done} / {total}"
+
+# | msgid "The file could not be written: {error}"
+# | msgid "The file could not be read: {error}"
+# | msgid "The index could not be read: {error}"
+#: migration/process.py:77
+#, python-brace-format
+msgid "The migration could not be started: {error}"
+msgstr "마이그레이션을 시작하지 못했습니다: {error}"
+
+#: migration/process.py:82
+#, python-brace-format
+msgid "The migration ended without finishing (exit code {code})."
+msgstr "마이그레이션이 끝나지 않은 채 종료되었습니다(종료 코드 {code})."
 
 #: third_party/rekordbox_phrases.py:126
 msgid "rekordbox's analysis file is not one it writes."
@@ -3697,7 +3821,9 @@ msgstr "xLL"
 msgid ""
 "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound "
 "worse. Its delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
-msgstr "<p>xLL로 갈수록 템포와 키 변화가 빨리 들리지만, 드럼 처리는 나빠질 수 있습니다. 지연: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
+msgstr ""
+"<p>xLL로 갈수록 템포와 키 변화가 빨리 들리지만, 드럼 처리는 나빠질 수 있습니다. 지연: HQ 100 ms, LL 74 "
+"ms, xLL 24 ms.</p>"
 
 # | msgid "Audio engine"
 #: ui/config/playback.py:100 ui/config/playback.py:278

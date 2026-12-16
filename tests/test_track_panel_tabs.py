@@ -16,6 +16,7 @@ from core.settings.config import default_cfg
 from core.workflows.event_bus import EventBus
 from core.library import tieups
 from core.library.db import LibraryDB
+from core.library.version import CURRENT_LIBRARY_VERSION, write_library_version
 from core.library.records import TrackRow
 from core.library.service import LibraryService
 from ui.library.tabs.tieup_editor import TieupPanel
@@ -29,6 +30,7 @@ class TrackPanelTabTests(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.lib = self._tmp.name
+        write_library_version(self.lib, CURRENT_LIBRARY_VERSION)     # a library of this version
         self.db = LibraryDB(str(Path(self.lib) / "library.db"))
         self.db.connect()
         self.uids = [str(uuid4()) for _ in range(2)]

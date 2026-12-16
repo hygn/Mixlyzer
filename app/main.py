@@ -1,7 +1,6 @@
 import gc
 import os
 import sys
-from pathlib import Path
 from PySide6 import QtGui, QtWidgets
 from system import i18n
 from system import os_support
@@ -9,11 +8,7 @@ from core.settings.config import load_cfg, ui_language, unreadable_settings
 from core.tieups import domain as tieup_domain
 from system.resource_paths import APP_ICON, app_folder, resource_path
 from system.i18n import tr
-from core.library.version import (
-    ensure_current_version_file,
-    version_file_path,
-)
-from migration import library_migration
+from app.library_check import check_at_start
 from app.startup import StartupSplash, center_on_screen, one_blas_thread, run_startup, startup_tasks
 from app import diagnostics, smoke
 from app.startup_console import ConsoleLines
@@ -91,24 +86,10 @@ def main():
                "To get the settings back, fix that file and put it in place of {name} while Mixlyzer is "
                "closed.").format(name=name, path=kept),
         )
-    lib_path = Path(cfg.libconfig.libpath)
-    version_path = version_file_path(lib_path)
-    db_path = lib_path / "library.db"
-    if not version_path.exists() and not db_path.exists():
-        ensure_current_version_file(lib_path)
-    migration_status = library_migration.inspect(lib_path)
-    if not migration_status.is_current:
+    ended = check_at_start(cfg, splash)    # a new folder made a library, an earlier one migrated
+    if ended is not None:
         splash.close()
-        QtWidgets.QMessageBox.critical(
-            None,
-            tr("Incompatible Library Version"),
-            tr("This library cannot be opened by the current app version.\n"
-               "Library: {current}\n"
-               "Required: {required}\n\n"
-               "Automatic library migration is not available.").format(
-                current=migration_status.current_version, required=migration_status.required_version),
-        )
-        sys.exit(1)
+        sys.exit(ended)
     # the slow work first (imports, JIT, FFmpeg, search readers and keys), then the window
     w = run_startup(splash, startup_tasks(cfg))[-1]
     # Everything the startup made (the library, the search readers' tables: ~470k objects) is kept for good: out

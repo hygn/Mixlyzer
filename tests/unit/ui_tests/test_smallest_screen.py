@@ -9,6 +9,7 @@ from unit.ui_tests.qt_env import APP, drain, isolated
 from PySide6 import QtCore, QtWidgets
 
 from core.library.db import LibraryDB
+from core.library.version import CURRENT_LIBRARY_VERSION, write_library_version
 from core.library.service import LibraryService
 from core.settings.config import default_cfg
 from core.track.model import DataModel
@@ -70,6 +71,7 @@ class SmallestScreenTests(unittest.TestCase):
 
     def test_the_deck_and_the_library_fit(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            write_library_version(folder, CURRENT_LIBRARY_VERSION)     # a library of this version
             db = LibraryDB(os.path.join(folder, "library.db"))
             db.connect()
             db.close()

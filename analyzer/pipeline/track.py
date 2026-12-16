@@ -19,10 +19,10 @@ from typing import Any
 
 import numpy as np
 
-from analyzer.audio.hpss import HPSS_HOP_LENGTH, HPSS_N_FFT, hpss_audio_with_spectra
+from analyzer.audio.hpss import hpss_audio_with_spectra
 from analyzer.audio.load import fast_load
-from analyzer.audio.loudness import Loudness, measure as measure_loudness
-from analyzer.audio.wave_overview import WAVE_OVERVIEW_SAMPLE_RATE, WaveOverview, build_wave_overview
+from analyzer.audio.loudness import Loudness
+from analyzer.audio.wave_overview import WaveOverview, measure_file as measure_wave_file
 from analyzer.beat import melody_contour
 from analyzer.beat.frame_features import FRAME_HOP_LENGTH, extract_frame_features
 from analyzer.jumpcue.JumpCUE import audio_context as jump_audio_context, jump_cue_pairs
@@ -72,24 +72,9 @@ def analyze_track(path: str, settings: AnalysisSettings, progress: Progress = No
 
 def _wave_overview(path: str) -> tuple[WaveOverview, Loudness | None]:
     """The overview waveform (the min / max of each column and the power of 12 log-spaced bands: low / mid / high are
-    summed from them when drawn) and the loudness and peak ReplayGain takes, from one stereo decode at
-    WAVE_OVERVIEW_SAMPLE_RATE, not the analysis rate, so the bands are not cut at the analysis Nyquist. The overview
-    reads its mono mix as FFmpeg's downmix makes it (each channel times sqrt(1/2) in float32: the mono decode it was
-    made from before, bit for bit); a loudness that fails leaves None, never the overview undone."""
+    summed from them when drawn) and the loudness and peak ReplayGain takes (wave_overview.measure_file)."""
     print("[Waveform] Analysis Initalized")
-    stereo = fast_load(path, WAVE_OVERVIEW_SAMPLE_RATE, stereo=True)
-    half = np.float32(np.sqrt(0.5))
-    wave = build_wave_overview(
-        stereo[:, 0] * half + stereo[:, 1] * half,
-        WAVE_OVERVIEW_SAMPLE_RATE,
-        n_fft=HPSS_N_FFT,
-        hop_length=HPSS_HOP_LENGTH,
-    )
-    try:
-        loudness = measure_loudness(stereo, WAVE_OVERVIEW_SAMPLE_RATE)
-    except Exception as exc:
-        print(f"[Loudness] not measured: {exc}")
-        loudness = None
+    wave, loudness = measure_wave_file(path)
     print("[Waveform] Analysis Finished")
     return wave, loudness
 

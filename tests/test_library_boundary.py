@@ -17,7 +17,9 @@ SCANNED = ("app", "core", "ui", "views", "system", "analyzer", "third_party", "a
 VENDORED = ("audioengine/native/third_party/", "audioengine/native/target/")
 INSIDE = ("core.library.db", "core.library.tieups", "core.library.variants", "core.library.music_index",
           "core.library.thumbnails", "core.analysis_library.store")
-LIBRARY = ("core/library/", "core/analysis_library/")
+# inside: the library's owner and its stored analyses, and the migration (its process the library's one owner while
+# it runs: migration/__init__.py)
+LIBRARY = ("core/library/", "core/analysis_library/", "migration/")
 # files outside the library allowed SQLite, each for a database of its own that is not the library's
 OWN_SQLITE = {
     "core/tieups/web.py": "the Wikimedia answers' cache, cache/tieup_web.db",

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 19:10+0900\n"
+"POT-Creation-Date: 2026-12-16 21:38+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,109 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/main.py:68
+#: app/library_check.py:22
+#, python-brace-format
+msgid ""
+"This library was made by a later Mixlyzer (library version {found}); this"
+" Mixlyzer reads version {required} and the earlier releases' libraries. "
+"Open it with that Mixlyzer or a later one.\n"
+"\n"
+"Library: {path}"
+msgstr ""
+
+#: app/library_check.py:25
+#, python-brace-format
+msgid ""
+"This library's version ({found}) is not one this Mixlyzer can migrate "
+"from: only the released versions' libraries are migrated.\n"
+"\n"
+"Library: {path}"
+msgstr ""
+
+#: app/library_check.py:34
+#, python-brace-format
+msgid ""
+"This library was made by an earlier Mixlyzer (library version {found}). "
+"This Mixlyzer uses version {required}: the library is migrated before it "
+"opens. Each track's audio file is read once, which takes a while for a "
+"large library.\n"
+"\n"
+"Library: {path}\n"
+"\n"
+"The files the migration replaces are kept in {backup}."
+msgstr ""
+
+#: app/library_check.py:40
+msgid "Migrate it now?"
+msgstr ""
+
+#: app/library_check.py:41
+msgid "Mixlyzer restarts to migrate it. Restart now?"
+msgstr ""
+
+#: app/library_check.py:46
+#, python-brace-format
+msgid "The library was migrated from version {source} to {target}: {n} track."
+msgid_plural "The library was migrated from version {source} to {target}: {n} tracks."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/library_check.py:52
+#, python-brace-format
+msgid ""
+"{n} track has no overview waveform: its audio file was not found. "
+"Reanalyze it once the file is found."
+msgid_plural ""
+"{n} tracks have no overview waveform: their audio files were not found. "
+"Reanalyze them once the files are found."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/library_check.py:57
+#, python-brace-format
+msgid ""
+"{n} track's analysis could not be migrated: it is analyzed again when it "
+"is loaded."
+msgid_plural ""
+"{n} tracks' analyses could not be migrated: they are analyzed again when "
+"they are loaded."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/library_check.py:60
+#, python-brace-format
+msgid ""
+"The files the migration replaced are kept in {backup}. Once the library "
+"works as it should, that folder can be deleted."
+msgstr ""
+
+#: app/library_check.py:82 app/library_check.py:115
+msgid "Incompatible Library Version"
+msgstr ""
+
+#: app/library_check.py:84 app/library_check.py:94 app/library_check.py:99
+#: app/library_check.py:117
+msgid "Migrate the Library"
+msgstr ""
+
+#: app/library_check.py:89
+msgid "Migrating the library"
+msgstr ""
+
+#: app/library_check.py:95
+#, python-brace-format
+msgid ""
+"The library could not be migrated: {error}\n"
+"\n"
+"What was migrated is kept, and the files replaced are in {backup}. "
+"Mixlyzer goes on from there at the next start."
+msgstr ""
+
+#: app/main.py:63
 msgid "Unsupported Operating System"
 msgstr ""
 
-#: app/main.py:69
+#: app/main.py:64
 #, python-brace-format
 msgid ""
 "Mixlyzer supports Windows, Linux and macOS; this system ({system}) is not"
@@ -29,21 +127,21 @@ msgid ""
 "It may not work correctly."
 msgstr ""
 
-#: app/main.py:75
+#: app/main.py:70
 msgid "Administrator Execution Blocked"
 msgstr ""
 
-#: app/main.py:76
+#: app/main.py:71
 msgid ""
 "Mixlyzer cannot run with administrator privileges.\n"
 "Close it and launch again as a normal user."
 msgstr ""
 
-#: app/main.py:88
+#: app/main.py:83
 msgid "Settings Reset"
 msgstr ""
 
-#: app/main.py:89
+#: app/main.py:84
 #, python-brace-format
 msgid ""
 "{name} could not be read, so its settings are back to their defaults.\n"
@@ -52,20 +150,6 @@ msgid ""
 "\n"
 "To get the settings back, fix that file and put it in place of {name} "
 "while Mixlyzer is closed."
-msgstr ""
-
-#: app/main.py:104
-msgid "Incompatible Library Version"
-msgstr ""
-
-#: app/main.py:105
-#, python-brace-format
-msgid ""
-"This library cannot be opened by the current app version.\n"
-"Library: {current}\n"
-"Required: {required}\n"
-"\n"
-"Automatic library migration is not available."
 msgstr ""
 
 #: app/startup.py:86
@@ -133,27 +217,27 @@ msgstr ""
 msgid "Building the window"
 msgstr ""
 
-#: app/window.py:96
+#: app/window.py:97
 msgid "Core objects and playback"
 msgstr ""
 
-#: app/window.py:124
+#: app/window.py:125
 msgid "Main view, editor and library"
 msgstr ""
 
-#: app/window.py:130 app/window.py:296 ui/config/window.py:63
+#: app/window.py:131 app/window.py:297 ui/config/window.py:63
 msgid "Settings"
 msgstr ""
 
-#: app/window.py:132
+#: app/window.py:133
 msgid "Dialogs, workflows and metronome"
 msgstr ""
 
-#: app/window.py:179
+#: app/window.py:180
 msgid "Library in a Synced Folder"
 msgstr ""
 
-#: app/window.py:180
+#: app/window.py:181
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -166,111 +250,111 @@ msgid ""
 "sync while Mixlyzer runs."
 msgstr ""
 
-#: app/window.py:186
+#: app/window.py:187
 msgid "Don't show this again for this folder"
 msgstr ""
 
-#: app/window.py:297 ui/windows/workers.py:31
+#: app/window.py:298 ui/windows/workers.py:31
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:298 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
+#: app/window.py:299 ui/shortcuts.py:169 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr ""
 
-#: app/window.py:299
+#: app/window.py:300
 msgid "Open Source"
 msgstr ""
 
-#: app/window.py:300 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:301 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr ""
 
-#: app/window.py:301
+#: app/window.py:302
 msgid "About"
 msgstr ""
 
-#: app/window.py:318 core/controls/midi.py:56
+#: app/window.py:319 core/controls/midi.py:56
 msgid "Mixer"
 msgstr ""
 
-#: app/window.py:358
+#: app/window.py:359
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:495
+#: app/window.py:496
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:497
+#: app/window.py:498
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:528 ui/pane.py:142
+#: app/window.py:529 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:543
+#: app/window.py:544
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:550
+#: app/window.py:551
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:550
+#: app/window.py:551
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:602
+#: app/window.py:603
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:604
+#: app/window.py:605
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:608
+#: app/window.py:609
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:609
+#: app/window.py:610
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:669
+#: app/window.py:670
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:670
+#: app/window.py:671
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:671
+#: app/window.py:672
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:684
+#: app/window.py:685
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:703 app/window.py:765
+#: app/window.py:704 app/window.py:766
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:746
+#: app/window.py:747
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:750
+#: app/window.py:751
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -281,15 +365,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:768
+#: app/window.py:769
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:811 app/window.py:836 app/window.py:858
+#: app/window.py:812 app/window.py:837 app/window.py:859
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:812
+#: app/window.py:813
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -298,85 +382,85 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:816
+#: app/window.py:817
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:826
+#: app/window.py:827
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:868 app/window.py:886
+#: app/window.py:869 app/window.py:887
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:871
+#: app/window.py:872
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:882
+#: app/window.py:883
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:894
+#: app/window.py:895
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:900
+#: app/window.py:901
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:911
+#: app/window.py:912
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:917
+#: app/window.py:918
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:922
+#: app/window.py:923
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:963
+#: app/window.py:965
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:965
+#: app/window.py:967
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:973 ui/windows/library_backup.py:57
+#: app/window.py:975 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:974 app/window.py:990
+#: app/window.py:976 app/window.py:992
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:984
+#: app/window.py:986
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:986 app/window.py:989 app/window.py:996 app/window.py:1003
-#: app/window.py:1045 ui/windows/library_backup.py:137
+#: app/window.py:988 app/window.py:991 app/window.py:998 app/window.py:1005
+#: app/window.py:1047 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:1026
+#: app/window.py:1028
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -387,32 +471,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1029
+#: app/window.py:1031
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1033
+#: app/window.py:1035
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1037
+#: app/window.py:1039
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1041
+#: app/window.py:1043
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:1043
+#: app/window.py:1045
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -1511,6 +1595,26 @@ msgstr ""
 #: core/workflows/segment_reanalysis.py:266
 #, python-brace-format
 msgid "Segment reanalysis failed: {error}"
+msgstr ""
+
+#: migration/chain.py:123
+#, python-brace-format
+msgid "Library version {source} to {target}"
+msgstr ""
+
+#: migration/finish.py:85
+#, python-brace-format
+msgid "Tracks: {done} / {total}"
+msgstr ""
+
+#: migration/process.py:77
+#, python-brace-format
+msgid "The migration could not be started: {error}"
+msgstr ""
+
+#: migration/process.py:82
+#, python-brace-format
+msgid "The migration ended without finishing (exit code {code})."
 msgstr ""
 
 #: third_party/rekordbox_phrases.py:126

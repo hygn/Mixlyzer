@@ -15,6 +15,8 @@ the library.
   changes none. `updated` and `EventBus.sig_lib_updated` are sent with it when a part changed, before the writes'
   ``done`` (they see it).
 - The jobs run one at a time in the order asked: a read asked after a write sees it.
+- It opens a library of this app's version only (core.library.version.check_current: a folder with none made one,
+  another version refused with LibraryVersionError: an earlier release's is migrated first, migration/).
 - The connection lives on the owner's thread alone (SQLite refuses it on another), and a job cannot `call` another
   (it would wait for itself): both raise at once.
 """
@@ -29,7 +31,7 @@ from typing import Any, Callable, Optional
 
 from PySide6 import QtCore
 
-from core.library import tieups, variants
+from core.library import tieups, variants, version
 from core.library.db import LibraryDB, file_key
 from core.analysis_library.store import FeatureNPZStore
 from core.library.records import PlaylistFolderRow, PlaylistRow, TrackRow, playlist_children
@@ -355,6 +357,7 @@ class LibraryService(QtCore.QObject):
                     if lib is not None:
                         lib.db.close()
                         lib = None
+                    version.check_current(libpath)     # a new folder made this version's; another refused
                     db = LibraryDB(os.path.join(libpath, "library.db"))
                     db.connect()
                     made = db.refresh_name_keys()     # the search and sort keys missing or of other rules

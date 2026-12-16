@@ -16,6 +16,7 @@ from core.controls import midi
 from core.controls import shortcuts
 from system import os_support
 from system.os_support import path_key
+from app.library_check import check_new_path
 from core.workflows.event_bus import EventBus
 from core.track.model import DataModel
 from views.timeline import TimelineCoordinator
@@ -1050,8 +1051,18 @@ class AppWindow(QtWidgets.QMainWindow):
         prev_cfg = self.cfg.to_dict()
         prev_deck = self.cfg.deck_dict()
         rewrite_xml = _config.libconfig.rekordbox_xml_resync(self.cfg.libconfig)
+        restart = False
+        if path_key(_config.libconfig.libpath or ".") != path_key(self.cfg.libconfig.libpath or "."):
+            # another library folder: a new one made a library, an earlier release's migrated by a restart, one this
+            # app cannot open not taken
+            taken, restart = check_new_path(_config.libconfig.libpath or ".",
+                                            self.cfgwin if self.cfgwin.isVisible() else self)
+            if not taken:
+                _config.libconfig.libpath = self.cfg.libconfig.libpath
         self.settings.save(_config)
-        os.makedirs(_config.libconfig.libpath or ".", exist_ok=True)
+        if restart:
+            restart_app()
+            return
         self.library.set_libpath(_config.libconfig.libpath)
         self.cfgwin.set_config(_config)
         prev_lcfg = prev_cfg.get("libconfig", {})
