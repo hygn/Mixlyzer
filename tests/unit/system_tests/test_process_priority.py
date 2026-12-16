@@ -30,13 +30,15 @@ else:
 
 class LowerPriorityTests(unittest.TestCase):
     def test_the_process_goes_below_the_others(self):
-        out = subprocess.run([sys.executable, "-c", CHILD.format(repo=str(REPO))], capture_output=True, text=True,
-                             timeout=60, check=True).stdout.split()
+        run = subprocess.run([sys.executable, "-c", CHILD.format(repo=str(REPO))], capture_output=True, text=True,
+                             timeout=60, check=True)
+        out = run.stdout.split()
+        said = run.stdout + run.stderr      # why, where it was not lowered
         from system import os_support
         if os_support.IS_WINDOWS:
-            self.assertEqual(int(out[-1]), 0x4000)           # BELOW_NORMAL_PRIORITY_CLASS
+            self.assertEqual(int(out[-1]), 0x4000, said)     # BELOW_NORMAL_PRIORITY_CLASS
         else:
-            self.assertGreaterEqual(int(out[-1]), 10)
+            self.assertGreaterEqual(int(out[-1]), 10, said)
 
 
 if __name__ == "__main__":

@@ -129,10 +129,10 @@ def lower_process_priority() -> None:
             kernel32.GetCurrentProcess.restype = wintypes.HANDLE      # the -1 pseudo-handle kept 64 bits wide
             kernel32.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
             kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), 0x4000)
-        else:
-            os.nice(10)
-    except Exception:
-        pass
+        else:   # a nice of 10 set as such (not added to: a second call keeps it), never above the one it has
+            os.setpriority(os.PRIO_PROCESS, 0, max(10, os.getpriority(os.PRIO_PROCESS, 0)))
+    except Exception as exc:
+        print(f"[System] process priority not lowered: {exc}")
 
 
 def trim_memory() -> None:
