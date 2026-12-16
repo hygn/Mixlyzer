@@ -273,6 +273,10 @@ pub struct Engine {
     // their profile (op::SET_STRETCH_PROFILE: taken while no track is loaded, so at the engine's start)
     profile: Profile,
     voice: Voice,
+    // the stream heard though no longer wanted, at unity (choose_voice): its last block agreed with the original read
+    // where its frames are heard from, so the fade to it cancels nothing (stream_agrees)
+    stream_agrees: bool,
+    stream_held: usize, // the frames it has been heard on so (STREAM_HOLD_SEC at most)
     shadow_out: Vec<f32>, // the shadow's frames, dropped (render_shadow)
     // the last render's frames as heard: (frames, input frame of the first, input frames per output frame); the
     // stretcher's content, not its schedule (append)
@@ -315,6 +319,12 @@ pub struct Engine {
     // (the tests) every block queued: (ring frame, input frame, step, its music)
     #[cfg(test)]
     pub queued_log: Vec<(u64, f64, f64, Vec<f32>)>,
+    /// (the tests') the stream let go at once at unity, not held to agree (the measurement's before)
+    #[cfg(test)]
+    pub no_hold: bool,
+    /// (the tests') each fade's blocks from the stream to the original: the two's correlation in it
+    #[cfg(test)]
+    pub fade_log: Vec<f64>,
 }
 
 impl Engine {
@@ -358,6 +368,8 @@ impl Engine {
             standby: Standby::new(Self::new_stretcher(ch, rate, Profile::default())),
             profile: Profile::default(),
             voice: Voice::Original,
+            stream_agrees: false,
+            stream_held: 0,
             shadow_out: Vec::with_capacity(4096 * ch),
             content: None,
             seek_to: None,
@@ -387,6 +399,10 @@ impl Engine {
             monitor: Monitor::new(r),
             #[cfg(test)]
             queued_log: Vec::new(),
+            #[cfg(test)]
+            no_hold: false,
+            #[cfg(test)]
+            fade_log: Vec::new(),
         }
     }
 
@@ -1133,7 +1149,13 @@ impl Engine {
                 self.render_shadow(pos, step, out.len() / self.ch);
                 (None, None)
             }
-            Voice::Stream => self.render_stream(pos, step, n_out, &mut out),
+            Voice::Stream => {
+                let r = self.render_stream(pos, step, n_out, &mut out);
+                self.stream_held = if wanted { 0 } else { self.stream_held + out.len() / self.ch };
+                self.stream_agrees = !wanted && (self.stream_agrees_with_original(&out, r.1)
+                    || self.stream_held as f64 >= Self::STREAM_HOLD_SEC * self.rate);
+                r
+            }
             Voice::Fading { to_stream, done } => self.render_fading(pos, step, n_out, (to_stream, done), &mut out),
         };
         self.render_ms += (clock::now() - t0) * 1000.0;
@@ -1179,6 +1201,10 @@ impl Engine {
                     Voice::Stream
                 }
             }
+            // at unity the stream is heard on until it agrees with the original (its frames made at the tempo before,
+            // or a key, are out of phase with it: crossfaded, the two cancel, a dip heard as a click on a tempo
+            // RESET); the stretcher's frames at unity take the original's phases at the next attack
+            Voice::Stream if !wanted && in_step && self.hold_stream(step) && !self.stream_agrees => Voice::Stream,
             Voice::Stream if !wanted => if in_step { Voice::Fading { to_stream: false, done: 0 } } else { Voice::Original },
             Voice::Fading { to_stream, done } if to_stream != wanted && in_step => {
                 Voice::Fading { to_stream: wanted, done: fade.saturating_sub(done) }
@@ -1193,6 +1219,43 @@ impl Engine {
             }
             v => v,
         };
+    }
+
+    /// The longest the stream no longer wanted is heard on waiting to agree with the original (a held tone, without
+    /// an attack to take the original's phases at, then faded as it is). Measured on six library tracks, a RESET from
+    /// 0.94 and 1.06 at two places each: agreeing (r 0.92 - 1.00) after 30 - 1220 ms, one track's held part 2.8 - 3.2 s;
+    /// faded at once the two were r -0.47 - 0.74, the fade's middle 0.6 - 5.8 dB down.
+    pub(crate) const STREAM_HOLD_SEC: f64 = 5.0;
+
+    /// Whether the stream no longer wanted at ``step`` is heard on until it agrees with the original (choose_voice):
+    /// at unity in tempo and pitch, not under a hand (a scrub plays the original under the drag, its resume too).
+    fn hold_stream(&self, step: f64) -> bool {
+        #[cfg(test)]
+        if self.no_hold {
+            return false;
+        }
+        !(self.scrubbing() || self.standby.resuming()) && step > 0.0 && !self.off_unity(step)
+    }
+
+    /// Whether the stream's block ``out`` agrees with the original read where its frames are heard from (``heard``):
+    /// correlated at AGREE or more (a crossfade between the two then dips 0.2 dB at most), or both silent.
+    fn stream_agrees_with_original(&self, out: &[f32], heard: Option<(f64, f64)>) -> bool {
+        const AGREE: f64 = 0.9;
+        const SILENT: f64 = 1e-10; // a frame's mean square: -100 dBFS
+        let n = out.len() / self.ch;
+        let Some((c0, c1)) = heard.filter(|(c0, c1)| n > 0 && c0.is_finite() && c1.is_finite() && *c0 >= 0.0 && c1 > c0)
+        else { return true };
+        let mut orig = Vec::new();
+        self.render_original(c0, (c1 - c0) / n as f64, n, &mut orig);
+        orig.resize(n * self.ch, 0.0);
+        let (mut so, mut ss, mut oo) = (0f64, 0f64, 0f64);
+        for (&a, &b) in out.iter().zip(&orig) {
+            so += a as f64 * b as f64;
+            ss += a as f64 * a as f64;
+            oo += b as f64 * b as f64;
+        }
+        let frames = (n * self.ch) as f64;
+        (ss / frames < SILENT && oo / frames < SILENT) || so >= AGREE * (ss * oo).sqrt()
     }
 
     /// The stream taken over from the original at ``pos`` (not in step there): its warm-up reads the original at
@@ -1268,6 +1331,16 @@ impl Engine {
         let mut orig = Vec::new();
         self.render_original(o_pos, o_step, n, &mut orig);
         orig.resize(n * ch, 0.0); // past the track's end: silence
+        #[cfg(test)]
+        if !to_stream {
+            let (mut so, mut ss, mut oo) = (0f64, 0f64, 0f64);
+            for (&a, &b) in out.iter().zip(&orig) {
+                so += a as f64 * b as f64;
+                ss += a as f64 * a as f64;
+                oo += b as f64 * b as f64;
+            }
+            self.fade_log.push(so / (ss * oo).sqrt().max(1e-30));
+        }
         let fade = self.fade_frames.max(1);
         let gain = |k: usize| {
             let g = dsp::fade_gain(((done + k) as f32 + 0.5) / fade as f32);

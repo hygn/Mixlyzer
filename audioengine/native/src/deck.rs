@@ -1140,6 +1140,88 @@ mod tests {
     }
 
     #[test]
+    fn tempo_reset_without_a_click() {
+        // RESET from a tempo straight to 100 %, MT off (varispeed to the samples) and on (the stream to the original),
+        // and back off it again by the fader
+        let mut failed = Vec::new();
+        for key in [0.0f64, 2.0, -3.0] {
+            for mt in [false, true] {
+                for tempo in [0.84f64, 0.92, 0.96, 0.99, 1.01, 1.04, 1.08, 1.16] {
+                    for at in [10usize, 37, 61] {
+                        let mut r = Rig::new(20.0, false, &[], &[]);
+                        r.s.engine.set_timestretch(mt);
+                        r.s.engine.set_key_shift(key);
+                        r.s.engine.set_tempo(tempo);
+                        r.tap(act::PLAY_PAUSE);
+                        let steady = largest_step(&r.heard(100, |_, _| ())[24000..]);
+                        let reset = r.heard(at + 30, |k, e| if k == at { r_reset(e) });
+                        if !mt && key == 0.0 {
+                            assert!(!r.s.engine.stream_heard(), "MT off, key 0: the original, varispeed to unity");
+                        }
+                        let step = largest_step(&reset);
+                        if step >= 1.5 * steady {
+                            failed.push(format!("key {key}, MT {mt}, from {tempo} at block {at}: {:.1}x", step / steady));
+                        }
+                        // no dip either: the stream and the original crossfaded out of phase cancel (5 ms levels)
+                        let level = |x: &[f32]| x.chunks(240).map(|c| (c.iter().map(|v| v * v).sum::<f32>() / c.len() as f32).sqrt())
+                            .fold(f32::MAX, f32::min);
+                        let low = level(&reset[480 * (at - 2)..reset.len() - 480]);
+                        if low < 0.8 * 0.1 / 2f32.sqrt() {
+                            failed.push(format!("key {key}, MT {mt}, from {tempo} at block {at}: level down to {:.2}",
+                                                low / (0.1 / 2f32.sqrt())));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(failed.is_empty(), "{}", failed.join("\n"));
+    }
+
+    fn r_reset(e: &mut Engine) {
+        e.set_tempo(1.0);
+    }
+
+    /// (run by hand: MIXLYZER_RESET_PCM, raw f32 stereo 48 kHz files separated by ';') RESET from a tempo with MT on,
+    /// on real music: the stream held to agree against let go at once; each case's lowest 5 ms level against the
+    /// original's at the same place over the second after, and how long the stream was heard on.
+    #[test]
+    #[ignore]
+    fn tempo_reset_on_real_music() {
+        let Ok(files) = std::env::var("MIXLYZER_RESET_PCM") else { return };
+        for (i, file) in files.split(';').enumerate() {
+            let bytes = std::fs::read(file).expect("the PCM file");
+            let pcm: Vec<f32> = bytes.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+            for tempo in [0.94f64, 1.06] {
+                for start in [30.0f64, 75.0] {
+                    let mut line = format!("track {i}, from {tempo} at {start} s:");
+                    for no_hold in [true, false] {
+                        let mut r = Rig::new(0.0, false, &[], &[]);
+                        r.s.engine.set_track(Some(Pcm::owned(pcm.clone(), 2)), 1);
+                        r.s.engine.no_hold = no_hold;
+                        r.s.engine.set_timestretch(true);
+                        r.s.engine.set_tempo(tempo);
+                        r.seek(start);
+                        r.tap(act::PLAY_PAUSE);
+                        r.heard(300, |_, _| ());
+                        r.s.engine.fade_log.clear();
+                        let mut held = 0;
+                        r.heard(900, |k, e| {
+                            if k == 0 { e.set_tempo(1.0) }
+                            if k > 0 && e.stream_heard() { held = k }
+                        });
+                        let r_fade = r.s.engine.fade_log.iter().cloned().fold(f64::MAX, f64::min);
+                        // the fade's middle, the two at one level: sqrt((1 + r) / 2)
+                        let mid = 10.0 * ((1.0 + r_fade.max(-1.0)) / 2.0).log10();
+                        line += &format!("  {} r {:.2} ({:.1} dB), {} ms", if no_hold { "at once" } else { "held" },
+                                         r_fade, mid, held * 10);
+                    }
+                    println!("{line}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn key_moved_continuously_through_0_without_a_click() {
         // MT off (the stretchers made and let go there) and on, at the track's tempo and off it
         for (mt, tempo) in [(false, 1.0), (true, 1.0), (false, 1.06), (true, 1.06)] {
@@ -1292,9 +1374,15 @@ mod tests {
             let step = largest_step(&r.heard(50, |_, _| ()));
             assert!(step < 1.5 * steady, "after {code}: a step of {step} against {steady}");
         }
-        // back at 0: the original heard again (the stream its shadow)
-        r.heard(10, |_, _| ());
+        // back at 0: the original heard again (the stream its shadow), once the stream agrees with it or its hold is
+        // over (a sine has no attack to take the original's phases at)
+        r.heard(hold_blocks(), |_, _| ());
         assert!(!r.s.engine.stream_heard(), "MT off, the key at 0: the original heard");
+    }
+
+    /// The blocks the stream no longer wanted may be heard on (Engine::STREAM_HOLD_SEC) and its fade after.
+    fn hold_blocks() -> usize {
+        (Engine::STREAM_HOLD_SEC * 100.0) as usize + 10
     }
 
     /// The rig's track's samples (Rig::new's) from frame ``at``, ``n`` of them.
@@ -1333,7 +1421,7 @@ mod tests {
             r.heard(100, |_, _| ());
             assert!(r.s.engine.stream_heard(), "MT {mt}: the key shifted, the stream");
             r.s.engine.set_key_shift(0.0);
-            r.heard(10, |_, _| ()); // the fade back
+            r.heard(hold_blocks(), |_, _| ()); // the stream held to agree (a sine never does), the fade back
             r.s.engine.queued_log.clear();
             r.heard(100, |_, _| ());
             assert!(!r.s.engine.stream_heard(), "MT {mt}: the key back at 0, the original");
