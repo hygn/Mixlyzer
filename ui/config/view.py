@@ -73,6 +73,9 @@ def build_view_tab(dialog) -> None:
         style_row.addWidget(button)
     style_row.addStretch(1)
     dialog.rb_waveform_style["rgb"].setChecked(True)
+    dialog.cb_waveform_loudness = QCheckBox(tr("Lower waveform for quieter tracks"))
+    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB: a quieter track's waveform is drawn lower. Off: every track "
+                                              "at the same height.</p>"))
     dialog.waveform_style_box.setToolTip(tr(
         "RGB: the waveform colored by its low / mid / high mix.\n"
         "RGB Phrase: the same mix in shades of each phrase's color.\n"
@@ -172,6 +175,7 @@ def build_view_tab(dialog) -> None:
     ))
     f_wave_bands = QFormLayout(grp_wave_bands)
     f_wave_bands.addRow(tr("Waveform style"), dialog.waveform_style_box)
+    f_wave_bands.addRow(dialog.cb_waveform_loudness)
     dialog.band_spectrum = BandSpectrum()
     dialog.band_spectrum.setToolTip(tr("<p>The master output's spectrum as it plays. Drag a band's edges to set "
                                        "it.</p>"))
@@ -408,6 +412,7 @@ class ViewSettingsMixin:
             band_ref=detail_band_ref(wave, bands, total=self._get_waveform_style() != "3band"),
             phrases=(phrase_tint_spans(model.phrases)
                      if model is not None and self._get_waveform_style() == "rgb_phrase" else ()),
+            loudness_height=self.cb_waveform_loudness.isChecked(),
         )
         return style, seconds
 

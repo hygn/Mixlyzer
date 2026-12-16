@@ -196,6 +196,19 @@ class LoudnessScaleTests(unittest.TestCase):
         self.assertEqual(loudness_scale(None), 1.0)
         self.assertEqual(loudness_scale(float("nan")), 1.0)
 
+    def test_the_setting_off_draws_every_track_alike(self):
+        # a quiet track's RGB waveform lower with the heights following its loudness; off, as high as a loud one's
+        t = np.arange(48000) / 48000.0
+        pcm = (0.5 * np.sin(2 * np.pi * 110.0 * t)).astype(np.float32)
+
+        def lit_rows(lufs, follow):
+            style = dataclasses.replace(STYLE, band_ref=0.2, loudness_height=follow)
+            image = waveform.render_columns(pcm, 48000, 0, 200, lufs, None, style, height=waveform.RENDER_HEIGHT)
+            return int((image.max(axis=2) > 40).any(axis=0).sum())
+
+        self.assertLess(lit_rows(-25.0, True), lit_rows(-5.0, True))
+        self.assertEqual(lit_rows(-25.0, False), lit_rows(-5.0, True))
+
 
 class CenterLineTests(unittest.TestCase):
     """The centre line by the audio's loudness: white under silence, none in loud audio even where a close view's

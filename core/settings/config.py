@@ -115,6 +115,9 @@ class viewconfig:
     highlight_changes: bool  # where an edit, undo or reanalysis changed the marks blinks (views.change_flash)
     # RGB: colored by the band mix; rgb_phrase: those colours in each phrase's hue range; 3band: rekordbox-style layers
     waveform_style: Literal["rgb", "rgb_phrase", "3band"]
+    # RGB / RGB Phrase: the main view's waveform lower for a quieter track (views.render.wave.loudness_scale), else
+    # every track at the same height
+    waveform_loudness: bool
     # low / mid / high ranges (Hz) of the waveforms' colours: the overview and the preview sum them from the stored
     # bands when drawn, the main view waveform filters its audio with them
     env_lo: Tuple[float, float]
@@ -599,6 +602,7 @@ def default_cfg():
         played_tempo_key=False,
         highlight_changes=True,
         waveform_style="rgb",
+        waveform_loudness=True,
         env_lo=(20.0, 200.0),
         env_mid=(250.0, 1500.0),
         env_hi=(1600.0, 11025.0),

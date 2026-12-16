@@ -212,6 +212,7 @@ class SettingsDialog(
         self._set_phrase_label_names(v.phrase_labels)
         self._set_library_columns(v.library_columns)
         self._set_waveform_style(v.waveform_style)
+        self.cb_waveform_loudness.setChecked(bool(v.waveform_loudness))
         self._set_band(self.sp_env_lo_lo,  self.sp_env_lo_hi,  v.env_lo)
         self._set_band(self.sp_env_mid_lo, self.sp_env_mid_hi, v.env_mid)
         self._set_band(self.sp_env_hi_lo,  self.sp_env_hi_hi,  v.env_hi)
@@ -345,6 +346,7 @@ class SettingsDialog(
                 played_tempo_key=bool(self.cb_played_tempo_key.isChecked()),
                 highlight_changes=bool(self.cb_highlight_changes.isChecked()),
                 waveform_style=self._get_waveform_style(),
+                waveform_loudness=bool(self.cb_waveform_loudness.isChecked()),
                 env_lo=(float(self.sp_env_lo_lo.value()), float(self.sp_env_lo_hi.value())),
                 env_mid=(float(self.sp_env_mid_lo.value()), float(self.sp_env_mid_hi.value())),
                 env_hi=(float(self.sp_env_hi_lo.value()), float(self.sp_env_hi_hi.value())),

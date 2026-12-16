@@ -72,6 +72,8 @@ class _WaveStyle:
     # RGB Phrase: (start, end, colour) of the track's phrases (core.marks.phrases.phrase_tint_spans), the hue
     # ranges; other styles none. Edited phrases are another style: a layer drawn anew.
     phrases: tuple = ()
+    # RGB: the heights lower for a quieter track (viewconfig.waveform_loudness), else every track's alike
+    loudness_height: bool = True
 
     @staticmethod
     def frame_ms_for(view, window_sec: float) -> float:
@@ -94,6 +96,7 @@ class _WaveStyle:
             waveform_style=v.waveform_style,
             band_ref=detail_band_ref(wave, bands, total=v.waveform_style != "3band"),
             phrases=phrase_tint_spans(phrases) if v.waveform_style == "rgb_phrase" else (),
+            loudness_height=bool(v.waveform_loudness),
         )
 
     def frame_hop(self, sample_rate: int) -> int:
@@ -245,7 +248,7 @@ def render_columns(pcm: np.ndarray, sample_rate: int, c0: int, c1: int, loudness
         if shaped:
             min_env, max_env = shape_by_envelope(min_env, max_env, detail_envelope(np.sqrt(energy) / style.band_ref),
                                                  round(THREE_BAND_DETAIL_RMS_SEC * sample_rate / frame_hop))
-            loudness_scale_factor = loudness_scale(loudness_lufs)
+            loudness_scale_factor = loudness_scale(loudness_lufs) if style.loudness_height else 1.0
             min_env, max_env = min_env * loudness_scale_factor, max_env * loudness_scale_factor
         image = wave_coverage_columns(min_env, max_env, colors, column, height)
     # the centre line where it is quiet (each column's loudest RMS over WAVE_CENTER_LINE_RMS_SEC), not where the
@@ -771,7 +774,8 @@ class WaveformView(ViewPlugin):
             return
         cfg = current_settings()
         ranges, style = band_ranges(cfg.viewconfig), cfg.viewconfig.waveform_style
-        lufs = self.model.loudness_lufs
+        # the track's loudness, where the heights follow it (None: full size)
+        lufs = self.model.loudness_lufs if cfg.viewconfig.waveform_loudness else None
         phrases = phrase_tint_spans(self.model.phrases) if style == "rgb_phrase" else ()
         duration = float(self.model.duration_sec or 0.0)
         source = (id(wave), ranges, style, lufs, phrases, duration)
