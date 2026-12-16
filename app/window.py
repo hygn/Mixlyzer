@@ -396,6 +396,8 @@ class AppWindow(QtWidgets.QMainWindow):
         self.model.sig_loaded.connect(self._on_track_loaded)
         self.bus.sig_request_load_track.connect(self.load_track)
         self.bus.sig_request_analyze_files.connect(self.analyze_files)
+        self.bus.sig_request_tieup_lookup.connect(self._find_tieups)
+        self.bus.sig_status_message.connect(lambda text: self.statusBar().showMessage(text, 8000))
         self.bus.sig_duration_changed.connect(self._on_duration)
         self.bus.sig_unload_track_requested.connect(self.unload_track)
         self.bus.sig_track_analysis_replaced.connect(self._on_analysis_replaced)
@@ -906,7 +908,12 @@ class AppWindow(QtWidgets.QMainWindow):
         for uid in uids:
             self._sync_rekordbox_track(uid)
 
-    # a new track's background lookup as a task of the Workers window's Tie-up Lookup tab
+    def _find_tieups(self, uid: str, then) -> None:
+        """A track's "Find on the Web", its title the Workers window's."""
+        row = self.library.snapshot.track(uid)
+        self.tieup_web.find(uid, then, title=row.title if row is not None else "")
+
+    # each lookup as a task of the Workers window's Tie-up Lookup tab
     def _on_tieup_lookup_queued(self, uid: str, title: str) -> None:
         if uid not in self._tieup_tasks:
             task = self.taskmanager.addtask(title or uid, tr("Waiting to be looked up on Wikipedia"), 0.0,

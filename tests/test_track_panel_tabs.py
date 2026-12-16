@@ -121,6 +121,53 @@ class TrackPanelTabTests(unittest.TestCase):
         self.assertEqual(window.table.rowCount(), 1)
         window.close()
 
+    def test_find_on_the_web_per_track(self):
+        """Find on the Web asked for a track, then another shown: its button usable there; the first's candidates
+        come: its sure one added unasked, the status bar told; the shown track's come: the user picks."""
+        from core.tieups.web import Candidate
+        from core.workflows.tieup_web import Found
+        from ui.library.tabs import tieup_editor
+        asked, said = [], []
+        self.bus.sig_request_tieup_lookup.connect(lambda uid, then: asked.append((uid, then)))
+        self.bus.sig_status_message.connect(said.append)
+        panel = TieupPanel(bus=self.bus, library=self.library, settings=lambda: self.cfg.searchconfig)
+        box = panel.box
+        first, second = self.uids
+        panel.set_track(self.db.get_by_uid(first))
+        self.settle()
+        box.btn_web.click()
+        self.assertEqual([uid for uid, _ in asked], [first])
+        self.assertFalse(box.btn_web.isEnabled())
+        panel.set_track(self.db.get_by_uid(second))
+        self.settle()
+        self.assertTrue(box.btn_web.isEnabled())
+        box.btn_web.click()
+        sure = Candidate(tieup.Work("", "anime", [("ja-JP", "作品")]), "opening", sure=True)
+        unsure = Candidate(tieup.Work("", "game", [("ja-JP", "別作品")]), "ending")
+        asked[0][1](Found(first, [unsure, sure]))           # the track not shown: no box
+        self.settle()
+        self.assertEqual([t.work.title("ja-JP") for t in tieups.track_tieups(self.db.conn, first)], ["作品"])
+        self.assertEqual(len(said), 1)
+        self.assertIn("曲0", said[0])
+        self.assertFalse(box.btn_web.isEnabled())           # the shown track's still looked up
+
+        class Picked:                                        # the user's pick: the unsure one
+            def __init__(self, candidates, _parent):
+                self.candidates = candidates
+
+            def exec(self):
+                return tieup_editor.QDialog.Accepted
+
+            def chosen(self):
+                return [self.candidates[0]]
+
+        with mock.patch.object(tieup_editor, "WebCandidatesDialog", Picked):
+            asked[1][1](Found(second, [unsure, sure]))
+        self.settle()
+        self.assertEqual([t.work.title("ja-JP") for t in tieups.track_tieups(self.db.conn, second)], ["別作品"])
+        self.assertTrue(box.btn_web.isEnabled())
+        self.assertEqual(box.table.rowCount(), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

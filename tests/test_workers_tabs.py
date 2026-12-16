@@ -135,6 +135,38 @@ class WorkersTabTests(unittest.TestCase):
                 time.sleep(0.01)
         self.assertIn("u2", done)
 
+    def test_find_on_the_web_tells_its_then_once(self):
+        """A Find on the Web request: a task of the tab, its candidates (or why it failed) told to what follows it,
+        once, on the GUI thread."""
+        class Owner:
+            def call(self, _job, *_args, write=False):
+                return ("曲", "歌手", "")
+
+        lookup = TieupWebLookup(library=Owner())
+        events, told = [], []
+        lookup.queued.connect(lambda uid, title: events.append(("queued", uid, title)))
+        lookup.done.connect(lambda uid, outcome: events.append(("done", uid, outcome)))
+        main = threading.current_thread()
+
+        def then(found):
+            told.append((found.uid, list(found.candidates), found.error, threading.current_thread() is main))
+
+        def wait(n):
+            deadline = time.monotonic() + 5
+            while len(told) < n and time.monotonic() < deadline:
+                APP.processEvents()
+                time.sleep(0.01)
+
+        with mock.patch.object(tieup_web, "lookup", return_value=["c"]):
+            lookup.find("u1", then, title="曲")
+            wait(1)
+        with mock.patch.object(tieup_web, "lookup", side_effect=OSError("offline")):
+            lookup.find("u2", then)
+            wait(2)
+        self.assertEqual(told, [("u1", ["c"], "", True), ("u2", [], "offline", True)])
+        self.assertEqual(events, [("queued", "u1", "曲"), ("done", "u1", "found"), ("queued", "u2", ""),
+                                  ("done", "u2", "failed")])
+
 
 if __name__ == "__main__":
     unittest.main()

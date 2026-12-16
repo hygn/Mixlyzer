@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 21:56+0900\n"
+"POT-Creation-Date: 2026-12-16 23:17+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -285,76 +285,76 @@ msgstr ""
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:496
+#: app/window.py:498
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:498
+#: app/window.py:500
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:529 ui/pane.py:142
+#: app/window.py:531 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:544
+#: app/window.py:546
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:551
+#: app/window.py:553
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:551
+#: app/window.py:553
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:603
+#: app/window.py:605
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:605
+#: app/window.py:607
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:609
+#: app/window.py:611
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:610
+#: app/window.py:612
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:670
+#: app/window.py:672
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:671
+#: app/window.py:673
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:672
+#: app/window.py:674
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:685
+#: app/window.py:687
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:704 app/window.py:766
+#: app/window.py:706 app/window.py:768
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:747
+#: app/window.py:749
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:751
+#: app/window.py:753
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -365,15 +365,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:769
+#: app/window.py:771
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:812 app/window.py:837 app/window.py:859
+#: app/window.py:814 app/window.py:839 app/window.py:861
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:813
+#: app/window.py:815
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -382,85 +382,85 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:817
+#: app/window.py:819
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:827
+#: app/window.py:829
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:869 app/window.py:887
+#: app/window.py:871 app/window.py:889
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:872
+#: app/window.py:874
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:883
+#: app/window.py:885
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:895
+#: app/window.py:897
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:901
+#: app/window.py:903
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:912
+#: app/window.py:919
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:918
+#: app/window.py:925
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:923
+#: app/window.py:930
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:965
+#: app/window.py:972
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:967
+#: app/window.py:974
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:975 ui/windows/library_backup.py:57
+#: app/window.py:982 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:976 app/window.py:992
+#: app/window.py:983 app/window.py:999
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:986
+#: app/window.py:993
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:988 app/window.py:991 app/window.py:998 app/window.py:1005
-#: app/window.py:1047 ui/windows/library_backup.py:137
+#: app/window.py:995 app/window.py:998 app/window.py:1005 app/window.py:1012
+#: app/window.py:1054 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:1028
+#: app/window.py:1035
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -471,32 +471,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1031
+#: app/window.py:1038
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1035
+#: app/window.py:1042
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1039
+#: app/window.py:1046
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1043
+#: app/window.py:1050
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:1045
+#: app/window.py:1052
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -2440,7 +2440,7 @@ msgstr ""
 msgid "Add Folder…"
 msgstr ""
 
-#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:369
+#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:377
 msgid "Remove"
 msgstr ""
 
@@ -6406,7 +6406,7 @@ msgstr ""
 msgid "Where and how it is used: the episodes, the version of the song."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:365
 #: ui/windows/tieup_works.py:53
 msgid "Work"
 msgstr ""
@@ -6440,11 +6440,11 @@ msgstr ""
 msgid "No."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:365
 msgid "Role"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:365
 msgid "Detail"
 msgstr ""
 
@@ -6468,8 +6468,8 @@ msgstr[1] ""
 msgid "Give the work a title."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:481
-#: ui/library/tabs/tieup_editor.py:488
+#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:492
+#: ui/library/tabs/tieup_editor.py:496
 msgid "Tie-ups on the Web"
 msgstr ""
 
@@ -6482,29 +6482,29 @@ msgstr ""
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:345
+#: ui/library/tabs/tieup_editor.py:351
 msgid "<p>The works this track is used in.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:367
+#: ui/library/tabs/tieup_editor.py:375
 msgid "Add…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:368
+#: ui/library/tabs/tieup_editor.py:376
 msgid "Edit…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:475
+#: ui/library/tabs/tieup_editor.py:378 ui/library/tabs/tieup_editor.py:439
 msgid "Find on the Web"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:371
+#: ui/library/tabs/tieup_editor.py:379
 msgid ""
 "<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:420
+#: ui/library/tabs/tieup_editor.py:425
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -6515,26 +6515,46 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:423
+#: ui/library/tabs/tieup_editor.py:428
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:470
+#: ui/library/tabs/tieup_editor.py:439
 msgid "Looking up…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:481
+#: ui/library/tabs/tieup_editor.py:493
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:488
+#: ui/library/tabs/tieup_editor.py:496
 msgid "Wikipedia has no tie-up for this track."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:513
+#, python-brace-format
+msgid "{title}: the tie-up lookup failed."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:520
+#, python-brace-format
+msgid "{title}: the tie-up of its album's other tracks added."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:522
+#, python-brace-format
+msgid "{title}: no sure tie-up found on the web."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:531
+#, python-brace-format
+msgid "{title}: tie-up {work} added from the web."
 msgstr ""
 
 #: ui/library/tabs/track_search_index.py:67
@@ -7023,7 +7043,7 @@ msgid ""
 "again."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:344 ui/shortcuts.py:164
+#: ui/library/tabs/tieup_editor.py:350 ui/shortcuts.py:164
 msgid "Tie-ups"
 msgstr ""
 

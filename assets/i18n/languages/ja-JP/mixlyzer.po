@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 21:56+0900\n"
+"POT-Creation-Date: 2026-12-16 23:17+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -323,20 +323,20 @@ msgstr "ミキサー"
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示"
 
-#: app/window.py:496
+#: app/window.py:498
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "デッキには一度に 1 曲ずつロードします。複数のファイルを追加するには、下のライブラリにドロップしてください。"
 
-#: app/window.py:498
+#: app/window.py:500
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "デッキにロードできるオーディオファイルではありません。解析ファイルをインポートするには、下のライブラリのトラックにドロップしてください。"
 
 # | msgid "Unload track"
-#: app/window.py:529 ui/pane.py:142
+#: app/window.py:531 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "デッキにロード"
 
@@ -344,69 +344,69 @@ msgstr "デッキにロード"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:544
+#: app/window.py:546
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI は Native オーディオエンジンでのみ動作します（設定 > オーディオ > エンジン）。"
 
 # | msgid "MIDI input"
-#: app/window.py:551
+#: app/window.py:553
 msgid "MIDI input on."
 msgstr "MIDI 入力オン。"
 
 # | msgid "MIDI input"
-#: app/window.py:551
+#: app/window.py:553
 msgid "MIDI input off."
 msgstr "MIDI 入力オフ。"
 
-#: app/window.py:603
+#: app/window.py:605
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python オーディオエンジンで再生中です。再起動するネイティブエンジンがありません。"
 
 # | msgid "Starting the reading worker"
-#: app/window.py:605
+#: app/window.py:607
 msgid "Restarting the audio engine..."
 msgstr "オーディオエンジンを再起動中..."
 
 # | msgid "Audio engine"
-#: app/window.py:609
+#: app/window.py:611
 msgid "Audio engine restarted."
 msgstr "オーディオエンジンを再起動しました。"
 
-#: app/window.py:610
+#: app/window.py:612
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "オーディオエンジンが起動しませんでした。2 秒ごとに再試行します。"
 
 # | msgid "Save Edits"
-#: app/window.py:670
+#: app/window.py:672
 msgid "Unsaved Edits"
 msgstr "未保存の編集"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:671
+#: app/window.py:673
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
-#: app/window.py:672
+#: app/window.py:674
 msgid "Save them, discard them, or cancel?"
 msgstr "保存しますか、破棄しますか、それともキャンセルしますか？"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:685
+#: app/window.py:687
 msgid "The edits could not be saved now: nothing was done."
 msgstr "現在は編集を保存できないため、何も行いませんでした。"
 
-#: app/window.py:704 app/window.py:766
+#: app/window.py:706 app/window.py:768
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "区間の再解析をキャンセルしました (トラックが変わりました)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:747
+#: app/window.py:749
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "トラックの解析を読み込めませんでした: {file}"
 
-#: app/window.py:751
+#: app/window.py:753
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -416,15 +416,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "スロットZを超えるJumpCUE {n}個は表示されません（{file}）。JumpCUEを編集するまでは保存されたまま残ります。"
 
-#: app/window.py:769
+#: app/window.py:771
 msgid "Track unloaded."
 msgstr "トラックをアンロードしました。"
 
-#: app/window.py:812 app/window.py:837 app/window.py:859
+#: app/window.py:814 app/window.py:839 app/window.py:861
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
-#: app/window.py:813
+#: app/window.py:815
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -437,87 +437,87 @@ msgstr ""
 "\n"
 "ファイルの新しい場所を指定しますか?"
 
-#: app/window.py:817
+#: app/window.py:819
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "ファイルが見つからないトラックがあと {n} 曲あります。"
 
-#: app/window.py:827
+#: app/window.py:829
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} の場所を指定"
 
-#: app/window.py:869 app/window.py:887
+#: app/window.py:871 app/window.py:889
 msgid "Analysis saved to library."
 msgstr "解析をライブラリに保存しました。"
 
-#: app/window.py:872
+#: app/window.py:874
 msgid "Finished"
 msgstr "完了"
 
-#: app/window.py:883
+#: app/window.py:885
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "解析をライブラリに保存しました。エディターには未保存の編集が残っています。新しい解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:895
+#: app/window.py:897
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "解析をライブラリにインポートしました。エディターには未保存の編集が残っています。インポートした解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:901
+#: app/window.py:903
 msgid "Analysis imported to library."
 msgstr "解析をライブラリにインポートしました。"
 
-#: app/window.py:912
+#: app/window.py:919
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "Wikipediaでの調査待ち"
 
-#: app/window.py:918
+#: app/window.py:925
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "WikipediaとWikidataで調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:923
+#: app/window.py:930
 msgid "The lookup failed."
 msgstr "調査できませんでした。"
 
-#: app/window.py:965
+#: app/window.py:972
 msgid "Rebuilding the sort index..."
 msgstr "並び替えインデックスを作り直しています..."
 
-#: app/window.py:967
+#: app/window.py:974
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "並び替えインデックスを作り直しました: 名前 {count} 件。"
 
-#: app/window.py:975 ui/windows/library_backup.py:57
+#: app/window.py:982 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "ライブラリのバックアップ"
 
-#: app/window.py:976 app/window.py:992
+#: app/window.py:983 app/window.py:999
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer ライブラリのバックアップ (*{suffix})"
 
-#: app/window.py:986
+#: app/window.py:993
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
-#: app/window.py:988 app/window.py:991 app/window.py:998 app/window.py:1005
-#: app/window.py:1047 ui/windows/library_backup.py:137
+#: app/window.py:995 app/window.py:998 app/window.py:1005 app/window.py:1012
+#: app/window.py:1054 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:1028
+#: app/window.py:1035
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -529,29 +529,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:1031
+#: app/window.py:1038
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:1035
+#: app/window.py:1042
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:1039
+#: app/window.py:1046
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:1043
+#: app/window.py:1050
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:1045
+#: app/window.py:1052
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -2742,7 +2742,7 @@ msgstr "前のフレーズに続ける"
 msgid "Add Folder…"
 msgstr "フォルダーを追加…"
 
-#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:369
+#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:377
 msgid "Remove"
 msgstr "削除"
 
@@ -7288,7 +7288,7 @@ msgid "Where and how it is used: the episodes, the version of the song."
 msgstr "どこでどう使われたか: 使用話数、曲のバージョン。"
 
 # | msgid "Workers"
-#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:365
 #: ui/windows/tieup_works.py:53
 msgid "Work"
 msgstr "作品"
@@ -7327,12 +7327,12 @@ msgstr "用途"
 msgid "No."
 msgstr "番号"
 
-#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:365
 msgid "Role"
 msgstr "役割"
 
 # | msgid "Default"
-#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:357
+#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:365
 msgid "Detail"
 msgstr "詳細"
 
@@ -7357,8 +7357,8 @@ msgid "Give the work a title."
 msgstr "作品のタイトルを入力してください。"
 
 # | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:481
-#: ui/library/tabs/tieup_editor.py:488
+#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:492
+#: ui/library/tabs/tieup_editor.py:496
 msgid "Tie-ups on the Web"
 msgstr "Webのタイアップ"
 
@@ -7374,32 +7374,32 @@ msgstr "出典: {page}"
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 msgstr "日本語版Wikipediaと Wikidataから見つかりました。チェックしたタイアップを追加します。"
 
-#: ui/library/tabs/tieup_editor.py:345
+#: ui/library/tabs/tieup_editor.py:351
 msgid "<p>The works this track is used in.</p>"
 msgstr "<p>このトラックが使われた作品です。</p>"
 
 # | msgid "Added"
-#: ui/library/tabs/tieup_editor.py:367
+#: ui/library/tabs/tieup_editor.py:375
 msgid "Add…"
 msgstr "追加…"
 
 # | msgid "Edit Track"
 # | msgid "Editor"
-#: ui/library/tabs/tieup_editor.py:368
+#: ui/library/tabs/tieup_editor.py:376
 msgid "Edit…"
 msgstr "編集…"
 
-#: ui/library/tabs/tieup_editor.py:370 ui/library/tabs/tieup_editor.py:475
+#: ui/library/tabs/tieup_editor.py:378 ui/library/tabs/tieup_editor.py:439
 msgid "Find on the Web"
 msgstr "Webで探す"
 
-#: ui/library/tabs/tieup_editor.py:371
+#: ui/library/tabs/tieup_editor.py:379
 msgid ""
 "<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr "<p>日本語版WikipediaとWikidataでこのトラックを探し(タイトルとアーティストが送信されます)、追加するタイアップを選びます。</p>"
 
-#: ui/library/tabs/tieup_editor.py:420
+#: ui/library/tabs/tieup_editor.py:425
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7411,19 +7411,19 @@ msgstr[0] "ここで追加したタイアップは、このトラックの他の
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:423
+#: ui/library/tabs/tieup_editor.py:428
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "このトラックの他の {n} バージョン(Variants)。"
 
-#: ui/library/tabs/tieup_editor.py:470
+#: ui/library/tabs/tieup_editor.py:439
 msgid "Looking up…"
 msgstr "検索中…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:481
+#: ui/library/tabs/tieup_editor.py:493
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7432,9 +7432,36 @@ msgstr ""
 "検索できませんでした:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:488
+#: ui/library/tabs/tieup_editor.py:496
 msgid "Wikipedia has no tie-up for this track."
 msgstr "Wikipediaにこのトラックのタイアップはありません。"
+
+# | msgid "Reading the analysis failed: {error}"
+# | msgid "The search failed: {error}"
+# | msgid "" "The lookup failed:\n" "{error}"
+# | msgid "The lookup failed."
+#: ui/library/tabs/tieup_editor.py:513
+#, python-brace-format
+msgid "{title}: the tie-up lookup failed."
+msgstr "{title}: タイアップを調査できませんでした。"
+
+#: ui/library/tabs/tieup_editor.py:520
+#, python-brace-format
+msgid "{title}: the tie-up of its album's other tracks added."
+msgstr "{title}: 同じアルバムの他のトラックのタイアップを追加しました。"
+
+# | msgid "Tie-ups after the comment"
+# | msgid "Tie-ups on the Web"
+# | msgid "Find Tie-ups on the Web"
+#: ui/library/tabs/tieup_editor.py:522
+#, python-brace-format
+msgid "{title}: no sure tie-up found on the web."
+msgstr "{title}: Webで確かなタイアップが見つかりませんでした。"
+
+#: ui/library/tabs/tieup_editor.py:531
+#, python-brace-format
+msgid "{title}: tie-up {work} added from the web."
+msgstr "{title}: Webで見つけたタイアップ「{work}」を追加しました。"
 
 #: ui/library/tabs/track_search_index.py:67
 msgid "Readings"
@@ -8022,7 +8049,7 @@ msgid ""
 "again."
 msgstr "選択したトラックのバージョン違いのフィンガープリントと音楽で検索のインデックスを作り直します。"
 
-#: ui/library/tabs/tieup_editor.py:344 ui/shortcuts.py:164
+#: ui/library/tabs/tieup_editor.py:350 ui/shortcuts.py:164
 msgid "Tie-ups"
 msgstr "タイアップ"
 

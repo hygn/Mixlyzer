@@ -38,6 +38,11 @@ class EventBus(QtCore.QObject):
     # and what follows each once in the library (its uid, None when not analyzed; None: nothing)
     sig_request_analyze_files = QtCore.Signal(list, object)
     sig_unload_track_requested = QtCore.Signal()
+    # a track's tie-ups looked up on the web ("Find on the Web"): its uid and what follows, told the candidates
+    # (core.workflows.tieup_web.Found) on the GUI thread
+    sig_request_tieup_lookup = QtCore.Signal(str, object)
+    # a line for the window's status bar (what came of work the user is not looking at)
+    sig_status_message = QtCore.Signal(str)
     # a track's stored marks replaced outside the editor (Import Analysis): its uid, its StoredAnalysis as stored now
     sig_track_analysis_replaced = QtCore.Signal(str, object)
     # Import Analysis to a file the library does not hold: its path, the marks (core.library.jobs.import_marks'),

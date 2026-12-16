@@ -19,7 +19,7 @@ from core.settings.config import default_cfg, searchconfig
 from system.i18n import tr, tr_n
 from core.library import jobs
 from core.library.service import LibraryService
-from core.workflows.tieup_web import TieupWebLookup
+from core.workflows.tieup_web import Found
 from ui.config.scroll import scroll_page
 from ui.widgets import tooltips
 from ui.widgets.language_picker import LanguageCombo
@@ -334,13 +334,19 @@ class WebCandidatesDialog(QDialog):
 
 
 class TieupBox(QGroupBox):
-    """The track's tie-ups: listed, added, edited, removed (written at once), found on the web."""
+    """The track's tie-ups: listed, added, edited, removed (written at once), found on the web: the track shown when
+    the candidates come, the user picks; another track, its sure one added as a new track's lookup adds it (none:
+    its album's work, core.library.tieups.tag_by_album), the status bar told."""
 
     changed = Signal(list)   # the tracks whose tie-ups changed
 
     def __init__(self, library: Optional[LibraryService], settings: Callable[[], searchconfig],
-                 to_versions: Callable[[], bool], parent=None):
-        """``library``: where the tie-ups are read and written (core.library.service)."""
+                 to_versions: Callable[[], bool], parent=None,
+                 lookup: Optional[Callable[[str, Callable[[Found], None]], None]] = None,
+                 status: Callable[[str], None] = lambda _text: None):
+        """``library``: where the tie-ups are read and written (core.library.service); ``lookup``: a track's web
+        lookup asked (its uid, what follows: core.workflows.tieup_web's request; None: no lookup); ``status``: a
+        line for the status bar."""
         super().__init__(tr("Tie-ups"), parent)
         self.setToolTip(tr("<p>The works this track is used in.</p>"))
         self._library = library
@@ -349,7 +355,9 @@ class TieupBox(QGroupBox):
         self._uid: Optional[str] = None
         self._tieups: list[tieup.TieUp] = []
         self._versions: set[str] = set()
-        self._looking_up: Optional[str] = None   # the track being looked up on the web
+        self._lookup = lookup
+        self._status = status
+        self._looking_up: set[str] = set()   # the tracks being looked up on the web
 
         self.lbl_versions = QLabel()
         self.lbl_versions.setWordWrap(True)
@@ -374,9 +382,6 @@ class TieupBox(QGroupBox):
         self.btn_edit.clicked.connect(self._edit)
         self.btn_remove.clicked.connect(self._remove)
         self.btn_web.clicked.connect(self._find_on_web)
-        self._web = TieupWebLookup(library=library, parent=self)
-        self._web.found.connect(self._on_found)
-        self._web.failed.connect(self._on_web_failed)
         buttons = QHBoxLayout()   # the list's buttons; Find on the Web on the row below (the panel is narrow)
         for b in (self.btn_add, self.btn_edit, self.btn_remove):
             buttons.addWidget(b)
@@ -426,7 +431,14 @@ class TieupBox(QGroupBox):
         self.btn_add.setEnabled(enabled)
         self.btn_edit.setEnabled(enabled and bool(self._tieups))
         self.btn_remove.setEnabled(enabled and bool(self._tieups))
-        self.btn_web.setEnabled(enabled and self._looking_up is None)
+        self._show_web_button()
+
+    def _show_web_button(self) -> None:
+        """Find on the Web: usable on any track but one being looked up."""
+        looking = self._uid is not None and self._uid in self._looking_up
+        self.btn_web.setText(tr("Looking up…") if looking else tr("Find on the Web"))
+        self.btn_web.setEnabled(self._uid is not None and self._library is not None and self._lookup is not None
+                                and not looking)
 
     def _selected(self) -> Optional[tieup.TieUp]:
         r = self.table.currentRow()
@@ -463,36 +475,62 @@ class TieupBox(QGroupBox):
             self._open(t, t.key())
 
     def _find_on_web(self) -> None:
-        if self._uid is None:
+        if self._uid is None or self._lookup is None:
             return
-        self._looking_up = self._uid
-        self.btn_web.setEnabled(False)
-        self.btn_web.setText(tr("Looking up…"))
-        self._web.find(self._uid)
+        self._looking_up.add(self._uid)
+        self._show_web_button()
+        self._lookup(self._uid, self._on_found)
 
-    def _web_done(self) -> None:
-        self._looking_up = None
-        self.btn_web.setText(tr("Find on the Web"))
-        self.btn_web.setEnabled(self._uid is not None and self._library is not None)
-
-    def _on_web_failed(self, uid: str, error: str) -> None:
-        self._web_done()
-        if uid == self._uid:
-            QMessageBox.warning(self, tr("Tie-ups on the Web"), tr("The lookup failed:\n{error}").format(error=error))
-
-    def _on_found(self, uid: str, candidates: list) -> None:
-        self._web_done()
-        if uid != self._uid:
+    def _on_found(self, found: Found) -> None:
+        """A lookup's answer: the track shown, the user picks; another, added unasked (_add_sure)."""
+        self._looking_up.discard(found.uid)
+        self._show_web_button()
+        if found.uid != self._uid:
+            self._add_sure(found)
             return
-        if not candidates:
+        if found.error:
+            QMessageBox.warning(self, tr("Tie-ups on the Web"),
+                                tr("The lookup failed:\n{error}").format(error=found.error))
+            return
+        if not found.candidates:
             QMessageBox.information(self, tr("Tie-ups on the Web"), tr("Wikipedia has no tie-up for this track."))
             return
-        dialog = WebCandidatesDialog(candidates, self)
+        dialog = WebCandidatesDialog(found.candidates, self)
         if dialog.exec() != QDialog.Accepted or not dialog.chosen() or self._library is None:
             return
-        tracks = [uid] + (sorted(self._versions) if self._to_versions() else [])
-        found = [c.as_tieup() for c in dialog.chosen()]
-        self._library.write(jobs.add_found_tieups, tracks, found, done=self._written)
+        tracks = [found.uid] + (sorted(self._versions) if self._to_versions() else [])
+        chosen = [c.as_tieup() for c in dialog.chosen()]
+        self._library.write(jobs.add_found_tieups, tracks, chosen, done=self._written)
+
+    def _add_sure(self, found: Found) -> None:
+        """A track no longer shown: its sure candidate added (to its versions too, as Find on the Web adds), else its
+        album's work; the status bar told what came of it."""
+        if self._library is None:
+            return
+        row = self._library.snapshot.track(found.uid)
+        title = (row.title if row is not None else "") or found.uid
+        if found.error:
+            self._status(tr("{title}: the tie-up lookup failed.").format(title=title))
+            return
+        sure = next((c for c in found.candidates if c.sure), None)
+        if sure is None:
+            def by_album(tagged: list) -> None:
+                if tagged:
+                    self._written(tagged)
+                    self._status(tr("{title}: the tie-up of its album's other tracks added.").format(title=title))
+                else:
+                    self._status(tr("{title}: no sure tie-up found on the web.").format(title=title))
+
+            self._library.write(jobs.tag_by_album, [found.uid], done=by_album)
+            return
+        versions = tieup.versions_of(found.uid, self._library.snapshot.variant_pairs) if self._to_versions() else ()
+        work = sure.work.title()
+
+        def added(tracks: list) -> None:
+            self._written(tracks)
+            self._status(tr("{title}: tie-up {work} added from the web.").format(title=title, work=work))
+
+        self._library.write(jobs.add_found_tieups, [found.uid, *sorted(versions)], [sure.as_tieup()], done=added)
 
     def _remove(self) -> None:
         t = self._selected()
@@ -511,7 +549,9 @@ class TieupPanel(QWidget):
         self._bus = bus
         self._uid: Optional[str] = None
         self.box = TieupBox(library, settings or (lambda: default_cfg().searchconfig),
-                            to_versions or (lambda: default_cfg().libconfig.tieup_to_versions))
+                            to_versions or (lambda: default_cfg().libconfig.tieup_to_versions),
+                            lookup=bus.sig_request_tieup_lookup.emit if bus is not None else None,
+                            status=bus.sig_status_message.emit if bus is not None else (lambda _text: None))
         self.box.changed.connect(self._on_changed)
         body = QWidget()
         content = QVBoxLayout(body)
