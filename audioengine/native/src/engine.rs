@@ -1245,7 +1245,10 @@ impl Engine {
     }
 
     /// A fade between the original and the stream (``to_stream``, ``done`` frames of it made), both in step: the
-    /// stream's frames decide the block's length and its place after; where they are heard from, the louder's.
+    /// stream's frames decide the block's length; the original is read where they are heard from and at their rate
+    /// (after a tempo moved the stream's frames are ones made at the tempo before: read at the deck's, the original
+    /// drifted off them and, the fade done, went on from the stream's place, not its own: a click). The place after:
+    /// the stream's, or the original's once the fade to it is done.
     fn render_fading(&mut self, pos: f64, step: f64, n_out: usize, (to_stream, done): (bool, usize),
                      out: &mut Vec<f32>) -> (Option<f64>, Option<(f64, f64)>) {
         let ch = self.ch;
@@ -1258,8 +1261,12 @@ impl Engine {
             self.render_original(pos, step, n_out, out);
             return (None, None);
         }
+        let (o_pos, o_step) = match heard {
+            Some((c0, c1)) if c0.is_finite() && c1.is_finite() && c0 >= 0.0 && c1 > c0 => (c0, (c1 - c0) / n as f64),
+            _ => (pos, step),
+        };
         let mut orig = Vec::new();
-        self.render_original(pos, step, n, &mut orig);
+        self.render_original(o_pos, o_step, n, &mut orig);
         orig.resize(n * ch, 0.0); // past the track's end: silence
         let fade = self.fade_frames.max(1);
         let gain = |k: usize| {
@@ -1274,6 +1281,7 @@ impl Engine {
         }
         let made = done + n;
         self.voice = if made >= fade { target } else { Voice::Fading { to_stream, done: made } };
+        let after = if made >= fade && !to_stream { Some(o_pos + o_step * n as f64) } else { after };
         (after, if gain(n / 2) >= 0.5 { heard } else { None })
     }
 

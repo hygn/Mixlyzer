@@ -1118,6 +1118,28 @@ mod tests {
     }
 
     #[test]
+    fn tempo_moved_through_unity_without_a_click() {
+        // up from -4 % through 100 % (MT on: from the stream to the original there and back) at a few speeds, landing
+        // on it exactly and staying a block or a few; the stream's frames then made at the tempos before
+        for mt in [false, true] {
+            for (inc, dwell) in [(0.0005f64, 0usize), (0.001, 0), (0.002, 0), (0.0005, 3), (0.003, 1), (0.004, 2)] {
+                let mut r = Rig::new(20.0, false, &[], &[]);
+                r.s.engine.set_timestretch(mt);
+                r.s.engine.set_tempo(0.96);
+                r.tap(act::PLAY_PAUSE);
+                let steady = largest_step(&r.heard(100, |_, _| ())[24000..]);
+                let below = (0.04 / inc).round() as usize;
+                let moved = r.heard(2 * below + dwell + 20, |k, e| {
+                    e.set_tempo(if k <= below { 0.96 + inc * k as f64 } else if k <= below + dwell { 1.0 }
+                                else { (1.0 + inc * (k - below - dwell) as f64).min(1.04) });
+                });
+                let step = largest_step(&moved);
+                assert!(step < 1.5 * steady, "MT {mt}, {inc} a block, {dwell} at 100 %: a step of {step} against {steady}");
+            }
+        }
+    }
+
+    #[test]
     fn key_moved_continuously_through_0_without_a_click() {
         // MT off (the stretchers made and let go there) and on, at the track's tempo and off it
         for (mt, tempo) in [(false, 1.0), (true, 1.0), (false, 1.06), (true, 1.06)] {
