@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
+import re
 import sys
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
@@ -126,6 +127,31 @@ a.binaries = own_binaries(a.binaries)
 #from PyInstaller.building.datastruct import Tree
 #a.datas += Tree('assets', prefix='assets')
 
+def windows_version():
+    """Windows: the exe's version resource, as code signing reads it (product name Mixlyzer, the app's version; the
+    engine's own: audioengine/native/build.rs); None elsewhere."""
+    sys.path.insert(0, REPO)
+    from system import os_support
+    from system.version import APP_VERSION
+    if not os_support.IS_WINDOWS:
+        return None
+    from PyInstaller.utils.win32.versioninfo import (FixedFileInfo, StringFileInfo, StringStruct, StringTable,
+                                                     VarFileInfo, VarStruct, VSVersionInfo)
+    numbers = tuple(int(n) for n in re.findall(r'\d+', APP_VERSION)[:3])
+    numbers += (0,) * (4 - len(numbers))
+    return VSVersionInfo(
+        ffi=FixedFileInfo(filevers=numbers, prodvers=numbers, mask=0x3F, flags=0x0, OS=0x40004, fileType=0x1,
+                          subtype=0x0),
+        kids=[StringFileInfo([StringTable('040904B0', [
+                  StringStruct('FileDescription', 'Mixlyzer'),
+                  StringStruct('FileVersion', APP_VERSION),
+                  StringStruct('InternalName', 'Mixlyzer'),
+                  StringStruct('OriginalFilename', 'Mixlyzer.exe'),
+                  StringStruct('ProductName', 'Mixlyzer'),
+                  StringStruct('ProductVersion', APP_VERSION)])]),
+              VarFileInfo([VarStruct('Translation', [0x0409, 1200])])])
+
+
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(
@@ -141,6 +167,7 @@ exe = EXE(
     # windowed app; MIXLYZER_CONSOLE=1 builds one with a console (its output and errors readable, for testing)
     console=os.environ.get('MIXLYZER_CONSOLE') == '1',
     icon=icon_path,
+    version=windows_version(),
 )
 
 coll = COLLECT(

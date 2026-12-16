@@ -191,7 +191,40 @@ def build_engine(env: dict, volk: Path) -> Path:
     # folder, not the manifest's
     run(cargo() + ["build", "--release", "--locked"], env, cwd=NATIVE)
     name = "mixlyzer-audio.exe" if os_support.IS_WINDOWS else "mixlyzer-audio"
-    return NATIVE / "target" / "release" / name
+    exe = NATIVE / "target" / "release" / name
+    if os_support.IS_WINDOWS:
+        check_version_resource(exe)
+    return exe
+
+
+def version_resource(path: Path) -> dict:
+    """Windows: a file's version resource's ProductName and ProductVersion (US English, Unicode: the table the
+    engine's build.rs and the spec write), {} without one."""
+    import ctypes
+    from ctypes import wintypes
+    version = ctypes.WinDLL("version")
+    size = version.GetFileVersionInfoSizeW(str(path), None)
+    if not size:
+        return {}
+    data = ctypes.create_string_buffer(size)
+    if not version.GetFileVersionInfoW(str(path), 0, size, data):
+        return {}
+    found = {}
+    for key in ("ProductName", "ProductVersion"):
+        value, length = ctypes.c_void_p(), wintypes.UINT()
+        if version.VerQueryValueW(data, f"\\StringFileInfo\\040904B0\\{key}", ctypes.byref(value),
+                                  ctypes.byref(length)) and length.value:
+            found[key] = ctypes.wstring_at(value, length.value).rstrip("\0")
+    return found
+
+
+def check_version_resource(exe: Path) -> None:
+    """The engine names Mixlyzer and the app's version, as code signing reads them (build.rs)."""
+    from system.version import APP_VERSION
+    found = version_resource(exe)
+    if found != {"ProductName": "Mixlyzer", "ProductVersion": APP_VERSION}:
+        sys.exit(f"{exe.name}'s version resource is {found or 'missing'}, not Mixlyzer {APP_VERSION}: the engine's "
+                 "build.rs needs the Windows SDK's rc.exe, and Cargo.toml's version is the app's")
 
 
 def volk_library(volk: Path) -> Path:
