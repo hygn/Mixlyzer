@@ -2,7 +2,7 @@
 //! reader, the scratch reader and the platter under the hand. The readers (varispeed, the Kaiser-windowed sinc read at
 //! any positions) are stretchrs' (its resample.rs: the key shift reads with them too).
 
-pub use stretchrs::resample::{read_at, varispeed_into, ReadTables};
+pub use stretchrs::resample::{read_at, varispeed};
 
 /// Multiplies interleaved ``out`` by a raised-cosine fade (fade_gain) over ``fade`` frames (0 -> 1 when rising), held after.
 pub fn fade(out: &mut [f32], ch: usize, fade: usize, rising: bool) {

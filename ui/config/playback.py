@@ -42,7 +42,8 @@ from system.i18n import tr, tr_ctx
 
 
 def _engine_group(dialog) -> QGroupBox:
-    """Engine: the audio engine, its priority and power throttling, Restart Audio Engine, the other engine's buffer under Advanced."""
+    """Engine: the audio engine, its priority and power throttling, the time stretch's profile, Restart Audio Engine,
+    the other engine's buffer under Advanced."""
     # the audio engine (applied at the next start)
     dialog.cb_audio_engine = QComboBox()
     dialog.cb_audio_engine.addItem(tr("Native first"), "native")
@@ -87,6 +88,14 @@ def _engine_group(dialog) -> QGroupBox:
             "latency-critical activity keeps both off (the computer may still sleep when idle). Applied at "
             "once.</p>")
     dialog.cb_native_power.setToolTip(power_tip)
+    # the native engine's time stretch profile (stretchrs::Profile), taken in while playing
+    dialog.cb_stretch_profile = QComboBox()
+    dialog.cb_stretch_profile.addItem(tr_ctx("time stretch profile", "HQ"), "hq")
+    dialog.cb_stretch_profile.addItem(tr_ctx("time stretch profile", "LL"), "ll")
+    dialog.cb_stretch_profile.addItem(tr_ctx("time stretch profile", "xLL"), "xll")
+    dialog.cb_stretch_profile.setToolTip(tr(
+        "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound worse. Its delay: HQ 100 ms, "
+        "LL 74 ms, xLL 24 ms.</p>"))
 
     grp_engine = QGroupBox(tr("Engine"))
     f_engine = QFormLayout(grp_engine)
@@ -94,6 +103,7 @@ def _engine_group(dialog) -> QGroupBox:
     f_engine.addRow(tr("Process priority") if os_support.IS_WINDOWS else tr("Thread priority"),
                     dialog.cb_native_priority)
     f_engine.addRow(tr("Power throttling"), dialog.cb_native_power)
+    f_engine.addRow(tr("Time stretch profile"), dialog.cb_stretch_profile)
     # the last resort: the native engine started again (a device or the engine stuck)
     dialog.btn_restart_engine = QPushButton(tr("Restart Audio Engine"))
     dialog.btn_restart_engine.setToolTip(tr(

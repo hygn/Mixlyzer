@@ -46,7 +46,7 @@ def audio_setup_lines(cfg, native: bool) -> list[str]:
         f"native engine {exe.name if exe else ''}, protocol {client.VERSION}",
         f"master: {_device(pcfg.output_device)} channels {pcfg.output_main}, "
         f"{_api(pcfg.native_audio_api, pcfg.native_exclusive, pcfg.native_exclusive_rate)}, "
-        f"buffer {pcfg.native_buffer_ms} ms, {stretch}",
+        f"buffer {pcfg.native_buffer_ms} ms, {stretch}, time stretch profile {dict(hq='HQ', ll='LL', xll='xLL').get(pcfg.native_stretch_profile, '?')}",
         f"process: priority {_PRIORITIES.get(pcfg.native_priority, pcfg.native_priority)}, power throttling "
         + ("the system's choice" if pcfg.native_power_throttling else "off"),
         f"mixer: {eq}, channel fader curve {deck.fader_curve}, trim {deck.volume_trim_dbfs:+.1f} dB; last stage "

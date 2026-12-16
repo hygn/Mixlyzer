@@ -4,14 +4,15 @@
 //! position); at a pitch of 1 it is the stretcher itself, sample for sample, until the pitch first moves; from then
 //! on its stream goes through the reading (at 1 a plain copy where it falls on whole frames) until it starts again
 //! (a seek, a jump, a stop: a new stream), so a key shift taken back to 0 while playing does not jump. The ratio may
-//! change at every call: a key shift moved continuously is the same reading at the ratio of each moment.
+//! change at every call: a key shift moved continuously is the same reading at the ratio of each moment. Each
+//! stretched frame is read at the ratio it was stretched for: the frames the stretcher made ahead at the step
+//! before (the tempo over the old ratio) keep the old ratio, so the key moves where the frames at the new step
+//! begin (the stretcher's look-ahead later), never the tempo; a ratio moved at the same step (MT off: the tempo
+//! moved, the key not) is read at once.
 
 use crate::resample::{self, ReadTables};
 use crate::source::Src;
 use crate::stretch::{Room, Stretcher};
-
-/// The key shift's range in semitones (the deck's KEY - / + stop there).
-pub const KEY_SHIFT_MAX: i32 = 6;
 
 /// A key shift's pitch ratio (equal temperament; any fraction of a semitone).
 pub fn key_ratio(semitones: f64) -> f64 {
@@ -33,9 +34,15 @@ pub struct Pitched {
     next_input: f64, // the stretcher's input position after the fifo's last frame
     ended: bool,     // the stretcher gave nothing more: the source's end
     expected: Option<f64>,
-    on_time: f64,    // the input position the tempo alone would have reached since the reading began
     tables: ReadTables,
     positions: Vec<f64>, // a render's reading positions (made each render before)
+    // runs of the stretched frames from their first frame here (as the chunks'): the stretcher's factor they were
+    // made at, the ratio they were made for (the call's factor over it) and the input frame heard at their first
+    // (None: the reading's start). In a room made for them (``new``)
+    runs: Vec<(f64, f64, f64, Option<f64>)>,
+    step: f64,                     // the stretcher's factor the last render asked for
+    timing: (i64, Option<f64>),    // the stretcher's frame its factor's frames begin at, and that factor, last seen
+    rate: f64,                     // the last frame's reading step
 }
 
 impl Clone for Pitched {
@@ -52,9 +59,12 @@ impl Clone for Pitched {
             next_input: self.next_input,
             ended: self.ended,
             expected: self.expected,
-            on_time: self.on_time,
             tables: self.tables.clone(),
             positions: self.positions.with_room(),
+            runs: self.runs.with_room(),
+            step: self.step,
+            timing: self.timing,
+            rate: self.rate,
         }
     }
 
@@ -62,8 +72,8 @@ impl Clone for Pitched {
     /// same shape (channels, rate: Stretcher::clone_from); the reader's tables are the same (ReadTables::new's).
     fn clone_from(&mut self, source: &Pitched) {
         let Pitched {
-            stretcher, ch, pitch, shifting, fifo, read, chunks, content, next_input, ended, expected, on_time,
-            tables: _, positions: _,
+            stretcher, ch, pitch, shifting, fifo, read, chunks, content, next_input, ended, expected,
+            tables: _, positions: _, runs, step, timing, rate,
         } = source;
         self.stretcher.clone_from(stretcher);
         self.ch = *ch;
@@ -76,7 +86,10 @@ impl Clone for Pitched {
         self.next_input = *next_input;
         self.ended = *ended;
         self.expected = *expected;
-        self.on_time = *on_time;
+        self.runs.clone_from(runs);
+        self.step = *step;
+        self.timing = *timing;
+        self.rate = *rate;
     }
 }
 
@@ -91,18 +104,28 @@ impl Pitched {
     const RENDER_MAX: usize = 4096;
     const FIFO_ROOM: usize = 4096 + 2 * Self::MARGIN + 4 + 2 * Self::RENDER_MAX;
     const CHUNKS_ROOM: usize = 256;
+    // a run a tempo or key change while the frames made ahead are read (a knob turned: one a render)
+    const RUNS_ROOM: usize = 256;
     const POSITION_EPS: f64 = 1e-4;
-    // The stream's first frames from unity are the original (Stretcher's warm-up, about 240 ms), and read at the ratio
-    // they run at the ratio, not the tempo: the pitch moves at once, the beat a little (+14 ms at +1, +71 ms at +6).
-    // What that put it ahead or behind is taken back after it, by a tempo at most this far off, the pitch as it is:
-    // in proportion below that, over CATCH_UP_FRAMES, so it settles on the tempo itself.
-    const CATCH_UP_MAX: f64 = 0.03;
-    const CATCH_UP_FRAMES: f64 = 4800.0;
-    const ON_TIME_FRAMES: f64 = 0.25;
+    // No catch-up: what is heard is where the deck is (``expected``, the stretched frames' input position). A stream's
+    // first frames from unity are the original (Stretcher's warm-up), read at the ratio they run at the ratio, not
+    // the tempo (the beat +14 ms at +1, +71 ms at +6): left there, as a tempo change's frames made ahead are (a delay,
+    // never a tempo off to take it back).
 
+    #[cfg(test)]
     pub fn new(channels: usize, sample_rate: u32) -> Pitched {
+        Self::with_stretcher(channels, Stretcher::new(channels, sample_rate))
+    }
+
+    /// The stream of ``profile`` (MIXLYZER_STRETCH_CFG's values over it), or of ``config`` as it is.
+    pub fn with_profile(channels: usize, sample_rate: u32, profile: crate::Profile) -> Pitched {
+        let cfg = Stretcher::config_over(crate::stretch::Config::of(profile));
+        Self::with_stretcher(channels, Stretcher::with_config(channels, sample_rate, cfg))
+    }
+
+    fn with_stretcher(channels: usize, stretcher: Stretcher) -> Pitched {
         Pitched {
-            stretcher: Stretcher::new(channels, sample_rate),
+            stretcher,
             ch: channels,
             pitch: 1.0,
             shifting: false,
@@ -113,9 +136,12 @@ impl Pitched {
             next_input: 0.0,
             ended: false,
             expected: None,
-            on_time: 0.0,
             tables: ReadTables::new(),
             positions: Vec::with_capacity(Self::RENDER_MAX),
+            runs: Vec::with_capacity(Self::RUNS_ROOM),
+            step: 1.0,
+            timing: (0, None),
+            rate: 1.0,
         }
     }
 
@@ -156,7 +182,7 @@ impl Pitched {
     }
 
     /// The track's detector table (stretch.rs DetectorTable), shared by the deck's stretchers.
-    pub fn set_detector_table(&mut self, table: Option<std::sync::Arc<crate::stretch::DetectorTable>>) {
+    pub fn set_detector_table(&mut self, table: Option<&crate::stretch::Table>) {
         self.stretcher.set_detector_table(table);
     }
 
@@ -165,36 +191,47 @@ impl Pitched {
         self.stretcher.set_stems_mixed(mixed);
     }
 
-    /// The stream's source moved (stretch.rs rebase_source: a deck's stems mixed in its track's place).
-    pub fn rebase_source(&mut self, from: Src, to: Src) {
-        self.stretcher.rebase_source(from, to);
-    }
-
     pub fn reset(&mut self) {
         self.stretcher.reset();
-        self.restart(0.0);
+        self.restart(0.0, 1.0, 1.0);
         self.shifting = false;
         self.expected = None;
     }
 
-    /// The reading begun anew from input ``pos`` (nothing stretched yet).
-    fn restart(&mut self, pos: f64) {
+    /// The reading begun anew from input ``pos`` (nothing stretched yet), its first frames made at the stretcher's
+    /// factor ``made_at`` for the ratio ``made_for``.
+    fn restart(&mut self, pos: f64, made_at: f64, made_for: f64) {
         self.fifo.clear();
         self.chunks.clear();
         self.content = None;
         self.read = 0.0;
         self.next_input = pos;
         self.ended = false;
-        self.on_time = pos;
+        self.runs.clear();
+        self.runs.push((0.0, made_at, made_for, None));
+        let (_, anchor, _, factor) = self.stretcher.timing();
+        self.timing = (anchor, factor);
+        self.rate = made_for;
+    }
+
+    /// The reading step of the stretched frame ``at``: the ratio now where it was made at the factor asked now, else
+    /// the ratio it was made for.
+    fn rate_at(&self, run: usize) -> f64 {
+        match self.runs.get(run) {
+            Some(&(_, made_at, made_for, _)) if (made_at - self.step).abs() > 1e-9 * self.step => made_for,
+            _ => self.pitch,
+        }
     }
 
     /// A stream from input ``pos`` to be read later (Stretcher::prepare).
     pub fn prepare<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64) {
         let source: Src = source.into();
         self.shifting = self.pitch != 1.0;
-        self.restart(pos);
+        let step = if self.shifting { factor / self.pitch } else { factor };
+        self.stretcher.prepare(source, pos, step);
+        self.step = step;
+        self.restart(pos, step, self.pitch);
         self.expected = Some(pos);
-        self.stretcher.prepare(source, pos, if self.shifting { factor / self.pitch } else { factor });
     }
 
     /// Some of a prepared stream's work (Stretcher::prepare_step): true once its first ``count`` output frames can
@@ -217,7 +254,7 @@ impl Pitched {
     }
 
     /// (The tests) the stretcher streaming, warming up.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn stream_state(&self) -> (bool, bool) {
         self.stretcher.stream_state()
     }
@@ -237,6 +274,7 @@ impl Pitched {
 
     /// Up to ``max_out`` frames from input ``pos`` at ``factor`` input frames per output frame, the pitch moved by
     /// the ratio set (Stretcher::render's contract).
+    #[cfg(test)]
     pub fn render<'s>(&mut self, source: impl Into<Src<'s>>, pos: f64, factor: f64, max_out: usize) -> Vec<f32> {
         let source: Src = source.into();
         let mut out = Vec::new();
@@ -254,11 +292,15 @@ impl Pitched {
                 self.stretcher.render_into(source, pos, factor, max_out, out);
                 return;
             }
-            self.shifting = true; // the stretcher's stream goes on (in sequence), read from here on
-            self.restart(pos);
+            // the stretcher's stream goes on (in sequence), read from here on: its frames made ahead at the tempo
+            // (the ratio 1) read so
+            self.shifting = true;
+            let made_at = self.stretcher.timing().3.unwrap_or(factor);
+            self.step = made_at;
+            self.restart(pos, made_at, 1.0);
             self.expected = Some(pos);
         } else if self.expected.is_none_or(|e| (e - pos).abs() > Self::POSITION_EPS) {
-            self.restart(pos); // not where the last call ended: a new stream
+            self.restart(pos, factor / self.pitch, self.pitch); // not where the last call ended: a new stream
         }
         let frames = source.len() / self.ch;
         self.content = None;
@@ -267,42 +309,74 @@ impl Pitched {
         }
         let ch = self.ch;
         let p = self.pitch;
-        let ahead = pos - self.on_time;
-        let catch_up = if ahead.abs() < Self::ON_TIME_FRAMES {
-            0.0
-        } else {
-            (ahead / Self::CATCH_UP_FRAMES).clamp(-Self::CATCH_UP_MAX, Self::CATCH_UP_MAX)
-        };
-        let step = factor / p * (1.0 - catch_up); // the stretched stream's input frames per frame
-        let need = (self.read + max_out as f64 * p).ceil() as usize + Self::MARGIN;
-        self.fill_fifo(source, step, need);
+        let step = factor / p; // the stretched stream's input frames per frame
+        self.step = step;
+        let fastest = self.runs.iter().fold(p, |m, r| m.max(r.2));
+        let need = (self.read + max_out as f64 * fastest).ceil() as usize + Self::MARGIN;
+        self.fill_fifo(source, factor, step, need);
         let have = (self.fifo.len() / ch) as f64;
         // what can be read: all asked while more is stretched; at the source's end up to its last frame
         let last = if self.ended { have - 1.0 } else { have - Self::MARGIN as f64 };
         if last < self.read {
             return;
         }
-        let n = max_out.min(((last - self.read) / p).floor() as usize + 1);
+        // each frame read at its run's step
         self.positions.clear();
-        self.positions.extend((0..n).map(|k| self.read + p * k as f64));
-        resample::read_at_into(out, &self.tables, &self.fifo, ch, &self.positions, Some(self.read - p));
+        let previous = self.read - self.rate;
+        let mut run = self.runs.iter().rposition(|r| r.0 <= self.read).unwrap_or(0);
+        // (each stretch at one step from where it begins, step times the count: a whole render at one step the same
+        // positions as read + step * k)
+        let (mut base, mut k) = (self.read, 0usize);
+        self.rate = self.rate_at(run);
+        let mut x = self.read;
+        while self.positions.len() < max_out && x <= last {
+            while run + 1 < self.runs.len() && self.runs[run + 1].0 <= x {
+                run += 1;
+            }
+            let rate = self.rate_at(run);
+            if rate != self.rate {
+                (base, k, self.rate) = (x, 0, rate);
+            }
+            self.positions.push(x);
+            k += 1;
+            x = base + self.rate * k as f64;
+        }
+        let n = self.positions.len();
+        out.clear();
+        out.resize(n * ch, 0.0);
+        resample::read_at_src(out, &self.tables, &self.fifo, ch, &self.positions, Some(previous));
         let heard_from = self.content_at(self.read);
-        self.read += p * n as f64;
+        self.read = x;
         self.expected = Some(self.input_at(self.read));
         self.content = Some((heard_from, self.content_at(self.read)));
-        self.on_time += factor * n as f64;
         self.compact();
     }
 
-    /// The fifo filled to ``need`` frames (or the source's end) of the stream stretched at ``step`` (render_into's).
-    fn fill_fifo(&mut self, source: Src, step: f64, need: usize) {
+    /// The fifo filled to ``need`` frames (or the source's end) of the stream stretched at ``step`` for ``factor``
+    /// (render_into's), a run begun where the stretcher's frames at another factor begin.
+    fn fill_fifo(&mut self, source: Src, factor: f64, step: f64, need: usize) {
         let ch = self.ch;
         while !self.ended && self.fifo.len() / ch < need {
             let want = need - self.fifo.len() / ch;
             let at = self.next_input;
             // stretched straight after the fifo's frames (a vector each before)
             let had = self.fifo.len() / ch;
+            let first = self.stretcher.timing().0;
             self.stretcher.render_append(source, at, step, want, &mut self.fifo);
+            let (_, anchor, heard, made_at) = self.stretcher.timing();
+            if (anchor, made_at) != self.timing {
+                self.timing = (anchor, made_at);
+                let made_at = made_at.unwrap_or(step);
+                let from = (had as f64 + (anchor - first) as f64).max(had as f64);
+                // runs not yet begun replaced by this one (a retime before their frames came)
+                while self.runs.len() > 1 && self.runs.last().is_some_and(|r| r.0 >= from) {
+                    self.runs.pop();
+                }
+                if self.runs.len() == self.runs.capacity() {
+                    self.runs.pop();
+                }
+                self.runs.push((from, made_at, factor / made_at, Some(heard)));
+            }
             let n = self.fifo.len() / ch - had;
             if n == 0 {
                 self.ended = true;
@@ -311,6 +385,21 @@ impl Pitched {
             let after = self.stretcher.expected_input_position().unwrap_or(at + step * n as f64);
             let (c0, c1) = self.stretcher.last_content().unwrap_or((at, after));
             self.chunks.push((had as f64, at, (after - at) / n as f64, c0, (c1 - c0) / n as f64));
+            // a run's first frame within them: the chunk split there, at the input heard there (its frames on either
+            // side at their own steps: one line across them ran the place off by up to a ms while the key moved)
+            let end = (had + n) as f64;
+            for k in 0..self.runs.len() {
+                let (b, _, _, heard) = self.runs[k];
+                let Some(cb) = heard else { continue };
+                let Some(&(first, input, step_in, c, step_c)) = self.chunks.last() else { break };
+                if b <= first || b >= end || self.chunks.len() == self.chunks.capacity() {
+                    continue;
+                }
+                let (input_end, c_end) = (input + step_in * (end - first), c + step_c * (end - first));
+                let last = self.chunks.len() - 1;
+                self.chunks[last] = (first, input, (cb - input) / (b - first), c, (cb - c) / (b - first));
+                self.chunks.push((b, cb, (input_end - cb) / (end - b), cb, (c_end - cb) / (end - b)));
+            }
             self.next_input = after;
         }
     }
@@ -341,7 +430,13 @@ impl Pitched {
             for c in self.chunks.iter_mut() {
                 c.0 -= d;
             }
+            for r in self.runs.iter_mut() {
+                r.0 -= d;
+            }
         }
+        // the runs wholly read but the one the read position is in
+        let keep = self.runs.iter().rposition(|r| r.0 <= self.read).unwrap_or(0);
+        self.runs.drain(..keep);
         // the chunks wholly before the read position but the last of them. At every render: a few
         // renders' chunks kept, not 4096 frames' (a chunk a render: thousands of them, the vector grown); none read
         // past it is read again (the read position's chunk is the last at or before it)
@@ -611,10 +706,13 @@ mod tests {
     #[test]
     fn shifted_and_back_without_a_jump() {
         // the key shifted while playing and taken back: the reading goes on, no step in the input position (the
-        // stretcher's gentle path off unity, a warm-up at unity caught up after, moves a block's advance a little)
+        // stretcher's gentle path off unity moves a block's advance a little). What the warm-up put ahead is left (a
+        // delay, never taken back): the frames made ahead read back at unity take some of it (the more, the longer
+        // the profile's look-ahead), and after it the input moves at the tempo exactly
         let src = tone(48000.0, 440.0, 4.0);
         let mut p = Pitched::new(2, 48000);
         let mut pos = 0.0;
+        let mut ahead = Vec::new();
         for k in 0..200 {
             p.set_pitch(if (50..120).contains(&k) { key_ratio(2.0) } else { 1.0 });
             let r = p.render(&src, pos, 1.0, 480);
@@ -622,29 +720,40 @@ mod tests {
             let next = p.expected_input_position().unwrap();
             assert!((next - pos - 480.0).abs() < 0.2 * 480.0, "block {k}: {}", next - pos);
             pos = next;
+            ahead.push(pos - 480.0 * (k + 1) as f64);
         }
-        assert!((pos / (200.0 * 480.0) - 1.0).abs() < 0.01, "{}", pos / (200.0 * 480.0));
+        // taken back, from 300 ms after (the frames made ahead read back, the longest look-ahead's too): 480 input
+        // frames a block
+        let off = ahead[199] - ahead[150];
+        assert!(off.abs() < 1.0, "{off} frames off the tempo after the key came back");
+        // the delay left: some, no more than the shift's warm-up put ahead
+        let (shifted, left) = (ahead[119], ahead[199]);
+        assert!(left > 0.0 && left <= shifted, "{left} frames left of the {shifted} the shift put ahead");
     }
 
     #[test]
-    fn a_first_shift_from_unity_keeps_the_beat() {
-        // the stream's warm-up runs at the ratio: what that puts it ahead or behind is taken back, the pitch as asked
+    fn a_first_shift_from_unity_keeps_the_tempo() {
+        // the stream's warm-up runs at the ratio: what that puts it ahead or behind is left (a delay, as a tempo
+        // change's frames made ahead), never taken back by a tempo off: after it the input moves at the tempo exactly,
+        // the pitch as asked
         let rate = 48000.0;
         let src = tone(rate, 440.0, 12.0);
         for semitones in [1.0, -1.0, 6.0, -6.0, 0.05] {
             let mut p = Pitched::new(2, 48000);
             let mut pos = 0.0;
+            let mut at = Vec::new();
             let mut out = Vec::new();
             for k in 0..800 {
                 p.set_pitch(if k < 100 { 1.0 } else { key_ratio(semitones) });
                 let r = p.render(&src, pos, 1.0, 480);
                 assert_eq!(r.len(), 960, "{semitones}, block {k}");
                 pos = p.expected_input_position().unwrap();
+                at.push(pos);
                 out.extend_from_slice(&r);
             }
-            let late = pos - 800.0 * 480.0;
-            assert!(late.abs() < 0.001 * rate, "{semitones}: {} ms off the tempo after 8 s", late / rate * 1000.0);
-            // while it is taken back (from about 240 ms after the shift), the pitch is the shift's
+            // from 1 s after the shift: 480 input frames a block
+            let off = at[799] - at[200] - 599.0 * 480.0;
+            assert!(off.abs() < 1.0, "{semitones}: {off} frames off the tempo over 6 s");
             let want = 440.0 * key_ratio(semitones);
             let got = pitch_of(&out, rate, 150 * 480, 150 * 480 + 9600, want);
             assert!((got / want - 1.0).abs() < 0.003, "{semitones}: {got} Hz, not {want}");
@@ -653,20 +762,26 @@ mod tests {
 
     #[test]
     fn a_sweep_follows_the_ratio_at_the_tempo_kept() {
-        // a semitone up over 2 s, a little each block (10 ms): the pitch where the sweep is, the input at the tempo
+        // a semitone up over 2 s, a little each block (10 ms): the pitch where the sweep is, the input at the tempo after it
         let rate = 48000.0;
         let src = tone(rate, 440.0, 6.0);
         let mut p = Pitched::new(2, 48000);
         let mut pos = 0.0;
         let mut out = Vec::new();
+        let mut at = Vec::new();
         for k in 0..300 {
             p.set_pitch(key_ratio((k as f64 / 200.0).min(1.0)));
             let r = p.render(&src, pos, 1.0, 480);
             assert_eq!(r.len(), 960, "block {k}");
             pos = p.expected_input_position().unwrap();
+            at.push(pos);
             out.extend_from_slice(&r);
         }
-        assert!((pos - 300.0 * 480.0).abs() < 0.002 * rate, "{} ms off the tempo", (pos - 300.0 * 480.0) / rate * 1000.0);
+        // the sweep's frames made ahead heard (a delay, left), then the tempo exactly: 480 input frames a block
+        let off = at[299] - at[230] - 69.0 * 480.0;
+        assert!(off.abs() < 1.0, "{off} frames off the tempo after the sweep");
+        let behind = (pos - 300.0 * 480.0) / rate * 1000.0;
+        assert!(behind.abs() < 20.0, "{behind} ms from the tempo's place");
         // halfway up, and at the top
         for (block, semitones) in [(100usize, 0.5), (260usize, 1.0)] {
             let want = 440.0 * key_ratio(semitones);

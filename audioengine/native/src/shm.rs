@@ -99,7 +99,7 @@ enum Backing {
 }
 
 /// The detector's table reads the track on a thread of its own (stretch.rs DetectorTable).
-impl crate::stretch::Samples for Pcm {
+impl stretchrs::Samples for Pcm {
     fn samples(&self) -> &[f32] {
         self.data()
     }

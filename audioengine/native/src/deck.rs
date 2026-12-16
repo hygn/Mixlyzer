@@ -30,7 +30,7 @@ use crate::engine::Engine;
 use crate::controller::{LAMP_CUE, LAMP_PLAY, LAMP_VINYL};
 use crate::device::Ring;
 use crate::ipc::{Reader, act};
-use crate::keyshift::KEY_SHIFT_MAX;
+use crate::engine::KEY_SHIFT_MAX;
 use crate::mixer::{self, StripParams};
 
 const CUE_AT_SEC: f64 = 0.001; // the playhead is on the cue point this close to it
@@ -255,7 +255,7 @@ impl Deck {
             act::PLAY_PAUSE => {
                 if self.previewing {
                     self.latched = true; // played on when CUE is let go
-                } else if e.playing {
+                } else if e.playing() {
                     e.pause();
                 } else {
                     e.play();
@@ -280,7 +280,7 @@ impl Deck {
             act::TEMPO_UP => self.set_tempo(e, ((e.factor() * 100.0).round() + 1.0) / 100.0),
             act::TEMPO_RESET => e.set_tempo(1.0),
             act::CALL_PREVIOUS | act::CALL_NEXT => {
-                if e.playing {
+                if e.playing() {
                     return;
                 }
                 let t = e.playhead_frame();
@@ -329,7 +329,7 @@ impl Deck {
         if !e.has_track() || self.previewing {
             return;
         }
-        if e.playing {
+        if e.playing() {
             e.pause(); // back cue
             e.seek(self.cue);
             return;
@@ -374,7 +374,7 @@ impl Deck {
 
     /// A CUE point's CALL (stopped): the playhead and the cue point there.
     pub fn call_at(&mut self, e: &mut Engine, frame: f64) {
-        if e.playing || !frame.is_finite() {
+        if e.playing() || !frame.is_finite() {
             return;
         }
         let frame = frame.clamp(0.0, e.len_frames() as f64);
@@ -399,7 +399,7 @@ impl Deck {
         }
         let near = 0.001 * self.rate;
         let i = marks.partition_point(|&m| m <= t) as i64 - 1;
-        let target = if e.playing && i >= 0 {
+        let target = if e.playing() && i >= 0 {
             let j = (i + step).clamp(0, marks.len() as i64 - 1);
             t + marks[j as usize] - marks[i as usize]
         } else if step > 0 {
@@ -420,7 +420,7 @@ impl Deck {
         if !e.has_track() || !dest.is_finite() {
             return;
         }
-        if !e.playing {
+        if !e.playing() {
             e.seek(dest);
             return;
         }
@@ -531,12 +531,12 @@ impl Deck {
         if let Some((_, ranges)) = &self.armed {
             let t = e.playhead_frame();
             let inside = ranges.iter().any(|&(lo, hi)| lo - 0.1 * self.rate <= t && t <= hi + 0.02 * self.rate);
-            if !e.playing || !inside || e.jump_armed().is_none() {
+            if !e.playing() || !inside || e.jump_armed().is_none() {
                 self.armed = None;
                 e.disarm_jump();
             }
         }
-        if self.previewing && !e.playing {
+        if self.previewing && !e.playing() {
             self.previewing = false; // the track's end reached
         }
         // the jog: a platter let go of has stopped (let go of it); the record rests when the hand stops; the bend
@@ -574,7 +574,7 @@ impl Deck {
     /// not be heard yet (the playhead heard still before it: steps in a row would land on the same bar).
     fn search_bars(&mut self, e: &mut Engine, bars: i64, now: f64) {
         let from = match self.search_aim {
-            Some((frame, at)) if e.playing && !e.scratching && now - at < SEARCH_AIM_SEC => {
+            Some((frame, at)) if e.playing() && !e.scratching() && now - at < SEARCH_AIM_SEC => {
                 frame + (now - at) * self.rate * e.factor()
             }
             _ => e.playhead_frame(),
@@ -614,9 +614,9 @@ impl Deck {
             return vinyl;
         }
         let blink = (now / BLINK_SEC).floor() as i64 % 2 == 0;
-        let play = e.playing || blink;
+        let play = e.playing() || blink;
         let on_cue = (e.playhead_frame() - self.cue).abs() <= CUE_AT_SEC * self.rate;
-        let cue = e.playing || self.previewing || on_cue || blink;
+        let cue = e.playing() || self.previewing || on_cue || blink;
         play as u32 | (cue as u32) << 1 | vinyl
     }
 
@@ -698,6 +698,7 @@ mod tests {
     use crate::device::{CallbackState, Port};
     use crate::mixer::MixParams;
     use crate::shm::Pcm;
+    use stretchrs::Profile;
 
     const RATE: u32 = 48000;
     const SEC: f64 = RATE as f64;
@@ -775,7 +776,7 @@ mod tests {
         }
 
         fn playing(&self) -> bool {
-            self.s.engine.playing
+            self.s.engine.playing()
         }
 
         /// (PLAY lit, CUE lit) at clock time ``now``.
@@ -1137,26 +1138,125 @@ mod tests {
         }
     }
 
+    /// The semitones of the rig's sine heard in ``block`` (its zero crossings) at ``speed``.
+    fn semitones_heard(block: &[f32], speed: f64) -> f64 {
+        let t: Vec<f64> = block.windows(2).enumerate()
+            .filter(|(_, w)| (w[0] < 0.0) != (w[1] < 0.0) && w[0] != w[1])
+            .map(|(i, w)| i as f64 + w[0] as f64 / (w[0] - w[1]) as f64)
+            .collect();
+        if t.len() < 3 {
+            return f64::NAN;
+        }
+        let period = 2.0 * (t[t.len() - 1] - t[0]) / (t.len() - 1) as f64;
+        12.0 * (std::f64::consts::TAU / period / (0.05 * speed)).log2()
+    }
+
+    /// How near the key semitones_heard finds a steady key (its reading of a block wobbles a few cents, more far off).
+    fn pitch_tolerance(key: f64) -> f64 {
+        if key.abs() > 3.0 { 0.07 } else { 0.03 }
+    }
+
+    /// The deck played 100 blocks at ``tempo`` (MT ``mt``), then 600 more with ``moves`` before each: per block, the
+    /// frame the device read last (ms) and the semitones heard.
+    fn key_run(mt: bool, tempo: f64, moves: &dyn Fn(usize, &mut Engine)) -> (Vec<f64>, Vec<f64>) {
+        let mut r = Rig::new(12.0, false, &[], &[]);
+        r.s.engine.set_timestretch(mt);
+        r.s.engine.set_tempo(tempo);
+        r.tap(act::PLAY_PAUSE);
+        r.heard(100, |_, _| ());
+        let (mut at, mut semitones) = (vec![], vec![]);
+        for k in 0..600 {
+            let block = r.heard(1, |_, e| moves(k, e));
+            at.push(r.s.engine.frame_read_last() / SEC * 1000.0); // (not by the clock: a busy machine moves it)
+            semitones.push(semitones_heard(&block, 1.0));
+        }
+        (at, semitones)
+    }
+
+    /// The largest distance (ms) between two runs' places, block by block.
+    fn beat_apart(a: &[f64], b: &[f64]) -> f64 {
+        a.iter().zip(b).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max)
+    }
+
     #[test]
-    fn key_moves_keep_the_beat() {
-        // what is heard after a move against the deck left alone: MT off and on, a first shift from the original,
-        // and at a tempo of its own, within a millisecond
+    fn a_key_step_keeps_the_beat_all_along() {
+        // against the deck left alone, at every block (a stream's pitch changed in place, its frames made ahead read
+        // at the new ratio, ran the beat up to 40 ms off, then pulled it back by a tempo 3 % off): MT off and on, a
+        // first shift from the original, at a tempo of its own, from one key to another; the key heard within 200 ms
+        // (in place: the stretcher's look-ahead, HQ's 100 ms, and the rig's 40 ms buffer) and kept
         for (mt, tempo) in [(true, 1.0), (false, 1.0), (true, 1.06), (false, 1.06)] {
-            for semitones in [1.0, -1.0, 6.0, 0.05] {
-                let at_the_end = |shift: f64| -> f64 {
-                    let mut r = Rig::new(12.0, false, &[], &[]);
-                    r.s.engine.set_timestretch(mt);
-                    r.s.engine.set_tempo(tempo);
-                    r.tap(act::PLAY_PAUSE);
-                    r.heard(100, |_, _| ());
-                    r.s.engine.set_key_shift(shift);
-                    r.heard(600, |_, _| ());
-                    r.s.engine.frame_read_last() / SEC // (not by the clock: the frame the device read last)
-                };
-                let off = (at_the_end(semitones) - at_the_end(0.0)) * 1000.0;
-                assert!(off.abs() < 1.0, "MT {mt}, tempo {tempo}, {semitones}: {off} ms off");
+            let (alone, heard0) = key_run(mt, tempo, &|_, _| ());
+            let base = heard0[300];
+            for (first, second) in [(1.0, 3.0), (-2.0, 2.0), (6.0, -6.0), (0.05, 0.0)] {
+                let (at, heard) = key_run(mt, tempo, &|k, e| match k {
+                    0 => e.set_key_shift(first),
+                    300 => e.set_key_shift(second),
+                    _ => (),
+                });
+                let apart = beat_apart(&at, &alone);
+                assert!(apart < 0.1, "MT {mt}, tempo {tempo}, {first} -> {second}: {apart} ms off");
+                for (from, key) in [(0, first), (300, second)] {
+                    let on = |v: &f64| (v - base - key).abs() < pitch_tolerance(key);
+                    assert!(heard[from + 20..from + 300].iter().all(on),
+                            "MT {mt}, tempo {tempo}: {key} not heard 200 ms on ({:?})", &heard[from..from + 25]);
+                }
             }
         }
+    }
+
+    #[test]
+    fn a_key_knob_turned_keeps_the_beat_and_is_followed() {
+        // turned on and on (a semitone either way over 3 s, then the whole range over 2 s): followed in place, the beat
+        // as the deck left alone's at every block; let go, its key heard within 220 ms
+        for (mt, tempo) in [(true, 1.0), (false, 1.0), (true, 1.06), (false, 1.06)] {
+            let (alone, heard0) = key_run(mt, tempo, &|_, _| ());
+            let base = heard0[300];
+            for (amp, period) in [(1.0, 300.0), (6.0, 200.0)] {
+                let knob = |k: usize| (k as f64 / period * std::f64::consts::TAU).sin() * amp;
+                let (at, heard) = key_run(mt, tempo, &|k, e| if k <= 350 { e.set_key_shift(knob(k)) });
+                let apart = beat_apart(&at, &alone);
+                assert!(apart < 0.1, "MT {mt}, tempo {tempo}, +-{amp}: {apart} ms off");
+                let last = knob(350);
+                assert!(heard[372..].iter().all(|v| (v - base - last).abs() < pitch_tolerance(last)),
+                        "MT {mt}, tempo {tempo}, +-{amp}: {last} not heard after the knob ({:?})", &heard[350..375]);
+                // while it turns: the knob's value at most a quarter of a second before (the frames made ahead read
+                // at their own ratio: HQ's 100 ms of look-ahead is 140 ms of output at -6, and the rig's buffer), or
+                // between two of its values a block apart (a block heard over the frames of both: 0.19 semitones a
+                // block at the most here)
+                let behind = (100..350).filter(|&k| {
+                    let v = heard[k] - base;
+                    !(1..=25).any(|d| k >= d && {
+                        let (a, b) = (knob(k - d), knob(k - d + 1));
+                        v > a.min(b) - 0.05 && v < a.max(b) + 0.05
+                    })
+                }).count();
+                assert!(behind < 50, "MT {mt}, tempo {tempo}, +-{amp}: {behind} blocks off the knob");
+            }
+        }
+    }
+
+    #[test]
+    fn the_stretch_profile_is_taken_with_no_track_only() {
+        // made again at the profile while no track is loaded (the engine's start: the client's settings come before
+        // the track); with one, left for the next start (no stream made while the deck may play)
+        let mut r = Rig::new(0.0, false, &[], &[]);
+        r.s.engine.set_stretch_profile(Profile::Xll);
+        assert_eq!(r.s.engine.stretch_profile(), Profile::Xll);
+        let n = (12.0 * SEC) as usize;
+        let pcm: Vec<f32> = (0..2 * n).map(|i| 0.1 * ((i / 2) as f32 * 0.05).sin()).collect();
+        r.s.engine.set_track(Some(Pcm::owned(pcm, 2)), 1);
+        r.s.engine.set_stretch_profile(Profile::Hq);
+        assert_eq!(r.s.engine.stretch_profile(), Profile::Xll);
+        // and it plays: a key at a tempo with MT on, at the tempo
+        r.s.engine.set_timestretch(true);
+        r.s.engine.set_tempo(1.06);
+        r.s.engine.set_key_shift(2.0);
+        r.tap(act::PLAY_PAUSE);
+        r.heard(100, |_, _| ());
+        let before = r.s.engine.frame_read_last();
+        r.heard(100, |_, _| ());
+        let step = (r.s.engine.frame_read_last() - before) / (100.0 * 480.0);
+        assert!((step - 1.06).abs() < 1e-3, "a step of {step}");
     }
 
     #[test]

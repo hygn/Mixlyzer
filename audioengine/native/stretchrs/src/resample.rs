@@ -1,29 +1,36 @@
 //! The readers: varispeed (5-tap Lagrange) and the Kaiser-windowed sinc read at any positions (the key
 //! shift's, keyshift.rs).
 
-use crate::source::SPAN_MAX;
+use crate::source::{Source, Src, SPAN_MAX};
 
 /// The lowest sample rate read (44.1 kHz).
 pub const MIN_RATE: u32 = 44_100;
 
 /// 5-tap Lagrange varispeed: output frame k is the input at ``pos + factor * k`` (taps i0-1 .. i0+3, the
 /// edges held), so consecutive calls are seamless.
-/// Varispeed into ``out`` (cleared first): nothing allocated while its capacity holds the frames.
-pub fn varispeed_into<'s>(out: &mut Vec<f32>, pcm: impl Into<crate::source::Src<'s>>, ch: usize, pos: f64, factor: f64,
-                          max_out: usize) {
-    let pcm: crate::source::Src = pcm.into();
-    out.clear();
+/// ``source`` from input frame ``pos`` at ``step`` input frames an output frame (above 0) into ``out`` (interleaved,
+/// as many frames as it holds): the frames written (fewer at the source's end). Nothing allocated.
+pub fn varispeed(source: &dyn Source, pos: f64, step: f64, out: &mut [f32]) -> usize {
+    let Some(src) = Src::checked(source) else { return 0 };
+    let ch = source.channels();
+    varispeed_src(out, src, ch, pos, step)
+}
+
+pub(crate) fn varispeed_src<'s>(out: &mut [f32], pcm: impl Into<Src<'s>>, ch: usize, pos: f64, factor: f64) -> usize {
+    let pcm: Src = pcm.into();
     // (Power of 10 rule 5) channels, a place and a speed (above 0) that are numbers: else no frames
     let ok = ch > 0 && pos.is_finite() && factor.is_finite() && factor > 0.0;
     if !check!(ok, "a varispeed read at a place and a speed that are numbers") {
-        return;
+        return 0;
     }
     let n = pcm.len() / ch;
+    let max_out = out.len() / ch;
     if max_out == 0 || pos >= n as f64 {
-        return;
+        return 0;
     }
     let m = max_out.min(((n as f64 - pos) / factor).ceil() as usize);
-    out.resize(m * ch, 0.0);
+    let out = &mut out[..m * ch];
+    out.fill(0.0);
     if factor == 1.0 && pos.fract() == 0.0 {
         // (read in pieces: source.rs SPAN_MAX)
         let i = pos as usize;
@@ -31,7 +38,7 @@ pub fn varispeed_into<'s>(out: &mut Vec<f32>, pcm: impl Into<crate::source::Src<
             let a = (i + p * SPAN_MAX) * ch;
             part.copy_from_slice(&pcm.read(a, a + part.len()));
         }
-        return;
+        return m;
     }
     let top = n as i64 - 1;
     // the frames the taps reach read once a piece (SPAN_MAX frames at most: source.rs Src)
@@ -45,9 +52,10 @@ pub fn varispeed_into<'s>(out: &mut Vec<f32>, pcm: impl Into<crate::source::Src<
         lagrange_frames(&mut out[k0 * ch..k1 * ch], (lo, &seg), top, ch, (pos, factor), k0);
         k0 = k1;
     }
+    m
 }
 
-/// (varispeed_into's) its output frames from ``k0`` (``out``): the 5-tap Lagrange read at ``pos + factor * k``, the
+/// (varispeed's) its output frames from ``k0`` (``out``): the 5-tap Lagrange read at ``pos + factor * k``, the
 /// taps from ``seg`` (the source's frames from ``lo``; its edges held: ``top`` its last).
 fn lagrange_frames(out: &mut [f32], (lo, seg): (i64, &[f32]), top: i64, ch: usize, (pos, factor): (f64, f64),
                    k0: usize) {
@@ -113,7 +121,7 @@ fn sinc(x: f64) -> f64 {
 }
 
 #[derive(Clone)]
-pub struct ReadTables {
+pub(crate) struct ReadTables {
     /// [rate][phase][tap]: the taps of input frames ``i - HALF + 1 + tap`` for a position ``i + phase / PHASES``
     taps: Vec<f32>,
 }
@@ -121,9 +129,14 @@ pub struct ReadTables {
 impl ReadTables {
     /// The tables (made once a process: ~3 ms of an x86 core each time, made for every stretcher and deck at the
     /// engine's start before; a copy of them each).
-    pub fn new() -> ReadTables {
+    pub(crate) fn new() -> ReadTables {
+        Self::shared().clone()
+    }
+
+    /// The process's (made at its first use: ``crate::warm``).
+    pub(crate) fn shared() -> &'static ReadTables {
         static MADE: std::sync::OnceLock<ReadTables> = std::sync::OnceLock::new();
-        MADE.get_or_init(Self::make).clone()
+        MADE.get_or_init(Self::make)
     }
 
     fn make() -> ReadTables {
@@ -155,22 +168,33 @@ impl ReadTables {
     }
 }
 
-/// ``pcm`` read at fractional input ``positions`` (any order, either direction), anti-aliased by the speed
-/// (each frame's distance from the one before; ``previous``: the position before the first), edges held.
-pub fn read_at(t: &ReadTables, pcm: &[f32], ch: usize, positions: &[f64], previous: Option<f64>) -> Vec<f32> {
-    let mut out = Vec::new();
-    read_at_into(&mut out, t, pcm, ch, positions, previous);
-    out
+/// ``source`` read at fractional input ``positions`` (any order, either direction: a scratch, a short loop),
+/// anti-aliased by the speed (each frame's distance from the one before; ``previous``: the position before the first),
+/// its edges held, a frame a position into ``out`` (interleaved: as many positions as it holds frames). Nothing
+/// allocated (once ``crate::warm`` has made the reader's tables).
+pub fn read_at(source: &dyn Source, positions: &[f64], previous: Option<f64>, out: &mut [f32]) {
+    let ch = source.channels();
+    let Some(src) = Src::checked(source) else {
+        out.fill(0.0);
+        return;
+    };
+    let n = check_room(positions.len(), out.len() / ch);
+    read_at_src(&mut out[..n * ch], ReadTables::shared(), src, ch, &positions[..n], previous);
+    out[n * ch..].fill(0.0);
 }
 
-/// Read_at into ``out`` (cleared first, a frame a position): nothing allocated while its capacity holds
-/// them. The frames its reads reach read once.
-pub fn read_at_into<'s>(out: &mut Vec<f32>, t: &ReadTables, pcm: impl Into<crate::source::Src<'s>>, ch: usize,
-                        positions: &[f64], previous: Option<f64>) {
-    let pcm: crate::source::Src = pcm.into();
+/// The positions read: as many as ``out`` holds frames.
+fn check_room(positions: usize, frames: usize) -> usize {
+    check!(frames >= positions, "a read's output holding a frame a position");
+    positions.min(frames)
+}
+
+/// (read_at's) ``out`` a frame a position, ``positions.len() * ch`` samples.
+pub(crate) fn read_at_src<'s>(out: &mut [f32], t: &ReadTables, pcm: impl Into<Src<'s>>, ch: usize,
+                              positions: &[f64], previous: Option<f64>) {
+    let pcm: Src = pcm.into();
     let n = if check!(ch > 0, "a read's channels at least one") { pcm.len() / ch } else { 0 };
-    out.clear();
-    out.resize(positions.len() * ch, 0.0);
+    out.fill(0.0);
     if n == 0 || positions.is_empty() {
         return;
     }
@@ -296,6 +320,13 @@ fn taps_frame(frame: &mut [f32], t: &ReadTables, (lo, pcm): (usize, &[f32]), ch:
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A slice read (the readers' own test of their arithmetic).
+    fn read_at(t: &ReadTables, pcm: &[f32], ch: usize, positions: &[f64], previous: Option<f64>) -> Vec<f32> {
+        let mut out = vec![0f32; positions.len() * ch];
+        read_at_src(&mut out, t, pcm, ch, positions, previous);
+        out
+    }
 
     /// A sine of ``hz`` (at 44.1 kHz) read at ``speed`` from frame 10 000: its frames, and the exact sine at each place.
     fn sine_read(hz: f64, speed: f64, offset: f64) -> (Vec<f32>, Vec<f64>) {

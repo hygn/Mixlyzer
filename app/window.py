@@ -1252,6 +1252,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.player.set_output_mode(pcfg.native_audio_api, bool(pcfg.native_exclusive))
         self.player.set_exclusive_rate(int(pcfg.native_exclusive_rate))
         self.player.set_process(pcfg.native_priority, bool(pcfg.native_power_throttling))
+        self.player.set_stretch_profile(pcfg.native_stretch_profile)
 
     # The deck's MT and the editor's metronome buttons: what playing changes, applied alone and kept in deck.json a
     # second after (settings.deck_changed), not a whole settings save (that filled the settings window again and

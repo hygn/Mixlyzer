@@ -89,6 +89,9 @@ NATIVE_BUFFER_MS_RANGE = (2, 500)       # the native engine fills its buffer eve
 PYTHON_BUFFER_MS_RANGE = (10, 500)
 NATIVE_EXCLUSIVE_RATES = (44100, 48000, 88200, 96000, 176400, 192000)
 MIN_RATE = 44100   # the lowest rate either engine plays at (ipc.rs MIN_RATE): a device below it is not opened
+# the native engine's time stretch profiles (client.py STRETCH_PROFILE_CODES; stretchrs::Profile): HQ attacks restored
+# (~100 ms of look-ahead), LL (~74 ms), xLL attacks' phases reset (~24 ms)
+STRETCH_PROFILES = ("hq", "ll", "xll")
 
 # ---- the master's spectrum (the native engine's, src/spectrum.rs; ipc.rs SPECTRUM_*) ----
 SPECTRUM_BINS = 240

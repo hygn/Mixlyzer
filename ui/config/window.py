@@ -238,6 +238,7 @@ class SettingsDialog(
         self.cb_native_rate.setCurrentIndex(max(0, self.cb_native_rate.findData(int(p.native_exclusive_rate))))
         self.cb_native_priority.setCurrentIndex(max(0, self.cb_native_priority.findData(p.native_priority)))
         self.cb_native_power.setCurrentIndex(1 if p.native_power_throttling else 0)
+        self.cb_stretch_profile.setCurrentIndex(max(0, self.cb_stretch_profile.findData(p.native_stretch_profile)))
         self._output_device = p.output_device
         self._load_output_devices(p.output_device)
         self._load_output_routes(p.output_main)
@@ -374,6 +375,7 @@ class SettingsDialog(
                 native_exclusive_rate=int(self.cb_native_rate.currentData() or 0),
                 native_priority=str(self.cb_native_priority.currentData() or "high"),
                 native_power_throttling=bool(self.cb_native_power.currentData()),
+                native_stretch_profile=str(self.cb_stretch_profile.currentData() or "hq"),
                 midi_input=self._midi_input(),
                 midi_jog_ticks=int(self.sp_midi_jog_ticks.value()),
                 output_main=str(self.cb_output_main.currentData() or "1-2"),

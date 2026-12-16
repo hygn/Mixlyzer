@@ -134,7 +134,9 @@ class NativeStretch(unittest.TestCase):
 
         for factor in (0.8, 0.92, 1.25):
             y = self._render(pcm, factor)
-            self.assertEqual(len(y), int(np.ceil(len(pcm) / factor - 1e-9)), factor)
+            # the render ends where its sound reaches the track's end (the frame map's centres, whole frames): within
+            # a frame of the schedule's
+            self.assertLessEqual(abs(len(y) - int(np.ceil(len(pcm) / factor - 1e-9))), 1, factor)
             for name, sos in bands.items():
                 # the level per output second: the source's, stretched
                 self.assertLess(abs(level(y, sos) - level(pcm, sos)), 1.0, (factor, name))

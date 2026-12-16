@@ -319,10 +319,13 @@ const SCRATCH_FRAMES: usize = 2048;
 /// and its listening aids).
 pub const DECK_CH_MAX: usize = 2;
 
-/// ``rate`` refused below ipc::MIN_RATE (44.1 kHz), in words.
+/// ``rate`` refused below ipc::MIN_RATE (44.1 kHz) or above ipc::MAX_RATE (192 kHz), in words.
 pub fn check_rate(rate: u32) -> Result<(), String> {
     if rate < crate::ipc::MIN_RATE {
         return Err(format!("{rate} Hz is below the engine's 44.1 kHz"));
+    }
+    if rate > crate::ipc::MAX_RATE {
+        return Err(format!("{rate} Hz is above the engine's 192 kHz"));
     }
     Ok(())
 }
@@ -628,6 +631,20 @@ mod tests {
 
     fn names(list: &[&str]) -> Vec<String> {
         list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn rates_outside_44_1_to_192_khz_are_refused() {
+        for rate in [44_100, 48_000, 96_000, 192_000] {
+            assert!(check_rate(rate).is_ok(), "{rate}");
+        }
+        for rate in [0, 22_050, 32_000, 44_099, 192_001, 352_800, 384_000] {
+            assert!(check_rate(rate).is_err(), "{rate}");
+        }
+        // the time stretch's streams are made at every rate the engine plays at
+        for rate in [44_100, 192_000] {
+            assert!(stretchrs::Stream::new(&stretchrs::Setup::new(2, rate)).is_some(), "{rate}");
+        }
     }
 
     #[test]

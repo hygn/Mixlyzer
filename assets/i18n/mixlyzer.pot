@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 14:10+0900\n"
+"POT-Creation-Date: 2026-12-16 19:10+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1618,7 +1618,7 @@ msgid ""
 "a song outside it is read at half or double tempo."
 msgstr ""
 
-#: ui/config/analysis.py:68 ui/config/window.py:251
+#: ui/config/analysis.py:68 ui/config/window.py:252
 #: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:78
 #, python-brace-format
 msgid "Reads {low} - {high} BPM"
@@ -1671,7 +1671,7 @@ msgstr ""
 
 #: ui/config/analysis.py:123 ui/config/analysis.py:153
 #: ui/config/analysis.py:167 ui/config/library.py:259 ui/config/library.py:276
-#: ui/config/playback.py:109 ui/config/view.py:207
+#: ui/config/playback.py:119 ui/config/view.py:207
 msgid "Advanced"
 msgstr ""
 
@@ -1721,7 +1721,7 @@ msgstr ""
 msgid "CUE point"
 msgstr ""
 
-#: ui/config/analysis.py:181 ui/config/playback.py:72
+#: ui/config/analysis.py:181 ui/config/playback.py:73
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr ""
@@ -1927,7 +1927,7 @@ msgstr ""
 msgid "Fader"
 msgstr ""
 
-#: ui/config/audio_overview.py:191 ui/config/playback.py:189
+#: ui/config/audio_overview.py:191 ui/config/playback.py:199
 msgid "Master"
 msgstr ""
 
@@ -1975,12 +1975,12 @@ msgid "not opened: retried every second"
 msgstr ""
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:140
+#: ui/config/playback.py:150
 msgid "Shared"
 msgstr ""
 
 #: ui/config/audio_overview.py:314 ui/config/output_group.py:63
-#: ui/config/playback.py:141
+#: ui/config/playback.py:151
 msgid "Exclusive"
 msgstr ""
 
@@ -3100,7 +3100,7 @@ msgstr ""
 msgid "overview levels"
 msgstr ""
 
-#: ui/config/pipeline_map.py:32 ui/config/playback.py:273
+#: ui/config/pipeline_map.py:32 ui/config/playback.py:283
 msgid "Audio"
 msgstr ""
 
@@ -3143,37 +3143,37 @@ msgstr ""
 msgid "{name}: open the {tab} settings"
 msgstr ""
 
-#: ui/config/playback.py:48
+#: ui/config/playback.py:49
 msgid "Native first"
 msgstr ""
 
-#: ui/config/playback.py:49 ui/config/playback.py:352
+#: ui/config/playback.py:50 ui/config/playback.py:362
 msgid "Python"
-msgstr ""
-
-#: ui/config/playback.py:52
-msgctxt "process priority"
-msgid "Normal"
 msgstr ""
 
 #: ui/config/playback.py:53
 msgctxt "process priority"
-msgid "Above normal"
+msgid "Normal"
 msgstr ""
 
 #: ui/config/playback.py:54
 msgctxt "process priority"
+msgid "Above normal"
+msgstr ""
+
+#: ui/config/playback.py:55
+msgctxt "process priority"
 msgid "High"
 msgstr ""
 
-#: ui/config/playback.py:57
+#: ui/config/playback.py:58
 msgid ""
 "<p>The priority class of the native engine's process. High: its threads "
 "run ahead of the analysis and other apps, so it wakes on time when the "
 "computer is busy (fewer dropouts at small buffers). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:62
+#: ui/config/playback.py:63
 msgid ""
 "<p>The priority of the native engine's threads (its own and the ALSA "
 "output's; JACK's is the server's). High: real-time, else nice -10; Above "
@@ -3182,18 +3182,18 @@ msgid ""
 "the meter.</p>"
 msgstr ""
 
-#: ui/config/playback.py:68
+#: ui/config/playback.py:69
 msgid ""
 "<p>The priority of the native engine's thread. High: real-time (a time "
 "constraint, as CoreAudio's own output thread); Above normal: QoS user-"
 "interactive; Normal: QoS default. Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:73
+#: ui/config/playback.py:74
 msgid "The system's choice"
 msgstr ""
 
-#: ui/config/playback.py:76
+#: ui/config/playback.py:77
 msgid ""
 "<p>Whether Windows may power-throttle the native engine's process "
 "(EcoQoS: efficiency cores, lower clocks, coarser timers) to save power. "
@@ -3201,210 +3201,235 @@ msgid ""
 "Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:81
+#: ui/config/playback.py:82
 msgid ""
 "<p>Whether Linux may save power on the native engine's threads. Off: a 1 "
 "ns timer slack, and uclamp keeping the CPU clock up while they run (Linux"
 " 5.3 and later, with the schedutil governor). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:86
+#: ui/config/playback.py:87
 msgid ""
 "<p>Whether macOS may save power on the native engine (App Nap, timer "
 "coalescing). Off: a latency-critical activity keeps both off (the "
 "computer may still sleep when idle). Applied at once.</p>"
 msgstr ""
 
-#: ui/config/playback.py:91 ui/config/playback.py:268
+#: ui/config/playback.py:93
+msgctxt "time stretch profile"
+msgid "HQ"
+msgstr ""
+
+#: ui/config/playback.py:94
+msgctxt "time stretch profile"
+msgid "LL"
+msgstr ""
+
+#: ui/config/playback.py:95
+msgctxt "time stretch profile"
+msgid "xLL"
+msgstr ""
+
+#: ui/config/playback.py:97
+msgid ""
+"<p>Toward xLL a tempo or key change is heard sooner, and drums may sound "
+"worse. Its delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
+msgstr ""
+
+#: ui/config/playback.py:100 ui/config/playback.py:278
 msgid "Engine"
 msgstr ""
 
-#: ui/config/playback.py:93
+#: ui/config/playback.py:102
 msgid "Audio engine"
 msgstr ""
 
-#: ui/config/playback.py:94
+#: ui/config/playback.py:103
 msgid "Process priority"
 msgstr ""
 
-#: ui/config/playback.py:94
+#: ui/config/playback.py:103
 msgid "Thread priority"
 msgstr ""
 
-#: ui/config/playback.py:96
+#: ui/config/playback.py:105
 msgid "Power throttling"
 msgstr ""
 
-#: ui/config/playback.py:98
+#: ui/config/playback.py:106
+msgid "Time stretch profile"
+msgstr ""
+
+#: ui/config/playback.py:108
 msgid "Restart Audio Engine"
 msgstr ""
 
-#: ui/config/playback.py:100
+#: ui/config/playback.py:110
 msgid ""
 "<p>Stops the native audio engine and starts it again on the same outputs."
 " For when playback goes wrong.</p>"
 msgstr ""
 
-#: ui/config/playback.py:114
+#: ui/config/playback.py:124
 msgid "Show or hide the settings of the audio engine not playing."
 msgstr ""
 
-#: ui/config/playback.py:135
+#: ui/config/playback.py:145
 msgid "<p>The device the player plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:144
+#: ui/config/playback.py:154
 msgid "The device's"
 msgstr ""
 
-#: ui/config/playback.py:148
+#: ui/config/playback.py:158
 msgid ""
 "<p>The sample rate the device runs at in exclusive mode. Applied from the"
 " next track loaded.</p>"
 msgstr ""
 
-#: ui/config/playback.py:154
+#: ui/config/playback.py:164
 msgid "<p>The device's channels the master plays on.</p>"
 msgstr ""
 
-#: ui/config/playback.py:158
+#: ui/config/playback.py:168
 msgid ""
 "<p>The native engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:162
+#: ui/config/playback.py:172
 msgid ""
 "<p>The Python engine's audio queued ahead of the output device. Smaller "
 "answers sooner.</p>"
 msgstr ""
 
-#: ui/config/playback.py:175 ui/config/playback.py:269
+#: ui/config/playback.py:185 ui/config/playback.py:279
 msgid "Main output"
 msgstr ""
 
-#: ui/config/playback.py:177
+#: ui/config/playback.py:187
 msgid "Output device"
 msgstr ""
 
-#: ui/config/playback.py:180
+#: ui/config/playback.py:190
 msgid "Audio API"
 msgstr ""
 
-#: ui/config/playback.py:180
+#: ui/config/playback.py:190
 msgid "Output mode"
 msgstr ""
 
-#: ui/config/playback.py:181
+#: ui/config/playback.py:191
 msgid "Sample rate (exclusive)"
 msgstr ""
 
-#: ui/config/playback.py:182
+#: ui/config/playback.py:192
 msgid "Channels"
 msgstr ""
 
-#: ui/config/playback.py:186
+#: ui/config/playback.py:196
 msgid "Buffer size"
 msgstr ""
 
-#: ui/config/playback.py:191
+#: ui/config/playback.py:201
 msgid "Output limiting"
 msgstr ""
 
-#: ui/config/playback.py:203
+#: ui/config/playback.py:213
 msgid "Shift metronome clicks relative to the beat (positive = earlier)"
 msgstr ""
 
-#: ui/config/playback.py:218
+#: ui/config/playback.py:228
 msgid "Duck music under metronome clicks"
 msgstr ""
 
-#: ui/config/playback.py:221
+#: ui/config/playback.py:231
 msgid "Lowers the music by up to 6 dB, following each click"
 msgstr ""
 
-#: ui/config/playback.py:224
+#: ui/config/playback.py:234
 msgid "WAV file used as the metronome click."
 msgstr ""
 
-#: ui/config/playback.py:225
+#: ui/config/playback.py:235
 msgid "Click volume on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:227
+#: ui/config/playback.py:237
 msgid "Pitch shift of the click on the first beat of each bar."
 msgstr ""
 
-#: ui/config/playback.py:229
+#: ui/config/playback.py:239
 msgid "Click volume on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:230
+#: ui/config/playback.py:240
 msgid "Pitch shift of the click on the other beats."
 msgstr ""
 
-#: ui/config/playback.py:232 ui/config/playback.py:270
+#: ui/config/playback.py:242 ui/config/playback.py:280
 msgid "Metronome"
 msgstr ""
 
-#: ui/config/playback.py:234
+#: ui/config/playback.py:244
 msgid "On / off: the editor's metronome button."
 msgstr ""
 
-#: ui/config/playback.py:240
+#: ui/config/playback.py:250
 msgid "WAV path"
 msgstr ""
 
-#: ui/config/playback.py:241
+#: ui/config/playback.py:251
 msgid "Offset (ms)"
 msgstr ""
 
-#: ui/config/playback.py:243
+#: ui/config/playback.py:253
 msgid "Downbeat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:246
+#: ui/config/playback.py:256
 msgid "Downbeat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:248
+#: ui/config/playback.py:258
 msgid "Beat volume (%)"
 msgstr ""
 
-#: ui/config/playback.py:250
+#: ui/config/playback.py:260
 msgid "Beat pitch (semitones)"
 msgstr ""
 
-#: ui/config/playback.py:267
+#: ui/config/playback.py:277
 msgctxt "settings page"
 msgid "Overview"
 msgstr ""
 
-#: ui/config/playback.py:296
+#: ui/config/playback.py:306
 msgid "Restarting..."
 msgstr ""
 
-#: ui/config/playback.py:301
+#: ui/config/playback.py:311
 msgid "Restarted."
 msgstr ""
 
-#: ui/config/playback.py:302
+#: ui/config/playback.py:312
 msgid "The engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: ui/config/playback.py:350
+#: ui/config/playback.py:360
 msgid "Buffer size, Python engine"
 msgstr ""
 
-#: ui/config/playback.py:351
+#: ui/config/playback.py:361
 msgid "Buffer size, native engine"
 msgstr ""
 
-#: ui/config/playback.py:352
+#: ui/config/playback.py:362
 msgid "Native"
 msgstr ""
 
-#: ui/config/playback.py:354
+#: ui/config/playback.py:364
 #, python-brace-format
 msgid ""
 "<p>Native: the audio engine in a process of its own (no dropouts when the"
@@ -3413,40 +3438,40 @@ msgid ""
 "next start.</p><p>Playing now: {engine}.</p>"
 msgstr ""
 
-#: ui/config/playback.py:360
+#: ui/config/playback.py:370
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
 msgstr ""
 
-#: ui/config/playback.py:455
+#: ui/config/playback.py:465
 msgid ""
 "The output device could not be opened (another app may hold it in "
 "exclusive mode); it is tried again every second."
 msgstr ""
 
-#: ui/config/playback.py:473
+#: ui/config/playback.py:483
 #, python-brace-format
 msgid "Late output wake-ups: {count} (longest gap {gap} ms)"
 msgstr ""
 
-#: ui/config/playback.py:476
+#: ui/config/playback.py:486
 #, python-brace-format
 msgid "Engine thread: {engine}   Output thread: {output}"
 msgstr ""
 
-#: ui/config/playback.py:480
+#: ui/config/playback.py:490
 msgid "Power throttling could be turned off only in part."
 msgstr ""
 
-#: ui/config/playback.py:482
+#: ui/config/playback.py:492
 msgid "Power throttling could not be turned off."
 msgstr ""
 
-#: ui/config/playback.py:487
+#: ui/config/playback.py:497
 #, python-brace-format
 msgid "Response measured: play {play} ms   pause {pause} ms   seek {seek} ms"
 msgstr ""
 
-#: ui/config/playback.py:490
+#: ui/config/playback.py:500
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} ms   1% low {low} ms   lowest {lowest} ms "

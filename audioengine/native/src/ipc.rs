@@ -21,7 +21,7 @@
 use std::sync::atomic::{AtomicU64, Ordering, fence};
 
 pub const MAGIC: u64 = u64::from_le_bytes(*b"MXAUDIC1");
-pub const VERSION: u32 = 12;
+pub const VERSION: u32 = 13;
 pub const STATE_OFFSET: usize = 64;
 pub const RING_OFFSET: usize = 172032;
 pub const RING_HEADER: usize = 64;
@@ -29,6 +29,9 @@ pub const HIST_MAX: usize = 4096;
 /// The lowest rate anything plays at, every output's and the offline renders' (controls.MIN_RATE; the time
 /// stretch's band split needs it): a device at less is not opened.
 pub const MIN_RATE: u32 = 44_100;
+/// The highest rate anything plays at (the time stretch's streams are made up to it): a device at more is not
+/// opened, an offline render at more refused.
+pub const MAX_RATE: u32 = 192_000;
 /// The output devices, written when asked (op::LIST_DEVICES): [generation u64, length u32, pad u32] + UTF-8 text:
 /// the main output's device in use on the first line, the system's default as "name<TAB>channels" on the second
 /// (empty: none), then one listed device a line, "name<TAB>channels". The generation is written last.
@@ -222,6 +225,9 @@ pub mod op {
     pub const SET_MIXER: u32 = 53; // u32 key (mix::*), f64 value
     pub const SET_SPECTRUM: u32 = 54; // u32 the master's spectrum made (1) or not (SPECTRUM_OFFSET)
     pub const SET_KEY_SHIFT: u32 = 55; // f64 the key shift (semitones, any fraction: the key knob)
+    // u32 the time stretch's profile (0 Hq, 1 Ll, 2 Xll: stretchrs::Profile; another ignored), taken while no track is
+    // loaded (the engine's start: the client's settings come before the track)
+    pub const SET_STRETCH_PROFILE: u32 = 56;
 }
 
 /// The deck's actions (deck.rs; client.py DECK_ACTIONS): the GUI's buttons and keys and the MIDI controller's.

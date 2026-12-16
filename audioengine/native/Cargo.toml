@@ -14,7 +14,7 @@ name = "mixlyzer-audio"
 path = "src/main.rs"
 
 [dependencies]
-# the time stretch and the key shift (Mixlyzer's profile, hq: the default); its own crate, kept here for now
+# the time stretch and the key shift (its streams in Hq, Setup::new's); its own crate, kept here for now
 stretchrs = { path = "stretchrs" }
 cpal = "0.18.2"
 realfft = "3.5.0"

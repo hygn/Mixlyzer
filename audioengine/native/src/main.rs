@@ -35,11 +35,11 @@ mod monitor;
 mod sched;
 mod shm;
 mod simd;
+mod vk;
 mod spectrum;
 mod timeline;
 // the time stretch and the key shift (stretchrs: audioengine/native/stretchrs; a stream allocating nothing on the
 // deck's thread is its test), its VOLK kernels the mixer's too
-use stretchrs::{keyshift, stretch, vk};
 #[cfg(windows)]
 mod wasapi;
 
@@ -64,7 +64,10 @@ fn report_stretch_check(what: &'static str) {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    stretchrs::check::set_reporter(report_stretch_check);
+    let mut hooks = stretchrs::Hooks::new();
+    hooks.report = Some(report_stretch_check);
+    hooks.thread_start = Some(sched::background); // the detector tables' threads at the lowest priority
+    stretchrs::install(hooks);
     if let Some(frames) = arg(&args, "--probe-device") {
         probe_device(frames.parse().unwrap_or(0));
         return;
@@ -313,7 +316,7 @@ fn main() {
         if let Some(frame) = spectrum.tick(&params.tap) {
             ctl.put_spectrum(&frame);
         }
-        let playing = slot.engine.playing;
+        let playing = slot.engine.playing();
         trace.tick(&ring, tick_start, level_before, last_op, playing, output.as_ref().map(|o| o.mode.code()));
         if now - parent_checked > 0.5 {
             parent_checked = now;
@@ -323,7 +326,7 @@ fn main() {
         }
         // woken by the device's read (the ring topped up at once) or a MIDI message, else every 2 ms (1 ms while
         // scratching, a jog wheel bending, or with a buffer under 10 ms)
-        let fast = slot.engine.scratching || slot.engine.small_buffer() || slot.deck.wants_fast_ticks();
+        let fast = slot.engine.scratching() || slot.engine.small_buffer() || slot.deck.wants_fast_ticks();
         std::thread::park_timeout(Duration::from_micros(if fast { 1000 } else { 2000 }));
     }
 }
@@ -426,37 +429,43 @@ fn stretch_file(args: &[String], input: &str) {
     device::check_rate(rate).unwrap_or_else(|e| panic!("--rate: {e}"));
     let factor: f64 = get("--factor", "1.0").parse().unwrap();
     let semitones: f64 = get("--semitones", "0").parse().unwrap();
-    let max = keyshift::KEY_SHIFT_MAX as f64;
+    let max = engine::KEY_SHIFT_MAX as f64;
     if !(semitones.abs() <= max) {
         panic!("--semitones: {semitones} is outside ±{max}");
     }
     let block: usize = get("--block", "480").parse().unwrap();
     let bytes = std::fs::read(input).expect("read input");
     let pcm: Vec<f32> = bytes.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().unwrap())).collect();
-    let pcm = Arc::new(pcm); // the table's samples and the render's the same (a stream's source checked by address)
+    let pcm = Arc::new(pcm); // the table's samples and the render's the same
     vk::warm();
-    let mut s = keyshift::Pitched::new(ch, rate);
-    s.set_pitch(keyshift::key_ratio(semitones));
+    let mut s = stretchrs::Stream::new(&stretchrs::Setup::new(ch, rate)).expect("--channels within the stream's range");
+    let id = stretchrs::SourceId::new(1, 0);
+    let mut table = None;
     if args.iter().any(|a| a == "--detector-table") {
         let t0 = clock::now();
-        let table = stretch::DetectorTable::spawn(pcm.clone(), ch, rate, || {});
-        table.wait();
-        eprintln!("detector table: {} frames in {:.3} s", table.made().1, clock::now() - t0);
-        s.set_detector_table(Some(table));
+        let t = stretchrs::DetectorTable::spawn(pcm.clone(), ch, rate, id.track);
+        t.wait();
+        eprintln!("detector table: made in {:.3} s", clock::now() - t0);
+        table = Some(t);
     }
+    let mut params = stretchrs::Params::new();
+    params.table = table.as_ref();
+    let pitch = stretchrs::key_ratio(semitones);
+    let src = stretchrs::Plain::new(&pcm, ch, id);
     if semitones != 0.0 {
         eprintln!("key shifted {semitones:+} semitones"); // the client's sign that this build shifts the key
     }
     let mut pos = 0.0;
     let mut out: Vec<f32> = Vec::new();
+    let mut r = vec![0f32; block.min(stretchrs::Stream::BLOCK_MAX) * ch];
     let t0 = clock::now();
     loop {
-        let r = s.render(&pcm[..], pos, factor, block);
-        if r.is_empty() {
+        let done = s.render(&src, stretchrs::Place::new(pos, factor, pitch), &params, &mut r);
+        if done.frames == 0 {
             break;
         }
-        pos = s.expected_input_position().unwrap_or(pos + factor * (r.len() / ch) as f64);
-        out.extend_from_slice(&r);
+        pos = s.position().unwrap_or(pos + factor * done.frames as f64);
+        out.extend_from_slice(&r[..done.frames * ch]);
     }
     let took = clock::now() - t0;
     let secs = out.len() as f64 / ch as f64 / rate as f64;
@@ -483,7 +492,6 @@ fn scratch_file(args: &[String], input: &str) {
         .chunks_exact(8)
         .map(|b| f64::from_le_bytes(b.try_into().unwrap()))
         .collect();
-    let tables = dsp::ReadTables::new();
     let mut platter = dsp::Platter::new(rate);
     platter.reset(ev[1], 0.0, 0.0);
     let end = ev[ev.len() - 3] + 0.2;
@@ -497,7 +505,9 @@ fn scratch_file(args: &[String], input: &str) {
         }
         let start = platter.position;
         let pos = platter.positions(block, t);
-        out.extend(dsp::read_at(&tables, &pcm, ch, &pos, Some(start)));
+        let mut chunk = vec![0f32; pos.len() * ch];
+        dsp::read_at(&stretchrs::Plain::new(&pcm, ch, stretchrs::SourceId::default()), &pos, Some(start), &mut chunk);
+        out.extend_from_slice(&chunk);
         t += block as f64 / rate;
     }
     let bytes: Vec<u8> = out.iter().flat_map(|v| v.to_le_bytes()).collect();
@@ -621,6 +631,17 @@ fn handle(slot: &mut Slot, op_code: u32, payload: &[u8]) {
         op::SET_TEMPO_RANGE => deck.set_tempo_range(e, r.u32().unwrap_or(100)),
         op::SET_VOLUME => deck.set_volume(e, r.f64().unwrap_or(1.0)),
         op::SET_KEY_SHIFT => e.set_key_shift(r.f64().unwrap_or(f64::NAN)),
+        op::SET_STRETCH_PROFILE => {
+            let profile = match r.u32() {
+                Some(0) => Some(stretchrs::Profile::Hq),
+                Some(1) => Some(stretchrs::Profile::Ll),
+                Some(2) => Some(stretchrs::Profile::Xll),
+                _ => None,
+            };
+            if let Some(p) = profile {
+                e.set_stretch_profile(p);
+            }
+        }
         op::DECK_MARKS => deck.set_marks(payload),
         op::SET_MIXER_KNOB => {
             let which = r.u32().unwrap_or(u32::MAX);
@@ -732,7 +753,7 @@ fn publish(ctl: &Control, slot: &mut Slot, controller: &Controller, cmd_done: u6
     let ring = e.ring();
     let queued = e.buffered(now);
     ctl.state_begin();
-    ctl.put_u32(st::PLAYING, e.playing as u32);
+    ctl.put_u32(st::PLAYING, e.playing() as u32);
     ctl.put_u32(st::TRACK_GEN, e.track_gen);
     ctl.put_u32(st::AT_END, e.at_end() as u32);
     ctl.put_u64(st::CMD_DONE, cmd_done);

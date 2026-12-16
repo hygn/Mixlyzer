@@ -427,6 +427,10 @@ class _AudioWorker(QtCore.QObject):
         if isinstance(self.feeder, NativeFeeder):
             self.feeder.set_process(priority, power_throttling)
 
+    def set_stretch_profile(self, profile: str) -> None:
+        if isinstance(self.feeder, NativeFeeder):
+            self.feeder.set_stretch_profile(profile)
+
     def set_spectrum(self, on: bool) -> None:
         if isinstance(self.feeder, NativeFeeder):
             self.feeder.set_spectrum(on)
@@ -826,6 +830,10 @@ class PlayerController(QtCore.QObject):
         """The native engine's priority and power throttling (sched.rs: per system); the Python engine plays in
         the app's own process and has neither."""
         self._send("set_process", str(priority or "high"), bool(power_throttling))
+
+    def set_stretch_profile(self, profile: str) -> None:
+        """The native engine's time stretch profile (hq, ll, xll); the Python engine's stretch has none."""
+        self._send("set_stretch_profile", str(profile or "hq"))
 
     def set_routing(self, main: str) -> None:
         """The native engine's master on the device's channel pair ``main`` ("1-2")."""

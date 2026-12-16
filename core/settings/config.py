@@ -237,6 +237,9 @@ class playbackconfig:
     # slack and uclamp; macOS App Nap and timer coalescing): audioengine/native/src/sched.rs
     native_priority: Literal["normal", "above_normal", "high"]
     native_power_throttling: bool
+    # the native engine's time stretch profile: "hq" attacks restored (~100 ms of look-ahead), "ll" (~74 ms), "xll"
+    # attacks' phases reset (~24 ms): stretchrs::Profile, taken in while playing
+    native_stretch_profile: Literal["hq", "ll", "xll"]
     # a MIDI controller (the native engine reads it; Settings > MIDI, its mapping in assets/midi): the input port
     # ("": none) and its jog wheel's messages per turn (33 1/3 rpm); whether it is read: deckconfig.midi_enabled
     midi_input: str
@@ -461,6 +464,7 @@ RANGES: dict[tuple[str, str], tuple[float, float]] = {
 # a value that is one of a few: (settings class, field) -> them (another read as the default)
 CHOICES: dict[tuple[str, str], tuple] = {
     ("deckconfig", "tempo_range"): controls.TEMPO_RANGES,
+    ("playbackconfig", "native_stretch_profile"): controls.STRETCH_PROFILES,
 }
 _defaults_cache: list = []
 
@@ -672,6 +676,7 @@ def default_cfg():
         native_exclusive_rate=0,
         native_priority="high",
         native_power_throttling=False,
+        native_stretch_profile="hq",
         midi_input="",
         midi_jog_ticks=720,
         output_main="1-2",

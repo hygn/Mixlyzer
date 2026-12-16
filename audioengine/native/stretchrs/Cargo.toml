@@ -4,14 +4,12 @@ version = "0.1.0"
 edition = "2024"
 license-file = "LICENSE"
 publish = false
-description = "Real-time time stretch and key shift for a track held in memory"
+description = "Real-time time stretch and key shift for a DJ deck"
 
 [features]
-default = ["hq"]
-# the profiles, one a build (lib.rs): hq the default; ll / xll with --no-default-features
-hq = []
-ll = []
-xll = []
+# (the profile is a stream's, Setup::profile, chosen when it is made: no feature)
+# the engines' tests: the streams' counts (stats::this_thread) and Stream::stream_state
+testing = []
 # the stretch's per-stage CPU counters (Linux perf; MIXLYZER_STRETCH_PMU set at run time)
 pmu = []
 

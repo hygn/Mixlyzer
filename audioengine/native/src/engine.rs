@@ -17,13 +17,15 @@ use std::sync::Arc;
 use crate::clock;
 use crate::cursor::CursorPoller;
 use crate::device::Ring;
-use crate::dsp::{self, Platter, ReadTables, SpeedGain};
+use crate::dsp::{self, Platter, SpeedGain};
 use crate::mixer::StripParams;
 use crate::mixers::{Clicks, Tones};
 use crate::monitor::Monitor;
 use crate::shm::Pcm;
-use crate::keyshift::{self, Pitched};
-use crate::stretch::DetectorTable;
+use stretchrs::{key_ratio, DetectorTable, Params, Place, Plain, Profile, Rendered, Setup, SourceId, Stream};
+
+/// The key shift's range, semitones either way.
+pub const KEY_SHIFT_MAX: i32 = 6;
 use crate::timeline::Timeline;
 
 /// What the standby stretcher is prepared for (a little each tick, standby_ready), one thing at a time; set by
@@ -76,16 +78,45 @@ enum Voice {
     Fading { to_stream: bool, done: usize },
 }
 
-/// The shadow (Voice) while the original is heard off unity (MT off, the key at 0: varispeed) and the stream is not in
-/// step with the deck (a seek, a jump, a start): a stream at the tempo cannot be begun in step there without its
-/// whole start in one block (~10 ms of work), so the stretcher is prepared from ``at``, where the deck will be after
-/// JOIN_LEAD_SEC at ``step``, a little each tick (``ready`` once it can be read), and joined when the deck lands there
-/// (render_block ends a block on it). Another tempo, a seek, unity or the stream heard meanwhile: let go. At unity
-/// none is needed: the stream begins in step at once (its warm-up reads the original).
+/// The deck's transport (set_transport alone changes it): stopped; playing; or playing and silent, halted (the
+/// tempo pulled to 0 and faded out, or a record let go held still: heard again, faded in, once the deck moves:
+/// render_block). Stopped from either; halted only from playing (a stopped deck has nothing to fade out).
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Shadow {
+enum Transport {
+    Stopped,
+    Playing,
+    Halted,
+}
+
+/// What holds the deck over its transport (set_hand alone changes it): nothing; the waveform dragged (Scrub: the
+/// original at unity under the drag, the tempo's stream resumed after it, Standby::Resume); the record under a hand
+/// (Scratch: the platter, read_at; where the hand has it, Grab). One at a time: a record grabbed during a scrub ends
+/// the scrub, a scrub is not begun under a hand.
+enum Hand {
     Free,
-    Joining { at: f64, step: f64, ready: bool },
+    Scrub,
+    Scratch(Grab),
+}
+
+/// The record under a hand: where the hand has it (``target``, input frame), and with the mouse polled
+/// (``poller``: CursorPoller) the frame it was grabbed at, the input frames a pixel and the first pixel read.
+struct Grab {
+    target: f64,
+    poller: Option<CursorPoller>,
+    frame: f64,
+    frames_per_px: f64,
+    anchor: Option<f64>,
+}
+
+/// The JumpCUE jump armed (arm_jump and disarm_jump set it; render_block moves it on its candidates): from input frame
+/// ``start`` to ``dest`` (a candidate taken late: both that much on), ``base`` the destination armed, ``once`` let go
+/// after it is taken, ``starts`` the candidate starts in order (empty: ``start`` alone).
+struct Jump {
+    start: f64,
+    dest: f64,
+    base: f64,
+    once: bool,
+    starts: Vec<f64>,
 }
 
 /// The track's end while playing: not rendered yet, rendered (the ring's frame after its last), heard (counted).
@@ -104,25 +135,28 @@ pub struct Engine {
     peak: (f32, f64), // the meter's reading held (linear, since when): the strip's peaks taken each tick
     pub pcm: Option<Arc<Pcm>>,
     pub track_gen: u32,
+    // the track's samples as the streams know them (SourceId: a load's own track number), the loads counted
+    source_id: SourceId,
+    loads: u64,
     // the event detector's results over the track, made on a thread of its own when it is loaded (stretch.rs
     // DetectorTable), read by every stretcher of the deck
-    detector_table: Option<Arc<DetectorTable>>,
+    detector_table: Option<DetectorTable>,
     len: usize,
 
     timeline: Timeline,
     pub clicks: Clicks,
     pub tones: Tones,
-    tables: ReadTables,
     platter: Platter,
     scratch_gain: SpeedGain, // the record's level by its speed (a still record is silent)
 
     // the stretcher (its pitch moved by the key) and the standby one, made with the engine (their FFT plans, the band
     // split's filter, the reading's tables: never made while the deck plays), each always streaming (keep_streaming:
     // what is heard is the deck's choice, Voice); always there (Some): Options for the swaps
-    stretch: Option<Box<Pitched>>,
-    standby: Option<Box<Pitched>>,
+    stretch: Option<Box<Stream>>,
+    standby: Option<Box<Stream>>,
+    // their profile (op::SET_STRETCH_PROFILE: taken while no track is loaded, so at the engine's start)
+    profile: Profile,
     voice: Voice,
-    shadow: Shadow,
     shadow_out: Vec<f32>, // the shadow's frames, dropped (render_shadow)
     // the last render's frames as heard: (frames, input frame of the first, input frames per output frame); the
     // stretcher's content, not its schedule (append)
@@ -135,29 +169,16 @@ pub struct Engine {
     prep_cost: f64, // one prepare_step's cost (s), smoothed: the standby's work stops before it would overrun
 
     pos: f64,
-    pub playing: bool,
-    scrubbing: bool,
-    pub scratching: bool,
-    scratch_target: f64,
-    poller: Option<CursorPoller>,
-    poll_frames_per_px: f64,
-    poll_anchor: Option<f64>,
-    grab_frame: f64,
+    transport: Transport,
+    hand: Hand,
     display: Option<(f64, f64)>,
     mode_speed: bool,
     factor: f64,
     bend: f64, // a jog wheel's pitch bend (deck.rs): the speed times 1 + bend
     master_tempo: bool, // the time stretch on (MT): the pitch kept whatever the tempo
-    key_shift: f64,     // semitones, any fraction (keyshift::KEY_SHIFT_MAX either way): the pitch moved, the tempo kept
-    // playing and silent (the tempo pulled to 0 and faded out, or a record let go held still): the sound comes back
-    // faded in once the deck moves again (render_block)
-    halted: bool,
+    key_shift: f64,     // semitones, any fraction (KEY_SHIFT_MAX either way): the pitch moved, the tempo kept
     last_step: f64,
-    jump_start: Option<f64>,
-    jump_dest: Option<f64>,
-    jump_once: bool,
-    jump_starts: Option<Vec<f64>>,
-    jump_dest_base: f64,
+    jump: Option<Jump>,
     end: End,
 
     buffer_ms: f64,
@@ -200,12 +221,6 @@ impl Engine {
     // how far before the track's start the playhead may stand (silence there): the widest main view (24 s) still
     // shows the start beside it
     pub const LEAD_IN_SEC: f64 = 12.0;
-    // an attack's restoration spread over the renders, this many of its frames a render (Stretcher::restore_frames):
-    // never all of it in one block
-    const RESTORE_FRAMES: usize = 2;
-    // the shadow's join (Shadow::Joining) this far ahead of the deck: time for its stream to be prepared a little
-    // each tick (as a scrub's resume, RESUME_LEAD_SEC, with room for a slower tempo's longer start)
-    const JOIN_LEAD_SEC: f64 = 0.1;
     // the deck at a place this near another (input frames): the same place (a stream's own tolerance,
     // Stretcher::POSITION_EPS)
     const SAME_PLACE: f64 = 1e-4;
@@ -220,18 +235,19 @@ impl Engine {
             peak: (0.0, 0.0),
             pcm: None,
             track_gen: 0,
+            source_id: SourceId::default(),
+            loads: 0,
             detector_table: None,
             len: 0,
             timeline: Timeline::default(),
             clicks: Clicks::new(r, ch),
             tones: Tones::new(r),
-            tables: ReadTables::new(),
             platter: Platter::new(r),
             scratch_gain: SpeedGain::new(r),
-            stretch: Some(Self::new_stretcher(ch, rate)),
-            standby: Some(Self::new_stretcher(ch, rate)),
+            stretch: Self::new_stretcher(ch, rate, Profile::default()),
+            standby: Self::new_stretcher(ch, rate, Profile::default()),
+            profile: Profile::default(),
             voice: Voice::Original,
-            shadow: Shadow::Free,
             shadow_out: Vec::with_capacity(4096 * ch),
             content: None,
             standby_for: Standby::Idle,
@@ -239,27 +255,16 @@ impl Engine {
             seek_to: None,
             prep_cost: 0.0005,
             pos: 0.0,
-            playing: false,
-            scrubbing: false,
-            scratching: false,
-            scratch_target: 0.0,
-            poller: None,
-            poll_frames_per_px: 0.0,
-            poll_anchor: None,
-            grab_frame: 0.0,
+            transport: Transport::Stopped,
+            hand: Hand::Free,
             display: None,
             mode_speed: true,
             factor: 1.0,
             bend: 0.0,
             master_tempo: false,
             key_shift: 0.0,
-            halted: false,
             last_step: 1.0,
-            jump_start: None,
-            jump_dest: None,
-            jump_once: false,
-            jump_starts: None,
-            jump_dest_base: 0.0,
+            jump: None,
             end: End::Ahead,
             buffer_ms: 40.0,
             fade_frames: (rate as usize / 100).max(1), // 10 ms: start, stop, a seek's crossfade
@@ -285,35 +290,31 @@ impl Engine {
     // Configuration
     pub fn set_track(&mut self, pcm: Option<Pcm>, generation: u32) {
         self.pause();
-        if let Some(t) = self.detector_table.take() {
-            t.cancel(); // its thread lets go of the last track (it holds its samples while it works)
-        }
+        self.detector_table = None; // its thread lets go of the last track (it holds its samples while it works)
         let pcm = pcm.filter(|p| check!(p.channels == self.ch, "a track's block of the deck's channels")).map(Arc::new);
         self.len = pcm.as_ref().map(|p| p.frames).unwrap_or(0);
+        self.loads += 1;
+        self.source_id = SourceId::new(self.loads, 0);
+        let track = self.source_id.track;
         self.detector_table = pcm.as_ref().map(|p| {
-            DetectorTable::spawn(p.clone(), self.ch, self.rate as u32, crate::sched::background)
+            DetectorTable::spawn(p.clone(), self.ch, self.rate as u32, track)
         });
         self.pcm = pcm;
-        self.share_detector_table();
         self.track_gen = generation;
         self.pos = 0.0;
         self.seek_to = None;
         self.end = End::Ahead;
-        self.scratching = false;
+        self.set_hand(Hand::Free);
         // the record let go with the track, a jog wheel's hand too (grab(false) is not sent: the deck forgets it):
         // the mouse's scratch after it follows at its own delay
         self.platter.delay = Platter::DELAY;
-        self.poller = None;
-        self.jump_start = None;
-        self.jump_dest = None;
-        self.jump_starts = None;
+        self.jump = None;
         self.cancel_standby();
         self.clicks.clear_voices();
         for s in [self.stretch.as_mut(), self.standby.as_mut()].into_iter().flatten() {
-            s.reset();
+            s.reset(); // the last track's table let go here (the next call gives the new one)
         }
         self.voice = Voice::Original;
-        self.shadow = Shadow::Free;
         // the key shift kept: the next track at the same shift (the GUI keeps it in no file: 0 at each start)
     }
 
@@ -321,26 +322,65 @@ impl Engine {
         self.mode_speed = speed;
     }
 
-    /// The time stretch (MT) on or off.
-    /// The time stretch (MT) on or off: the stream already runs beside what plays (the shadow), so the switch is a
-    /// crossfade at the next block, never a warm-up.
+    /// The time stretch (MT) on or off: from the original, the stream already running beside it (the shadow) is
+    /// crossfaded to at the next block, its pitch moved in place (the frames it made ahead at the one before heard
+    /// first: keyshift.rs Pitched).
     pub fn set_timestretch(&mut self, on: bool) {
         self.master_tempo = on;
     }
 
     /// The key shifted by ``semitones``, any fraction (within KEY_SHIFT_MAX either way): the pitch moved by the time
-    /// stretch, the tempo as it is; MT off, the pitch the tempo's moved by it. The stream runs beside the original at
-    /// 0 too (the shadow), so passing through 0 crossfades between the two in step, never a click.
+    /// stretch, the tempo as it is; MT off, the pitch the tempo's moved by it. Moved in place on the stream (heard or
+    /// the shadow): the frames it made ahead at the old key heard first (the stretcher's look-ahead), the new key from
+    /// the first frame made for it, so the beat never moves (keyshift.rs Pitched). Back at 0 with MT off the stream
+    /// heard fades back to the original in step at once.
     pub fn set_key_shift(&mut self, semitones: f64) {
         if !semitones.is_finite() {
             return;
         }
-        let max = keyshift::KEY_SHIFT_MAX as f64;
+        let max = KEY_SHIFT_MAX as f64;
         self.key_shift = semitones.clamp(-max, max);
     }
 
     pub fn key_shift(&self) -> f64 {
         self.key_shift
+    }
+
+    /// The transport changed (its one place): halted only from playing; the same state again is nothing.
+    fn set_transport(&mut self, to: Transport) {
+        if to == Transport::Halted && self.transport == Transport::Stopped {
+            check!(false, "a stopped deck is not halted");
+            return;
+        }
+        self.transport = to;
+    }
+
+    /// What holds the deck changed (its one place): a scrub is not begun under a hand.
+    fn set_hand(&mut self, to: Hand) {
+        if matches!(to, Hand::Scrub) && matches!(self.hand, Hand::Scratch(_)) {
+            return;
+        }
+        self.hand = to;
+    }
+
+    /// Playing (halted too: playing and silent).
+    pub fn playing(&self) -> bool {
+        self.transport != Transport::Stopped
+    }
+
+    /// Playing and silent (Transport::Halted).
+    fn halted(&self) -> bool {
+        self.transport == Transport::Halted
+    }
+
+    /// The waveform dragged (Hand::Scrub).
+    fn scrubbing(&self) -> bool {
+        matches!(self.hand, Hand::Scrub)
+    }
+
+    /// The record under a hand (Hand::Scratch).
+    pub fn scratching(&self) -> bool {
+        matches!(self.hand, Hand::Scratch(_))
     }
 
     /// Whether the stream is what is heard (or being faded to).
@@ -349,13 +389,54 @@ impl Engine {
         !matches!(self.voice, Voice::Original | Voice::Fading { to_stream: false, .. })
     }
 
-    /// Both stretchers made with the deck (never while it plays: tens of ms of work in one block), their stream kept
-    /// going at unity: the original is what is heard there, the stream read beside it, in step to take over.
-    fn new_stretcher(ch: usize, rate: u32) -> Box<Pitched> {
-        let mut p = Box::new(Pitched::new(ch, rate));
-        p.set_restore_frames(Self::RESTORE_FRAMES);
-        p.set_keep_streaming(true);
+    /// A stretcher made with the deck (never while it plays: tens of ms of work in one block), its stream kept going
+    /// at unity: the original is what is heard there, the stream read beside it, in step to take over.
+    fn new_stretcher(ch: usize, rate: u32, profile: Profile) -> Option<Box<Stream>> {
+        let mut setup = Setup::new(ch, rate);
+        setup.profile = profile;
+        Stream::new(&setup).map(Box::new)
+    }
+
+    /// The time stretch's profile (Hq: attacks restored over 20 ms, ~100 ms of look-ahead; Ll: 10 ms, ~74 ms; Xll:
+    /// their phases reset, ~24 ms): both stretchers made again at it while no track is loaded (the engine's start:
+    /// the client sends its settings before the track), else left for the next start.
+    pub fn set_stretch_profile(&mut self, profile: Profile) {
+        if profile == self.profile || self.pcm.is_some() {
+            return;
+        }
+        self.profile = profile;
+        self.stretch = Self::new_stretcher(self.ch, self.rate as u32, profile);
+        self.standby = Self::new_stretcher(self.ch, self.rate as u32, profile);
+    }
+
+    /// The profile the stretchers were made at.
+    #[cfg(test)]
+    pub fn stretch_profile(&self) -> Profile {
+        self.profile
+    }
+
+    /// A call's params: kept streaming (the shadow), the track's table.
+    fn params(table: &Option<DetectorTable>) -> Params<'_> {
+        let mut p = Params::new();
+        p.keep_streaming = true;
+        p.table = table.as_ref();
         p
+    }
+
+    /// The track as the streams read it.
+    fn source(pcm: &Pcm, ch: usize, id: SourceId) -> Plain<'_> {
+        Plain::new(pcm.data(), ch, id)
+    }
+
+    /// ``s``'s frames into ``out`` (n_out at most, as many as it gives).
+    #[allow(clippy::too_many_arguments)]
+    fn render_into(s: &mut Stream, src: &Plain, ch: usize, at: Place, p: &Params, n_out: usize,
+                   out: &mut Vec<f32>) -> Rendered {
+        out.clear();
+        out.resize(n_out * ch, 0.0);
+        let r = s.render(src, at, p, out);
+        out.truncate(r.frames * ch);
+        r
     }
 
     /// Whether the time stretch or the key shift asks for the stream off unity (MT on or a key; MT off and key 0 the
@@ -364,17 +445,11 @@ impl Engine {
         self.master_tempo || self.key_shift != 0.0
     }
 
-    /// The detector's table (or none) given to every stretcher of the deck.
-    fn share_detector_table(&mut self) {
-        let table = self.detector_table.clone();
-        for p in [self.stretch.as_mut(), self.standby.as_mut()].into_iter().flatten() {
-            p.set_detector_table(table.clone());
-        }
-    }
-
-    /// The pitch ratio played at ``step`` (input frames per output frame): the key's, times the speed's with MT off.
+    /// The pitch ratio played at ``step`` (input frames per output frame): the key's, times the speed's with MT off
+    /// (MT off and the key at 0: the original's, the speed's). Every stream plays at it, the shadow too, moved in
+    /// place (keyshift.rs Pitched: what it made ahead at the one before heard first).
     fn pitch_at(&self, step: f64) -> f64 {
-        let key = keyshift::key_ratio(self.key_shift);
+        let key = key_ratio(self.key_shift);
         if self.master_tempo || !(step > 0.0) { key } else { key * step }
     }
 
@@ -383,13 +458,18 @@ impl Engine {
         (step - 1.0).abs() > 1e-8 || (self.pitch_at(step) - 1.0).abs() > 1e-8
     }
 
+    /// The stretcher and the standby swapped.
+    fn swap_streams(&mut self) {
+        std::mem::swap(&mut self.stretch, &mut self.standby);
+    }
+
     pub fn set_buffer_ms(&mut self, ms: f64) {
         let (lo, hi) = Self::BUFFER_MS_RANGE;
         let ms = ms.clamp(lo, hi);
         let shrunk = ms < self.buffer_ms;
         self.buffer_ms = ms;
         // smaller: what is queued beyond it dropped at once (as a pause and play at the frame heard)
-        if shrunk && self.playing && !self.scratching {
+        if shrunk && self.playing() && !self.scratching() {
             self.pause();
             self.play();
         }
@@ -441,13 +521,18 @@ impl Engine {
         self.bounded(frame).min(self.len.saturating_sub(1) as f64)
     }
 
+    /// bounded_scratch's range (lowest, highest).
+    fn scratch_bounds(&self) -> (f64, f64) {
+        if self.len == 0 { (0.0, 0.0) } else { (-Self::LEAD_IN_SEC * self.rate, (self.len - 1) as f64) }
+    }
+
     pub fn has_track(&self) -> bool {
         self.pcm.is_some()
     }
 
     /// The JumpCUE jump armed: its destination (input frame).
     pub fn jump_armed(&self) -> Option<f64> {
-        self.jump_dest.map(|_| self.jump_dest_base)
+        self.jump.as_ref().map(|j| j.base)
     }
 
 
@@ -458,21 +543,21 @@ impl Engine {
     /// at once, without ~10 ms of work in one tick (a small buffer runs dry) or a warm-up at unity catching up
     /// with the tempo over a few hundred ms (a tempo change's gentle path).
     pub fn set_scrubbing(&mut self, on: bool) {
-        let released = self.scrubbing && !on;
-        if released && self.playing {
+        let released = self.scrubbing() && !on;
+        if released && self.playing() {
             if let Some(target) = self.seek_to.take() {
                 self.crossfade_to(target); // the scrub's last seek in now: the resume below starts from it
             }
         }
-        self.scrubbing = on;
+        self.set_hand(if on { Hand::Scrub } else { Hand::Free });
         if self.resuming() {
-            self.standby_for = Standby::Idle;
+            self.cancel_standby();
         }
         if on {
             self.clicks.clear_voices();
         }
         let tempo = self.tempo();
-        if released && self.stretching() && self.playing && !self.scratching && self.pcm.is_some()
+        if released && self.stretching() && self.playing() && !self.scratching() && self.pcm.is_some()
             && tempo > 0.0 && self.off_unity(tempo) && self.pos < self.len as f64
         {
             self.cancel_standby();
@@ -488,39 +573,35 @@ impl Engine {
     /// Grab (true) or release the record. ``frames_per_px``: input frames the record moves per pixel of the
     /// drag (0: the GUI's mouse events are followed, scratch_to).
     pub fn set_scratching(&mut self, on: bool, frames_per_px: f64) {
-        if on == self.scratching {
+        if on == self.scratching() {
             return;
         }
         if on {
-            if self.playing {
+            if self.playing() {
                 // a seek still being prepared too: the record grabbed where it was sent (its standby let go)
                 let sought = self.seek_to.take().or(self.pending_seek());
                 if self.pending_seek().is_some() {
-                    self.standby_for = Standby::Idle;
+                    self.cancel_standby();
                 }
                 self.queue_for_fade();
                 let heard = self.playhead_frame();
                 self.ring.flush();
                 self.pos = self.bounded(sought.unwrap_or(heard));
             }
-            self.scratching = true;
-            self.scratch_target = self.pos;
-            self.grab_frame = self.pos;
-            self.poller = if frames_per_px > 0.0 { CursorPoller::start() } else { None };
-            self.poll_frames_per_px = if self.poller.is_some() { frames_per_px } else { 0.0 };
-            self.poll_anchor = None;
-            self.platter.reset(self.pos, clock::now(), self.poll_frames_per_px);
+            let poller = if frames_per_px > 0.0 { CursorPoller::start() } else { None };
+            let frames_per_px = if poller.is_some() { frames_per_px } else { 0.0 };
+            self.platter.reset(self.pos, clock::now(), frames_per_px);
+            self.set_hand(Hand::Scratch(Grab { target: self.pos, poller, frame: self.pos, frames_per_px, anchor: None }));
             self.scratch_gain.reset();
             self.end = End::Ahead;
             self.clicks.clear_voices();
             return;
         }
         self.drain_poller();
-        self.poller = None;
-        self.scratching = false;
-        self.pos = self.scratch_target;
-        if self.playing && self.scratch_gain.level() < 0.5 {
-            self.halted = true; // let go of a record held (near) still: playing fades in (render_block)
+        self.pos = self.scratch_target();
+        self.set_hand(Hand::Free);
+        if self.playing() && self.scratch_gain.level() < 0.5 {
+            self.set_transport(Transport::Halted); // let go of a record held (near) still: playing fades in (render_block)
         }
     }
 
@@ -532,13 +613,19 @@ impl Engine {
 
     /// The record held still where it is (a jog wheel stopped under the hand): no carrying on.
     pub fn scratch_rest(&mut self, at: f64) {
-        if self.scratching && self.poller.is_none() {
-            self.platter.set_target(self.scratch_target, at, true);
+        if let Hand::Scratch(g) = &self.hand {
+            if g.poller.is_none() {
+                self.platter.set_target(g.target, at, true);
+            }
         }
     }
 
+    /// Where the hand has the record (not scratching: where the deck is).
     pub fn scratch_target(&self) -> f64 {
-        self.scratch_target
+        match &self.hand {
+            Hand::Scratch(g) => g.target,
+            _ => self.pos,
+        }
     }
 
     #[cfg(test)]
@@ -547,20 +634,26 @@ impl Engine {
     }
 
     pub fn scratch_to(&mut self, frame: f64, at: f64) {
-        if !self.scratching || self.poller.is_some() || !frame.is_finite() {
+        if !frame.is_finite() {
             return;
         }
-        self.scratch_target = self.bounded_scratch(frame);
-        self.platter.set_target(self.scratch_target, at, false);
+        let target = self.bounded_scratch(frame);
+        if let Hand::Scratch(g) = &mut self.hand {
+            if g.poller.is_none() {
+                g.target = target;
+                self.platter.set_target(target, at, false);
+            }
+        }
     }
 
     fn drain_poller(&mut self) {
-        let Some(poller) = &self.poller else { return };
+        let (lo, hi) = self.scratch_bounds();
+        let Hand::Scratch(g) = &mut self.hand else { return };
+        let Some(poller) = &g.poller else { return };
         for (at, x, rest) in poller.drain() {
-            let anchor = *self.poll_anchor.get_or_insert(x);
-            let frame = self.grab_frame - (x - anchor) * self.poll_frames_per_px;
-            self.scratch_target = self.bounded_scratch(frame);
-            self.platter.set_target(self.scratch_target, at, rest);
+            let anchor = *g.anchor.get_or_insert(x);
+            g.target = (g.frame - (x - anchor) * g.frames_per_px).clamp(lo, hi);
+            self.platter.set_target(g.target, at, rest);
         }
     }
 
@@ -571,7 +664,11 @@ impl Engine {
         let heard_at = clock::now() + queued.max(0.0) / self.rate;
         let positions = self.platter.positions(n, heard_at);
         let mut out = match &self.pcm {
-            Some(p) => dsp::read_at(&self.tables, p.data(), self.ch, &positions, Some(start)),
+            Some(p) => {
+                let mut out = vec![0.0; positions.len() * self.ch];
+                dsp::read_at(&Self::source(p, self.ch, self.source_id), &positions, Some(start), &mut out);
+                out
+            }
             None => vec![0.0; n * self.ch],
         };
         for (f, p) in positions.iter().enumerate() {
@@ -585,7 +682,7 @@ impl Engine {
     }
 
     fn step(&self) -> f64 {
-        if self.stretching() && (self.scrubbing || self.resuming()) {
+        if self.stretching() && (self.scrubbing() || self.resuming()) {
             return 1.0;
         }
         let tempo = if self.mode_speed { self.factor } else { 1.0 };
@@ -603,11 +700,11 @@ impl Engine {
     }
 
     pub fn play(&mut self) -> bool {
-        if self.playing {
+        if self.playing() {
             return true;
         }
-        if self.scratching {
-            self.playing = true;
+        if self.scratching() {
+            self.set_transport(Transport::Playing);
             return true;
         }
         if self.pcm.is_none() || self.pos >= self.len as f64 {
@@ -615,15 +712,13 @@ impl Engine {
         }
         self.take_start_standby();
         // the voice the tempo and the key ask for at once (a start fades in itself): the stream from the start's
-        // standby, or begun here; the original with its shadow begun (at unity) or joined later (Shadow::Joining)
+        // standby, or begun here; the original with its shadow
         let step = self.step();
         self.voice = if self.stream_wanted(step) { Voice::Stream } else { Voice::Original };
-        self.shadow = Shadow::Free;
         self.timeline.hold_until(self.ring.written(), self.pos);
-        self.playing = true;
+        self.set_transport(if self.step() <= 0.0 { Transport::Halted } else { Transport::Playing });
         self.monitor.observe(None, 0.0);
         self.probe = Some((self.ring.written(), self.command_at, 0));
-        self.halted = self.step() <= 0.0;
         self.end = End::Ahead;
         let (mut head, step, after) = self.render(self.pos, self.fade_frames, None);
         dsp::fade(&mut head, self.ch, self.fade_frames, true);
@@ -637,18 +732,18 @@ impl Engine {
 
     /// Stops at the frame being heard now; what is queued after it is dropped (faded out in a few ms).
     pub fn pause(&mut self) {
-        if !self.playing {
+        if !self.playing() {
             return;
         }
-        if self.scratching {
-            self.playing = false;
+        if self.scratching() {
+            self.set_transport(Transport::Stopped);
             return;
         }
         // a seek not rendered yet (or one the standby stretcher is still preparing): the deck stops where it was sent
         let sought = self.seek_to.take().or(self.pending_seek());
         self.queue_for_fade();
         let heard = self.playhead_frame();
-        self.playing = false;
+        self.set_transport(Transport::Stopped);
         self.monitor.observe(None, 0.0);
         self.cancel_standby();
         // silent once the frame being read now and its fade have been heard (or what was queued, when less)
@@ -657,7 +752,6 @@ impl Engine {
         self.ring.flush();
         self.clicks.clear_voices();
         self.pos = self.bounded(sought.unwrap_or(heard));
-        self.shadow = Shadow::Free;
     }
 
     /// Before a flush (pause, the record grabbed): a fade's worth and more queued past the frame being read, so
@@ -666,7 +760,7 @@ impl Engine {
     fn queue_for_fade(&mut self) {
         let queued = self.ring.written().saturating_sub(self.ring.read_index());
         let want = 2 * self.fade_frames as u64;
-        if self.playing && self.pcm.is_some() && self.pos < self.len as f64 && queued < want {
+        if self.playing() && self.pcm.is_some() && self.pos < self.len as f64 && queued < want {
             self.render_block(((want - queued) as usize).min(self.ring.free() as usize));
         }
     }
@@ -685,19 +779,20 @@ impl Engine {
             self.cancel_standby();
         }
         let target = self.bounded(frame);
-        if self.scratching {
+        if self.scratching() {
             // the record under the hand put there (the platter starts from it; nothing rendered past the scratch)
-            self.scratch_target = self.bounded_scratch(target);
-            self.grab_frame = self.scratch_target;
-            self.poll_anchor = None;
-            self.platter.reset(self.scratch_target, clock::now(), self.poll_frames_per_px);
+            let target = self.bounded_scratch(target);
+            if let Hand::Scratch(g) = &mut self.hand {
+                (g.target, g.frame, g.anchor) = (target, target, None);
+                self.platter.reset(target, clock::now(), g.frames_per_px);
+            }
             return;
         }
         self.end = End::Ahead;
         self.seek_to = None;
-        if self.playing && self.pcm.is_some() && self.can_defer() {
+        if self.playing() && self.pcm.is_some() && self.can_defer() {
             self.prepare_standby(Standby::Seek { target, sent_at: self.command_at });
-        } else if self.playing && self.pcm.is_some() {
+        } else if self.playing() && self.pcm.is_some() {
             self.cancel_standby();
             self.probe = Some((self.ring.written(), self.command_at, 2));
             self.seek_to = Some(target); // render_block
@@ -714,29 +809,19 @@ impl Engine {
             self.disarm_jump();
             return;
         }
-        if !starts.is_empty() {
-            let mut s = starts;
-            s.sort_by(f64::total_cmp);
-            self.jump_start = Some(s[0]);
-            self.jump_starts = Some(s);
-        } else {
-            self.jump_starts = None;
-            self.jump_start = start;
-        }
-        self.jump_dest = Some(dest);
-        self.jump_dest_base = dest;
-        self.jump_once = once;
+        let mut starts = starts;
+        starts.sort_by(f64::total_cmp);
+        let Some(first) = starts.first().copied().or(start) else { return };
+        self.jump = Some(Jump { start: first, dest, base: dest, once, starts });
         if self.can_defer() && self.pending_seek().is_none() {
             self.prepare_standby(Standby::Jump { dest });
         }
     }
 
     pub fn disarm_jump(&mut self) {
-        self.jump_start = None;
-        self.jump_dest = None;
-        self.jump_starts = None;
+        self.jump = None;
         if matches!(self.standby_for, Standby::Jump { .. }) {
-            self.standby_for = Standby::Idle;
+            self.cancel_standby();
         }
     }
 
@@ -759,9 +844,9 @@ impl Engine {
     fn can_defer(&self) -> bool {
         let step = self.step();
         self.stretching()
-            && self.playing
-            && !self.scratching
-            && !self.scrubbing
+            && self.playing()
+            && !self.scratching()
+            && !self.scrubbing()
             && !self.resuming()
             && self.pcm.is_some()
             && step > 0.0
@@ -773,15 +858,16 @@ impl Engine {
         self.prepare_standby_at(want, step);
     }
 
-    /// The standby stretcher prepared for ``want`` at ``step`` (its stream started again only when it is another).
+    /// The standby stretcher prepared for ``want`` at ``step``, at the pitch asked (its stream started again only when
+    /// it is another; a key moved meanwhile is moved in place when it plays).
     fn prepare_standby_at(&mut self, want: Standby, step: f64) {
         let len = self.len as f64;
         if !self.standby_for.same_stream(&want, len) {
             let target = want.target().unwrap_or(0.0).clamp(0.0, len);
             let pitch = self.pitch_at(step);
             if let (Some(sb), Some(pcm)) = (self.standby.as_mut(), self.pcm.as_ref()) {
-                sb.set_pitch(pitch);
-                sb.prepare(pcm.data(), target, step);
+                let p = Self::params(&self.detector_table);
+                sb.prepare(&Self::source(pcm, self.ch, self.source_id), Place::new(target, step, pitch), &p);
             }
             self.standby_done = false;
         }
@@ -794,21 +880,22 @@ impl Engine {
         }
         let budget = self.prepare_budget();
         let (Some(sb), Some(pcm)) = (self.standby.as_mut(), self.pcm.as_ref()) else { return false };
-        let ready = Self::prepare_within(sb, pcm, &mut self.prep_cost, budget, self.fade_frames);
+        let (src, p) = (Self::source(pcm, self.ch, self.source_id), Self::params(&self.detector_table));
+        let ready = Self::prepare_within(sb, &src, &p, &mut self.prep_cost, budget, self.fade_frames);
         if ready {
             self.standby_done = true;
         }
         ready
     }
 
-    /// A prepared stream's work a tick (the standby's, the shadow's join): as much as STANDBY_BUDGET_SEC allows, so
+    /// A prepared stream's work a tick (the standby's): as much as STANDBY_BUDGET_SEC allows, so
     /// it is ready sooner than with a step a tick, and the tick stays short next to the buffer.
     fn prepare_budget(&self) -> f64 {
         Self::STANDBY_BUDGET_SEC.min(self.buffer_ms / 1000.0 * Self::STANDBY_BUFFER_SHARE)
     }
 
     /// ``p``'s prepared stream worked on within ``budget`` (s): true once its first ``count`` frames can be read.
-    fn prepare_within(p: &mut Pitched, pcm: &Pcm, prep_cost: &mut f64, budget: f64, count: usize) -> bool {
+    fn prepare_within(s: &mut Stream, src: &Plain, p: &Params, prep_cost: &mut f64, budget: f64, count: usize) -> bool {
         let start = clock::now();
         let mut done = 0;
         loop {
@@ -818,7 +905,7 @@ impl Engine {
                 return false;
             }
             let t0 = clock::now();
-            let ready = p.prepare_step(pcm.data(), count);
+            let ready = s.prepare_step(src, count, p);
             *prep_cost += 0.2 * ((clock::now() - t0) - *prep_cost);
             done += 1;
             if ready {
@@ -827,58 +914,11 @@ impl Engine {
         }
     }
 
-    /// The shadow kept in step while the original plays off unity (MT off, the key at 0): out of step (a seek, a
-    /// jump, a start, a warm-up's unity), its stream prepared at the place the deck reaches JOIN_LEAD_SEC on, a little
-    /// each tick, joined there (render_block, render_shadow); prepared again where the deck missed it (another
-    /// tempo, a seek, not ready in time). Else none.
-    fn keep_shadow(&mut self) {
-        let step = self.step();
-        let wanted = self.playing && !self.scratching && !self.scrubbing && !self.halted && self.seek_to.is_none()
-            && self.voice == Voice::Original && !self.stretching() && self.pcm.is_some()
-            && step > 0.0 && (step - 1.0).abs() > 1e-8 && self.pos >= 0.0 && self.pos < self.len as f64;
-        if !wanted {
-            self.shadow = Shadow::Free;
-            return;
-        }
-        match self.shadow {
-            Shadow::Free => {
-                if !self.stream_in_step(self.pos, step) {
-                    self.plan_join(step);
-                }
-            }
-            Shadow::Joining { at, step: s, ready } => {
-                // the deck's frames still landing on it (whole output frames at the tempo it was planned at)
-                let k = (at - self.pos) / step;
-                if s != step || k < -1e-6 || (k - k.round()).abs() > 1e-6 {
-                    self.plan_join(step);
-                } else if !ready {
-                    let budget = self.prepare_budget();
-                    let (Some(p), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return };
-                    let ready = Self::prepare_within(p, pcm, &mut self.prep_cost, budget, self.fade_frames);
-                    self.shadow = Shadow::Joining { at, step, ready };
-                }
-            }
-        }
-    }
-
-    /// The shadow's stream prepared at the place the deck reaches JOIN_LEAD_SEC on at ``step`` (Shadow::Joining).
-    fn plan_join(&mut self, step: f64) {
-        let at = self.pos + step * (Self::JOIN_LEAD_SEC * self.rate).round();
-        if at >= self.len as f64 {
-            self.shadow = Shadow::Free; // the track ends first
-            return;
-        }
-        let (Some(p), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return };
-        p.set_pitch(1.0);
-        p.prepare(pcm.data(), at, step);
-        self.shadow = Shadow::Joining { at, step, ready: false };
-    }
-
     /// Stopped off unity with the time stretch: the stream from where play would start, prepared a little each
     /// tick (Standby::Start); else none wanted.
     fn keep_start_standby(&mut self) {
         let step = self.step();
-        let wanted = self.stretching() && !self.playing && !self.scratching && !self.scrubbing
+        let wanted = self.stretching() && !self.playing() && !self.scratching() && !self.scrubbing()
             && self.pcm.is_some() && self.pos < self.len as f64 && step > 0.0 && self.off_unity(step);
         let prepared_at = match self.standby_for {
             Standby::Start { step, .. } => Some(step),
@@ -886,12 +926,12 @@ impl Engine {
         };
         if !wanted {
             if prepared_at.is_some() {
-                self.standby_for = Standby::Idle;
+                self.cancel_standby();
             }
             return;
         }
         if prepared_at.is_some_and(|s| s != step) {
-            self.standby_for = Standby::Idle; // the tempo moved: prepared again at the new one
+            self.cancel_standby(); // the tempo moved: prepared again at the new one
         }
         if matches!(self.standby_for, Standby::Idle | Standby::Start { .. }) {
             self.prepare_standby_at(Standby::Start { at: self.pos, step }, step);
@@ -904,15 +944,17 @@ impl Engine {
         let here = self.pos.clamp(0.0, self.len as f64);
         let Standby::Start { at, step } = self.standby_for else { return };
         if at.clamp(0.0, self.len as f64) != here || self.step() != step {
-            self.standby_for = Standby::Idle;
+            self.cancel_standby();
             return;
         }
         let (Some(sb), Some(pcm)) = (self.standby.as_mut(), self.pcm.as_ref()) else { return };
-        while !sb.prepare_step(pcm.data(), self.fade_frames) {}
-        std::mem::swap(&mut self.stretch, &mut self.standby);
-        self.standby_for = Standby::Idle;
+        let (src, p) = (Self::source(pcm, self.ch, self.source_id), Self::params(&self.detector_table));
+        while !sb.prepare_step(&src, self.fade_frames, &p) {}
+        self.swap_streams();
+        self.cancel_standby();
     }
 
+    /// The standby let go (its one way back to Idle: what it was prepared for and whether it was, together).
     fn cancel_standby(&mut self) {
         self.standby_for = Standby::Idle;
         self.standby_done = false;
@@ -923,10 +965,9 @@ impl Engine {
     fn resume_switch(&mut self, target: f64) {
         let n = self.fade_frames;
         let tail = self.render(self.pos, n, Some(1.0)).0;
-        std::mem::swap(&mut self.stretch, &mut self.standby);
-        self.standby_for = Standby::Idle;
+        self.swap_streams();
+        self.cancel_standby();
         self.voice = Voice::Stream; // the crossfade here (its stream prepared at the target, in step)
-        self.shadow = Shadow::Free;
         let (head, step, after) = self.render(target, n, None);
         let mix = self.crossfade(head, tail);
         self.append(mix, target, step, None);
@@ -941,8 +982,8 @@ impl Engine {
         }
         let n = self.fade_frames;
         let tail = if self.pos < self.len as f64 { self.render(self.pos, n, None).0 } else { vec![] };
-        std::mem::swap(&mut self.stretch, &mut self.standby);
-        self.standby_for = Standby::Idle;
+        self.swap_streams();
+        self.cancel_standby();
         let (head, step, after) = self.render(target, n, None);
         let mix = self.crossfade(head, tail);
         self.append(mix, target, step, None);
@@ -965,10 +1006,10 @@ impl Engine {
     // What is being heard
     /// The input frame being heard (paused: where the deck stands; scratching: where the hand is).
     pub fn playhead_frame(&self) -> f64 {
-        if self.scratching {
-            return self.scratch_target;
+        if self.scratching() {
+            return self.scratch_target();
         }
-        if !self.playing {
+        if !self.playing() {
             return self.pos;
         }
         let out_frame = self.ring.heard(clock::now());
@@ -995,7 +1036,7 @@ impl Engine {
     /// heard, nudged toward the reading (the device's queue drains in whole periods). (frame, frames per s.)
     pub fn display_frame(&mut self, now: f64) -> (f64, f64) {
         let raw = self.playhead_frame();
-        let seg = if self.playing && !(self.scratching || self.scrubbing) {
+        let seg = if self.playing() && !(self.scratching() || self.scrubbing()) {
             self.timeline.segment_at(self.ring.heard(now)).copied()
         } else {
             None
@@ -1080,7 +1121,7 @@ impl Engine {
         self.render_ms += (clock::now() - t0) * 1000.0;
         let n = out.len() / self.ch;
         // where its frames are heard from (the stretcher's content: after a tempo change its frames made at the old
-        // one, then its catch-up, are not where the schedule says): the timeline's
+        // one put it behind or ahead of the tempos asked, a delay kept): the timeline's
         if let Some((c0, c1)) = heard.filter(|(c0, c1)| n > 0 && c0.is_finite() && c1.is_finite()) {
             self.content = Some((n, c0, (c1 - c0) / n as f64));
         }
@@ -1096,24 +1137,24 @@ impl Engine {
     /// Whether the stream is to be heard at ``step``: the time stretch or the key off unity, no unity held (a scrub,
     /// its resume: the original at its pitch).
     fn stream_wanted(&self, step: f64) -> bool {
-        self.stretching() && !(self.scrubbing || self.resuming()) && step > 0.0 && self.off_unity(step)
+        self.stretching() && !(self.scrubbing() || self.resuming()) && step > 0.0 && self.off_unity(step)
     }
 
     /// The stream (the stretcher) at input ``pos``, where the deck is (``step``'s tolerance): read on in sequence.
     fn stream_in_step(&self, pos: f64, step: f64) -> bool {
-        self.stretch.as_ref().and_then(|s| s.expected_input_position())
+        self.stretch.as_ref().and_then(|s| s.position())
             .is_some_and(|e| (e - pos).abs() <= Self::SAME_PLACE * step.max(1.0))
     }
 
     /// The voice of the render at ``pos`` (``wanted``: the stream's, stream_wanted): a change crossfaded where the
     /// stream is in step with the deck (the shadow, or what was heard); where it is not, the original at once, or
-    /// the stream taken over from what plays (a warm-up and its own crossfade: Stretcher::follow).
+    /// the stream taken over from what plays (a warm-up and its own crossfade: Stream::follow).
     fn choose_voice(&mut self, pos: f64, step: f64, wanted: bool) {
         let in_step = self.stream_in_step(pos, step);
         let fade = self.fade_frames;
         self.voice = match self.voice {
             Voice::Original if wanted => {
-                if in_step && self.shadow == Shadow::Free {
+                if in_step {
                     Voice::Fading { to_stream: true, done: 0 }
                 } else {
                     self.follow_stream(pos);
@@ -1135,17 +1176,16 @@ impl Engine {
             v => v,
         };
         if self.voice != Voice::Original {
-            self.shadow = Shadow::Free;
         }
     }
 
     /// The stream taken over from the original at ``pos`` (not in step there): its warm-up reads the original at
     /// unity and crossfades in (no stream started whole in one block).
     fn follow_stream(&mut self, pos: f64) {
-        self.shadow = Shadow::Free;
         if let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) {
             s.reset();
-            s.follow(pcm.data(), pos.max(0.0));
+            let p = Self::params(&self.detector_table);
+            s.follow(&Self::source(pcm, self.ch, self.source_id), pos.max(0.0), &p);
         }
     }
 
@@ -1155,7 +1195,10 @@ impl Engine {
     fn render_original(&self, pos: f64, step: f64, n_out: usize, out: &mut Vec<f32>) {
         let Some(pcm) = self.pcm.as_ref() else { return };
         if (step - 1.0).abs() > 1e-8 {
-            dsp::varispeed_into(out, pcm.data(), self.ch, pos, step, n_out);
+            out.clear();
+            out.resize(n_out * self.ch, 0.0);
+            let m = dsp::varispeed(&Self::source(pcm, self.ch, self.source_id), pos, step, out);
+            out.truncate(m * self.ch);
             return;
         }
         out.clear();
@@ -1168,29 +1211,26 @@ impl Engine {
     /// unity held): (its input position after, where its frames are heard from).
     fn render_stream(&mut self, pos: f64, step: f64, n_out: usize, out: &mut Vec<f32>)
                      -> (Option<f64>, Option<(f64, f64)>) {
-        let pitch = if self.scrubbing || self.resuming() { 1.0 } else { self.pitch_at(step) };
+        let pitch = if self.scrubbing() || self.resuming() { 1.0 } else { self.pitch_at(step) };
         let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return (None, None) };
-        s.set_pitch(pitch);
-        s.render_into(pcm.data(), pos, step, n_out, out);
-        (s.expected_input_position(), s.last_content())
+        let p = Self::params(&self.detector_table);
+        let at = Place::new(pos, step, pitch);
+        let r = Self::render_into(s, &Self::source(pcm, self.ch, self.source_id), self.ch, at, &p, n_out, out);
+        (s.position(), r.content)
     }
 
     /// The shadow (Voice): the original heard, the stream rendered beside it and dropped, ``n`` frames from ``pos``
-    /// at ``step``, at the original's pitch: at unity always (a stream begun there warms up in step), else only in
-    /// step (Shadow::Joining brings it there; begun here it would start whole in one block).
+    /// at ``step``, at the pitch asked (MT off with the key at 0: the original's, its stretcher then at unity), so
+    /// begun anywhere it warms up in step at once (the original read at unity, never a whole start in one block).
     fn render_shadow(&mut self, pos: f64, step: f64, n: usize) {
-        let unity = (step - 1.0).abs() <= 1e-8;
-        if let Shadow::Joining { at, ready, .. } = self.shadow {
-            if unity || (ready && (pos - at).abs() <= Self::SAME_PLACE * step.max(1.0)) {
-                self.shadow = Shadow::Free; // joined (its stream prepared from here), or not wanted at unity
-            }
-        }
-        if n == 0 || pos < 0.0 || !(unity || (self.shadow == Shadow::Free && self.stream_in_step(pos, step))) {
+        if n == 0 || pos < 0.0 {
             return;
         }
+        let pitch = self.pitch_at(step);
         let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return };
-        s.set_pitch(1.0);
-        s.render_into(pcm.data(), pos, step, n, &mut self.shadow_out);
+        let p = Self::params(&self.detector_table);
+        let src = Self::source(pcm, self.ch, self.source_id);
+        Self::render_into(s, &src, self.ch, Place::new(pos, step, pitch), &p, n, &mut self.shadow_out);
     }
 
     /// A fade between the original and the stream (``to_stream``, ``done`` frames of it made), both in step: the
@@ -1251,7 +1291,7 @@ impl Engine {
             Some((m, c0, cs)) if m == n && step > 0.0 && cs > 0.0 => (c0, cs),
             _ => (in_start, step),
         };
-        if music && self.playing && !self.scrubbing && !self.scratching && step > 0.0 {
+        if music && self.playing() && !self.scrubbing() && !self.scratching() && step > 0.0 {
             self.clicks.queue(in_start, step, n);
         }
         let mut aids = vec![0f32; out.len()];
@@ -1269,10 +1309,15 @@ impl Engine {
         self.ring.push(&lane);
     }
 
-    /// The reference tones' pitch: the music's (the key's, and the speed's with MT off).
+    /// The reference tones' pitch: the music's as heard (the original's: its speed's, 1 at a unity held; the stream's:
+    /// the key's at the speed).
     fn tone_pitch_ratio(&self) -> f64 {
-        let speed = if self.mode_speed && !self.master_tempo && self.factor > 0.0 { self.factor } else { 1.0 };
-        keyshift::key_ratio(self.key_shift) * speed
+        let speed = if self.mode_speed && self.factor > 0.0 { self.factor } else { 1.0 };
+        match self.voice {
+            Voice::Original if self.stretching() && (self.scrubbing() || self.resuming()) => 1.0,
+            Voice::Original => speed,
+            _ => self.pitch_at(speed),
+        }
     }
 
     fn append_silence(&mut self, n: usize) {
@@ -1293,7 +1338,7 @@ impl Engine {
     fn render_block(&mut self, mut n_out: usize) {
         let step = self.step();
         if let Some(target) = self.seek_to.take() {
-            if step > 0.0 && !self.halted {
+            if step > 0.0 && !self.halted() {
                 self.crossfade_to(target); // the block: the crossfade (a fade's length)
                 self.mark_end_if_done();
                 return;
@@ -1301,9 +1346,9 @@ impl Engine {
             self.pos = self.bounded(target); // halted (silent): played from there when it starts again
         }
         if step <= 0.0 {
-            if !self.halted {
+            if !self.halted() {
                 // tempo pulled to 0: fade out at the last speed instead of cutting off
-                self.halted = true;
+                self.set_transport(Transport::Halted);
                 if self.last_step > 0.0 {
                     let (mut tail, tail_step, after) = self.render(self.pos, self.fade_frames, Some(self.last_step));
                     dsp::fade(&mut tail, self.ch, self.fade_frames, false);
@@ -1319,8 +1364,8 @@ impl Engine {
             }
             return;
         }
-        if self.halted {
-            self.halted = false;
+        if self.halted() {
+            self.set_transport(Transport::Playing);
             let (mut head, head_step, after) = self.render(self.pos, self.fade_frames, None);
             dsp::fade(&mut head, self.ch, self.fade_frames, true);
             let k = head.len() / self.ch;
@@ -1347,44 +1392,41 @@ impl Engine {
                     // not prepared in time (a busy computer): a lead further on
                     let tempo = self.tempo();
                     let next = self.pos + Self::RESUME_LEAD_SEC * self.rate;
-                    self.standby_for = Standby::Idle;
+                    self.cancel_standby();
                     self.prepare_standby_at(Standby::Resume { at: next }, tempo);
                 }
                 return;
             }
         }
         let deferring = self.can_defer();
-        if let Some(starts) = &self.jump_starts {
+        let (pos, late) = (self.pos, Self::LATE_JUMP_SEC * self.rate);
+        if let Some(j) = self.jump.as_mut().filter(|j| !j.starts.is_empty()) {
             // the candidate just passed (by less than LATE_JUMP_SEC), taken late with the destination as late;
-            // else the first one still ahead (always, through the standby stretcher)
-            let late = Self::LATE_JUMP_SEC * self.rate;
-            let k = starts.partition_point(|&s| s <= self.pos);
-            let next = if k > 0 && self.pos < starts[k - 1] + late && !deferring {
-                Some((starts[k - 1] + late, self.jump_dest_base + late))
-            } else if k < starts.len() {
-                Some((starts[k], self.jump_dest_base))
+            // else the first one still ahead (always, through the standby stretcher); none left: let go
+            let k = j.starts.partition_point(|&s| s <= pos);
+            let next = if k > 0 && pos < j.starts[k - 1] + late && !deferring {
+                Some((j.starts[k - 1] + late, j.base + late))
+            } else if k < j.starts.len() {
+                Some((j.starts[k], j.base))
             } else {
                 None
             };
             match next {
-                Some((s, d)) => {
-                    self.jump_start = Some(s);
-                    self.jump_dest = Some(d);
-                }
-                None => self.disarm_jump(),
+                Some((s, d)) => (j.start, j.dest) = (s, d),
+                None => self.jump = None,
             }
         }
         let rate = self.input_step(step);
         // a seek the standby stretcher is preparing goes first: a jump from the place it leaves is not taken (its
         // standby would replace the seek's, which was then lost or switched to a stream prepared elsewhere)
-        if let (Some(js), Some(jd), None) = (self.jump_start, self.jump_dest, self.pending_seek()) {
+        if let (Some((js, jd)), None) = (self.jump.as_ref().map(|j| (j.start, j.dest)), self.pending_seek()) {
             if self.pos < js && js <= self.pos + rate * n_out as f64 {
                 let mut take = true;
                 let mut ready = false;
                 if deferring {
                     self.prepare_standby(Standby::Jump { dest: jd });
                     ready = self.standby_ready();
-                    let later = self.jump_starts.as_ref().is_some_and(|s| s.iter().any(|&v| v > js));
+                    let later = self.jump.as_ref().is_some_and(|j| j.starts.iter().any(|&v| v > js));
                     if !ready && later {
                         take = false; // not prepared yet: the next candidate point instead
                     }
@@ -1402,19 +1444,12 @@ impl Engine {
                         self.cancel_standby();
                         self.crossfade_to(jd + (self.pos - js));
                     }
-                    if self.jump_once {
+                    if self.jump.as_ref().is_some_and(|j| j.once) {
                         self.disarm_jump();
                     }
                     self.jumped_count += 1;
                     return;
                 }
-            }
-        }
-        if let Shadow::Joining { at, .. } = self.shadow {
-            // the block ends where the shadow joins (on the deck's frames: Joining's ``at`` is whole output frames on)
-            let ahead = ((at - self.pos) / step).round();
-            if ahead >= 1.0 && ahead < n_out as f64 {
-                n_out = ahead as usize;
             }
         }
         let (out, out_step, after) = self.render(self.pos, n_out, None);
@@ -1452,7 +1487,7 @@ impl Engine {
     }
 
     fn observe_buffer(&mut self) {
-        let level = if self.playing { Some(self.buffered(clock::now())) } else { None };
+        let level = if self.playing() { Some(self.buffered(clock::now())) } else { None };
         let capacity = self.capacity_frames();
         self.monitor.observe(level, capacity);
     }
@@ -1466,15 +1501,14 @@ impl Engine {
         let resuming = self.resuming();
         let starting = matches!(self.standby_for, Standby::Start { .. });
         if self.standby_for != Standby::Idle && !starting && !self.can_defer()
-            && !(resuming && self.playing && !self.scrubbing)
+            && !(resuming && self.playing() && !self.scrubbing())
         {
             self.cancel_standby(); // scrubbing, scratching, back at unity: no longer wanted
         }
-        if self.resuming() && (!self.playing || (self.tempo() - 1.0).abs() <= 1e-8) {
+        if self.resuming() && (!self.playing() || (self.tempo() - 1.0).abs() <= 1e-8) {
             self.cancel_standby(); // paused, or the tempo back at unity: nothing to resume to
         }
         self.keep_start_standby();
-        self.keep_shadow();
         // the ring first (a small buffer cannot wait), then the standby stretcher's work (a jump's, a seek's, a
         // scrub's resume, a start's: a little each tick, so it is ready when wanted), then the ring again
         self.fill();
@@ -1500,7 +1534,7 @@ impl Engine {
             }
         }
         self.ring.sound_due.store(self.sound_due(), std::sync::atomic::Ordering::Relaxed);
-        if self.playing {
+        if self.playing() {
             if let End::Rendered(end) = self.end {
                 if heard >= end as f64 {
                     self.end = End::Heard;
@@ -1520,18 +1554,18 @@ impl Engine {
     fn work_ahead(&mut self) {
         const AHEAD_SEC: f64 = 0.008;
         const BUDGET_SEC: f64 = 0.002;
-        let jump_ready = matches!(self.standby_for, Standby::Jump { .. }) && self.standby_done;
-        if !self.playing || self.scrubbing || self.scratching || self.halted || self.seek_to.is_some()
-            || (self.standby_for != Standby::Idle && !jump_ready)
-            || matches!(self.shadow, Shadow::Joining { .. })
+        let ahead_ready = matches!(self.standby_for, Standby::Jump { .. }) && self.standby_done;
+        if !self.playing() || self.scrubbing() || self.scratching() || self.halted() || self.seek_to.is_some()
+            || (self.standby_for != Standby::Idle && !ahead_ready)
         {
             return;
         }
         let (Some(s), Some(pcm)) = (self.stretch.as_mut(), self.pcm.as_ref()) else { return };
-        let ahead = (AHEAD_SEC * self.rate) as i64;
+        let ahead = (AHEAD_SEC * self.rate) as usize;
+        let (src, p) = (Self::source(pcm, self.ch, self.source_id), Self::params(&self.detector_table));
         let until = clock::now() + BUDGET_SEC.min(self.buffer_ms / 1000.0 * Self::STANDBY_BUFFER_SHARE);
         while clock::now() < until {
-            if !s.work_ahead(pcm.data(), ahead) {
+            if !s.work_ahead(&src, ahead, &p) {
                 return;
             }
         }
@@ -1542,11 +1576,11 @@ impl Engine {
         for _ in 0..4 {
             self.observe_buffer();
             let free = self.ring.free() as i64;
-            let want = if self.scratching {
+            let want = if self.scratching() {
                 // a short queue in the ring (the device's own buffer comes after it), so the record answers the
                 // hand promptly
                 self.scratch_queue_frames as i64 - self.ring.level() as i64
-            } else if self.playing {
+            } else if self.playing() {
                 self.buffer_frames() as i64 - self.ring.level() as i64
             } else if self.tones.active() {
                 self.idle_queue_frames as i64 - self.ring.level() as i64
@@ -1558,9 +1592,9 @@ impl Engine {
                 break;
             }
             let n = n as usize;
-            if self.scratching {
+            if self.scratching() {
                 self.render_scratch(n);
-            } else if self.playing && (self.pos < self.len as f64 || self.seek_to.is_some()) {
+            } else if self.playing() && (self.pos < self.len as f64 || self.seek_to.is_some()) {
                 self.render_block(n);
             } else {
                 self.append_silence(n);
@@ -1571,11 +1605,11 @@ impl Engine {
 
     /// Sound is expected (a dropout counts): playing, scratching, or a tone held.
     pub fn sound_due(&self) -> bool {
-        self.playing || self.scratching || self.tones.active()
+        self.playing() || self.scratching() || self.tones.active()
     }
 
     /// Nothing to play and nothing queued: the device may be stopped.
     pub fn idle(&self) -> bool {
-        !self.playing && !self.scratching && !self.tones.active() && self.ring.level() == 0
+        !self.playing() && !self.scratching() && !self.tones.active() && self.ring.level() == 0
     }
 }

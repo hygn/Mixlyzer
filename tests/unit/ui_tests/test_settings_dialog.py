@@ -55,8 +55,8 @@ def edited_cfg():
     cfg.playbackconfig = replace(
         cfg.playbackconfig, output_clip="limiter", audio_engine="python", native_buffer_ms=12,
         python_buffer_ms=120, output_device="Speakers (test)", native_exclusive=True, native_exclusive_rate=48000,
-        native_priority="above_normal", native_power_throttling=True, midi_input="Controller (test)",
-        midi_jog_ticks=1024)
+        native_priority="above_normal", native_power_throttling=True, native_stretch_profile="xll",
+        midi_input="Controller (test)", midi_jog_ticks=1024)
     cfg.deckconfig = replace(cfg.deckconfig, monitor_host="0.0.0.0", monitor_port=40000)    # kept: Deck Monitor's
     cfg.cuepointconfig = replace(cfg.cuepointconfig, chorus=cuepointrule(True, True, True))
     cfg.searchconfig = replace(cfg.searchconfig, db_languages=["ja", "zh"], han_runs=False, query_languages=["ko-hanja"],

@@ -1,6 +1,6 @@
 //! (Power of 10 rule 5) the library's assertions, kept in release builds: an invariant checked where a fault would
 //! reach the sound (the bounds and numbers a call is given), its breach counted (FAILED), handed once a place to the
-//! reporter the program set (set_reporter: never written from here, a real-time thread may be the caller), and the
+//! reporter the program set (crate::install: never written from here, a real-time thread may be the caller), and the
 //! caller's recovery taken (no frames, a value refused). Never a panic: the audio goes on.
 //!
 //! ``check!(condition, "what holds")`` is the condition's value; its place's own flag says it once.
@@ -8,13 +8,13 @@
 use std::sync::atomic::{AtomicBool, AtomicPtr, AtomicU64, Ordering};
 
 /// Breaches since the start (every thread's).
-pub static FAILED: AtomicU64 = AtomicU64::new(0);
+pub(crate) static FAILED: AtomicU64 = AtomicU64::new(0);
 
 static REPORTER: AtomicPtr<()> = AtomicPtr::new(std::ptr::null_mut());
 
 /// The program's reporter of a breach, each place's first (a queue's push: it may be called on a real-time thread).
-pub fn set_reporter(report: fn(&'static str)) {
-    REPORTER.store(report as *mut (), Ordering::Release);
+pub(crate) fn set_reporter(report: Option<fn(&'static str)>) {
+    REPORTER.store(report.map_or(std::ptr::null_mut(), |f| f as *mut ()), Ordering::Release);
 }
 
 /// ``ok`` as it is; false: the breach of ``what`` counted, and reported the first time at its place (``said``).
@@ -40,7 +40,6 @@ fn breach(what: &'static str, said: &AtomicBool) {
     }
 }
 
-#[macro_export]
 macro_rules! check {
     ($cond:expr, $what:expr) => {{
         static SAID: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);

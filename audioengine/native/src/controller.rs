@@ -461,17 +461,17 @@ mod tests {
         let (mut c, mut d, m) = rig(&[(0x90, 0x36, 0, act::JOG_TOUCH), (0xB0, 0x22, 0, act::JOG_SCRATCH),
                                       (0xB0, 0x23, 0, act::JOG_BEND)]);
         c.message(&mut d, &m, clock::now(), [0x90, 0x36, 0x7F]);
-        assert!(d.engine.scratching);
+        assert!(d.engine.scratching());
         c.message(&mut d, &m, clock::now(), [0xB0, 0x22, 0x3C]); // turned back (a backspin)
         c.message(&mut d, &m, clock::now(), [0x90, 0x36, 0x00]); // let go while turning
-        assert!(d.engine.scratching, "let go while turning: still held");
+        assert!(d.engine.scratching(), "let go while turning: still held");
         c.message(&mut d, &m, clock::now(), [0xB0, 0x23, 0x3E]); // its rotation, now the bend CC: still the record
         let s = &mut d;
         s.deck.tick(&mut s.engine);
-        assert!(s.engine.scratching);
+        assert!(s.engine.scratching());
         std::thread::sleep(std::time::Duration::from_millis(80)); // stopped: no message
         s.deck.tick(&mut s.engine);
-        assert!(!s.engine.scratching, "stopped: let go");
+        assert!(!s.engine.scratching(), "stopped: let go");
     }
 
     #[test]
@@ -479,7 +479,7 @@ mod tests {
         let (mut c, mut d, m) = rig(&[(0x90, 0x36, 0, act::JOG_TOUCH)]);
         c.message(&mut d, &m, clock::now(), [0x90, 0x36, 0x7F]);
         c.message(&mut d, &m, clock::now(), [0x90, 0x36, 0x00]);
-        assert!(!d.engine.scratching);
+        assert!(!d.engine.scratching());
     }
 
     #[test]

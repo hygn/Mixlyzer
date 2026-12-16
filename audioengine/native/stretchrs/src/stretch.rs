@@ -6,14 +6,14 @@
 
 use std::collections::VecDeque;
 use std::f64::consts::PI;
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, OnceLock};
 
 use num_complex::{Complex32, Complex64};
 use realfft::{ComplexToReal, RealFftPlanner, RealToComplex};
 
 use crate::split::BandSplit;
-use crate::source::{Span, Src, SPAN_MAX};
+use crate::source::{Span, SourceId, Src, SPAN_MAX};
 use crate::vk;
 
 const EPS: f64 = 1e-12;
@@ -650,7 +650,7 @@ pub fn two_tones_enabled() -> bool {
 }
 
 impl Config {
-    /// A profile's configuration (the build's own is Config::default).
+    /// A profile's configuration (Config::default: Hq's).
     pub fn of(profile: crate::Profile) -> Config {
         Config {
             attack_window_ms: profile.attack_ms(),
@@ -696,8 +696,8 @@ impl Default for Config {
             partial_peak_db: 8.0,
             partial_lobe_hz: 50.0,
             partial_from_hz: 1100.0,
-            attack_window_ms: crate::PROFILE.attack_ms(),
-            attack_after_ms: crate::PROFILE.attack_ms(),
+            attack_window_ms: crate::Profile::Hq.attack_ms(),
+            attack_after_ms: crate::Profile::Hq.attack_ms(),
             attack_smoothing_hz: 150.0,
             attack_bass_hz: 200.0,
             attack_whole_hz: 6500.0,
@@ -711,7 +711,7 @@ impl Default for Config {
             two_tone_hold: 3,
             two_tone_floor: 0.03,
             two_tone_top_hz: 6500.0,
-            attack_reset: crate::PROFILE.attack_reset(),
+            attack_reset: crate::Profile::Hq.attack_reset(),
             restore_from: 0.03,
             restore_off: 0.02,
         }
@@ -745,18 +745,18 @@ impl Samples for Vec<f32> {
 /// level held from the track's start). Made in the track's order as fast as the thread is given the time (about 14
 /// times real time on an idle A55); a stream that starts past what is made yet detects its own as before
 /// (``Detector``, inline), and so does one from where it would catch up with it.
-pub struct DetectorTable {
-    source: (usize, usize), // the samples' address and length: a stream's source must be these
+pub(crate) struct Table {
+    track: u64,             // the track's (SourceId::track): a stream of any of its sources reads the table
+    frames: usize,          // the track's frames and channels: a source of another shape is not served
+    channels: usize,
+    rate: u32,              // the detector's grid at it: a stream at another reads its own
+    serial: u64,            // the table told from any other (a stream reads only the one it started with)
     first: i64,             // the table's first frame (silence before the track's start: BEFORE frames)
     data: OnceLock<TableData>,
     partials_until: AtomicI64, // the frames below it: their partials there
     events_until: AtomicI64,   // the frames below it: their event (or none) confirmed there
     cancelled: AtomicBool,
     done: AtomicBool,
-    /// a deck's stems' mix of the track (stems.rs: its frames at other levels, read in its place), its
-    /// address and length (0: none): its streams read the track's events and partials, none detected again on the mix
-    /// (the user's, 2026-11-24: none made again at a stem's change)
-    mix: [AtomicUsize; 2],
 }
 
 /// The table's frames: each one's event (its strength and kick, f64 bits; the strength NaN where none) and its
@@ -768,24 +768,71 @@ struct TableData {
     partials: Vec<AtomicU64>,
 }
 
+/// A track's percussive events, made on a thread of its own and read by every stream given it (``Params::table``):
+/// the program's; dropped, its thread stops (the table's memory let go by whichever of the two is the last).
+pub struct DetectorTable {
+    inner: Arc<Table>,
+}
+
 impl DetectorTable {
+    /// The table of ``samples`` (``channels`` interleaved at ``rate``), the track ``track`` (``SourceId::track``: the
+    /// streams of a source of that track, its frames and its channels read it), made on a thread of its own
+    /// (``Hooks::thread_start`` run on it first).
+    pub fn spawn(samples: Arc<dyn Samples>, channels: usize, rate: u32, track: u64) -> DetectorTable {
+        crate::warm(); // (the thread's kernels' dispatch made here, before it starts)
+        DetectorTable { inner: Table::spawn(samples, track, channels, rate, crate::thread_start) }
+    }
+
+    /// Made whole (or given up: no thread, bad settings).
+    pub fn is_done(&self) -> bool {
+        self.inner.is_done()
+    }
+
+    /// Waits until it is made (an offline render's).
+    pub fn wait(&self) {
+        self.inner.wait();
+    }
+
+    pub(crate) fn inner(&self) -> &Table {
+        &self.inner
+    }
+}
+
+impl Drop for DetectorTable {
+    fn drop(&mut self) {
+        self.inner.cancel();
+    }
+}
+
+impl Table {
     /// The frames made before the track's first (the first frames of a stream from its start reach before it).
     const BEFORE: i64 = 32;
 
-    /// The table of ``source`` (``channels`` interleaved at ``rate``), made on a thread of its own (``setup`` run on
-    /// it first: its priority and CPUs), which keeps the samples while it works; ``cancel`` stops it.
-    pub fn spawn(source: Arc<dyn Samples>, channels: usize, rate: u32, setup: fn()) -> Arc<DetectorTable> {
-        let s = source.samples();
-        let table = Arc::new(DetectorTable {
-            source: (s.as_ptr() as usize, s.len()),
+    /// The table of ``source`` (``channels`` interleaved at ``rate``), track ``track`` (SourceId::track: a stems' mix
+    /// of it reads the track's events too, none detected again at a stem's change: the user's, 2026-11-24), made on a
+    /// thread of its own (``setup`` run on it first: its priority and CPUs), which keeps the samples while it works;
+    /// ``cancel`` stops it.
+    pub(crate) fn spawn(source: Arc<dyn Samples>, track: u64, channels: usize, rate: u32, setup: fn()) -> Arc<Table> {
+        static SERIAL: AtomicU64 = AtomicU64::new(1);
+        let channels_ok = check!((1..=crate::CHANNELS_MAX).contains(&channels) && crate::rate_ok(rate),
+                                 "a detector table's channels and rate within the stream's");
+        let table = Arc::new(Table {
+            track,
+            frames: source.samples().len() / channels.max(1),
+            channels,
+            rate,
+            serial: SERIAL.fetch_add(1, Ordering::Relaxed),
             first: -Self::BEFORE,
             data: OnceLock::new(),
             partials_until: AtomicI64::new(-Self::BEFORE),
             events_until: AtomicI64::new(-Self::BEFORE),
             cancelled: AtomicBool::new(false),
             done: AtomicBool::new(false),
-            mix: [AtomicUsize::new(0), AtomicUsize::new(0)],
         });
+        if !channels_ok {
+            table.done.store(true, Ordering::Release); // none made: every stream detects its own
+            return table;
+        }
         let t = table.clone();
         let spawned = std::thread::Builder::new().name("detector".into()).spawn(move || {
             setup();
@@ -798,61 +845,37 @@ impl DetectorTable {
         table
     }
 
-    /// Made of ``source`` (its samples' address and length: a track's block).
-    pub fn is_of(&self, source: &[f32]) -> bool {
-        self.source == (source.as_ptr() as usize, source.len())
+    /// The track it is of (SourceId::track).
+    #[cfg(test)]
+    pub(crate) fn track(&self) -> u64 {
+        self.track
     }
 
-    ///  ``mix``, a deck's stems' mix of the track (Engine::keep_stems), read as the track: its streams
-    /// take the table's events.
-    pub fn serve_mix(&self, mix: (usize, usize)) {
-        self.mix[0].store(mix.0, Ordering::Relaxed);
-        self.mix[1].store(mix.1, Ordering::Relaxed);
-    }
-
-    /// A stream of ``source`` (its address and length) reads the table: the track's, or its stems' mix.
-    fn serves(&self, source: (usize, usize)) -> bool {
-        let mix = (self.mix[0].load(Ordering::Relaxed), self.mix[1].load(Ordering::Relaxed));
-        self.source == source || (mix.0 != 0 && mix == source)
+    /// A stream of ``channels`` at ``rate`` reading a source of ``track`` of ``frames`` reads the table.
+    fn serves(&self, (track, frames, channels, rate): (u64, usize, usize, u32)) -> bool {
+        self.track == track && self.frames == frames && self.channels == channels && self.rate == rate
     }
 
     /// Stops the thread making it (the track unloaded).
-    pub fn cancel(&self) {
+    pub(crate) fn cancel(&self) {
         self.cancelled.store(true, Ordering::Relaxed);
     }
 
     /// Made whole (or given up: cancelled, no thread).
-    pub fn is_done(&self) -> bool {
+    pub(crate) fn is_done(&self) -> bool {
         self.done.load(Ordering::Acquire)
     }
 
     /// Waits for the thread to finish (an offline render's, the tests').
-    pub fn wait(&self) {
+    pub(crate) fn wait(&self) {
         while !self.done.load(Ordering::Acquire) {
             std::thread::sleep(std::time::Duration::from_millis(1));
         }
     }
 
-    /// (its tests) the table as made, to compare one detector with another: a line a frame with an event
-    /// ("frame strength kick"), then the partials' words, every frame's in order (little-endian u64s), in ``path``
-    /// and ``path``.bits.
-    pub fn dump(&self, path: &str) -> std::io::Result<()> {
-        let Some(d) = self.data.get() else { return Ok(()) };
-        let (partials, events) = self.made();
-        let mut text = String::new();
-        for j in self.first..events {
-            if let Some(e) = self.event(j) {
-                text.push_str(&format!("{j} {:.6} {:.6}\n", e.strength, e.kick));
-            }
-        }
-        std::fs::write(path, text)?;
-        let n = ((partials - self.first).max(0) as usize).min(d.frames) * d.words;
-        let bits: Vec<u8> = d.partials[..n].iter().flat_map(|w| w.load(Ordering::Relaxed).to_le_bytes()).collect();
-        std::fs::write(format!("{path}.bits"), bits)
-    }
-
     /// The frames made so far: their partials, their events (below each).
-    pub fn made(&self) -> (i64, i64) {
+    #[cfg(test)]
+    pub(crate) fn made(&self) -> (i64, i64) {
         (self.partials_until.load(Ordering::Acquire), self.events_until.load(Ordering::Acquire))
     }
 
@@ -956,6 +979,7 @@ fn either(a: &[u64], also: Option<&[u64]>, out: &mut [u64]) {
 }
 
 struct Detector {
+    rate: u32, // its grid's rate: a table read only by streams of it
     hop: i64,
     window: usize,
     bins: usize,
@@ -1016,27 +1040,44 @@ struct Detector {
     mono: Vec<f32>,
     mono_lo: i64,
     mono_hi: i64,
-    mono_of: (usize, usize),
+    mono_of: Option<SourceId>,
     /// the track's table (``DetectorTable``) and this stream's reading of it: from it while it is
     /// ahead (``from_table``); once left (or never read), the events and partials below ``table_until`` (events,
     /// partials) still the table's, the rest the stream's own (inline)
-    table: Option<Arc<DetectorTable>>,
+    table: TableRef,
+    from_serial: u64, // the table the stream started with (0: none): another given later is not read
     from_table: bool,
     table_until: (i64, i64),
 }
 
-/// Its own table read alike: a refcount kept where both have the same (dropped, the last one would free it).
-fn same_table(a: &Option<Arc<DetectorTable>>, b: &Option<Arc<DetectorTable>>) -> bool {
-    match (a, b) {
-        (Some(a), Some(b)) => Arc::ptr_eq(a, b),
-        (None, None) => true,
-        _ => false,
+/// The table a call was given (``Params::table``, borrowed for the call: Stream binds it at each call's start, so it
+/// is read only while the program's borrow of it lives; a stream holds no reference of its own, so the program's
+/// drop is the table's, never a stream's on the deck's thread).
+#[derive(Clone, Copy)]
+pub(crate) struct TableRef(Option<std::ptr::NonNull<Table>>);
+
+// SAFETY: a Table is Sync (atomics, a OnceLock of atomics); the pointer is only read through ``get`` within a call
+// that bound it from a live borrow (Stream's methods, the crate's tests holding the table)
+unsafe impl Send for TableRef {}
+unsafe impl Sync for TableRef {}
+
+impl TableRef {
+    pub(crate) const NONE: TableRef = TableRef(None);
+
+    pub(crate) fn of(t: Option<&Table>) -> TableRef {
+        TableRef(t.map(std::ptr::NonNull::from))
+    }
+
+    fn get(&self) -> Option<&Table> {
+        // SAFETY: bound from a borrow alive for the call reading it (the type's doc)
+        self.0.map(|p| unsafe { p.as_ref() })
     }
 }
 
 impl Clone for Detector {
     fn clone(&self) -> Detector {
         Detector {
+            rate: self.rate,
             hop: self.hop,
             window: self.window,
             bins: self.bins,
@@ -1079,7 +1120,8 @@ impl Clone for Detector {
             mono_lo: self.mono_lo,
             mono_hi: self.mono_hi,
             mono_of: self.mono_of,
-            table: self.table.clone(),
+            table: self.table,
+            from_serial: self.from_serial,
             from_table: self.from_table,
             table_until: self.table_until,
         }
@@ -1089,12 +1131,13 @@ impl Clone for Detector {
     /// window, FFT and band's map are the same, a frame's work buffers are written before they are read.
     fn clone_from(&mut self, source: &Detector) {
         let Detector {
-            hop, window, bins, hann: _, kick_bin, wide_bin, half_median, prominence_frames, level_decay, floor,
+            rate, hop, window, bins, hann: _, kick_bin, wide_bin, half_median, prominence_frames, level_decay, floor,
             peak_prominence, first, next_raw, checked, raw, low, median, medians: _, previous, has_previous,
             last_computed, mpd_range, level, events, fft: _, input: _, spectrum: _, scratch: _, mag: _, partials,
             partial_bits, band_from: _, band_words, partial_ratio, partial_reach, partial_lobe, partial_from, logs: _,
-            mono, mono_lo, mono_hi, mono_of, table, from_table, table_until,
+            mono, mono_lo, mono_hi, mono_of, table, from_serial, from_table, table_until,
         } = source;
+        self.rate = *rate;
         self.hop = *hop;
         self.window = *window;
         self.bins = *bins;
@@ -1128,9 +1171,8 @@ impl Clone for Detector {
         self.mono_lo = *mono_lo;
         self.mono_hi = *mono_hi;
         self.mono_of = *mono_of;
-        if !same_table(&self.table, table) {
-            self.table.clone_from(table);
-        }
+        self.table = *table;
+        self.from_serial = *from_serial;
         self.from_table = *from_table;
         self.table_until = *table_until;
     }
@@ -1168,7 +1210,7 @@ impl Detector {
         let scratch = fft.make_scratch_vec();
         let bin_hz = rate / n_fft as f64;
         let mut d = Detector {
-            hop, window, bins, hann: periodic_hann(window), kick_bin, wide_bin,
+            rate: rate as u32, hop, window, bins, hann: periodic_hann(window), kick_bin, wide_bin,
             half_median: cfg.detector_median_frames / 2,
             prominence_frames: ((cfg.prominence_window_ms * rate / 1000.0 / hop as f64).round_ties_even() as i64).max(1),
             level_decay: 0.5f64.powf((Self::STEP * hop) as f64 / (4.0 * rate)),
@@ -1196,7 +1238,7 @@ impl Detector {
             partial_lobe: (cfg.partial_lobe_hz / bin_hz).round() as usize,
             partial_from: (cfg.partial_from_hz / bin_hz) as usize, logs: vec![0.0; bins],
             mono: vec![0.0; (window + (Self::STEP as usize + 1) * hop as usize).next_power_of_two()], mono_lo: 0,
-            mono_hi: 0, mono_of: (0, 0), table: None, from_table: false, table_until: (i64::MIN, i64::MIN), fft,
+            mono_hi: 0, mono_of: None, table: TableRef::NONE, from_serial: 0, from_table: false, table_until: (i64::MIN, i64::MIN), fft,
         };
         d.start(0, None);
         d
@@ -1227,7 +1269,7 @@ impl Detector {
     /// before it, the table's events and partials kept below what it had made.
     fn leave_table(&mut self, frame: i64) {
         self.from_table = false;
-        if let Some(t) = &self.table {
+        if let Some(t) = self.own_table() {
             self.table_until = (t.events_until(), t.partials_until());
         }
         self.start_inline(frame - self.inline_margin());
@@ -1235,7 +1277,7 @@ impl Detector {
 
     /// Frame ``j``'s event, confirmed (by ``ensure`` up to it at least).
     fn event_at(&self, j: i64) -> Option<Event> {
-        match &self.table {
+        match self.own_table() {
             Some(t) if self.from_table || j < self.table_until.0 => t.event(j),
             _ => self.own_event(j),
         }
@@ -1249,7 +1291,7 @@ impl Detector {
     /// The partials about frame ``j`` over the upper band's bins into ``out``; false where none (before the stream's
     /// first).
     fn band_partials(&self, j: i64, out: &mut [u64]) -> bool {
-        if let Some(t) = &self.table {
+        if let Some(t) = self.own_table() {
             if ((self.from_table && j < t.partials_until()) || j < self.table_until.1) && t.partials(j, out) {
                 return true;
             }
@@ -1275,13 +1317,22 @@ impl Detector {
         Some((self.slot_bits(slot), next))
     }
 
-    /// A stream from frame ``first`` of ``source`` (its address and length): from the track's table where it is
-    /// ahead of the stream (the table's, ``DetectorTable``), else its own detection.
-    fn start(&mut self, first: i64, source: Option<(usize, usize)>) {
+    /// A stream from frame ``first`` of a source of ``track``: from the track's table where it is ahead of the stream
+    /// (the table's, ``DetectorTable``), else its own detection.
+    fn start(&mut self, first: i64, source: Option<(u64, usize, usize)>) {
         self.start_inline(first);
         self.table_until = (i64::MIN, i64::MIN);
-        self.from_table = matches!((&self.table, source),
-                                   (Some(t), Some(s)) if t.serves(s) && t.first <= first && t.events_until() > first);
+        let served = match (self.table.get(), source) {
+            (Some(t), Some(s)) if t.serves((s.0, s.1, s.2, self.rate)) => Some(t),
+            _ => None,
+        };
+        self.from_serial = served.map_or(0, |t| t.serial);
+        self.from_table = served.is_some_and(|t| t.first <= first && t.events_until() > first);
+    }
+
+    /// The table this stream started with, while it is the one given.
+    fn own_table(&self) -> Option<&Table> {
+        self.table.get().filter(|t| t.serial == self.from_serial)
     }
 
     fn start_inline(&mut self, first: i64) {
@@ -1298,13 +1349,13 @@ impl Detector {
         self.level = 0.0;
         self.events.clear();
         self.partials.clear();
-        self.mono_of = (0, 0);
+        self.mono_of = None;
     }
 
     /// The raw frames ``ensure(frame)`` reads, at most ``budget`` of them now; true once all are there.
     fn prepare(&mut self, source: Src, ch: usize, frame: i64, mut budget: usize) -> bool {
         if self.from_table {
-            if self.table.as_ref().is_some_and(|t| t.events_until() > frame) {
+            if self.own_table().is_some_and(|t| t.events_until() > frame) {
                 return true;
             }
             self.leave_table(frame);
@@ -1320,7 +1371,7 @@ impl Detector {
     /// Confirms or rejects the peaks at every frame up to ``frame``.
     fn ensure(&mut self, source: Src, ch: usize, frame: i64) {
         if self.from_table {
-            if self.table.as_ref().is_some_and(|t| t.events_until() > frame) {
+            if self.own_table().is_some_and(|t| t.events_until() > frame) {
                 return;
             }
             self.leave_table(frame);
@@ -1431,7 +1482,7 @@ impl Detector {
         let left = j * self.hop - (window / 2) as i64;
         // the window's downmix (zeros outside the source) from the ring, the samples new to it made first
         let (lo, hi) = (left, left + window as i64);
-        let of = source.token();
+        let of = Some(source.id());
         if of != self.mono_of || lo < self.mono_lo || lo > self.mono_hi {
             (self.mono_of, self.mono_lo, self.mono_hi) = (of, lo, lo);
         }
@@ -3212,7 +3263,7 @@ pub struct Stretcher {
     attack_ahead: i64,
     attack_lead: i64,
 
-    source_token: Option<(usize, usize)>,
+    source_token: Option<u64>, // the track of the stream's source (SourceId::track)
     factor: Option<f64>,
     expected_pos: Option<f64>,
     next_analysis_center: f64,
@@ -3247,8 +3298,8 @@ pub struct Stretcher {
     warming: bool,
     /// the input positions the last render's output came from, its first frame and after its last
     /// (the frame map's, where the stream is heard; the original's where it is read directly): what is heard, not
-    /// the schedule (expected_pos), which the stream's content leaves for a while after a tempo change (the frames
-    /// made ahead at the old one, then its catch-up)
+    /// a schedule of the tempos asked, which the stream's content stays behind or ahead of after a tempo change (the
+    /// frames made ahead at the old one, a delay never caught up); the next call's place (expected_pos) is it
     content: Option<(f64, f64)>,
     /// the warm-up's output read from the original so far, and whether anything worked ahead during it
     /// (render_warming: its pace raised past WARM_ESCALATE_HOPS where nothing does)
@@ -3507,21 +3558,21 @@ fn fade_before(fade: i64, t: i64, edge: i64) -> f32 {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 thread_local! {
     /// (the tests') the most frames of attacks' restorations made in one render (each a part of a ms of the device's
     /// work: all of an attack's at once were 8 - 21 ms)
     pub static RESTORE_FRAMES_AT_ONCE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 thread_local! {
     /// (the tests') the renders in which a warm-up was taken at Mixlyzer's pace (its burst: tens of ms of a tick on
     /// the device)
     pub static WARM_BURSTS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 thread_local! {
     /// (the tests') the streams started whole in a render (off unity, away from where the last one ended): a tick's
     /// 24 - 48 ms of work on the device, a dropout; every path there prepares its stream ahead or warms it up
@@ -3535,6 +3586,8 @@ impl Stretcher {
     const POSITION_EPS: f64 = 1e-4;
     const COMPACT_AFTER: i64 = 32_768;
     const XFADE_FRAMES: f64 = 256.0;
+    // the time map's frame held this near the last frame's step (its rounding only: retime anchors it where the
+    // stream is, so a tempo change is never caught up)
     const CATCHUP_RATIO: f64 = 0.02;
     const ONSET_FLUX: f64 = 0.2;
     const HANDOVER_TIMEOUT_SEC: f64 = 1.0;
@@ -3563,11 +3616,10 @@ impl Stretcher {
         })
     }
 
-    /// (The device's measurements) the configuration with MIXLYZER_STRETCH_CFG's values over the defaults
+    /// (The device's measurements) the configuration with MIXLYZER_STRETCH_CFG's values over ``cfg``
     /// ("low_window_ms=64,attack_window_ms=10"): the stream's own (its look-ahead, its low band's window), none the
     /// detector's table shares with it (its window, its hop, the oversampling).
-    fn config() -> Config {
-        let mut cfg = Config::default();
+    pub(crate) fn config_over(mut cfg: Config) -> Config {
         if let Ok(v) = std::env::var("MIXLYZER_STRETCH_CFG") {
             for kv in v.split(',').filter(|s| !s.is_empty()) {
                 let Some((k, val)) = kv.split_once('=') else { continue };
@@ -3589,17 +3641,17 @@ impl Stretcher {
 
     /// The stretcher at ``sample_rate``, 44.1 kHz or more (ipc::MIN_RATE: the engine plays at no less).
     pub fn new(channels: usize, sample_rate: u32) -> Stretcher {
-        Self::with_config(channels, sample_rate, Self::config())
+        Self::with_config(channels, sample_rate, Self::config_over(Config::default()))
     }
 
-    /// The stretcher at ``sample_rate`` with ``cfg`` (Config::default: the build's profile, crate::PROFILE;
+    /// The stretcher at ``sample_rate`` with ``cfg`` (Config::default: Hq's;
     /// Config::of a profile's).
     pub fn with_config(channels: usize, sample_rate: u32, cfg: Config) -> Stretcher {
         // the settings the environment gives read here, once (a first read allocates: never on a
         // real-time path, where a render would read them first)
         frame_stats::on();
         Self::warm_budget();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "testing"))]
         cold_trace();
         let rate = sample_rate as f64;
         // the low band decimated to keep the crossover and its transition (and a margin) in its passband
@@ -3735,8 +3787,8 @@ impl Stretcher {
 
     /// The track's detector table (``DetectorTable``): its streams' events and partials read from it
     /// where it is made (a stream of another source detects its own).
-    pub fn set_detector_table(&mut self, table: Option<Arc<DetectorTable>>) {
-        self.detector.table = table;
+    pub fn set_detector_table(&mut self, table: Option<&Table>) {
+        self.detector.table = TableRef::of(table);
     }
 
     /// Its source a deck's stems' mix off the track's levels, or the track again (``stems_mixed``).
@@ -3746,6 +3798,13 @@ impl Stretcher {
 
     pub fn expected_input_position(&self) -> Option<f64> {
         self.expected_pos
+    }
+
+    /// (The key shift's) the next output frame read, the output frame the frames at the factor now begin at (those
+    /// before it made at the one before: a tempo change's frames made ahead), the input frame heard there, and the
+    /// factor.
+    pub(crate) fn timing(&self) -> (i64, i64, f64, Option<f64>) {
+        (self.output_read, self.anchor_out, self.anchor_in, self.factor)
     }
 
     /// The input positions the last render's output was heard from: its first frame's and after its
@@ -3774,8 +3833,8 @@ impl Stretcher {
     /// The output frames from the next one read until what is heard reaches input frame ``input``
     /// (``content_at`` inverted: the frame map's centres, past its ends at the tempo); None where the original is
     /// heard (not streaming, warming up, faded under it): there the schedule is what is heard. After a tempo change
-    /// the frames made ahead at the old one read the track away from the schedule (and the catch-up takes seconds at
-    /// a large change): a loop's jump taken where the schedule reaches its OUT was heard past it (deck.rs
+    /// the frames made ahead at the old one read the track away from a schedule of the tempos asked (a delay kept
+    /// after): a loop's jump taken where the schedule reaches its OUT was heard past it (deck.rs
     /// a_loop_slowed_within_it_turns_at_its_out).
     pub fn output_until(&self, input: f64) -> Option<f64> {
         if !self.streaming || self.warming || self.stream_gain < 0.5 || self.gain_target < 0.5 {
@@ -3797,7 +3856,7 @@ impl Stretcher {
     }
 
     /// (The tests) streaming, warming up.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "testing"))]
     pub fn stream_state(&self) -> (bool, bool) {
         (self.streaming, self.warming)
     }
@@ -3849,16 +3908,10 @@ impl Stretcher {
         self.content = None;
     }
 
-    fn token(&self, source: Src) -> (usize, usize) {
-        source.token()
-    }
-
-    /// The stream's source moved from ``from`` to ``to`` (a deck's stems mixed, read in its track's
-    /// place: stems.rs), the same samples there: a stream of ``from`` goes on reading ``to``, not started again.
-    pub fn rebase_source(&mut self, from: Src, to: Src) {
-        if self.source_token == Some(self.token(from)) {
-            self.source_token = Some(self.token(to));
-        }
+    /// The track a stream of ``source`` is of: a stream goes on reading any source of its track (a deck's stems' mix
+    /// read in its track's place), not started again.
+    fn token(&self, source: Src) -> u64 {
+        source.id().track
     }
 
     /// One more frame of the stream's work made ahead of its reading (apply.py work-ahead): false when the stream
@@ -3943,7 +3996,7 @@ impl Stretcher {
         }
         let current = self.factor.unwrap_or(factor);
         if (factor - current).abs() > (1e-9f64).max(1e-7 * factor.abs().max(current.abs())) {
-            self.retime(pos, factor);
+            self.retime(factor);
         }
         self.steer_restoration(factor);
         if !unity {
@@ -3962,7 +4015,7 @@ impl Stretcher {
     /// (render_append's) a stream begun where none is going (``unity``, ``sequential``, ``at_one``: the call's); true:
     /// read from the original at unity, done.
     #[allow(clippy::too_many_arguments)]
-    fn begin_stream(&mut self, source: Src, pos: f64, factor: f64, count: usize, token: (usize, usize),
+    fn begin_stream(&mut self, source: Src, pos: f64, factor: f64, count: usize, token: u64,
                     (unity, sequential, at_one): (bool, bool, bool), out: &mut Vec<f32>) -> bool {
         if !self.streaming {
             if unity {
@@ -3974,23 +4027,23 @@ impl Stretcher {
             }
             self.streaming = true;
             if !sequential && !at_one {
-                #[cfg(test)]
+                #[cfg(any(test, feature = "testing"))]
                 COLD_STARTS.with(|c| c.set(c.get() + 1));
-                #[cfg(test)]
+                #[cfg(any(test, feature = "testing"))]
                 if cold_trace() {
                     eprintln!("cold start at {pos} x{factor}:
 {}", std::backtrace::Backtrace::force_capture());
                 }
                 let t = std::time::Instant::now();
-                self.start_stream(token, pos, factor);
+                self.start_stream(token, source.len() / self.ch, pos, factor);
                 if t.elapsed().as_secs_f64() >= 0.003 {
                     self.slow = Some("SLOW stream started whole");
                 }
             } else {
-                #[cfg(test)]
+                #[cfg(any(test, feature = "testing"))]
                 WARM_BEGINS.with(|c| c.set(c.get() + 1));
                 let t = std::time::Instant::now();
-                self.start_stream(token, pos, 1.0);
+                self.start_stream(token, source.len() / self.ch, pos, 1.0);
                 if t.elapsed().as_secs_f64() >= 0.003 {
                     self.slow = Some("SLOW stream begun (warm-up)");
                 }
@@ -4054,7 +4107,12 @@ impl Stretcher {
             }
         }
         self.content = if direct { Some((pos, pos + count as f64)) } else { stream_content };
-        self.expected_pos = Some(pos + factor * count as f64);
+        // the next call where these frames' music ends (after a tempo change the frames made ahead at the old one are
+        // heard: the deck's place is the sound's, not the schedule's)
+        self.expected_pos = match stream_content {
+            Some((_, end)) if !direct && end.is_finite() => Some(end),
+            _ => Some(pos + factor * count as f64),
+        };
     }
 
     /// Starts a stream at input ``pos`` to be read later: ``prepare_step`` does its work a little at a time.
@@ -4063,7 +4121,7 @@ impl Stretcher {
         self.warming = false;
         self.streaming = true;
         let token = self.token(source);
-        self.start_stream(token, pos, factor);
+        self.start_stream(token, source.len() / self.ch, pos, factor);
         self.stream_gain = 1.0;
         self.gain_target = 1.0;
     }
@@ -4093,7 +4151,7 @@ impl Stretcher {
         // WARM_ESCALATE_HOPS of its output, the rest at Mixlyzer's pace, so it ends and the key shift's beat is
         // taken back as Mixlyzer's
         let (extra, detector) = if !self.warm_carried && self.warm_out > Self::WARM_ESCALATE_HOPS * self.hop {
-            #[cfg(test)]
+            #[cfg(any(test, feature = "testing"))]
             WARM_BURSTS.with(|c| c.set(c.get() + 1));
             (Self::MIXLYZER_WARM_EXTRA, Self::MIXLYZER_WARM_DETECTOR)
         } else {
@@ -4124,7 +4182,7 @@ impl Stretcher {
         false
     }
 
-    fn continues(&self, token: (usize, usize), pos: f64, factor: f64) -> bool {
+    fn continues(&self, token: u64, pos: f64, factor: f64) -> bool {
         match (self.source_token, self.expected_pos) {
             (Some(t), Some(e)) if t == token => {
                 (pos - e).abs() <= Self::POSITION_EPS.max(factor * Self::POSITION_EPS)
@@ -4133,10 +4191,12 @@ impl Stretcher {
         }
     }
 
-    fn retime(&mut self, pos: f64, factor: f64) {
+    /// Another tempo from the next frame on: the time map goes on from where the stream is (its next frame's
+    /// centres), so the frames made ahead at the old tempo are a delay, never taken back by a tempo off.
+    fn retime(&mut self, factor: f64) {
         self.factor = Some(factor);
-        self.anchor_in = pos;
-        self.anchor_out = self.output_read;
+        self.anchor_in = self.next_analysis_center;
+        self.anchor_out = self.next_synthesis_center;
     }
 
     /// The stream's frames (``stream``) mixed with the original's from ``pos`` (read_direct's: silence past the
@@ -4185,7 +4245,7 @@ impl Stretcher {
         }
     }
 
-    fn start_stream(&mut self, token: (usize, usize), pos: f64, factor: f64) {
+    fn start_stream(&mut self, token: u64, frames: usize, pos: f64, factor: f64) {
         self.source_token = Some(token);
         self.factor = Some(factor);
         self.expected_pos = Some(pos);
@@ -4201,7 +4261,7 @@ impl Stretcher {
         let first_center = self.next_analysis_center;
         let dh = self.detector.hop as f64;
         let first = (first_center / dh).floor() as i64 - self.event_reach - self.detector.prominence_frames - 2;
-        self.detector.start(first, Some(token));
+        self.detector.start(first, Some((token, frames, self.ch)));
         self.next_event_frame = (first_center / dh).floor() as i64;
         self.frame_map.clear();
         self.pending_events.clear();
@@ -4787,7 +4847,7 @@ impl Stretcher {
         let AttackSpan { ch, n, .. } = *span;
         let first = r.first;
         let mut made = 0usize;
-        #[cfg(test)]
+        #[cfg(any(test, feature = "testing"))]
         let mut frames_made = 0usize;
         // the inverse unscaled (1 / n), Hann^2 at a quarter overlap sums to 1.5
         let scale = 1.0 / (n as f32 * 1.5);
@@ -4804,7 +4864,7 @@ impl Stretcher {
                 made += 1;
             }
             r.next = left + 1;
-            #[cfg(test)]
+            #[cfg(any(test, feature = "testing"))]
             {
                 frames_made += 1;
             }
@@ -4812,7 +4872,7 @@ impl Stretcher {
             Self::attack_gains(sr, span, left, keep);
             Self::attack_synthesis(sr, span, left, first, keep, scale);
         }
-        #[cfg(test)]
+        #[cfg(any(test, feature = "testing"))]
         RESTORE_FRAMES_AT_ONCE.with(|c| c.set(c.get().max(frames_made)));
         // the sum is whole up to the next frame's left edge (to its end when none is left): into the correction
         let next_left = lefts().find(|&l| l >= r.next);
@@ -5088,7 +5148,7 @@ impl Light {
 
 
 /// (the tests') COLD_TRACE set: each stream started whole says where it was started from (read once: Stretcher::new)
-#[cfg(test)]
+#[cfg(any(test, feature = "testing"))]
 fn cold_trace() -> bool {
     static ON: OnceLock<bool> = OnceLock::new();
     *ON.get_or_init(|| std::env::var_os("COLD_TRACE").is_some())
@@ -5098,10 +5158,12 @@ fn cold_trace() -> bool {
 mod tests {
     use super::*;
 
-    /// A stretcher that restores attacks, in any build (xLL's restores none: LL's windows there).
+    /// A stretcher that restores attacks, in any profile the run is made in (MIXLYZER_STRETCH_CFG; xLL's restores
+    /// none: LL's windows there).
     fn restoring() -> Stretcher {
-        let profile = if crate::PROFILE == crate::Profile::Xll { crate::Profile::Ll } else { crate::PROFILE };
-        Stretcher::with_config(2, 48_000, Config::of(profile))
+        let mut cfg = Stretcher::config_over(Config::default());
+        cfg.attack_reset = false;
+        Stretcher::with_config(2, 48_000, cfg)
     }
 
     /// A test track: a held chord over a kick and a hat every quarter of a second, some noise (48 kHz stereo).
@@ -5127,7 +5189,8 @@ mod tests {
         out
     }
 
-    fn render(s: &mut Stretcher, source: &[f32], pos: f64, factor: f64, seconds: f64) -> Vec<f32> {
+    fn render<'s>(s: &mut Stretcher, source: impl Into<Src<'s>>, pos: f64, factor: f64, seconds: f64) -> Vec<f32> {
+        let source: Src = source.into();
         let mut out = Vec::new();
         let mut p = pos;
         while out.len() < (seconds * 96_000.0) as usize {
@@ -5146,15 +5209,15 @@ mod tests {
     #[test]
     fn the_detector_table_renders_as_the_streams_own_detection() {
         let source = Arc::new(track(6.0));
-        let table = DetectorTable::spawn(source.clone(), 2, 48_000, || {});
+        let table = Table::spawn(source.clone(), crate::source::slice_id(&source).track, 2, 48_000, || {});
         table.wait();
         assert!(table.made().1 > (6.0 * 48_000.0 / 512.0) as i64, "the table made to the end: {:?}", table.made());
         for factor in [0.8, 1.12] {
             let mut own = Stretcher::new(2, 48_000);
             let mut read = Stretcher::new(2, 48_000);
-            read.set_detector_table(Some(table.clone()));
-            let a = render(&mut own, &source, 0.0, factor, 4.0);
-            let b = render(&mut read, &source, 0.0, factor, 4.0);
+            read.set_detector_table(Some(&table));
+            let a = render(&mut own, &source[..], 0.0, factor, 4.0);
+            let b = render(&mut read, &source[..], 0.0, factor, 4.0);
             assert!(read.detector.from_table, "the stream read the table");
             assert_eq!(a.len(), b.len());
             let same = a.iter().zip(&b).filter(|(x, y)| x.to_bits() == y.to_bits()).count();
@@ -5167,15 +5230,16 @@ mod tests {
     #[test]
     fn a_stems_mix_reads_the_tracks_table() {
         let source = Arc::new(track(4.0));
-        let table = DetectorTable::spawn(source.clone(), 2, 48_000, || {});
+        let table = Table::spawn(source.clone(), crate::source::slice_id(&source).track, 2, 48_000, || {});
         table.wait();
-        let mix: Vec<f32> = source.to_vec();
-        table.serve_mix((mix.as_ptr() as usize, mix.len()));
+        let samples: Vec<f32> = source.to_vec();
+        let track = SourceId::new(table.track(), 0);
+        let (track_src, mix_src) = (crate::Plain::new(&source, 2, track), crate::Plain::new(&samples, 2, SourceId::new(track.track, 1)));
         let (mut a, mut b) = (Stretcher::new(2, 48_000), Stretcher::new(2, 48_000));
-        a.set_detector_table(Some(table.clone()));
-        b.set_detector_table(Some(table));
-        let x = render(&mut a, &source, 0.0, 1.12, 3.0);
-        let y = render(&mut b, &mix, 0.0, 1.12, 3.0);
+        a.set_detector_table(Some(&table));
+        b.set_detector_table(Some(&table));
+        let x = render(&mut a, Src::checked(&track_src).unwrap(), 0.0, 1.12, 3.0);
+        let y = render(&mut b, Src::checked(&mix_src).unwrap(), 0.0, 1.12, 3.0);
         assert!(b.detector.from_table, "the mix's stream read the table");
         assert!(x.len() == y.len() && x.iter().zip(&y).all(|(p, q)| p.to_bits() == q.to_bits()), "the track's samples");
     }
@@ -5211,10 +5275,10 @@ mod tests {
     fn a_table_of_another_source_is_not_read() {
         let source = Arc::new(track(2.0));
         let other = track(2.0);
-        let table = DetectorTable::spawn(source.clone(), 2, 48_000, || {});
+        let table = Table::spawn(source.clone(), crate::source::slice_id(&source).track, 2, 48_000, || {});
         table.wait();
         let mut s = Stretcher::new(2, 48_000);
-        s.set_detector_table(Some(table));
+        s.set_detector_table(Some(&table));
         let out = render(&mut s, &other, 0.0, 0.9, 1.0);
         assert!(!out.is_empty() && !s.detector.from_table);
     }

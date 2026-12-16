@@ -40,7 +40,7 @@ from audioengine.controls import MIX_KEY, MIX_KEYS, DeckReport
 from audioengine.volume import trim_db_to_knob
 
 MAGIC = int.from_bytes(b"MXAUDIC1", "little")
-VERSION = 12
+VERSION = 13
 STATE_OFFSET = 64
 RING_OFFSET = 172032
 RING_HEADER = 64
@@ -75,6 +75,7 @@ OP_SET_METER_GAIN = 44
 OP_SET_ROUTING = 47   # the master's channels on the device: u8 L, u8 R
 OP_SET_MIXER_KNOB = 52   # the deck's mixer channel knob: u32 0 TRIM, 1 EQ LOW, 2 MID, 3 HIGH, 4 COLOR; f64 its position
 OP_SET_KEY_SHIFT = 55    # f64 the key shift (semitones, any fraction)
+OP_SET_STRETCH_PROFILE = 56   # u32 the time stretch's profile (STRETCH_PROFILE_CODES), taken with no track loaded
 OP_SET_MIXER = 53   # the mixer's setting: u32 key (MIX_KEYS' place), f64 value
 OP_SET_SPECTRUM = 54   # u32 the master's spectrum made (1) or not
 NO_CHANNEL = 0xFF   # the master's side not routed
@@ -85,6 +86,8 @@ MIX_METERS_AT = 64
 MIX_METERS = ("master",)
 # the engine's priority (ipc.rs op::SET_PROCESS; sched.rs: what each system makes of it)
 PRIORITY_CODES = {"normal": 0, "above_normal": 1, "high": 2}
+# the time stretch's profiles (ipc.rs op::SET_STRETCH_PROFILE: stretchrs::Profile)
+STRETCH_PROFILE_CODES = {"hq": 0, "ll": 1, "xll": 2}
 # a thread's scheduling as the engine got it (st::THREADS, sched.rs) and power throttling's (st::POWER)
 THREAD_STATES = {0: "api", 1: "normal", 2: "raised", 3: "raised_rtkit", 4: "realtime", 5: "realtime_rtkit",
                  6: "refused"}
@@ -693,6 +696,14 @@ class NativeFeeder(QtCore.QObject):
         payload = struct.pack("<II", PRIORITY_CODES.get(priority, 2), int(bool(power_throttling)))
         if self._settings.get((OP_SET_PROCESS, None)) != (OP_SET_PROCESS, payload):
             self.setting(OP_SET_PROCESS, payload)
+
+    def set_stretch_profile(self, profile: str) -> None:
+        """The time stretch's profile (STRETCH_PROFILE_CODES): the engine takes it while it has no track (engine.rs
+        set_stretch_profile), so at its start: a new engine gets it from _replay before the track; changed while a
+        track is loaded, it is heard from the next start (Restart Audio Engine, or the app's)."""
+        payload = struct.pack("<I", STRETCH_PROFILE_CODES.get(profile, 0))
+        if self._settings.get((OP_SET_STRETCH_PROFILE, None)) != (OP_SET_STRETCH_PROFILE, payload):
+            self.setting(OP_SET_STRETCH_PROFILE, payload)
 
     def set_spectrum(self, on: bool) -> None:
         """The master's spectrum made (``on``: while Settings > View shows it) or not; a new engine gets it from
