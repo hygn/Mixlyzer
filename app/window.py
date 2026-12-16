@@ -943,11 +943,12 @@ class AppWindow(QtWidgets.QMainWindow):
         self.deck_monitor_button.setChecked(self.deck_monitor.is_open)
 
     def closeEvent(self, event) -> None:
-        """Quitting with edits not saved asks first (Save: quit once they are stored; Cancel: stay). Deck Monitor's
-        window closes with the app."""
+        """Quitting with edits not saved asks first (Save: quit once they are stored; Cancel: stay). The app ends with
+        this window: Deck Monitor's and every other window it opened (the settings, ...) close with it."""
         if self._edits is _Edits.CLOSING or not self.model.unsaved:
             self.deck_monitor.close()
             super().closeEvent(event)
+            QtWidgets.QApplication.quit()   # another window left open (the settings: no parent) kept the app running
             return
         event.ignore()
 
