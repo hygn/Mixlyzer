@@ -1,21 +1,28 @@
 import os
 
+from PySide6 import QtCore
 from PySide6.QtWidgets import (
+    QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
     QFormLayout,
     QGridLayout,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QSizePolicy,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
     QWidget,
 )
 
-from core.settings.config import cuepointconfig, cuepointrule, default_cfg
+from core.settings.config import RANGES, cuepointconfig, cuepointrule, default_cfg
 from system.i18n import tr
 from ui.config.pipeline_map import PipelineMap
 from ui.config.scroll import scroll_page
@@ -244,6 +251,7 @@ def _cue_page(dialog) -> QWidget:
     dialog.follow_jumpcue_analysis = follow_analysis
     f_cue.addRow(grp_autocue)
     f_cue.addRow(_build_cue_point_rules(dialog))
+    f_cue.addRow(_build_cue_point_limits(dialog))
     f_cue.addRow(grp_jumpcue)
     f_cue.addRow(grp_jumpcue_advanced)
     return tab_cue
@@ -280,39 +288,99 @@ def build_analysis_tab(dialog) -> None:
 
 
 def _build_cue_point_rules(dialog) -> QGroupBox:
-    """Per phrase label: a CUE point at its start / end, and whether also between
-    two phrases of that label (else only next to another label)."""
+    """Per phrase label: a CUE point at its start / end, and in a run of phrases of that label, how many of the
+    boundaries between them get one, from the run's start and from its end."""
     grp = QGroupBox(tr("CUE points (set by the analysis from the phrases)"))
     grid = QGridLayout(grp)
     grid.setHorizontalSpacing(16)
+    grid.addWidget(QLabel(tr("Between two of them")), 0, 3, 1, 2)
+    grid.addWidget(QLabel(tr("from the first")), 1, 3)
+    grid.addWidget(QLabel(tr("from the last")), 1, 4)
+    lo, hi = RANGES[("cuepointrule", "same_label_first")]
     dialog.cue_rule_boxes = {}
-    for row, name in enumerate(f.name for f in cuepointconfig.__dataclass_fields__.values()):
+    for row, name in enumerate(cuepointconfig.labels(), start=2):
         start = QCheckBox(tr("At start"))
         end = QCheckBox(tr("At end"))
-        same = QCheckBox(tr("Also between two of them"))
+        first, last = QSpinBox(), QSpinBox()
         label = name.upper()
         start.setToolTip(tr("A CUE point where a {label} phrase starts").format(label=label))
         end.setToolTip(tr("A CUE point where a {label} phrase ends").format(label=label))
-        same.setToolTip(tr(
-            "Also where two {label} phrases meet; otherwise only where a {label} phrase "
-            "meets a phrase of another label"
-        ).format(label=label))
+        first.setToolTip(tr("Where {label} phrases follow each other: how many of the boundaries between them, "
+                            "counted from the first, get a CUE point.").format(label=label))
+        last.setToolTip(tr("Where {label} phrases follow each other: how many of the boundaries between them, "
+                           "counted from the last, get a CUE point.").format(label=label))
+        for spin in (first, last):
+            spin.setRange(int(lo), int(hi))
 
-        def _sync(_=None, start=start, end=end, same=same):
-            same.setEnabled(start.isChecked() or end.isChecked())
+        def _sync(_=None, start=start, end=end, first=first, last=last):
+            for spin in (first, last):
+                spin.setEnabled(start.isChecked() or end.isChecked())
 
         start.toggled.connect(_sync)
         end.toggled.connect(_sync)
         grid.addWidget(QLabel(label), row, 0)
         grid.addWidget(start, row, 1)
         grid.addWidget(end, row, 2)
-        grid.addWidget(same, row, 3)
-        dialog.cue_rule_boxes[name] = (start, end, same)
-    grid.setColumnStretch(4, 1)
+        grid.addWidget(first, row, 3, QtCore.Qt.AlignLeft)
+        grid.addWidget(last, row, 4, QtCore.Qt.AlignLeft)
+        dialog.cue_rule_boxes[name] = (start, end, first, last)
+    grid.setColumnStretch(5, 1)
     note = QLabel(tr("Applies to tracks analyzed (or reanalyzed) from now on."))
     note.setEnabled(False)
-    grid.addWidget(note, len(dialog.cue_rule_boxes), 0, 1, 5)
+    grid.addWidget(note, len(dialog.cue_rule_boxes) + 2, 0, 1, 6)
     return grp
+
+
+def _build_cue_point_limits(dialog) -> QGroupBox:
+    """The track's limits on the CUE points: the least gap, the most points, which are kept first."""
+    grp = QGroupBox(tr("CUE point limits"))
+    form = QFormLayout(grp)
+    dialog.sp_cue_min_gap_bars = QSpinBox()
+    dialog.sp_cue_min_gap_bars.setRange(*(int(v) for v in RANGES[("cuepointconfig", "min_gap_bars")]))
+    dialog.sp_cue_min_gap_bars.setSpecialValueText(tr("Off"))
+    dialog.sp_cue_min_gap_bars.setToolTip(tr("No two CUE points closer than this many bars."))
+    dialog.sp_cue_max_points = QSpinBox()
+    dialog.sp_cue_max_points.setRange(*(int(v) for v in RANGES[("cuepointconfig", "max_points")]))
+    dialog.sp_cue_max_points.setSpecialValueText(tr("No limit"))
+    dialog.sp_cue_max_points.setToolTip(tr("AutoCUE's CUE point counts toward it and is always kept."))
+    form.addRow(tr("Least gap (bars)"), dialog.sp_cue_min_gap_bars)
+    form.addRow(tr("Most CUE points"), dialog.sp_cue_max_points)
+
+    dialog.lst_cue_priority = QListWidget()
+    dialog.lst_cue_priority.setDragDropMode(QAbstractItemView.InternalMove)
+    dialog.lst_cue_priority.setDefaultDropAction(QtCore.Qt.MoveAction)
+    dialog.lst_cue_priority.setToolTip(tr("CUE points of the labels higher in the list are kept first. "
+                                          "Drag one to move it."))
+    priority = QWidget()
+    priority.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+    row = QHBoxLayout(priority)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.addWidget(dialog.lst_cue_priority, 1)
+    buttons = QVBoxLayout()
+    for text, step in ((tr("Up"), -1), (tr("Down"), 1)):
+        button = QPushButton(text)
+        button.clicked.connect(lambda _checked=False, step=step: _move_cue_priority(dialog, step))
+        buttons.addWidget(button)
+    buttons.addStretch(1)
+    row.addLayout(buttons)
+    form.addRow(tr("Priority"), priority)
+
+    dialog.cmb_cue_drop_from = QComboBox()
+    dialog.cmb_cue_drop_from.addItem(tr("Later ones"), "later")
+    dialog.cmb_cue_drop_from.addItem(tr("Earlier ones"), "earlier")
+    dialog.cmb_cue_drop_from.setToolTip(tr("Of CUE points of one priority, the ones dropped first."))
+    form.addRow(tr("Dropped first"), dialog.cmb_cue_drop_from)
+    return grp
+
+
+def _move_cue_priority(dialog, step: int) -> None:
+    """The selected label a place up (``step`` -1) or down."""
+    lst = dialog.lst_cue_priority
+    row = lst.currentRow()
+    if row < 0 or not 0 <= row + step < lst.count():
+        return
+    lst.insertItem(row + step, lst.takeItem(row))
+    lst.setCurrentRow(row + step)
 
 
 class AnalysisSettingsMixin:
@@ -345,16 +413,33 @@ class AnalysisSettingsMixin:
                 "jumpcue_avoid_cue_points": bool(self.cb_jumpcue_avoid_cue_points.isChecked())}
 
     def _set_cue_point_rules(self, rules: cuepointconfig) -> None:
-        for name, (start, end, same) in self.cue_rule_boxes.items():
+        for name, (start, end, first, last) in self.cue_rule_boxes.items():
             rule = getattr(rules, name)
             start.setChecked(bool(rule.at_start))
             end.setChecked(bool(rule.at_end))
-            same.setChecked(bool(rule.same_label_boundaries))
-            same.setEnabled(start.isChecked() or end.isChecked())
+            first.setValue(int(rule.same_label_first))
+            last.setValue(int(rule.same_label_last))
+            for spin in (first, last):
+                spin.setEnabled(start.isChecked() or end.isChecked())
+        self.sp_cue_min_gap_bars.setValue(int(rules.min_gap_bars))
+        self.sp_cue_max_points.setValue(int(rules.max_points))
+        self.lst_cue_priority.clear()
+        for name in rules.priority:
+            item = QListWidgetItem(name.upper())
+            item.setData(QtCore.Qt.UserRole, name)
+            self.lst_cue_priority.addItem(item)
+        lst = self.lst_cue_priority    # every label shown, no more
+        lst.setFixedHeight(lst.sizeHintForRow(0) * lst.count() + 2 * lst.frameWidth())
+        self.cmb_cue_drop_from.setCurrentIndex(max(0, self.cmb_cue_drop_from.findData(rules.drop_from)))
 
     def _get_cue_point_rules(self) -> cuepointconfig:
-        return cuepointconfig(**{
+        rules = {
             name: cuepointrule(at_start=start.isChecked(), at_end=end.isChecked(),
-                               same_label_boundaries=same.isChecked())
-            for name, (start, end, same) in self.cue_rule_boxes.items()
-        })
+                               same_label_first=int(first.value()), same_label_last=int(last.value()))
+            for name, (start, end, first, last) in self.cue_rule_boxes.items()
+        }
+        priority = [str(self.lst_cue_priority.item(i).data(QtCore.Qt.UserRole))
+                    for i in range(self.lst_cue_priority.count())]
+        return cuepointconfig(**rules, min_gap_bars=int(self.sp_cue_min_gap_bars.value()),
+                              max_points=int(self.sp_cue_max_points.value()), priority=priority,
+                              drop_from=str(self.cmb_cue_drop_from.currentData()))

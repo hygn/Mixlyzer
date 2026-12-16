@@ -29,7 +29,23 @@ class CueRule:
     """Where a phrase of a label gets a CUE point."""
     at_start: bool               # where it starts
     at_end: bool                 # where it ends
-    same_label_boundaries: bool  # also between two phrases of the label (else only next to another label)
+    # In a run of phrases of the label, the boundaries between them that get one too: this many from the run's
+    # start and this many from its end (0 and 0: only next to another label)
+    same_label_first: int = 0
+    same_label_last: int = 0
+
+
+@dataclass(frozen=True)
+class CuePointRules:
+    """The CUE points the analysis sets from the phrases: each label's rule (uppercase label -> CueRule), then the
+    track's limits. AutoCUE's point is always kept and counts toward ``max_points``; of the others the lower
+    ``priority`` goes first (a label's place in it, an end by its label; a label not in it after those in it), and of
+    one priority the later point (``drop_from`` "later") or the earlier one."""
+    by_label: Mapping[str, CueRule] = field(default_factory=dict)
+    min_gap_bars: int = 0        # no two CUE points closer than this many bars (0: no limit)
+    max_points: int = 0          # at most this many CUE points (0: no limit)
+    priority: tuple[str, ...] = ()
+    drop_from: Literal["later", "earlier"] = "later"
 
 
 @dataclass(frozen=True)
@@ -66,7 +82,7 @@ class AnalysisSettings:
     key_dynamic: bool = True             # key changes within a track (off: one key)
     # AutoCUE: what goes where the LEAD_IN ends (an early first downbeat, or 0:00): a CUE point, a JumpCUE, nothing
     autocue: Literal["off", "cue_point", "jumpcue"] = "off"
-    cue_rules: Mapping[str, CueRule] = field(default_factory=dict)    # by phrase label (uppercase)
+    cue_rules: CuePointRules = field(default_factory=CuePointRules)
     jumpcue: bool = True                 # the learned JumpCUE pair analyzed (off: AutoCUE's JumpCUE alone)
     jumpcue_rules: JumpCueRules = field(default_factory=JumpCueRules)
     music_index: bool = False            # Search by Music's index entry made too (about 2 s of CPU a track)

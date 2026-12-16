@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-16 21:38+0900\n"
+"POT-Creation-Date: 2026-12-16 21:56+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1211,7 +1211,7 @@ msgstr ""
 msgid "Phrase Boundary Analyzing"
 msgstr ""
 
-#: core/workers/analysis_texts.py:17 ui/config/analysis.py:264
+#: core/workers/analysis_texts.py:17 ui/config/analysis.py:272
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
 #: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
 #: ui/shortcuts.py:38
@@ -1226,7 +1226,7 @@ msgstr ""
 msgid "Analyzing Keys"
 msgstr ""
 
-#: core/workers/analysis_texts.py:19 ui/config/analysis.py:263
+#: core/workers/analysis_texts.py:19 ui/config/analysis.py:271
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
 #: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:169
 msgid "Key"
@@ -1668,323 +1668,396 @@ msgstr ""
 msgid "rekordbox's analysis file changed since it was read; write again."
 msgstr ""
 
-#: ui/config/analysis.py:26
+#: ui/config/analysis.py:33
 msgid "relative or absolute .npz path"
 msgstr ""
 
-#: ui/config/analysis.py:26
+#: ui/config/analysis.py:33
 msgid "relative or absolute .json path"
 msgstr ""
 
-#: ui/config/analysis.py:32 ui/config/analysis.py:144 ui/config/library.py:266
+#: ui/config/analysis.py:39 ui/config/analysis.py:151 ui/config/library.py:266
 #: ui/config/view.py:212
 msgid "General"
 msgstr ""
 
-#: ui/config/analysis.py:38
+#: ui/config/analysis.py:45
 msgid "How many tracks are analyzed at once."
 msgstr ""
 
-#: ui/config/analysis.py:39
+#: ui/config/analysis.py:46
 msgid "Full analyses at once"
 msgstr ""
 
-#: ui/config/analysis.py:42
+#: ui/config/analysis.py:49
 msgid "Full"
 msgstr ""
 
-#: ui/config/analysis.py:42
+#: ui/config/analysis.py:49
 msgid "Balanced"
 msgstr ""
 
-#: ui/config/analysis.py:42
+#: ui/config/analysis.py:49
 msgid "Fast"
 msgstr ""
 
-#: ui/config/analysis.py:45
+#: ui/config/analysis.py:52
 msgid ""
 "<p>How much of the analysis is spent for speed. Balanced is faster with "
 "nearly always the same results; Fast is faster still, its phrases and "
 "JumpCUEs at times a little different.</p>"
 msgstr ""
 
-#: ui/config/analysis.py:47
+#: ui/config/analysis.py:54
 msgid "Analysis profile"
 msgstr ""
 
-#: ui/config/analysis.py:49
+#: ui/config/analysis.py:56
 msgid "Analysis order and dependencies"
 msgstr ""
 
-#: ui/config/analysis.py:63 ui/windows/reanalyze_dialog.py:32
+#: ui/config/analysis.py:70 ui/windows/reanalyze_dialog.py:32
 msgid ""
 "The beat tracker reads tempos from here to twice this;\n"
 "a song outside it is read at half or double tempo."
 msgstr ""
 
-#: ui/config/analysis.py:68 ui/config/window.py:252
+#: ui/config/analysis.py:75 ui/config/window.py:252
 #: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:78
 #, python-brace-format
 msgid "Reads {low} - {high} BPM"
 msgstr ""
 
-#: ui/config/analysis.py:70 ui/config/analysis.py:140
+#: ui/config/analysis.py:77 ui/config/analysis.py:147
 #: ui/windows/reanalyze_dialog.py:39 ui/windows/reanalyze_dialog.py:49
 msgid "Dynamic Analysis"
 msgstr ""
 
-#: ui/config/analysis.py:72 ui/windows/reanalyze_dialog.py:41
+#: ui/config/analysis.py:79 ui/windows/reanalyze_dialog.py:41
 msgid ""
 "Checked: tempo changes within a track (sections, ramps).\n"
 "Unchecked: one steady BPM for the whole track."
 msgstr ""
 
-#: ui/config/analysis.py:75 ui/windows/reanalyze_dialog.py:44
+#: ui/config/analysis.py:82 ui/windows/reanalyze_dialog.py:44
 msgid "Dynamic Downbeat"
 msgstr ""
 
-#: ui/config/analysis.py:77 ui/windows/reanalyze_dialog.py:46
+#: ui/config/analysis.py:84 ui/windows/reanalyze_dialog.py:46
 msgid ""
 "Checked: odd bars and meter changes within a track.\n"
 "Unchecked: one bar length and downbeat phase for the whole track."
 msgstr ""
 
-#: ui/config/analysis.py:93
+#: ui/config/analysis.py:100
 msgid "The model (.npz) that places the tracker's tempo changes."
 msgstr ""
 
-#: ui/config/analysis.py:98
+#: ui/config/analysis.py:105
 msgid "The model (.npz) that hears the beats and downbeats."
 msgstr ""
 
-#: ui/config/analysis.py:103
+#: ui/config/analysis.py:110
 msgid "The model (.npz) that judges 3:2 / 4:3 readings."
 msgstr ""
 
-#: ui/config/analysis.py:108
+#: ui/config/analysis.py:115
 msgid "The decoder's costs (.json)."
 msgstr ""
 
-#: ui/config/analysis.py:113
+#: ui/config/analysis.py:120
 msgid "The downbeat model (.npz) the tracker's bars read."
 msgstr ""
 
-#: ui/config/analysis.py:118 ui/windows/reanalyze_dialog.py:89
+#: ui/config/analysis.py:125 ui/windows/reanalyze_dialog.py:89
 msgid "BPM min"
 msgstr ""
 
-#: ui/config/analysis.py:123 ui/config/analysis.py:153
-#: ui/config/analysis.py:167 ui/config/library.py:259 ui/config/library.py:276
+#: ui/config/analysis.py:130 ui/config/analysis.py:160
+#: ui/config/analysis.py:174 ui/config/library.py:259 ui/config/library.py:276
 #: ui/config/playback.py:119 ui/config/view.py:207
 msgid "Advanced"
 msgstr ""
 
-#: ui/config/analysis.py:125
+#: ui/config/analysis.py:132
 msgid "Tempo-change onset (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:126
+#: ui/config/analysis.py:133
 msgid "Beat TCN (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:127
+#: ui/config/analysis.py:134
 msgid "Metronome critic (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:128
+#: ui/config/analysis.py:135
 msgid "Downbeat model (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:129
+#: ui/config/analysis.py:136
 msgid "Decoder costs (JSON)"
 msgstr ""
 
-#: ui/config/analysis.py:142 ui/windows/reanalyze_dialog.py:51
+#: ui/config/analysis.py:149 ui/windows/reanalyze_dialog.py:51
 msgid ""
 "Key changes within a track. Off: one key for the whole track, the key of "
 "its intro, outro and interludes."
 msgstr ""
 
-#: ui/config/analysis.py:151
+#: ui/config/analysis.py:158
 msgid "The key model (.npz). A missing file means the shipped model."
 msgstr ""
 
-#: ui/config/analysis.py:155
+#: ui/config/analysis.py:162
 msgid "Key model (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:166
+#: ui/config/analysis.py:173
 msgid "Learned phrase model (.npz)."
 msgstr ""
 
-#: ui/config/analysis.py:169 ui/config/analysis.py:229
+#: ui/config/analysis.py:176 ui/config/analysis.py:236
 msgid "Parameters (NPZ)"
 msgstr ""
 
-#: ui/config/analysis.py:179 ui/windows/reanalyze_dialog.py:55
+#: ui/config/analysis.py:186 ui/windows/reanalyze_dialog.py:55
 msgid "CUE point"
 msgstr ""
 
-#: ui/config/analysis.py:181 ui/config/playback.py:73
+#: ui/config/analysis.py:188 ui/config/analysis.py:340 ui/config/playback.py:73
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr ""
 
-#: ui/config/analysis.py:183 ui/windows/reanalyze_dialog.py:59
+#: ui/config/analysis.py:190 ui/windows/reanalyze_dialog.py:59
 msgid ""
 "The mark the analysis puts at the automatic start position (the lead-in "
 "end, the first downbeat or 0:00)."
 msgstr ""
 
-#: ui/config/analysis.py:187 ui/windows/reanalyze_dialog.py:97
+#: ui/config/analysis.py:194 ui/windows/reanalyze_dialog.py:97
 msgid "Automatic start"
 msgstr ""
 
-#: ui/config/analysis.py:188
+#: ui/config/analysis.py:195
 msgid "Automatic JumpCUE"
 msgstr ""
 
-#: ui/config/analysis.py:190 ui/windows/reanalyze_dialog.py:62
+#: ui/config/analysis.py:197 ui/windows/reanalyze_dialog.py:62
 msgid "Analyze JumpCUEs"
 msgstr ""
 
-#: ui/config/analysis.py:191 ui/windows/reanalyze_dialog.py:63
+#: ui/config/analysis.py:198 ui/windows/reanalyze_dialog.py:63
 msgid "Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."
 msgstr ""
 
-#: ui/config/analysis.py:194
+#: ui/config/analysis.py:201
 msgid "First CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:194 ui/config/analysis.py:198
+#: ui/config/analysis.py:201 ui/config/analysis.py:205
 msgid "Any CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:194 ui/config/analysis.py:198
+#: ui/config/analysis.py:201 ui/config/analysis.py:205
 msgid "Anywhere"
 msgstr ""
 
-#: ui/config/analysis.py:196
+#: ui/config/analysis.py:203
 msgid "Where the earlier point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:198
+#: ui/config/analysis.py:205
 msgid "Last CHORUS"
 msgstr ""
 
-#: ui/config/analysis.py:200
+#: ui/config/analysis.py:207
 msgid "Where the later point of the JumpCUE may be."
 msgstr ""
 
-#: ui/config/analysis.py:203
+#: ui/config/analysis.py:210
 msgid "A point this many beats before or after a section still counts as in it."
 msgstr ""
 
-#: ui/config/analysis.py:208
+#: ui/config/analysis.py:215
 msgid "Below this score the analysis makes no JumpCUE."
 msgstr ""
 
-#: ui/config/analysis.py:209
+#: ui/config/analysis.py:216
 msgid "Earlier point"
 msgstr ""
 
-#: ui/config/analysis.py:210
+#: ui/config/analysis.py:217
 msgid "Later point"
 msgstr ""
 
-#: ui/config/analysis.py:211
+#: ui/config/analysis.py:218
 msgid "Section margin (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:212
+#: ui/config/analysis.py:219
 msgid "Minimum score"
 msgstr ""
 
-#: ui/config/analysis.py:215
+#: ui/config/analysis.py:222
 msgid "Learned JumpCUE model (.npz)."
 msgstr ""
 
-#: ui/config/analysis.py:218
+#: ui/config/analysis.py:225
 msgid "The two points are at least this many beats apart."
 msgstr ""
 
-#: ui/config/analysis.py:221
+#: ui/config/analysis.py:228
 msgid "No point within this many beats of where the singing first starts."
 msgstr ""
 
-#: ui/config/analysis.py:222
+#: ui/config/analysis.py:229
 msgid "Move a JumpCUE off CUE points"
 msgstr ""
 
-#: ui/config/analysis.py:223
+#: ui/config/analysis.py:230
 msgid "When both points sit on CUE points, the JumpCUE moves 8 beats earlier."
 msgstr ""
 
-#: ui/config/analysis.py:224
+#: ui/config/analysis.py:231
 msgid "JumpCUE Advanced"
 msgstr ""
 
-#: ui/config/analysis.py:226
+#: ui/config/analysis.py:233
 msgid "Least gap (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:227
+#: ui/config/analysis.py:234
 msgid "Clear after the first singing (beats)"
 msgstr ""
 
-#: ui/config/analysis.py:230 ui/config/analysis.py:312
+#: ui/config/analysis.py:237 ui/config/analysis.py:328
 msgid "Applies to tracks analyzed (or reanalyzed) from now on."
 msgstr ""
 
-#: ui/config/analysis.py:261
+#: ui/config/analysis.py:269
 msgid "Global"
 msgstr ""
 
-#: ui/config/analysis.py:262 ui/config/pipeline_map.py:23
+#: ui/config/analysis.py:270 ui/config/pipeline_map.py:23
 #: ui/windows/reanalyze_dialog.py:87
 msgid "Beat"
 msgstr ""
 
-#: ui/config/analysis.py:265 ui/config/pipeline_map.py:25
+#: ui/config/analysis.py:273 ui/config/pipeline_map.py:25
 #: ui/config/pipeline_map.py:26
 msgid "CUE"
 msgstr ""
 
-#: ui/config/analysis.py:278 ui/windows/workers.py:25
+#: ui/config/analysis.py:286 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr ""
 
-#: ui/config/analysis.py:285
+#: ui/config/analysis.py:293
 msgid "CUE points (set by the analysis from the phrases)"
 msgstr ""
 
-#: ui/config/analysis.py:290
+#: ui/config/analysis.py:296
+msgid "Between two of them"
+msgstr ""
+
+#: ui/config/analysis.py:297
+msgid "from the first"
+msgstr ""
+
+#: ui/config/analysis.py:298
+msgid "from the last"
+msgstr ""
+
+#: ui/config/analysis.py:302
 msgid "At start"
 msgstr ""
 
-#: ui/config/analysis.py:291
+#: ui/config/analysis.py:303
 msgid "At end"
 msgstr ""
 
-#: ui/config/analysis.py:292
-msgid "Also between two of them"
-msgstr ""
-
-#: ui/config/analysis.py:294
+#: ui/config/analysis.py:306
 #, python-brace-format
 msgid "A CUE point where a {label} phrase starts"
 msgstr ""
 
-#: ui/config/analysis.py:295
+#: ui/config/analysis.py:307
 #, python-brace-format
 msgid "A CUE point where a {label} phrase ends"
 msgstr ""
 
-#: ui/config/analysis.py:297
+#: ui/config/analysis.py:308
 #, python-brace-format
 msgid ""
-"Also where two {label} phrases meet; otherwise only where a {label} "
-"phrase meets a phrase of another label"
+"Where {label} phrases follow each other: how many of the boundaries "
+"between them, counted from the first, get a CUE point."
+msgstr ""
+
+#: ui/config/analysis.py:310
+#, python-brace-format
+msgid ""
+"Where {label} phrases follow each other: how many of the boundaries "
+"between them, counted from the last, get a CUE point."
+msgstr ""
+
+#: ui/config/analysis.py:336
+msgid "CUE point limits"
+msgstr ""
+
+#: ui/config/analysis.py:341
+msgid "No two CUE points closer than this many bars."
+msgstr ""
+
+#: ui/config/analysis.py:344
+msgid "No limit"
+msgstr ""
+
+#: ui/config/analysis.py:345
+msgid "AutoCUE's CUE point counts toward it and is always kept."
+msgstr ""
+
+#: ui/config/analysis.py:346
+msgid "Least gap (bars)"
+msgstr ""
+
+#: ui/config/analysis.py:347
+msgid "Most CUE points"
+msgstr ""
+
+#: ui/config/analysis.py:352
+msgid ""
+"CUE points of the labels higher in the list are kept first. Drag one to "
+"move it."
+msgstr ""
+
+#: ui/config/analysis.py:360 ui/config/view.py:233
+msgid "Up"
+msgstr ""
+
+#: ui/config/analysis.py:360 ui/config/view.py:233
+msgid "Down"
+msgstr ""
+
+#: ui/config/analysis.py:366
+msgid "Priority"
+msgstr ""
+
+#: ui/config/analysis.py:369
+msgid "Later ones"
+msgstr ""
+
+#: ui/config/analysis.py:370
+msgid "Earlier ones"
+msgstr ""
+
+#: ui/config/analysis.py:371
+msgid "Of CUE points of one priority, the ones dropped first."
+msgstr ""
+
+#: ui/config/analysis.py:372
+msgid "Dropped first"
 msgstr ""
 
 #: ui/config/audio_overview.py:78
@@ -4144,14 +4217,6 @@ msgstr ""
 
 #: ui/config/view.py:230
 msgid "The columns the library shows, in this order. Drag one to move it."
-msgstr ""
-
-#: ui/config/view.py:233
-msgid "Up"
-msgstr ""
-
-#: ui/config/view.py:233
-msgid "Down"
 msgstr ""
 
 #: ui/config/view.py:277 ui/library/tabs/tieup_editor.py:144

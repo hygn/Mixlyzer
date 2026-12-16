@@ -301,14 +301,17 @@ class analysisconfig:
 class cuepointrule:
     at_start: bool               # a CUE point where a phrase of the label starts
     at_end: bool                 # ... and where it ends
-    same_label_boundaries: bool  # also between two phrases of the label (else only next to another label)
+    # in a run of phrases of the label, the boundaries between them that get one too: this many from the run's start
+    # and this many from its end (0 and 0: only next to another label)
+    same_label_first: int = 0
+    same_label_last: int = 0
 
 
 @dataclass
 class cuepointconfig:
-    """CUE points the analysis sets from the phrases, by phrase label (the
-    predefined labels, core.marks.phrases.PHRASE_LABELS, lowercased). LEAD_IN has no
-    rule: where it ends is analysisconfig.autocue."""
+    """CUE points the analysis sets from the phrases (analyzer.settings.CuePointRules): a rule per phrase label (the
+    predefined labels, core.marks.phrases.PHRASE_LABELS, lowercased; LEAD_IN has no rule: where it ends is
+    analysisconfig.autocue), then the track's limits."""
     intro: cuepointrule
     verse: cuepointrule
     chorus: cuepointrule
@@ -317,10 +320,29 @@ class cuepointconfig:
     outro: cuepointrule
     interlude: cuepointrule
     silence: cuepointrule
+    min_gap_bars: int = 0        # no two CUE points closer than this many bars (0: no limit)
+    max_points: int = 0          # at most this many CUE points, AutoCUE's counted (0: no limit)
+    # the labels in the order their CUE points are kept (lowercased, every label once: held so when read)
+    priority: list[str] = field(default_factory=list)
+    drop_from: Literal["later", "earlier"] = "later"   # of one priority, the later points are dropped first
+
+    def __post_init__(self) -> None:
+        labels = self.labels()
+        seen = [name for name in dict.fromkeys(str(n) for n in self.priority or []) if name in labels]
+        self.priority = seen + [name for name in DEFAULT_CUE_PRIORITY if name not in seen]
+
+    @classmethod
+    def labels(cls) -> tuple[str, ...]:
+        """The labels with a rule (lowercased), in their fields' order."""
+        return tuple(f.name for f in fields(cls) if f.type in (cuepointrule, "cuepointrule"))
 
     def by_label(self) -> dict[str, cuepointrule]:
         """Rules keyed by phrase label (uppercase)."""
-        return {f.name.upper(): getattr(self, f.name) for f in fields(self)}
+        return {name.upper(): getattr(self, name) for name in self.labels()}
+
+
+# the CUE points' default priority: the mix's own sections first
+DEFAULT_CUE_PRIORITY = ("chorus", "intro", "outro", "break_chorus", "interlude", "verse", "bridge", "silence")
 
 
 @dataclass
@@ -418,6 +440,17 @@ def _normalize_config_payload(payload: dict) -> dict:
             if key in analysis:
                 view.setdefault(key, analysis.pop(key))
         normalized["analysisconfig"], normalized["viewconfig"] = analysis, view
+    # a label's "also between two of them" became how many of a run's boundaries, from its start and its end
+    cues = normalized.get("cuepointconfig")
+    if isinstance(cues, dict):
+        cues = dict(cues)
+        for name, rule in cues.items():
+            if isinstance(rule, dict) and "same_label_boundaries" in rule:
+                rule = dict(rule)
+                if rule.pop("same_label_boundaries") and "same_label_first" not in rule:
+                    rule["same_label_first"] = RANGES[("cuepointrule", "same_label_first")][1]
+                cues[name] = rule
+        normalized["cuepointconfig"] = cues
     return normalized
 
 
@@ -431,6 +464,10 @@ RANGES: dict[tuple[str, str], tuple[float, float]] = {
     ("analysisconfig", "jumpcue_min_gap_beats"): (8, 256),
     ("analysisconfig", "jumpcue_first_sung_beats"): (0, 128),
     ("analysisconfig", "max_parallel_analyses"): (1, 256),      # the device's cores bound it where it is used
+    ("cuepointrule", "same_label_first"): (0, 16),              # 16: every boundary of a run but the longest
+    ("cuepointrule", "same_label_last"): (0, 16),
+    ("cuepointconfig", "min_gap_bars"): (0, 64),
+    ("cuepointconfig", "max_points"): (0, 64),
     ("libconfig", "rekordbox_ramp_tolerance_ms"): (0.0, 20.0),
     ("libconfig", "local_api_port"): (1024, 65535),
     ("viewconfig", "env_lo"): (20.0, 20000.0),
@@ -470,9 +507,20 @@ _defaults_cache: list = []
 
 
 def _default_of(cls_name: str, name: str):
+    """A field's default: of the settings section ``cls_name``, or of the first value of that class inside one (a
+    label's cuepointrule)."""
     if not _defaults_cache:
         _defaults_cache.append(default_cfg())
-    return getattr(getattr(_defaults_cache[0], cls_name), name)
+    defaults = _defaults_cache[0]
+    if hasattr(defaults, cls_name):
+        return getattr(getattr(defaults, cls_name), name)
+    for section in fields(defaults):
+        value = getattr(defaults, section.name)
+        for inner in fields(value):
+            item = getattr(value, inner.name)
+            if type(item).__name__ == cls_name:
+                return getattr(item, name)
+    raise KeyError(cls_name)
 
 
 def _in_range(cls_name: str, name: str, value):
@@ -683,10 +731,8 @@ def default_cfg():
     )
     # CUE points at the start of an interlude and of the outro (not between two
     # of them)
-    cue_rules = {
-        f.name: cuepointrule(at_start=f.name in ("interlude", "outro"), at_end=False, same_label_boundaries=False)
-        for f in fields(cuepointconfig)
-    }
+    cue_rules = {name: cuepointrule(at_start=name in ("interlude", "outro"), at_end=False)
+                 for name in cuepointconfig.labels()}
     # every language the readers have (core.search.reading.HAN_LANGUAGES)
     han_languages = ["ja", "zh", "yue", "ko-hanja", "vi", "zh-tw"]
     scfg = searchconfig(
@@ -709,7 +755,7 @@ def default_cfg():
         analysisconfig=acfg,
         viewconfig=vcfg,
         playbackconfig=pcfg,
-        cuepointconfig=cuepointconfig(**cue_rules),
+        cuepointconfig=cuepointconfig(**cue_rules, priority=list(DEFAULT_CUE_PRIORITY)),
         searchconfig=scfg,
         deckconfig=dcfg,
     )

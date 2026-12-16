@@ -9,20 +9,21 @@ import numpy as np
 
 from analyzer.music.beat_geometry import downbeat_times
 from analyzer.music.marks import CuePoint, Phrase
-from analyzer.settings import CueRule
+from analyzer.settings import CueRule, CuePointRules
 
 _DEDUP_TIME_EPSILON_SEC = 1e-3
+AUTOCUE_LABELS = ("AUTOCUE", "LEAD_IN_OUT")    # AutoCUE's point (add_autocue_cue_point)
 
 
 def phrase_cue_points(phrases: list[Phrase] | None, beat_times: Any, tempo_segments: Any,
-                      rules: Mapping[str, CueRule], autocue: str) -> list[CuePoint]:
+                      rules: CuePointRules, autocue: str) -> list[CuePoint]:
     """The CUE points of the phrases: each label's rule, and with AutoCUE on CUE points (``autocue`` "cue_point") its
-    start."""
-    points = build_phrase_cue_points(phrases, rules)
+    start, then the track's limits (``limit_cue_points``)."""
+    points = build_phrase_cue_points(phrases, rules.by_label)
     if autocue == "cue_point":
         points = add_autocue_cue_point(points, autocue_time_sec(phrases, beat_times, tempo_segments),
                                        lead_in_end=lead_in_end_sec(phrases) is not None)
-    return points
+    return limit_cue_points(points, rules, beat_times, tempo_segments)
 
 
 def _append_unique(parts: list[str], value: object) -> None:
@@ -57,10 +58,10 @@ def merge_coincident(points: list[CuePoint]) -> list[CuePoint]:
 
 def build_phrase_cue_points(phrases: list[Phrase] | None, rules: Mapping[str, CueRule]) -> list[CuePoint]:
     """CUE points at phrase starts / ends by the rule of each phrase's label
-    (``rules``: uppercase label -> object with ``at_start``, ``at_end`` and
-    ``same_label_boundaries``, analyzer.settings.CueRule). A start or end
-    next to a phrase of the same label gets one only with ``same_label_boundaries``.
-    Named after the label (the end: ``<LABEL>_OUT``)."""
+    (``rules``: uppercase label -> analyzer.settings.CueRule). In a run of phrases of
+    one label, a boundary between two of them gets its start / end only when it is
+    one of the rule's ``same_label_first`` from the run's start or ``same_label_last``
+    from its end. Named after the label (the end: ``<LABEL>_OUT``)."""
     rows: list[Phrase] = []
     for phrase in phrases or []:
         try:
@@ -73,21 +74,96 @@ def build_phrase_cue_points(phrases: list[Phrase] | None, rules: Mapping[str, Cu
         rows.append(Phrase(start, end, str(phrase.label or "").strip().upper()))
     rows.sort(key=lambda phrase: phrase.start)
 
+    # each phrase's place in its run of one label, and the run's length
+    place = [0] * len(rows)
+    length = [1] * len(rows)
+    for i in range(1, len(rows)):
+        if rows[i].label == rows[i - 1].label:
+            place[i] = place[i - 1] + 1
+    for i in range(len(rows) - 2, -1, -1):
+        if rows[i].label == rows[i + 1].label:
+            length[i] = length[i + 1]
+        else:
+            length[i] = place[i] + 1
+
+    def kept(rule: CueRule, boundary: int, run: int) -> bool:
+        """Boundary ``boundary`` of a run of ``run`` phrases (0 its start, ``run`` its end, between them the
+        boundaries inside it)."""
+        if boundary in (0, run):
+            return True
+        return boundary <= int(rule.same_label_first) or boundary >= run - int(rule.same_label_last)
+
     points: list[CuePoint] = []
     for i, phrase in enumerate(rows):
         label = phrase.label
         rule = rules.get(label)
         if rule is None:
             continue
-        prev_same = i > 0 and rows[i - 1].label == label
-        next_same = i + 1 < len(rows) and rows[i + 1].label == label
-        if rule.at_start and (rule.same_label_boundaries or not prev_same):
+        if rule.at_start and kept(rule, place[i], length[i]):
             points.append(CuePoint(id=len(points), time_sec=phrase.start, label=label,
                                    comment=f"{label.title()} start"))
-        if rule.at_end and (rule.same_label_boundaries or not next_same):
+        if rule.at_end and kept(rule, place[i] + 1, length[i]):
             points.append(CuePoint(id=len(points), time_sec=phrase.end, label=f"{label}_OUT",
                                    comment=f"{label.title()} end"))
     return merge_coincident(points)
+
+
+def _bar_positions(times: list[float], beat_times: Any, tempo_segments: Any) -> list[float] | None:
+    """Each time's place in bars on the grid's downbeats (past either end at the nearest bar's length); None without
+    two downbeats."""
+    try:
+        beats = np.asarray(beat_times, dtype=float).reshape(-1)
+    except (TypeError, ValueError):
+        return None
+    beats = np.sort(beats[np.isfinite(beats)])
+    downbeats = downbeat_times(beats, tempo_segments) if beats.size else None
+    if downbeats is None:
+        return None
+    downbeats = np.asarray(downbeats, dtype=float).reshape(-1)
+    downbeats = np.unique(downbeats[np.isfinite(downbeats)])
+    if downbeats.size < 2:
+        return None
+    first, last = downbeats[1] - downbeats[0], downbeats[-1] - downbeats[-2]
+    positions = []
+    for t in times:
+        if t < downbeats[0]:
+            positions.append(float((t - downbeats[0]) / first))
+        elif t > downbeats[-1]:
+            positions.append(float(downbeats.size - 1 + (t - downbeats[-1]) / last))
+        else:
+            positions.append(float(np.interp(t, downbeats, np.arange(downbeats.size, dtype=float))))
+    return positions
+
+
+def limit_cue_points(points: list[CuePoint], rules: CuePointRules, beat_times: Any = None,
+                     tempo_segments: Any = None) -> list[CuePoint]:
+    """``points`` within the track's limits (analyzer.settings.CuePointRules): at most ``max_points``, none closer
+    than ``min_gap_bars`` on the grid's bars (no grid: no gap kept). AutoCUE's point is kept first; the others are
+    taken by ``priority`` (a point at several labels' boundaries by its first), of one priority the earlier first
+    (``drop_from`` "later") or the later, each only while it fits. Renumbered in time order."""
+    max_points, min_gap = int(rules.max_points), int(rules.min_gap_bars)
+    if not points or (max_points <= 0 and min_gap <= 0):
+        return points
+    order = {label: rank for rank, label in enumerate(rules.priority)}
+
+    def rank(point: CuePoint) -> int:
+        parts = str(point.label or "").split("/")
+        if any(part in AUTOCUE_LABELS for part in parts):
+            return -1
+        return min(order.get(part.removesuffix("_OUT"), len(order)) for part in parts)
+
+    times = [float(point.time_sec) for point in points]
+    bars = _bar_positions(times, beat_times, tempo_segments) if min_gap > 0 else None
+    later_first = rules.drop_from == "earlier"
+    taken: list[int] = []
+    for i in sorted(range(len(points)), key=lambda i: (rank(points[i]), -times[i] if later_first else times[i])):
+        if rank(points[i]) >= 0:
+            if 0 < max_points <= len(taken):
+                continue
+            if bars is not None and any(abs(bars[i] - bars[j]) < min_gap - 1e-6 for j in taken):
+                continue
+        taken.append(i)
+    return merge_coincident([points[i] for i in sorted(taken)])
 
 
 def lead_in_end_sec(phrases: list[Phrase] | None) -> float | None:

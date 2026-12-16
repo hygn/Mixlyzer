@@ -58,7 +58,10 @@ def edited_cfg():
         native_priority="above_normal", native_power_throttling=True, native_stretch_profile="xll",
         midi_input="Controller (test)", midi_jog_ticks=1024)
     cfg.deckconfig = replace(cfg.deckconfig, monitor_host="0.0.0.0", monitor_port=40000)    # kept: Deck Monitor's
-    cfg.cuepointconfig = replace(cfg.cuepointconfig, chorus=cuepointrule(True, True, True))
+    cfg.cuepointconfig = replace(cfg.cuepointconfig, chorus=cuepointrule(True, True, 1, 2), min_gap_bars=8,
+                                 max_points=6, priority=["silence", "intro", "outro", "chorus", "verse",
+                                           "bridge", "interlude", "break_chorus"],
+                                 drop_from="earlier")
     cfg.searchconfig = replace(cfg.searchconfig, db_languages=["ja", "zh"], han_runs=False, query_languages=["ko-hanja"],
                                query_keyboard_layout=False, music_index=False, music_listen_window=8.0,
                                music_listen_interval=3.0)

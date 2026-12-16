@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 
-from analyzer.settings import AnalysisProfile, AnalysisSettings, CueRule, JumpCueRules, ModelPaths
+from analyzer.settings import AnalysisProfile, AnalysisSettings, CueRule, CuePointRules, JumpCueRules, ModelPaths
 from core.settings.config import config, default_cfg
 from system.model_files import resolve_model
 from system.resource_paths import resource_path
@@ -55,10 +55,15 @@ def model_paths(cfg: config) -> ModelPaths:
     )
 
 
-def cue_rules(cfg: config) -> dict[str, CueRule]:
-    """Where the analysis sets CUE points, by phrase label (Settings > Analysis > CUE)."""
-    return {label: CueRule(bool(rule.at_start), bool(rule.at_end), bool(rule.same_label_boundaries))
-            for label, rule in cfg.cuepointconfig.by_label().items()}
+def cue_rules(cfg: config) -> CuePointRules:
+    """Where the analysis sets CUE points: by phrase label, then the track's limits (Settings > Analysis > CUE)."""
+    c = cfg.cuepointconfig
+    return CuePointRules(
+        by_label={label: CueRule(bool(rule.at_start), bool(rule.at_end), int(rule.same_label_first),
+                                 int(rule.same_label_last))
+                  for label, rule in c.by_label().items()},
+        min_gap_bars=int(c.min_gap_bars), max_points=int(c.max_points),
+        priority=tuple(name.upper() for name in c.priority), drop_from=c.drop_from)
 
 
 def analysis_settings(cfg: config) -> AnalysisSettings:
