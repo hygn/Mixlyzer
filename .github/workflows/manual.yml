@@ -121,3 +121,22 @@ jobs:
           path: Mixlyzer-*.tar.gz
           compression-level: 0
           retention-days: 7
+      # the package started as a user starts it, one made file analysed (build/smoke_test.py, app/smoke.py); after
+      # the archive, as the run writes its settings and library into the package's folder (Windows, Linux)
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          $dist = 'dist'
+          if ($env:RUNNER_OS -eq 'Windows') {
+            # the app refuses an administrator, which the runner's account is: a standard account of its own
+            # starts it, on a copy in a folder it can write
+            $pw = 'Mx1!' + [guid]::NewGuid().ToString('N')
+            Write-Output "::add-mask::$pw"
+            net user mxsmoke $pw /add | Out-Null
+            New-Item -ItemType Directory C:\mxsmoke\dist | Out-Null
+            Copy-Item -Recurse dist\Mixlyzer C:\mxsmoke\dist\Mixlyzer
+            icacls C:\mxsmoke /grant 'mxsmoke:(OI)(CI)M' /T /Q | Out-Null
+            $env:SMOKE_USER = 'mxsmoke'; $env:SMOKE_PASSWORD = $pw; $env:SMOKE_DIR = 'C:\mxsmoke'
+            $dist = 'C:\mxsmoke\dist'
+          }
+          uv run --no-sync python build/smoke_test.py $dist

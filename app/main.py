@@ -15,7 +15,7 @@ from core.library.version import (
 )
 from migration import library_migration
 from app.startup import StartupSplash, center_on_screen, one_blas_thread, run_startup, startup_tasks
-from app import diagnostics
+from app import diagnostics, smoke
 from app.startup_console import ConsoleLines
 from ui.theme import apply_theme
 from ui.fonts import load_fonts_and_set_global
@@ -45,6 +45,7 @@ def main():
     # Python's 5, so a small output buffer is fed in time (measured: a 20 ms buffer ran dry under GUI work).
     sys.setswitchinterval(0.001)
     app = QtWidgets.QApplication(sys.argv)
+    smoke_test = smoke.install(app)    # the built package's check (--smoke-test), else None
     # Python's garbage collector run on the GUI thread only, on a timer (its thresholds as they were): run
     # automatically it ran on whichever thread allocated, and a Qt object in a cycle it freed there (a widget, a
     # timer) was destroyed off the GUI thread, its timers left behind to fire at a deleted object (a crash)
@@ -119,6 +120,8 @@ def main():
     w.show()
     splash.close()
     console.uninstall()
+    if smoke_test is not None:
+        smoke_test.window_shown(w)
     sys.exit(app.exec())
 
 if __name__ == "__main__":
