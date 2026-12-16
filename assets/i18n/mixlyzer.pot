@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:53+0900\n"
+"POT-Creation-Date: 2026-12-17 02:28+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -925,67 +925,67 @@ msgstr ""
 msgid "A language is written as ko-KR (language-REGION): {code}"
 msgstr ""
 
-#: core/search/reading.py:65
+#: core/search/reading.py:70
 msgid "Mandarin"
 msgstr ""
 
-#: core/search/reading.py:65
+#: core/search/reading.py:70
 msgid "Taiwan Mandarin"
 msgstr ""
 
-#: core/search/reading.py:65 ui/widgets/language_picker.py:19
+#: core/search/reading.py:70 ui/widgets/language_picker.py:19
 msgid "Japanese"
 msgstr ""
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Cantonese"
 msgstr ""
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Korean Hanja"
 msgstr ""
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Sino-Vietnamese"
 msgstr ""
 
-#: core/search/reading.py:67
+#: core/search/reading.py:72
 msgid "as written"
 msgstr ""
 
-#: core/search/reading.py:67
+#: core/search/reading.py:72
 msgid "set by the user"
 msgstr ""
 
-#: core/search/reading.py:67 ui/widgets/language_picker.py:19
+#: core/search/reading.py:72 ui/widgets/language_picker.py:19
 msgid "Korean"
 msgstr ""
 
-#: core/search/reading.py:68
+#: core/search/reading.py:73
 msgid "English as Japanese spells it"
 msgstr ""
 
-#: core/search/reading.py:68
+#: core/search/reading.py:73
 msgid "English as Korean spells it"
 msgstr ""
 
-#: core/search/reading.py:736
+#: core/search/reading.py:781
 msgid "Japanese (SudachiDict)"
 msgstr ""
 
-#: core/search/reading.py:737
+#: core/search/reading.py:782
 msgid "Mandarin (pypinyin)"
 msgstr ""
 
-#: core/search/reading.py:738
+#: core/search/reading.py:783
 msgid "Cantonese (rime-cantonese, HKCanCor)"
 msgstr ""
 
-#: core/search/reading.py:739
+#: core/search/reading.py:784
 msgid "Korean Hanja (Unihan)"
 msgstr ""
 
-#: core/search/reading.py:740
+#: core/search/reading.py:785
 msgid "Sino-Vietnamese (Unihan)"
 msgstr ""
 
@@ -1200,7 +1200,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:17 ui/config/analysis.py:269
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
-#: ui/edit_panel/panel.py:62 ui/library/search.py:270 ui/library/search.py:330
+#: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
 #: ui/shortcuts.py:38
 msgid "Phrase"
 msgstr ""
@@ -2974,7 +2974,7 @@ msgid ""
 "the selected action."
 msgstr ""
 
-#: ui/config/midi.py:134 ui/library/search.py:275
+#: ui/config/midi.py:134 ui/library/search.py:276
 #: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr ""
@@ -3661,7 +3661,7 @@ msgstr ""
 msgid "By reading: ABC"
 msgstr ""
 
-#: ui/config/search.py:119 ui/library/search.py:265
+#: ui/config/search.py:119 ui/library/search.py:266
 msgid "As written"
 msgstr ""
 
@@ -5282,119 +5282,119 @@ msgstr ""
 msgid "Playlists"
 msgstr ""
 
-#: ui/library/search.py:163
+#: ui/library/search.py:164
 msgid "AND: require every search condition (click to switch)"
 msgstr ""
 
-#: ui/library/search.py:164
+#: ui/library/search.py:165
 msgid "OR: accept any search condition (click to switch)"
 msgstr ""
 
-#: ui/library/search.py:253
+#: ui/library/search.py:254
 msgid "Search title, artist, key ..."
 msgstr ""
 
-#: ui/library/search.py:255
+#: ui/library/search.py:256
 msgid ""
 "<p>Titles, artists and albums are also found by how they read, in any "
 "script.</p>"
 msgstr ""
 
-#: ui/library/search.py:258
+#: ui/library/search.py:259
 msgid "Column the text search looks in"
 msgstr ""
 
-#: ui/library/search.py:261
+#: ui/library/search.py:262
 msgid "Fuzzy"
 msgstr ""
 
-#: ui/library/search.py:261
+#: ui/library/search.py:262
 msgid ""
 "<p>Also find a similar pronunciation. Off: the reading must match, up to "
 "its spelling.</p>"
 msgstr ""
 
-#: ui/library/search.py:265
+#: ui/library/search.py:266
 msgid "<p>Find the text as it is written, not by its reading.</p>"
 msgstr ""
 
-#: ui/library/search.py:270
+#: ui/library/search.py:271
 msgid "Tracks with a phrase of this label (optionally at a BPM / key)"
 msgstr ""
 
-#: ui/library/search.py:271
+#: ui/library/search.py:272
 msgid "Tracks whose BPM changes from one tempo to another"
 msgstr ""
 
-#: ui/library/search.py:272
+#: ui/library/search.py:273
 msgid "Tracks whose key changes from one key to another"
 msgstr ""
 
-#: ui/library/search.py:276
+#: ui/library/search.py:277
 msgid "Remove every search condition (text and filters)"
 msgstr ""
 
-#: ui/library/search.py:283
+#: ui/library/search.py:284
 msgid "Also require this BPM inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:288
+#: ui/library/search.py:289
 msgid "Phrase BPM tolerance"
 msgstr ""
 
-#: ui/library/search.py:289
+#: ui/library/search.py:290
 msgid "Also require this key inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:291
+#: ui/library/search.py:292
 msgid "Key inside the selected phrase (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:293
+#: ui/library/search.py:294
 msgid ""
 "Also match harmonically compatible keys (±1 on the Alphanumeric wheel, "
 "relative key)"
 msgstr ""
 
-#: ui/library/search.py:293 ui/library/search.py:319
+#: ui/library/search.py:294 ui/library/search.py:320
 msgid "Compat"
 msgstr ""
 
-#: ui/library/search.py:302
+#: ui/library/search.py:303
 msgid "BPM transition tolerance"
 msgstr ""
 
-#: ui/library/search.py:304
+#: ui/library/search.py:305
 msgid "Require the transition to start at the first BPM segment"
 msgstr ""
 
-#: ui/library/search.py:304 ui/library/search.py:317
+#: ui/library/search.py:305 ui/library/search.py:318
 msgid "1st"
 msgstr ""
 
-#: ui/library/search.py:308
+#: ui/library/search.py:309
 msgid "Key before the change (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:311
+#: ui/library/search.py:312
 msgid "Key after the change (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/library/search.py:317
+#: ui/library/search.py:318
 msgid "Require the transition to start at the first key segment"
 msgstr ""
 
-#: ui/library/search.py:319
+#: ui/library/search.py:320
 msgid ""
 "Also match harmonically compatible keys at both ends (±1 on the "
 "Alphanumeric wheel, relative key)"
 msgstr ""
 
-#: ui/library/search.py:328 ui/library/search.py:341
+#: ui/library/search.py:329 ui/library/search.py:342
 msgid "Minimum duration of both sides of each enabled transition"
 msgstr ""
 
-#: ui/library/search.py:340
+#: ui/library/search.py:341
 msgid "Min seg"
 msgstr ""
 
@@ -6558,7 +6558,7 @@ msgstr ""
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
 
-#: ui/library/widget.py:397
+#: ui/library/widget.py:399
 msgid "The loaded track is not in the list shown."
 msgstr ""
 

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:53+0900\n"
+"POT-Creation-Date: 2026-12-17 02:28+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -27,7 +27,7 @@ msgid ""
 "\n"
 "Library: {path}"
 msgstr ""
-"このライブラリはより新しい Mixlyzer で作成されました(ライブラリバージョン {found})。この Mixlyzer "
+"このライブラリはより新しい Mixlyzer で作成されました (ライブラリバージョン {found})。この Mixlyzer "
 "が読めるのはバージョン {required} と以前のリリースのライブラリです。その Mixlyzer か、より新しいもので開いてください。\n"
 "\n"
 "ライブラリ: {path}"
@@ -40,7 +40,7 @@ msgid ""
 "\n"
 "Library: {path}"
 msgstr ""
-"このライブラリのバージョン({found})は、この Mixlyzer "
+"このライブラリのバージョン ({found}) は、この Mixlyzer "
 "では移行できません。移行できるのはリリースされたバージョンのライブラリだけです。\n"
 "\n"
 "ライブラリ: {path}"
@@ -62,7 +62,7 @@ msgid ""
 "\n"
 "The files the migration replaces are kept in {backup}."
 msgstr ""
-"このライブラリは以前の Mixlyzer で作成されました(ライブラリバージョン {found})。この Mixlyzer はバージョン "
+"このライブラリは以前の Mixlyzer で作成されました (ライブラリバージョン {found})。この Mixlyzer はバージョン "
 "{required} を使うため、開く前にライブラリを移行します。\n"
 "\n"
 "ライブラリ: {path}\n"
@@ -285,8 +285,8 @@ msgstr ""
 "{path}\n"
 "\n"
 "Mixlyzer "
-"がライブラリに書き込んでいる最中に同期されると、データベースが壊れることがあります。また、オンラインのみのトラックは開くたびにダウンロードされます。ライブラリは同期しないフォルダーに置くか（環境設定"
-" > ライブラリ > バックアップでコピーを作り、別の場所に復元できます）、Mixlyzer の使用中は同期を一時停止してください。"
+"がライブラリに書き込んでいる最中に同期されると、データベースが壊れることがあります。また、オンラインのみのトラックは開くたびにダウンロードされます。ライブラリは同期しないフォルダーに置くか"
+" (環境設定 > ライブラリ > バックアップでコピーを作り、別の場所に復元できます)、Mixlyzer の使用中は同期を一時停止してください。"
 
 #: app/window.py:189
 msgid "Don't show this again for this folder"
@@ -314,7 +314,7 @@ msgstr "診断情報"
 
 #: app/window.py:304
 msgid "About"
-msgstr "情報"
+msgstr "Mixlyzer について"
 
 #: app/window.py:321 core/controls/midi.py:56
 msgid "Mixer"
@@ -347,7 +347,7 @@ msgstr "デッキにロード"
 # | > " "Engine)."
 #: app/window.py:548
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
-msgstr "MIDI は Native オーディオエンジンでのみ動作します（設定 > オーディオ > エンジン）。"
+msgstr "MIDI は Native オーディオエンジンでのみ動作します (環境設定 > オーディオ > エンジン)。"
 
 # | msgid "MIDI input"
 #: app/window.py:555
@@ -361,7 +361,7 @@ msgstr "MIDI 入力オフ。"
 
 #: app/window.py:607
 msgid "The Python audio engine plays: there is no native engine to restart."
-msgstr "Python オーディオエンジンで再生中です。再起動するネイティブエンジンがありません。"
+msgstr "Python オーディオエンジンで再生中です。再起動する Native エンジンがありません。"
 
 # | msgid "Starting the reading worker"
 #: app/window.py:609
@@ -389,7 +389,7 @@ msgstr "ロード中のトラックに未保存の編集があります。"
 
 #: app/window.py:676
 msgid "Save them, discard them, or cancel?"
-msgstr "保存しますか、破棄しますか、それともキャンセルしますか？"
+msgstr "保存しますか、破棄しますか、それともキャンセルしますか?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
@@ -415,7 +415,7 @@ msgid ""
 msgid_plural ""
 "{n} JumpCUEs past slot Z are not shown ({file}); they stay stored until "
 "the JumpCUEs are edited."
-msgstr[0] "スロットZを超えるJumpCUE {n}個は表示されません（{file}）。JumpCUEを編集するまでは保存されたまま残ります。"
+msgstr[0] "スロット Z を超える JumpCUE {n} 個は表示されません ({file})。JumpCUE を編集するまでは保存されたまま残ります。"
 
 #: app/window.py:773
 msgid "Track unloaded."
@@ -475,11 +475,11 @@ msgstr "解析をライブラリにインポートしました。"
 
 #: app/window.py:921
 msgid "Waiting to be looked up on Wikipedia"
-msgstr "Wikipediaでの調査待ち"
+msgstr "Wikipedia での調査待ち"
 
 #: app/window.py:927
 msgid "Looking up on Wikipedia and Wikidata…"
-msgstr "WikipediaとWikidataで調べています…"
+msgstr "Wikipedia と Wikidata で調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
@@ -645,7 +645,7 @@ msgstr "rekordbox の SHIFT + CUE と同じ: 曲の先頭へ移動し、再生�
 #: core/controls/midi.py:86
 #, python-brace-format
 msgid "Deck {deck}: LOAD (the selected track)"
-msgstr "デッキ {deck}: LOAD（選択した曲）"
+msgstr "デッキ {deck}: LOAD (選択した曲)"
 
 #: core/controls/midi.py:88
 #, python-brace-format
@@ -682,7 +682,7 @@ msgstr "デッキ {deck}: TEMPO RANGE"
 # | one."
 #: core/controls/midi.py:93
 msgid "±6% / ±10% / ±16% / WIDE, the next one."
-msgstr "±6% / ±10% / ±16% / WIDE の次の範囲。"
+msgstr "±6% / ±10% / ±16% / WIDE を順に切り替えます。"
 
 #: core/controls/midi.py:94
 #, python-brace-format
@@ -736,7 +736,7 @@ msgstr "デッキ {deck}: ジョグダイヤル タッチ"
 # | (a " "spin: when it stops)."
 #: core/controls/midi.py:103
 msgid "The top touched: the record held (vinyl mode); let go, it plays on."
-msgstr "天面に触れるとレコードを押さえます（バイナルモード）。離すと再生を続けます。"
+msgstr "天面に触れるとレコードを押さえます (VINYL モード)。離すと再生を続けます。"
 
 #: core/controls/midi.py:104
 #, python-brace-format
@@ -757,7 +757,7 @@ msgstr "回すと: 触れている間はレコードが一緒に動き、それ�
 #: core/controls/midi.py:106
 #, python-brace-format
 msgid "Deck {deck}: jog wheel side (pitch bend)"
-msgstr "デッキ {deck}: ジョグダイヤル 側面（ピッチベンド）"
+msgstr "デッキ {deck}: ジョグダイヤル 側面 (ピッチベンド)"
 
 # | msgid "" "The jog wheel turned: the tempo bent while it turns (a turn a
 # | second: " "+10%)."
@@ -769,7 +769,7 @@ msgstr "回している間、テンポをベンドします。"
 #: core/controls/midi.py:108
 #, python-brace-format
 msgid "Deck {deck}: jog wheel search (SHIFT)"
-msgstr "デッキ {deck}: ジョグダイヤル サーチ（SHIFT）"
+msgstr "デッキ {deck}: ジョグダイヤル サーチ (SHIFT)"
 
 # | msgid "" "Turned: a bar on or back for each eighth of a turn, as One bar
 # | forward / " "back."
@@ -784,7 +784,7 @@ msgstr "デッキ {deck}: CUE CALL ◁"
 
 #: core/controls/midi.py:111
 msgid "The CUE point before (stopped); the cue point moves there."
-msgstr "前の CUEポイントへ（停止中）。キューポイントもそこへ移ります。"
+msgstr "前の CUEポイントへ (停止中)。キューポイントもそこへ移ります。"
 
 #: core/controls/midi.py:112
 #, python-brace-format
@@ -793,7 +793,7 @@ msgstr "デッキ {deck}: CUE CALL ▷"
 
 #: core/controls/midi.py:113
 msgid "The CUE point after (stopped); the cue point moves there."
-msgstr "次の CUEポイントへ（停止中）。キューポイントもそこへ移ります。"
+msgstr "次の CUEポイントへ (停止中)。キューポイントもそこへ移ります。"
 
 #: core/controls/midi.py:114
 #, python-brace-format
@@ -804,7 +804,7 @@ msgstr "デッキ {deck}: MEMORY"
 # | msgid "A CUE point at the nearest beat (an edit)."
 #: core/controls/midi.py:115
 msgid "A CUE point at the nearest beat."
-msgstr "最も近いビートに CUEポイント。"
+msgstr "最も近い拍に CUEポイントを設定。"
 
 # | msgid "Delete CUE point {time}"
 #: core/controls/midi.py:116
@@ -831,7 +831,7 @@ msgstr "デッキ {deck}: JumpCUE {letter}"
 # | slot: SET " "(an edit). Lit while set."
 #: core/controls/midi.py:123
 msgid "JUMP on the next beat; an empty slot: SET. Lit while set."
-msgstr "次のビートで JUMP。空きスロットなら SET。設定中は点灯します。"
+msgstr "次のビートで JUMP。空きスロットなら SET。設定済みのとき点灯します。"
 
 # | msgid "Delete JumpCUE {letter}"
 #: core/controls/midi.py:124
@@ -863,7 +863,7 @@ msgstr "デッキ {deck}: KEY −"
 # | msgid "A semitone down: the current segment's key"
 #: core/controls/midi.py:136
 msgid "The key a semitone down (the tempo kept)."
-msgstr "キーを半音下げます（テンポはそのまま）。"
+msgstr "キーを半音下げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
 #: core/controls/midi.py:137
@@ -873,7 +873,7 @@ msgstr "デッキ {deck}: KEY +"
 
 #: core/controls/midi.py:138
 msgid "The key a semitone up (the tempo kept)."
-msgstr "キーを半音上げます（テンポはそのまま）。"
+msgstr "キーを半音上げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: TEMPO RESET"
 #: core/controls/midi.py:139
@@ -891,7 +891,7 @@ msgstr "トラックの元のキーに戻します。"
 #: core/controls/midi.py:141
 #, python-brace-format
 msgid "Deck {deck}: KEY knob"
-msgstr "デッキ {deck}: KEY ノブ"
+msgstr "デッキ {deck}: KEY つまみ"
 
 #: core/controls/midi.py:142
 msgid ""
@@ -908,7 +908,7 @@ msgstr "デッキ {deck}: KEY −5 セント"
 # | msgid "A semitone down: the current segment's key"
 #: core/controls/midi.py:144
 msgid "The key 5 cents down (the tempo kept)."
-msgstr "キーを 5 セント下げます（テンポはそのまま）。"
+msgstr "キーを 5 セント下げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
 #: core/controls/midi.py:145
@@ -918,7 +918,7 @@ msgstr "デッキ {deck}: KEY +5 セント"
 
 #: core/controls/midi.py:146
 msgid "The key 5 cents up (the tempo kept)."
-msgstr "キーを 5 セント上げます（テンポはそのまま）。"
+msgstr "キーを 5 セント上げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
 #: core/controls/midi.py:149
@@ -988,7 +988,7 @@ msgstr "選んだ Sound Color FX をチャンネルにかけます: 中央でオ
 #: core/controls/midi.py:173
 #, python-brace-format
 msgid "Channel {channel}: level meter (output)"
-msgstr "チャンネル {channel}: レベルメーター（出力）"
+msgstr "チャンネル {channel}: レベルメーター (出力)"
 
 # | msgid "" "The controller's level meter shows the deck's peak meter (a CC
 # | sent: its " "segments lit, -30 to +12 dB, as 0 - 127); taken from a
@@ -1028,7 +1028,7 @@ msgstr "回すと次 / 前の曲。"
 
 #: core/controls/midi.py:196
 msgid "Browser: BROWSE pressed"
-msgstr "ブラウザー: BROWSE 押す"
+msgstr "ブラウザー: BROWSE つまみを押す"
 
 # | msgid "" "In the sources panel: the highlighted playlist or folder shown
 # in
@@ -1053,7 +1053,7 @@ msgstr "曲リストに戻ります。"
 
 #: core/controls/midi.py:200
 msgid "Browser: waveform zoom (SHIFT + BROWSE)"
-msgstr "ブラウザー: 波形ズーム（SHIFT + BROWSE）"
+msgstr "ブラウザー: 波形ズーム (SHIFT + BROWSE)"
 
 #: core/controls/midi.py:201
 msgid "Turned: the waveform zoomed in / out."
@@ -1089,69 +1089,69 @@ msgstr "このフォルダーには「{name}」というプレイリストがす
 #: ui/windows/tieup_works.py:266
 #, python-brace-format
 msgid "A language is written as ko-KR (language-REGION): {code}"
-msgstr "言語は ko-KR(言語-地域)の形で書きます: {code}"
+msgstr "言語は ko-KR (言語-地域) の形で書きます: {code}"
 
-#: core/search/reading.py:65
+#: core/search/reading.py:70
 msgid "Mandarin"
 msgstr "標準中国語"
 
-#: core/search/reading.py:65
+#: core/search/reading.py:70
 msgid "Taiwan Mandarin"
 msgstr "台湾華語"
 
-#: core/search/reading.py:65 ui/widgets/language_picker.py:19
+#: core/search/reading.py:70 ui/widgets/language_picker.py:19
 msgid "Japanese"
 msgstr "日本語"
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Cantonese"
 msgstr "広東語"
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Korean Hanja"
 msgstr "韓国漢字音"
 
-#: core/search/reading.py:66
+#: core/search/reading.py:71
 msgid "Sino-Vietnamese"
 msgstr "ベトナム漢字音"
 
-#: core/search/reading.py:67
+#: core/search/reading.py:72
 msgid "as written"
 msgstr "表記どおり"
 
-#: core/search/reading.py:67
+#: core/search/reading.py:72
 msgid "set by the user"
 msgstr "ユーザー指定"
 
-#: core/search/reading.py:67 ui/widgets/language_picker.py:19
+#: core/search/reading.py:72 ui/widgets/language_picker.py:19
 msgid "Korean"
 msgstr "韓国語"
 
-#: core/search/reading.py:68
+#: core/search/reading.py:73
 msgid "English as Japanese spells it"
-msgstr "英語（カタカナ表記）"
+msgstr "英語 (カタカナ表記)"
 
-#: core/search/reading.py:68
+#: core/search/reading.py:73
 msgid "English as Korean spells it"
-msgstr "英語（ハングル表記）"
+msgstr "英語 (ハングル表記)"
 
-#: core/search/reading.py:736
+#: core/search/reading.py:781
 msgid "Japanese (SudachiDict)"
 msgstr "日本語 (SudachiDict)"
 
-#: core/search/reading.py:737
+#: core/search/reading.py:782
 msgid "Mandarin (pypinyin)"
 msgstr "標準中国語 (pypinyin)"
 
-#: core/search/reading.py:738
+#: core/search/reading.py:783
 msgid "Cantonese (rime-cantonese, HKCanCor)"
 msgstr "広東語 (rime-cantonese, HKCanCor)"
 
-#: core/search/reading.py:739
+#: core/search/reading.py:784
 msgid "Korean Hanja (Unihan)"
 msgstr "韓国漢字音 (Unihan)"
 
-#: core/search/reading.py:740
+#: core/search/reading.py:785
 msgid "Sino-Vietnamese (Unihan)"
 msgstr "ベトナム漢字音 (Unihan)"
 
@@ -1389,7 +1389,7 @@ msgstr "フレーズ境界を解析中"
 
 #: core/workers/analysis_texts.py:17 ui/config/analysis.py:269
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
-#: ui/edit_panel/panel.py:62 ui/library/search.py:270 ui/library/search.py:330
+#: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
 #: ui/shortcuts.py:38
 msgid "Phrase"
 msgstr "フレーズ"
@@ -1575,7 +1575,7 @@ msgstr[0] "{n} 個のファイルを解析待ちに追加しました。"
 msgid ""
 "{queued} of {total} files queued for analysis (the others are in the "
 "library already or could not be read)."
-msgstr "{total} 個のファイルのうち {queued} 個を解析待ちに追加しました（残りはライブラリにあるか、読み込めませんでした）。"
+msgstr "{total} 個のファイルのうち {queued} 個を解析待ちに追加しました (残りはライブラリにあるか、読み込めませんでした)。"
 
 #: core/workflows/analysis.py:246
 msgid "Analysis canceled"
@@ -1586,7 +1586,7 @@ msgstr "解析をキャンセルしました"
 msgid ""
 "The path is too long for Windows ({count} characters) while Windows' long"
 " paths are off: {path}"
-msgstr "Windows で開くにはパスが長すぎます（{count} 文字）。Windows の長いパスのサポートがオフです: {path}"
+msgstr "Windows で開くにはパスが長すぎます ({count} 文字)。Windows の長いパスのサポートがオフです: {path}"
 
 #: core/workflows/analysis.py:294
 #, python-brace-format
@@ -1807,7 +1807,7 @@ msgstr "移行を開始できませんでした: {error}"
 #: migration/process.py:82
 #, python-brace-format
 msgid "The migration ended without finishing (exit code {code})."
-msgstr "移行が完了しないまま終了しました(終了コード {code})。"
+msgstr "移行が完了しないまま終了しました (終了コード {code})。"
 
 #: third_party/rekordbox_phrases.py:126
 msgid "rekordbox's analysis file is not one it writes."
@@ -1899,7 +1899,9 @@ msgid ""
 "<p>How much of the analysis is spent for speed. Balanced is faster with "
 "nearly always the same results; Fast is faster still, its phrases and "
 "JumpCUEs at times a little different.</p>"
-msgstr "<p>速度のために解析をどこまで省くかを選びます。バランスはより速く、結果はほぼ常に同じです。高速はさらに速く、フレーズとJumpCUEがときどき少し異なります。</p>"
+msgstr ""
+"<p>速度のために解析をどこまで省くかを選びます。バランスはより速く、結果はほぼ常に同じです。高速はさらに速く、フレーズと JumpCUE "
+"がときどき少し異なります。</p>"
 
 #: ui/config/analysis.py:54
 msgid "Analysis profile"
@@ -2074,7 +2076,7 @@ msgstr "JumpCUE を解析"
 
 #: ui/config/analysis.py:195 ui/windows/reanalyze_dialog.py:63
 msgid "Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."
-msgstr "オフにすると JumpCUE を解析しません（AutoCUE の JumpCUE は設定されます）。"
+msgstr "オフにすると JumpCUE を解析しません (AutoCUE の JumpCUE は設定されます)。"
 
 #: ui/config/analysis.py:198
 msgid "First CHORUS"
@@ -2130,7 +2132,7 @@ msgstr "後側の地点"
 # | msgid "boundaries + labels"
 #: ui/config/analysis.py:215
 msgid "Section margin (beats)"
-msgstr "区間の余裕（ビート）"
+msgstr "区間の余裕 (ビート)"
 
 # | msgid "Min seg"
 # | msgid "Main screen"
@@ -2166,11 +2168,11 @@ msgstr "JumpCUE 詳細設定"
 
 #: ui/config/analysis.py:230
 msgid "Least gap (beats)"
-msgstr "最小間隔（ビート）"
+msgstr "最小間隔 (ビート)"
 
 #: ui/config/analysis.py:231
 msgid "Clear after the first singing (beats)"
-msgstr "最初の歌の後に空けるビート数"
+msgstr "歌い出し後の空き (ビート)"
 
 #: ui/config/analysis.py:234 ui/config/analysis.py:325
 msgid "Applies to tracks analyzed (or reanalyzed) from now on."
@@ -2198,7 +2200,7 @@ msgstr "解析"
 # | msgid "by phrase label"
 #: ui/config/analysis.py:290
 msgid "CUE points by phrase label"
-msgstr "フレーズラベルごとの CUE ポイント"
+msgstr "フレーズラベルごとの CUEポイント"
 
 # | msgid "Also between two of them"
 # | msgid "Between two of them: from the first"
@@ -2274,7 +2276,7 @@ msgstr "AutoCUE の CUEポイントも数に含まれ、常に残ります。"
 # | msgid "Least gap (beats)"
 #: ui/config/analysis.py:343
 msgid "Least gap (bars)"
-msgstr "最小間隔（小節）"
+msgstr "最小間隔 (小節)"
 
 # | msgid "CUE Points"
 #: ui/config/analysis.py:344
@@ -2329,7 +2331,7 @@ msgstr "オーディオデバイス出力"
 # | msgid "Output buffer"
 #: ui/config/audio_overview.py:122
 msgid "Scope (buffer)"
-msgstr "スコープ（バッファー）"
+msgstr "スコープ (バッファー)"
 
 # | msgid "Deck"
 #: ui/config/audio_overview.py:129 ui/config/audio_overview.py:149
@@ -2353,7 +2355,7 @@ msgstr "Python エンジンはデッキ 1 を 1 つの出力で再生します: 
 # | msgid "Channel strip"
 #: ui/config/audio_overview.py:158
 msgid "Channel Strip 1 (subsystem)"
-msgstr "チャンネルストリップ 1（サブシステム）"
+msgstr "チャンネルストリップ 1 (サブシステム)"
 
 #: ui/config/audio_overview.py:168
 msgid "COLOR FX before EQ"
@@ -2488,25 +2490,25 @@ msgstr "出力スレッド {state}"
 # | msgid "Power throttling off"
 #: ui/config/audio_overview.py:342
 msgid "power throttling off"
-msgstr "電源スロットリング オフ"
+msgstr "電力スロットリング オフ"
 
 # | msgid "Power throttling could not be turned off."
 # | msgid "Power throttling left to the system"
 #: ui/config/audio_overview.py:342
 msgid "power throttling left to the system"
-msgstr "電源スロットリングはシステム任せ"
+msgstr "電力スロットリングはシステム任せ"
 
 # | msgid "Power throttling"
 # | msgid "Power throttling off in part"
 #: ui/config/audio_overview.py:343
 msgid "power throttling off in part"
-msgstr "電源スロットリングは一部のみオフ"
+msgstr "電力スロットリングは一部のみオフ"
 
 # | msgid "Power throttling could not be turned off."
 # | msgid "Power throttling could not be turned off"
 #: ui/config/audio_overview.py:344
 msgid "power throttling not turned off"
-msgstr "電源スロットリングをオフにできません"
+msgstr "電力スロットリングをオフにできません"
 
 # | msgid "Response measured: play {play} ms   pause {pause} ms   seek {seek}
 # | ms"
@@ -2523,17 +2525,17 @@ msgstr "MIDI: 入力なし"
 #: ui/config/audio_overview.py:352
 #, python-brace-format
 msgid "MIDI: {port} (open)"
-msgstr "MIDI: {port}（接続中）"
+msgstr "MIDI: {port} (接続中)"
 
 #: ui/config/audio_overview.py:352
 #, python-brace-format
 msgid "MIDI: {port} (could not be opened)"
-msgstr "MIDI: {port}（接続できません）"
+msgstr "MIDI: {port} (接続できません)"
 
 #: ui/config/audio_overview.py:353
 #, python-brace-format
 msgid "MIDI: {port} (closed)"
-msgstr "MIDI: {port}（未接続）"
+msgstr "MIDI: {port} (未接続)"
 
 #: ui/config/backups.py:22
 msgid "File tags"
@@ -2618,7 +2620,7 @@ msgstr "{done} / {total} トラック"
 #, python-brace-format
 msgid "Done: {n} track changed."
 msgid_plural "Done: {n} tracks changed."
-msgstr[0] "完了：{n} トラックが変更されました。"
+msgstr[0] "完了: {n} トラックが変更されました。"
 
 #: ui/config/dialogs/library_sync.py:51
 #, python-brace-format
@@ -2635,7 +2637,7 @@ msgid ""
 "The library database could not be synced:\n"
 "{error}"
 msgstr ""
-"ライブラリデータベースを同期できませんでした：\n"
+"ライブラリデータベースを同期できませんでした:\n"
 "{error}"
 
 #: ui/config/dialogs/music_index.py:17
@@ -2869,7 +2871,7 @@ msgstr "<p>編集タブで追加したタイアップを、このトラックの
 
 #: ui/config/library.py:145
 msgid "Look up a new track's tie-ups on Wikipedia"
-msgstr "新しいトラックのタイアップをWikipediaで探す"
+msgstr "新しいトラックのタイアップを Wikipedia で探す"
 
 #: ui/config/library.py:147
 msgid ""
@@ -2877,19 +2879,21 @@ msgid ""
 "Wikipedia and Wikidata and the ones found for certain are added. Its "
 "title and artist are sent there.</p>"
 msgstr ""
-"<p>新しいトラックの解析後、日本語版Wikipediaと "
-"Wikidataでタイアップを探し、確実なものを追加します。その際トラックのタイトルとアーティストが送信されます。</p>"
+"<p>新しいトラックの解析後、日本語版 Wikipedia と Wikidata "
+"でタイアップを探し、確実なものを追加します。その際トラックのタイトルとアーティストが送信されます。</p>"
 
 #: ui/config/library.py:150
 msgid "Clear Web Lookup Cache"
-msgstr "Web検索のキャッシュを削除"
+msgstr "Web 検索のキャッシュを削除"
 
 #: ui/config/library.py:152
 msgid ""
 "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: "
 "each track is looked up again the next time. The tie-ups already added "
 "stay.</p>"
-msgstr "<p>30日間保存しているWikipediaとWikidataの応答を削除します。次の検索で各トラックをもう一度調べます。追加済みのタイアップはそのまま残ります。</p>"
+msgstr ""
+"<p>30 日間保存している Wikipedia と Wikidata "
+"の応答を削除します。次の検索で各トラックをもう一度調べます。追加済みのタイアップはそのまま残ります。</p>"
 
 #: ui/config/library.py:159
 msgid "The interface's language"
@@ -3021,7 +3025,7 @@ msgstr "Rekordbox のフレーズ"
 msgid ""
 "<p>How the Sync tab writes the phrases into rekordbox's analysis: "
 "rekordbox's mood, and the phrase each label becomes.</p>"
-msgstr "<p>同期タブが rekordbox の解析にフレーズを書き込む方法: rekordbox のムードと、各ラベルがなるフレーズ。</p>"
+msgstr "<p>同期タブが rekordbox の解析にフレーズを書き込む方法: rekordbox のムードと、各ラベルをどのフレーズにするか。</p>"
 
 #: ui/config/library.py:222
 msgid "High (Intro, Up, Down, Chorus, Outro)"
@@ -3046,13 +3050,13 @@ msgstr "Serato"
 
 #: ui/config/library.py:238
 msgid "JumpCUEs (A-H in their slots)"
-msgstr "JumpCUE（A-H をそのスロットに）"
+msgstr "JumpCUE (A-H をそのスロットに)"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
 #: ui/config/library.py:239
 msgid "CUE points (in time order)"
-msgstr "CUEポイント（時間順）"
+msgstr "CUEポイント (時間順)"
 
 #: ui/config/library.py:240
 msgid "JumpCUEs, then CUE points in the slots left"
@@ -3124,7 +3128,7 @@ msgstr "キャッシュを削除できませんでした: {error}"
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
-msgstr[0] "応答を{count}件削除しました。"
+msgstr[0] "応答を {count} 件削除しました。"
 
 #: ui/config/library.py:327
 msgid "Add Local Music Folder"
@@ -3150,7 +3154,7 @@ msgstr ""
 "ライブラリデータベースのすべてのトラックの BPM、キー、検索用の表を、保存された解析から作り直します。「トラックの編集」タブで入力した BPM "
 "とキーも置き換わり、元に戻すことはできません。\n"
 "\n"
-"今すぐ同期しますか？"
+"今すぐ同期しますか?"
 
 #: ui/config/library.py:436
 msgid "Enable Sync with Rekordbox XML first."
@@ -3187,7 +3191,7 @@ msgstr "ライブラリに保存"
 # | msgid "Revert"
 #: ui/config/local_api.py:25
 msgid "Never"
-msgstr "なし"
+msgstr "未使用"
 
 #: ui/config/local_api.py:32
 msgid "Let apps on this computer ask for analyses"
@@ -3413,7 +3417,7 @@ msgid ""
 "the selected action."
 msgstr "その後コントローラーの操作部を動かすか押すと、そのメッセージが選択した操作に追加されます。"
 
-#: ui/config/midi.py:134 ui/library/search.py:275
+#: ui/config/midi.py:134 ui/library/search.py:276
 #: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr "クリア"
@@ -3430,11 +3434,11 @@ msgstr "デフォルトに戻す"
 # | msgid "The selected action's shipped shortcut again."
 #: ui/config/midi.py:137
 msgid "The selected action's shipped MIDI messages again."
-msgstr "選択した操作を既定の MIDI メッセージに戻します。"
+msgstr "選択した操作をデフォルトの MIDI メッセージに戻します。"
 
 #: ui/config/midi.py:138 ui/config/midi.py:309
 msgid "Import rekordbox CSV..."
-msgstr "rekordbox CSV を読み込む..."
+msgstr "rekordbox CSV をインポート..."
 
 # | msgid "" "A MIDI mapping exported from rekordbox (CSV), for the DDJ-400
 # and
@@ -3447,7 +3451,7 @@ msgid ""
 "A MIDI mapping exported from rekordbox (CSV): its deck 1 controls, mixer "
 "channel 1 and the browser replace the mapping."
 msgstr ""
-"rekordbox から書き出した MIDI マッピング（CSV）: デッキ 1 の操作、ミキサー "
+"rekordbox から書き出した MIDI マッピング (CSV): デッキ 1 の操作、ミキサー "
 "1ch、ブラウザーで現在のマッピングを置き換えます。"
 
 #: ui/config/midi.py:142 ui/config/shortcuts.py:94
@@ -3458,7 +3462,7 @@ msgstr "すべてデフォルトに戻す"
 # | msgid "The selected action's shipped MIDI messages again."
 #: ui/config/midi.py:143
 msgid "Every action's shipped MIDI messages again."
-msgstr "すべての操作を既定の MIDI メッセージに戻します。"
+msgstr "すべての操作をデフォルトの MIDI メッセージに戻します。"
 
 #: ui/config/midi.py:192
 msgid "Deck 1's controls and mixer channel 1's fader and EQ are supported."
@@ -3473,7 +3477,7 @@ msgstr "デッキ 1 のコントロールと、ミキサーのチャンネル 1 
 msgid ""
 "A MIDI controller needs the native audio engine: Settings > Audio > "
 "Engine."
-msgstr "MIDI コントローラーには Native オーディオエンジンが必要です: 設定 > オーディオ > エンジン。"
+msgstr "MIDI コントローラーには Native オーディオエンジンが必要です: 環境設定 > オーディオ > エンジン。"
 
 # | msgid "none"
 #: ui/config/midi.py:211 ui/library/tabs/sync.py:1007
@@ -3493,7 +3497,7 @@ msgstr "接続中。"
 
 #: ui/config/midi.py:222
 msgid "Could not be opened (in use by another program, or disconnected)."
-msgstr "開けませんでした（他のプログラムが使用中か、接続されていません）。"
+msgstr "開けませんでした (他のプログラムが使用中か、接続されていません)。"
 
 #: ui/config/midi.py:287 ui/config/shortcuts.py:221
 #, python-brace-format
@@ -3533,7 +3537,7 @@ msgstr "{actions} 個の操作に {count} 個の MIDI メッセージを読み�
 #: ui/config/midi.py:327
 #, python-brace-format
 msgid "Not taken (another deck, or a function Mixlyzer has not): {names}"
-msgstr "読み込まなかったもの（他のデッキ、または Mixlyzer にない機能）: {names}"
+msgstr "読み込まなかったもの (他のデッキ、または Mixlyzer にない機能): {names}"
 
 #: ui/config/midi.py:353
 msgid "Move or press a control ..."
@@ -3614,7 +3618,7 @@ msgstr ""
 msgid ""
 "Opened as {api}, {mode} (the output asked for could not be opened on this"
 " device)"
-msgstr "{api}、{mode} で開きました（指定した方式はこのデバイスで開けません）"
+msgstr "{api}、{mode} で開きました (指定した方式はこのデバイスで開けません)"
 
 #: ui/config/output_group.py:78
 #, python-brace-format
@@ -3624,7 +3628,7 @@ msgstr "チャンネル {pair}"
 #: ui/config/output_group.py:80
 #, python-brace-format
 msgid "Channels {pair} (not on this device)"
-msgstr "チャンネル {pair}（このデバイスにはありません）"
+msgstr "チャンネル {pair} (このデバイスにはありません)"
 
 #: ui/config/output_group.py:110
 #, python-brace-format, python-format
@@ -3633,8 +3637,8 @@ msgid ""
 " s (log scale): the left end is a dropout. Dashed: the buffer size; "
 "yellow: the 1% low.</p>"
 msgstr ""
-"<p>直近 {seconds} 秒間に出力バッファが各レベルにとどまった時間です (対数目盛)。左端がドロップアウトです。点線: "
-"バッファサイズ、黄色の線: 下位 1%。</p>"
+"<p>直近 {seconds} 秒間に出力バッファーが各レベルにとどまった時間です (対数目盛)。左端がドロップアウトです。点線: "
+"バッファーサイズ、黄色の線: 下位 1%。</p>"
 
 # | msgid "Average audio queued in the output buffer (smoothed)."
 #: ui/config/output_group.py:113
@@ -3724,10 +3728,9 @@ msgid ""
 "is brought down smoothly just before an over; nothing changes under 0 "
 "dBFS; the output is heard {ms:g} ms later.</p>"
 msgstr ""
-"<p>この出力を 0 dBFS 以下に保つ方法です。</p><p>ハードクリップ：0 dBFS "
-"未満はそのまま、超えた部分は平らに切られます（歪みとして聞こえます）。ソフトクリップ (tanh)：-1.9 dBFS "
-"より上を丸めます。リミッター：超える直前にレベルを滑らかに下げ、0 dBFS 未満はそのままです。出力は {ms:g} ms "
-"遅れて聞こえます。</p>"
+"<p>この出力を 0 dBFS 以下に保つ方法です。</p><p>ハードクリップ: 0 dBFS 未満はそのまま、超えた部分は平らに切られます "
+"(歪みとして聞こえます)。ソフトクリップ (tanh): -1.9 dBFS より上を丸めます。リミッター: 超える直前にレベルを滑らかに下げ、0"
+" dBFS 未満はそのままです。出力は {ms:g} ms 遅れて聞こえます。</p>"
 
 #: ui/config/pipeline_map.py:22 ui/config/view.py:213
 msgid "View"
@@ -3860,7 +3863,7 @@ msgstr "高"
 msgid ""
 "<p>The native engine's priority. Higher: fewer dropouts at small buffers "
 "when the computer is busy.</p>"
-msgstr "<p>Native エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファで途切れにくくなります。</p>"
+msgstr "<p>Native エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。</p>"
 
 #: ui/config/playback.py:62
 msgid ""
@@ -3869,7 +3872,7 @@ msgid ""
 "meter.</p>"
 msgstr ""
 "<p>Native "
-"エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファで途切れにくくなります。システムが与えた優先度はメーターの下に表示されます。</p>"
+"エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。システムが与えた優先度はメーターの下に表示されます。</p>"
 
 #: ui/config/playback.py:71
 msgid "The system's choice"
@@ -3919,7 +3922,7 @@ msgid ""
 "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound "
 "worse. Its delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
 msgstr ""
-"<p>xLLに近いほどテンポとキーの変化が早く聞こえますが、ドラムの処理は悪くなることがあります。遅延: HQ 100 ms、LL 74 "
+"<p>xLL に近いほどテンポとキーの変化が早く聞こえますが、ドラムの音質が落ちることがあります。遅延: HQ 100 ms、LL 74 "
 "ms、xLL 24 ms。</p>"
 
 # | msgid "Audio engine"
@@ -4126,11 +4129,11 @@ msgstr "エンジンが起動しませんでした。2 秒ごとに再試行し�
 
 #: ui/config/playback.py:353
 msgid "Buffer size, Python engine"
-msgstr "バッファサイズ、Python エンジン"
+msgstr "バッファーサイズ、Python エンジン"
 
 #: ui/config/playback.py:354
 msgid "Buffer size, native engine"
-msgstr "バッファサイズ、Native エンジン"
+msgstr "バッファーサイズ、Native エンジン"
 
 # | msgid "Active"
 #: ui/config/playback.py:355
@@ -4149,12 +4152,12 @@ msgid ""
 " cannot start. Python: the Python engine only. Applied at the next "
 "start.</p><p>Playing now: {engine}.</p>"
 msgstr ""
-"<p>Native: 途切れにくく、バッファを小さくできます。起動できないときは Python エンジンを使います。Python: Python "
-"エンジンだけを使います。次回の起動から適用されます。</p><p>現在の再生: {engine}。</p>"
+"<p>Native: 途切れにくく、バッファーを小さくできます。起動できないときは Python エンジンを使います。Python: Python"
+" エンジンだけを使います。次回の起動から適用されます。</p><p>現在の再生: {engine}。</p>"
 
 #: ui/config/playback.py:362
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
-msgstr "<p>Linux と macOS のネイティブエンジンは実験的な機能です。</p>"
+msgstr "<p>Linux と macOS の Native エンジンは実験的な機能です。</p>"
 
 #: ui/config/playback.py:457
 msgid ""
@@ -4277,7 +4280,7 @@ msgid "By reading: ABC"
 msgstr "読み順: ABC"
 
 # | msgid "as written"
-#: ui/config/search.py:119 ui/library/search.py:265
+#: ui/config/search.py:119 ui/library/search.py:266
 msgid "As written"
 msgstr "表記どおり"
 
@@ -4303,8 +4306,8 @@ msgid ""
 "every script in one order by sound: ABC by the reading's letters, 가나다 by "
 "its Korean spelling, 五十音 by its Japanese reading.</p>"
 msgstr ""
-"<p>ライブラリーのタイトル・アーティスト・アルバム列の並び順です。読み順では文字の種類にかかわらず、読みの一つの順に並べます: ABC "
-"は読みのアルファベット順、가나다 は韓国語表記で、五十音 は日本語の読みで。</p>"
+"<p>ライブラリのタイトル・アーティスト・アルバム列の並び順です。読み順では文字の種類にかかわらず、読みに基づく 1 つの順序で並べます。ABC "
+"は読みのアルファベット順、가나다 は韓国語表記の順、五十音 は日本語の読みの順です。</p>"
 
 # | msgid "Sino-Vietnamese"
 #: ui/config/search.py:125
@@ -4333,7 +4336,9 @@ msgstr "並び替えインデックスを作り直す"
 msgid ""
 "<p>Make the sort and 초성 keys again from the stored readings, in the "
 "background. The readings are not read again (Re-read Library does).</p>"
-msgstr "<p>並び替えキーと初声（초성）キーを、保存されている読みからバックグラウンドで作り直します。読みは読み直しません（ライブラリを再読み込みで行います）。</p>"
+msgstr ""
+"<p>並び替えキーと初声 (초성) キーを、保存されている読みからバックグラウンドで作り直します。読みは読み直しません "
+"(「ライブラリを再読み込み」で行います)。</p>"
 
 #: ui/config/search.py:143
 msgid "Search Query"
@@ -4370,7 +4375,7 @@ msgstr "<p>ハングルを、韓国語が外来語を書き表すときの表記
 
 #: ui/config/search.py:159
 msgid "Typed without 한/영"
-msgstr "한/영 キーなしの入力"
+msgstr "한/영 切り替えなしの入力"
 
 # | msgid "" "<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong
 # | input " "mode is also read as meant: tkghl as 사회 (whole syllables, two or
@@ -4389,7 +4394,7 @@ msgstr "ハングル"
 
 #: ui/config/search.py:171
 msgid "초성 search"
-msgstr "初声（초성）検索"
+msgstr "初声 (초성) 検索"
 
 #: ui/config/search.py:173
 msgid ""
@@ -4397,12 +4402,12 @@ msgid ""
 "consonant: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells "
 "its reading).</p>"
 msgstr ""
-"<p>子音だけの検索語で、各音節の最初の子音から名前を見つけます: ㄷㅅㅁㄴ で 다시 만난 세계 を、ㅅㅂㅅㅋㄹ で 千本桜（読みの韓国語表記 "
-"센본사쿠라）を見つけます。</p>"
+"<p>子音だけの検索語で、各音節の最初の子音から名前を見つけます: ㄷㅅㅁㄴ で 다시 만난 세계 を、ㅅㅂㅅㅋㄹ で 千本桜 (読みの韓国語表記"
+" 센본사쿠라) を見つけます。</p>"
 
 #: ui/config/search.py:175
 msgid "초성 search typed without 한/영"
-msgstr "初声（초성）検索（한/영 の切り替えなしで入力）"
+msgstr "初声 (초성) 検索 (한/영 の切り替えなしで入力)"
 
 #: ui/config/search.py:177
 msgid ""
@@ -4548,7 +4553,7 @@ msgid ""
 msgstr ""
 "このコンピューターのほかのプログラムが {keys} を使っているため、Mixlyzer には届きません。\n"
 "\n"
-"それでも使いますか？"
+"それでも使いますか?"
 
 #: ui/config/view.py:51
 #, python-brace-format
@@ -4688,8 +4693,8 @@ msgid ""
 "<p>The BPM and keys shown as heard, with the tempo fader and the key "
 "shift (and the tempo with MT off). Off: the track's own.</p>"
 msgstr ""
-"<p>BPM とキーを、テンポフェーダーとキーシフト（MT "
-"がオフならテンポ）を反映して聞こえるとおりに表示します。オフにするとトラック本来の値を表示します。</p>"
+"<p>BPM とキーを、テンポフェーダーとキーシフト (MT がオフならテンポ) "
+"を反映して聞こえるとおりに表示します。オフにするとトラック本来の値を表示します。</p>"
 
 #: ui/config/view.py:125
 msgid "<p>Where the marks changed blinks.</p>"
@@ -4888,7 +4893,7 @@ msgstr "設定を保存し、ウィンドウは開いたままにします。"
 
 #: ui/deck/deck_switches.py:102
 msgid "JOG MODE VINYL: touching the jog wheel's top holds the record (scratch)."
-msgstr "JOG MODE VINYL: ジョグダイヤルの天面に触れるとレコードを押さえます（スクラッチ）。"
+msgstr "JOG MODE VINYL: ジョグダイヤルの天面に触れるとレコードを押さえます (スクラッチ)。"
 
 #: ui/deck/deck_switches.py:103
 msgid "JOG MODE CDJ: the jog wheel bends the tempo only, its top's touch ignored."
@@ -4904,25 +4909,25 @@ msgstr "EQ CURVE EQ: イコライザー。各帯域を -26 dB から +6 dB ま�
 
 #: ui/deck/deck_switches.py:114
 msgid "CH FADER curve: the app's (slow at first, full at the top)."
-msgstr "CH FADER カーブ: アプリ標準（最初はゆっくり、上端で最大）。"
+msgstr "CH FADER カーブ: アプリ標準 (最初はゆっくり、上端で最大)。"
 
 #: ui/deck/deck_switches.py:115
 msgid "CH FADER curve: steep (up fast)."
-msgstr "CH FADER カーブ: 急（すぐに上がる）。"
+msgstr "CH FADER カーブ: 急 (すぐに上がる)。"
 
 #: ui/deck/deck_switches.py:116
 msgid "CH FADER curve: slow (most of the rise at the top)."
-msgstr "CH FADER カーブ: 緩やか（ほとんど上端付近で上がる）。"
+msgstr "CH FADER カーブ: 緩やか (ほとんど上端付近で上がる)。"
 
 #: ui/deck/deck_switches.py:132
 msgid "Sound Color FX: the effect the COLOR knob turns on (OFF: none)."
-msgstr "Sound Color FX: COLOR つまみでかけるエフェクト（OFF: なし）。"
+msgstr "Sound Color FX: COLOR つまみでかけるエフェクト (OFF: なし)。"
 
 #: ui/deck/deck_switches.py:135
 msgid ""
 "COLOR: the effect on the deck's channel, its two flavours left and right "
 "of the middle (off). Double-click: off."
-msgstr "COLOR: デッキのチャンネルにかけるエフェクト。中央（オフ）の左右で効果が変わります。ダブルクリック: オフ。"
+msgstr "COLOR: デッキのチャンネルにかけるエフェクト。中央 (オフ) の左右で効果が変わります。ダブルクリック: オフ。"
 
 #: ui/deck/deck_switches.py:139
 msgid "PARAMETER: the effect's quantity."
@@ -4932,22 +4937,22 @@ msgstr "PARAMETER: エフェクトの量。"
 msgid ""
 "Key shift, continuous (the tempo kept). The wheel moves it a cent; a "
 "double-click: the track's own key."
-msgstr "キーシフトを連続で調整します（テンポはそのまま）。ホイールで 1 セントずつ動き、ダブルクリックでトラックの元のキーに戻ります。"
+msgstr "キーシフトを連続で調整します (テンポはそのまま)。ホイールで 1 セントずつ動き、ダブルクリックでトラックの元のキーに戻ります。"
 
 # | msgid "A semitone down: the current segment's key"
 #: ui/deck/deck_switches.py:150
 msgid "Key a semitone down (the tempo kept)"
-msgstr "キーを半音下げる（テンポはそのまま）"
+msgstr "キーを半音下げる (テンポはそのまま)"
 
 #: ui/deck/deck_switches.py:151
 #, python-brace-format
 msgid "Key shift in semitones (±{max}); click: the track's own key"
-msgstr "半音単位のキーシフト（±{max}）。クリックでトラックの元のキーに戻します。"
+msgstr "半音単位のキーシフト (±{max})。クリックでトラックの元のキーに戻します。"
 
 # | msgid "A semitone up: the current segment's key"
 #: ui/deck/deck_switches.py:153
 msgid "Key a semitone up (the tempo kept)"
-msgstr "キーを半音上げる（テンポはそのまま）"
+msgstr "キーを半音上げる (テンポはそのまま)"
 
 #: ui/deck/deck_switches.py:214
 msgid "Available with the native audio engine only."
@@ -4964,7 +4969,7 @@ msgstr "-inf dB"
 #: ui/deck/deck_switches.py:259
 #, python-brace-format
 msgid "{name}: {level} (double-click: 0 dB)"
-msgstr "{name}: {level}（ダブルクリック: 0 dB）"
+msgstr "{name}: {level} (ダブルクリック: 0 dB)"
 
 #: ui/deck/midi_toggle.py:51
 msgid "MIDI input off: the controller is not read. Click: on."
@@ -4972,7 +4977,7 @@ msgstr "MIDI 入力オフ: コントローラーを読み取りません。ク�
 
 #: ui/deck/midi_toggle.py:54
 msgid "MIDI input on, no port picked (Settings > MIDI)."
-msgstr "MIDI 入力オン、ポートが選択されていません（設定 > MIDI）。"
+msgstr "MIDI 入力オン、ポートが選択されていません (環境設定 > MIDI)。"
 
 #: ui/deck/midi_toggle.py:57
 #, python-brace-format
@@ -4985,7 +4990,7 @@ msgstr "MIDI 入力オン: {port}。クリック: オフ。"
 msgid ""
 "MIDI input on, {port} could not be opened (in use by another program, or "
 "disconnected). Click: off."
-msgstr "MIDI 入力オン、{port} を開けません（ほかのプログラムが使用中か、接続が切れています）。クリック: オフ。"
+msgstr "MIDI 入力オン、{port} を開けません (ほかのプログラムが使用中か、接続が切れています)。クリック: オフ。"
 
 # | msgid "MIDI input on: {port}. Click: off."
 #: ui/deck/midi_toggle.py:64
@@ -4997,7 +5002,7 @@ msgstr "MIDI 入力オン、{port} はまだ開いていません。クリック
 # | middle 0 " "dB."
 #: ui/deck/track_info_panel.py:184
 msgid "Channel level (before the fader): -30 to +12 dB."
-msgstr "チャンネルレベル（フェーダー前）: -30 ～ +12 dB。"
+msgstr "チャンネルレベル (フェーダー前): -30 ～ +12 dB。"
 
 #: ui/deck/track_info_panel.py:381
 msgid "Unload track"
@@ -5005,7 +5010,7 @@ msgstr "トラックをアンロード"
 
 #: ui/deck/track_info_panel.py:577
 msgid "Click: elapsed / total, −remaining / total, elapsed / −remaining in turn."
-msgstr "クリック：経過時間 / 全体時間、−残り時間 / 全体時間、経過時間 / −残り時間の順に切り替わります。"
+msgstr "クリック: 経過時間 / 全体時間、−残り時間 / 全体時間、経過時間 / −残り時間の順に切り替わります。"
 
 # | msgid "" "TRIM: the level before the volume fader, -24 to +9 dB (0 dB in
 # the
@@ -5013,14 +5018,14 @@ msgstr "クリック：経過時間 / 全体時間、−残り時間 / 全体時
 # | " "middle), kept as Settings > Audio > Mixer > Trim. Double-click: 0 dB."
 #: ui/deck/track_info_panel.py:799
 msgid "TRIM: the level before the volume fader, -24 to +9 dB. Double-click: 0 dB."
-msgstr "TRIM: ボリュームフェーダーの前のレベル、-24 〜 +9 dB。ダブルクリック: 0 dB。"
+msgstr "TRIM: ボリュームフェーダーの前のレベル、-24 ～ +9 dB。ダブルクリック: 0 dB。"
 
 #: ui/deck/track_info_panel.py:803
 #, python-brace-format
 msgid ""
 "EQ {band}: the isolator's band, from a kill to +6 dB (0 dB in the "
 "middle). Double-click: 0 dB."
-msgstr "EQ {band}: アイソレーターのバンド、カットから +6 dB まで（中央 0 dB）。ダブルクリック: 0 dB。"
+msgstr "EQ {band}: アイソレーターのバンド、カットから +6 dB まで (中央 0 dB)。ダブルクリック: 0 dB。"
 
 # | msgid "" "EQ {band}: the native audio engine's mixer only (Settings >
 # | Playback > " "Audio engine)."
@@ -5029,7 +5034,7 @@ msgstr "EQ {band}: アイソレーターのバンド、カットから +6 dB ま
 msgid ""
 "EQ {band}: the native audio engine's mixer only (Settings > Audio > "
 "Engine)."
-msgstr "EQ {band}: Native オーディオエンジンのミキサーでのみ動作します（設定 > オーディオ > エンジン）。"
+msgstr "EQ {band}: Native オーディオエンジンのミキサーでのみ動作します (環境設定 > オーディオ > エンジン)。"
 
 #: ui/deck/track_info_panel.py:816
 msgid "No Art"
@@ -5491,7 +5496,7 @@ msgid ""
 "root."
 msgstr ""
 "主和音: 現在のキーの長 / 短三和音を音楽の下で鳴らし続けます。\n"
-"ドローンは合うのに和音がぶつかる場合は、同じ根音の別の旋法を試してください。"
+"ドローンは合うのに和音がぶつかる場合は、同じ根音で長調 / 短調を入れ替えてみてください。"
 
 #: ui/edit_panel/key.py:130 ui/edit_panel/key.py:256
 msgid "-- | Seg -- | Elapsed: 00:00.00 | Left: 00:00.00"
@@ -5501,7 +5506,7 @@ msgstr "-- | 区間 -- | 経過: 00:00.00 | 残り: 00:00.00"
 msgid ""
 "(WARNING! The key heard is not the track's: the keys changed here are the"
 " track's own.)"
-msgstr "（警告！今聞こえているキーはトラック本来のキーではありません。ここで変えるのはトラック本来のキーです。）"
+msgstr "(警告！今聞こえているキーはトラック本来のキーではありません。ここで変えるのはトラック本来のキーです。)"
 
 # | msgid "" "Pick one key for the whole track: it becomes one segment in that
 # | key " "(Camelot wheel)"
@@ -5909,13 +5914,13 @@ msgstr "前の曲"
 msgid ""
 "<p>Next: tracks to blend in from the loaded one's interlude or outro, at "
 "their start (click to switch).</p>"
-msgstr "<p>次の曲: ロードした曲のインタールードやアウトロから、イントロ側でミックスして入れる曲 (クリックで切り替え)。</p>"
+msgstr "<p>次の曲: ロードした曲のインタールードやアウトロから、曲の頭にミックスして入れる曲 (クリックで切り替え)。</p>"
 
 #: ui/library/mix.py:44
 msgid ""
 "<p>Previous: tracks whose interlude or outro blends into the loaded one's"
 " start (click to switch).</p>"
-msgstr "<p>前の曲: インタールードやアウトロからロードした曲のイントロへミックスする曲 (クリックで切り替え)。</p>"
+msgstr "<p>前の曲: インタールードやアウトロから、ロードした曲の頭へミックスする曲 (クリックで切り替え)。</p>"
 
 #: ui/library/mix.py:58
 msgid ""
@@ -6056,7 +6061,7 @@ msgstr "インデックスを読み込めませんでした: {error}"
 msgid ""
 "No track is indexed for Search by Music yet: Settings > Search > Index "
 "Now."
-msgstr "音楽で検索用にインデックスされたトラックはまだありません: 設定 > 検索 > 今すぐインデックス作成。"
+msgstr "音楽で検索用にインデックスされたトラックはまだありません: 環境設定 > 検索 > 今すぐインデックス作成。"
 
 #: ui/library/music_search.py:355
 msgid "No microphone found."
@@ -6113,22 +6118,22 @@ msgid ""
 "Delete folder \"{name}\" with every playlist and folder in it?\n"
 "Tracks remain in the Library."
 msgstr ""
-"フォルダー「{name}」を、中のすべてのプレイリストとフォルダーとともに削除しますか？\n"
+"フォルダー「{name}」を、中のすべてのプレイリストとフォルダーとともに削除しますか?\n"
 "トラックはライブラリに残ります。"
 
 #: ui/library/playlists.py:116 ui/library/sources.py:364
 msgid "Playlists"
 msgstr "プレイリスト"
 
-#: ui/library/search.py:163
+#: ui/library/search.py:164
 msgid "AND: require every search condition (click to switch)"
 msgstr "AND: すべての検索条件を満たす (クリックで切り替え)"
 
-#: ui/library/search.py:164
+#: ui/library/search.py:165
 msgid "OR: accept any search condition (click to switch)"
 msgstr "OR: いずれかの検索条件を満たす (クリックで切り替え)"
 
-#: ui/library/search.py:253
+#: ui/library/search.py:254
 msgid "Search title, artist, key ..."
 msgstr "タイトル、アーティスト、キーを検索..."
 
@@ -6136,17 +6141,17 @@ msgstr "タイトル、アーティスト、キーを検索..."
 # in
 # | any " "script: あのね by anone, ano ne or 아노네 (the reading is set in Edit "
 # | "Track).</p>"
-#: ui/library/search.py:255
+#: ui/library/search.py:256
 msgid ""
 "<p>Titles, artists and albums are also found by how they read, in any "
 "script.</p>"
 msgstr "<p>タイトル、アーティスト、アルバムは、どの文字でも読みで検索できます。</p>"
 
-#: ui/library/search.py:258
+#: ui/library/search.py:259
 msgid "Column the text search looks in"
 msgstr "テキスト検索の対象の列"
 
-#: ui/library/search.py:261
+#: ui/library/search.py:262
 msgid "Fuzzy"
 msgstr "あいまい"
 
@@ -6154,7 +6159,7 @@ msgstr "あいまい"
 # | reading on:" " about one sound in five off). Off: the reading must match,
 # up
 # | to its " "spelling.</p>"
-#: ui/library/search.py:261
+#: ui/library/search.py:262
 msgid ""
 "<p>Also find a similar pronunciation. Off: the reading must match, up to "
 "its spelling.</p>"
@@ -6162,95 +6167,95 @@ msgstr "<p>似た読みも見つけます。オフ: 綴りの違いを除いて�
 
 # | msgid "" "<p>Find the text as it is written, not by its reading. Symbols a
 # | keyboard" " does not type (♡ ☆ 〜) are skipped.</p>"
-#: ui/library/search.py:265
+#: ui/library/search.py:266
 msgid "<p>Find the text as it is written, not by its reading.</p>"
 msgstr "<p>読みではなく、書かれた文字のとおりに探します。</p>"
 
-#: ui/library/search.py:270
+#: ui/library/search.py:271
 msgid "Tracks with a phrase of this label (optionally at a BPM / key)"
 msgstr "このラベルのフレーズがあるトラック (BPM / キーの条件も指定可能)"
 
-#: ui/library/search.py:271
+#: ui/library/search.py:272
 msgid "Tracks whose BPM changes from one tempo to another"
 msgstr "BPM があるテンポから別のテンポへ変わるトラック"
 
-#: ui/library/search.py:272
+#: ui/library/search.py:273
 msgid "Tracks whose key changes from one key to another"
 msgstr "キーがあるキーから別のキーへ変わるトラック"
 
-#: ui/library/search.py:276
+#: ui/library/search.py:277
 msgid "Remove every search condition (text and filters)"
 msgstr "すべての検索条件 (テキストとフィルター) を消去します"
 
-#: ui/library/search.py:283
+#: ui/library/search.py:284
 msgid "Also require this BPM inside the phrase"
 msgstr "フレーズ内にこの BPM があることも条件にする"
 
-#: ui/library/search.py:288
+#: ui/library/search.py:289
 msgid "Phrase BPM tolerance"
 msgstr "フレーズの BPM の許容誤差"
 
-#: ui/library/search.py:289
+#: ui/library/search.py:290
 msgid "Also require this key inside the phrase"
 msgstr "フレーズ内にこのキーがあることも条件にする"
 
 # | msgid "Key inside the selected phrase (Camelot wheel)"
-#: ui/library/search.py:291
+#: ui/library/search.py:292
 msgid "Key inside the selected phrase (Alphanumeric wheel)"
 msgstr "選択したフレーズ内のキー (Alphanumeric ホイール)"
 
 # | msgid "" "Also match harmonically compatible keys (±1 on the Camelot
 # wheel,
 # | " "relative key)"
-#: ui/library/search.py:293
+#: ui/library/search.py:294
 msgid ""
 "Also match harmonically compatible keys (±1 on the Alphanumeric wheel, "
 "relative key)"
 msgstr "相性の良いキーも含める (Alphanumeric ホイール ±1、平行調)"
 
-#: ui/library/search.py:293 ui/library/search.py:319
+#: ui/library/search.py:294 ui/library/search.py:320
 msgid "Compat"
 msgstr "相性"
 
-#: ui/library/search.py:302
+#: ui/library/search.py:303
 msgid "BPM transition tolerance"
 msgstr "BPM 変化の許容誤差"
 
-#: ui/library/search.py:304
+#: ui/library/search.py:305
 msgid "Require the transition to start at the first BPM segment"
 msgstr "変化が最初の BPM 区間から始まることを条件にする"
 
-#: ui/library/search.py:304 ui/library/search.py:317
+#: ui/library/search.py:305 ui/library/search.py:318
 msgid "1st"
 msgstr "最初"
 
 # | msgid "Key before the change (Camelot wheel)"
-#: ui/library/search.py:308
+#: ui/library/search.py:309
 msgid "Key before the change (Alphanumeric wheel)"
 msgstr "変化前のキー (Alphanumeric ホイール)"
 
 # | msgid "Key after the change (Camelot wheel)"
-#: ui/library/search.py:311
+#: ui/library/search.py:312
 msgid "Key after the change (Alphanumeric wheel)"
 msgstr "変化後のキー (Alphanumeric ホイール)"
 
-#: ui/library/search.py:317
+#: ui/library/search.py:318
 msgid "Require the transition to start at the first key segment"
 msgstr "変化が最初のキー区間から始まることを条件にする"
 
 # | msgid "" "Also match harmonically compatible keys at both ends (±1 on the
 # | Camelot " "wheel, relative key)"
-#: ui/library/search.py:319
+#: ui/library/search.py:320
 msgid ""
 "Also match harmonically compatible keys at both ends (±1 on the "
 "Alphanumeric wheel, relative key)"
 msgstr "両端とも相性の良いキーも含める (Alphanumeric ホイール ±1、平行調)"
 
-#: ui/library/search.py:328 ui/library/search.py:341
+#: ui/library/search.py:329 ui/library/search.py:342
 msgid "Minimum duration of both sides of each enabled transition"
 msgstr "有効な各変化の前後それぞれの最小の長さ"
 
-#: ui/library/search.py:340
+#: ui/library/search.py:341
 msgid "Min seg"
 msgstr "最小区間"
 
@@ -6339,17 +6344,17 @@ msgstr "同じミックス"
 #: ui/library/sources.py:620
 #, python-brace-format
 msgid "{relation}, a shorter edit"
-msgstr "{relation}(短縮版)"
+msgstr "{relation} (短縮版)"
 
 #: ui/library/sources.py:622
 #, python-brace-format
 msgid "{relation}, a longer version"
-msgstr "{relation}(長いバージョン)"
+msgstr "{relation} (長いバージョン)"
 
 #: ui/library/sources.py:624
 #, python-brace-format
 msgid "{relation}, some sections differ"
-msgstr "{relation}(一部のセクションが異なる)"
+msgstr "{relation} (一部のセクションが異なる)"
 
 # | msgid "{relation}, a shorter edit"
 #: ui/library/sources.py:627
@@ -6504,7 +6509,7 @@ msgstr " 半音"
 
 #: ui/library/tabs/export.py:156
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
-msgstr "目標キー（トラックと同じメジャー / マイナー）。近いほうへシフトします。"
+msgstr "目標キー (トラックと同じメジャー / マイナー)。近いほうへシフトします。"
 
 # | msgid "Target BPM"
 #: ui/library/tabs/export.py:169
@@ -6535,7 +6540,7 @@ msgstr "ジャンプなし"
 
 #: ui/library/tabs/export.py:177
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
-msgstr "オーディオがジャンプする元の JumpCUE（ジャンプなし: トラック全体）。"
+msgstr "オーディオがジャンプする元の JumpCUE (ジャンプなし: トラック全体)。"
 
 #: ui/library/tabs/export.py:178
 msgid "The JumpCUE the audio jumps to."
@@ -6616,7 +6621,7 @@ msgstr "<p>変更したテンポでレンダリングしたオーディオのテ
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
-msgstr "<p>変更したキーでレンダリングしたオーディオのキー（最も近い半音）。オフにすると元のトラックのキーです。</p>"
+msgstr "<p>変更したキーでレンダリングしたオーディオのキー (最も近い半音)。オフにすると元のトラックのキーです。</p>"
 
 #: ui/library/tabs/export.py:213
 msgid "Export MIDI"
@@ -6819,7 +6824,7 @@ msgstr "<p>コメントの後に曲のタイアップを付けて書き込みま
 
 #: ui/library/tabs/sync.py:115
 msgid "Serato beatgrid and hot cues"
-msgstr "Serato のグリッドとホットキュー"
+msgstr "Serato のビートグリッドとホットキュー"
 
 # | msgid "" "<p>Serato DJ's beatgrid and hot cues, in the file's tags where
 # | Serato " "reads them: the grid from the first downbeat (a ramp a marker a
@@ -6877,9 +6882,7 @@ msgstr "<p>トラックのファイルを、タグを書き込む前の状態に
 msgid ""
 "<p>The track written into the Rekordbox XML again: its beatgrid, CUE "
 "points, JumpCUEs and values as stored now.</p>"
-msgstr ""
-"<p>このトラックを Rekordbox XML に書き直します: 現在保存されているビートグリッド、CUE ポイント、JumpCUE "
-"と値。</p>"
+msgstr "<p>このトラックを Rekordbox XML に書き直します: 現在保存されているビートグリッド、CUEポイント、JumpCUE と値。</p>"
 
 # | msgid "" "<p>The track's phrases written into rekordbox's own analysis of
 # it
@@ -6895,9 +6898,9 @@ msgid ""
 "must be closed; a preview shows what is written, and its analysis file is"
 " backed up first.</p>"
 msgstr ""
-"<p>トラックのフレーズを rekordbox の解析に直接書き込みます。rekordbox が持つビートグリッド上に書き込むため、先に XML "
-"のビートグリッドを読み込んでください。rekordbox "
-"は終了している必要があり、書き込む内容をプレビューし、解析ファイルは先にバックアップされます。</p>"
+"<p>トラックのフレーズを、rekordbox が持つビートグリッド上で rekordbox 自身の解析に書き込みます。先に XML "
+"のビートグリッドを rekordbox にインポートしてください。rekordbox "
+"を終了しておく必要があります。書き込む内容はプレビューで確認でき、解析ファイルは先にバックアップされます。</p>"
 
 #: ui/library/tabs/sync.py:158
 msgid "Sync"
@@ -6971,7 +6974,7 @@ msgid ""
 msgstr ""
 "フレーズが rekordbox のビートから最大 {ms} ms ずれています。rekordbox "
 "のビートグリッドがこのトラックのものではありません。先に rekordbox で XML "
-"のビートグリッドを読み込んでから、フレーズをもう一度書き込んでください。"
+"のビートグリッドをインポートしてから、フレーズをもう一度書き込んでください。"
 
 #: ui/library/tabs/sync.py:395
 msgid "Writing the phrases..."
@@ -7061,13 +7064,13 @@ msgstr "{place} にも書き込みます。DJ ソフトウェアが読む項目�
 
 #: ui/library/tabs/sync.py:679 ui/windows/changes_dialog.py:115
 msgid "(empty)"
-msgstr "（空）"
+msgstr "(空)"
 
 #: ui/library/tabs/sync.py:681
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
-msgstr "Serato はここに書くホットキューより先にこれを読みます。そのため空にします（ループと名前はホットキューのタグにもあります）。"
+msgstr "Serato はここに書くホットキューより先にこれを読みます。そのため空にします (ループと名前はホットキューのタグにもあります)。"
 
 #: ui/library/tabs/sync.py:684
 msgid ""
@@ -7088,8 +7091,8 @@ msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "the tags were not written. Close it there, then write again."
 msgstr ""
-"ほかのプログラムがファイルを開いています（トラックを読み込んだ DJ "
-"ソフト？）。タグは書き込まれていません。そちらで閉じてから、もう一度書き込んでください。"
+"ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
+"ソフト?)。タグは書き込まれていません。そちらで閉じてから、もう一度書き込んでください。"
 
 #: ui/library/tabs/sync.py:748
 #, python-brace-format
@@ -7111,7 +7114,7 @@ msgstr "このファイルのタグのバックアップはありません。"
 #: ui/library/tabs/sync.py:777
 #, python-brace-format
 msgid "Put '{file}' back as the backup of {when} holds it?"
-msgstr "'{file}' を {when} のバックアップのとおりに戻しますか?"
+msgstr "「{file}」を {when} のバックアップのとおりに戻しますか?"
 
 #: ui/library/tabs/sync.py:787
 msgid "Putting the file back..."
@@ -7121,7 +7124,9 @@ msgstr "ファイルを戻しています..."
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "it was not put back. Close it there, then restore again."
-msgstr "ほかのプログラムがファイルを開いています（トラックを読み込んだ DJ ソフト？）。元に戻していません。そちらで閉じてから、もう一度復元してください。"
+msgstr ""
+"ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
+"ソフト?)。元に戻していません。そちらで閉じてから、もう一度復元してください。"
 
 #: ui/library/tabs/sync.py:811
 msgid "The file was put back as the backup holds it."
@@ -7129,7 +7134,7 @@ msgstr "ファイルをバックアップの状態に戻しました。"
 
 #: ui/library/tabs/sync.py:825 ui/library/tabs/sync.py:837
 msgid "(not read)"
-msgstr "（読み込めません）"
+msgstr "(読み込めません)"
 
 #: ui/library/tabs/sync.py:826
 #, python-brace-format
@@ -7167,7 +7172,7 @@ msgstr "Serato のホットキューは 8 つです。H より後の JumpCUE は
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
-msgstr "Serato にはメモリーキューがないため、CUEポイントは省かれます（環境設定 > ライブラリ > Serato でホットキューにできます）。"
+msgstr "Serato にはメモリーキューがないため、CUEポイントは省かれます (環境設定 > ライブラリ > Serato でホットキューにできます)。"
 
 #: ui/library/tabs/sync.py:863
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
@@ -7197,7 +7202,7 @@ msgstr "ファイル全体"
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
-msgstr "{label} は前のフレーズに続けます（環境設定 > ライブラリ > Rekordbox）。"
+msgstr "{label} は前のフレーズに続けます (環境設定 > ライブラリ > Rekordbox)。"
 
 #: ui/library/tabs/sync.py:899
 msgid ""
@@ -7212,7 +7217,7 @@ msgstr "(なし)"
 #: ui/library/tabs/sync.py:976
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
-msgstr "'{file}' の rekordbox のフレーズが変わります:"
+msgstr "「{file}」の rekordbox のフレーズが変わります:"
 
 #: ui/library/tabs/sync.py:980
 msgid "rekordbox now"
@@ -7259,17 +7264,17 @@ msgstr ""
 #: ui/library/tabs/sync.py:1068
 #, python-brace-format
 msgid "{field}: {warning}"
-msgstr "{field}：{warning}"
+msgstr "{field}: {warning}"
 
 #: ui/library/tabs/sync.py:1076
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
-msgstr "書き込みで置き換わる部分のバイト（数 KB、カバー画像があればそれ以上）: オーディオがそのままである限り、ファイルを正確に元に戻せます。"
+msgstr "書き込みで置き換わる部分のバイト (数 KB、カバー画像があればそれ以上): オーディオがそのままである限り、ファイルを正確に元に戻せます。"
 
 #: ui/library/tabs/sync.py:1078
 msgid "A copy of the whole file, as large as it is."
-msgstr "ファイル全体のコピー（ファイルと同じサイズ）。"
+msgstr "ファイル全体のコピー (ファイルと同じサイズ)。"
 
 #: ui/library/tabs/sync.py:1086
 #, python-brace-format
@@ -7320,7 +7325,7 @@ msgstr "種類"
 msgid ""
 "<p>Other names the work is found by, never shown: a common name, an "
 "abbreviation or a search hint.</p>"
-msgstr "<p>表示されず検索にだけ使われる別名：よく呼ばれる名前、略称、検索ヒント。</p>"
+msgstr "<p>表示されず検索にだけ使われる別名: よく呼ばれる名前、略称、検索ヒント。</p>"
 
 # | msgid "Level"
 #: ui/library/tabs/tieup_editor.py:148 ui/windows/tieup_works.py:85
@@ -7333,12 +7338,12 @@ msgstr "URL"
 
 #: ui/library/tabs/tieup_editor.py:156
 msgid "Which one, when the work has several (OP2: 2)."
-msgstr "作品に複数あるときの番号(OP2 なら 2)。"
+msgstr "作品に複数あるときの番号 (OP2 なら 2)。"
 
 # | msgid "Season 2, episodes 1-12"
 #: ui/library/tabs/tieup_editor.py:158
 msgid "Season 2, episodes 1-12; TV size"
-msgstr "第2期 1～12話; TVサイズ"
+msgstr "第2期 1～12話、TVサイズ"
 
 # | msgid "" "Where and how it is used: the episodes, the version of the song
 # (a
@@ -7420,7 +7425,7 @@ msgstr "作品のタイトルを入力してください。"
 #: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:492
 #: ui/library/tabs/tieup_editor.py:496
 msgid "Tie-ups on the Web"
-msgstr "Webのタイアップ"
+msgstr "Web のタイアップ"
 
 # | msgid "Redo Changes"
 #: ui/library/tabs/tieup_editor.py:319
@@ -7432,7 +7437,7 @@ msgstr "出典: {page}"
 # | the tie-" "ups found offered to add."
 #: ui/library/tabs/tieup_editor.py:321
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
-msgstr "日本語版Wikipediaと Wikidataから見つかりました。チェックしたタイアップを追加します。"
+msgstr "日本語版 Wikipedia と Wikidata から見つかりました。チェックしたタイアップを追加します。"
 
 #: ui/library/tabs/tieup_editor.py:351
 msgid "<p>The works this track is used in.</p>"
@@ -7451,13 +7456,15 @@ msgstr "編集…"
 
 #: ui/library/tabs/tieup_editor.py:378 ui/library/tabs/tieup_editor.py:439
 msgid "Find on the Web"
-msgstr "Webで探す"
+msgstr "Web で探す"
 
 #: ui/library/tabs/tieup_editor.py:379
 msgid ""
 "<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
 "artist are sent there) and pick the tie-ups to add.</p>"
-msgstr "<p>日本語版WikipediaとWikidataでこのトラックを探し(タイトルとアーティストが送信されます)、追加するタイアップを選びます。</p>"
+msgstr ""
+"<p>日本語版 Wikipedia と Wikidata でこのトラックを探し "
+"(タイトルとアーティストが送信されます)、追加するタイアップを選びます。</p>"
 
 #: ui/library/tabs/tieup_editor.py:425
 #, python-brace-format
@@ -7467,7 +7474,7 @@ msgid ""
 msgid_plural ""
 "A tie-up added here is added to its {n} other versions too (Settings > "
 "Library)."
-msgstr[0] "ここで追加したタイアップは、このトラックの他の {n} バージョンにも追加されます(設定 > ライブラリ)。"
+msgstr[0] "ここで追加したタイアップは、このトラックの他の {n} バージョンにも追加されます (環境設定 > ライブラリ)。"
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
@@ -7475,7 +7482,7 @@ msgstr[0] "ここで追加したタイアップは、このトラックの他の
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
-msgstr[0] "このトラックの他の {n} バージョン(Variants)。"
+msgstr[0] "このトラックの他の {n} バージョン (バージョン違い)。"
 
 #: ui/library/tabs/tieup_editor.py:439
 msgid "Looking up…"
@@ -7494,7 +7501,7 @@ msgstr ""
 
 #: ui/library/tabs/tieup_editor.py:496
 msgid "Wikipedia has no tie-up for this track."
-msgstr "Wikipediaにこのトラックのタイアップはありません。"
+msgstr "Wikipedia にこのトラックのタイアップはありません。"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
@@ -7516,12 +7523,12 @@ msgstr "{title}: 同じアルバムの他のトラックのタイアップを追
 #: ui/library/tabs/tieup_editor.py:522
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
-msgstr "{title}: Webで確かなタイアップが見つかりませんでした。"
+msgstr "{title}: Web で確かなタイアップが見つかりませんでした。"
 
 #: ui/library/tabs/tieup_editor.py:531
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
-msgstr "{title}: Webで見つけたタイアップ「{work}」を追加しました。"
+msgstr "{title}: Web で見つけたタイアップ「{work}」を追加しました。"
 
 #: ui/library/tabs/track_search_index.py:67
 msgid "Readings"
@@ -7559,7 +7566,7 @@ msgstr "作り直しました。"
 
 #: ui/library/tabs/track_search_index.py:289
 msgid "Not rebuilt: Index Now could not index the track."
-msgstr "作り直せませんでした：今すぐインデックス作成でこのトラックを処理できませんでした。"
+msgstr "作り直せませんでした: 「今すぐインデックス作成」でこのトラックを処理できませんでした。"
 
 #: ui/library/tabs/track_search_index.py:293
 msgid "Fingerprinted"
@@ -7588,7 +7595,7 @@ msgstr "インデックスからトラックを外しています…"
 #: ui/library/tabs/track_search_index.py:338
 #, python-brace-format
 msgid "Not rebuilt: {error}"
-msgstr "作り直せませんでした：{error}"
+msgstr "作り直せませんでした: {error}"
 
 # | msgid "Index Now"
 #: ui/library/tabs/track_search_index.py:317
@@ -7614,7 +7621,7 @@ msgstr "編集"
 #: ui/library/track_panel.py:47
 msgctxt "track panel tab"
 msgid "Index"
-msgstr "索引"
+msgstr "インデックス"
 
 #: ui/library/track_panel.py:48
 msgctxt "track panel tab"
@@ -7640,7 +7647,7 @@ msgstr "選択したトラック。開いているタブをクリックすると
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "「{title}」の変更を適用しますか? (いいえ: 破棄します)"
 
-#: ui/library/widget.py:397
+#: ui/library/widget.py:399
 msgid "The loaded track is not in the list shown."
 msgstr "ロードしたトラックは表示中のリストにありません。"
 
@@ -7654,7 +7661,7 @@ msgstr "テンポ範囲: ±6% / ±10% / ±16% / WIDE。クリックで次の範�
 #: ui/pane.py:362
 #, python-format
 msgid "Tempo (WIDE: 0%-200%, 0 stops)"
-msgstr "テンポ（WIDE: 0%-200%、0 で停止）"
+msgstr "テンポ (WIDE: 0%-200%、0 で停止)"
 
 # | msgid "" "CUE: stopped, sets the cue point here (on the nearest beat) /
 # held
@@ -7676,7 +7683,7 @@ msgstr "マスターテンポ: タイムストレッチでピッチを保ちま�
 
 #: ui/pane.py:855
 msgid "Not Loaded"
-msgstr "トラックが読み込まれていません"
+msgstr "トラックがロードされていません"
 
 #: ui/shortcuts.py:30
 msgid "Playback"
@@ -7767,7 +7774,7 @@ msgstr "テンポ範囲"
 # | one."
 #: ui/shortcuts.py:87
 msgid "The tempo fader's range, the next one: ±6% / ±10% / ±16% / WIDE."
-msgstr "テンポスライダーの範囲を次へ: ±6% / ±10% / ±16% / WIDE。"
+msgstr "テンポフェーダーの範囲を次へ: ±6% / ±10% / ±16% / WIDE。"
 
 # | msgid "Metronome on / off"
 #: ui/shortcuts.py:88
@@ -7784,7 +7791,7 @@ msgstr "キー −1"
 # | key " "shift)."
 #: ui/shortcuts.py:90
 msgid "The key a semitone down, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを半音下げます（Native オーディオエンジンのみ）。"
+msgstr "テンポはそのままでキーを半音下げます (Native オーディオエンジンのみ)。"
 
 # | msgid "Key"
 #: ui/shortcuts.py:91
@@ -7795,7 +7802,7 @@ msgstr "キー +1"
 # | key " "shift)."
 #: ui/shortcuts.py:92
 msgid "The key a semitone up, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを半音上げます（Native オーディオエンジンのみ）。"
+msgstr "テンポはそのままでキーを半音上げます (Native オーディオエンジンのみ)。"
 
 # | msgid "Phrase"
 # | msgid "Key, Phrase."
@@ -7811,7 +7818,7 @@ msgstr "キー −5 セント"
 # | key " "shift)."
 #: ui/shortcuts.py:95
 msgid "The key 5 cents down, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを 5 セント下げます（Native オーディオエンジンのみ）。"
+msgstr "テンポはそのままでキーを 5 セント下げます (Native オーディオエンジンのみ)。"
 
 #: ui/shortcuts.py:96
 msgid "Key +5 cents"
@@ -7821,7 +7828,7 @@ msgstr "キー +5 セント"
 # | shift)."
 #: ui/shortcuts.py:97
 msgid "The key 5 cents up, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを 5 セント上げます（Native オーディオエンジンのみ）。"
+msgstr "テンポはそのままでキーを 5 セント上げます (Native オーディオエンジンのみ)。"
 
 #: ui/shortcuts.py:98
 #, python-brace-format
@@ -7874,7 +7881,7 @@ msgstr "オーディオエンジンを再起動"
 msgid ""
 "The native audio engine stopped and started again. For when playback goes"
 " wrong."
-msgstr "ネイティブオーディオエンジンを停止して再び起動します。再生に問題が起きたときの解決に使えます。"
+msgstr "Native オーディオエンジンを停止して再起動します。再生に問題が起きたときに使います。"
 
 # | msgid "Delete JumpCUE {letter}"
 #: ui/shortcuts.py:111
@@ -8090,17 +8097,17 @@ msgstr "選択したトラックをトラックパネルのタイアップタブ
 # | msgid "Tie-ups on the Web"
 #: ui/shortcuts.py:160
 msgid "Find Tie-ups on the Web"
-msgstr "Webでタイアップを探す"
+msgstr "Web でタイアップを探す"
 
 #: ui/shortcuts.py:161
 msgid ""
 "The selected track looked up on Japanese Wikipedia and Wikidata, the tie-"
 "ups found offered to add."
-msgstr "選択したトラックを日本語版WikipediaとWikidataで調べ、見つかったタイアップを追加するか確認します。"
+msgstr "選択したトラックを日本語版 Wikipedia と Wikidata で調べ、見つかったタイアップを追加するか確認します。"
 
 #: ui/shortcuts.py:164
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
-msgstr "作品ウィンドウ：タイアップで使われているすべての作品を編集、統合、削除します。"
+msgstr "作品ウィンドウ: タイアップで使われているすべての作品を編集、統合、削除します。"
 
 #: ui/library/actions.py:54 ui/library/tabs/export.py:428
 #: ui/library/tabs/export.py:432 ui/library/tabs/export.py:438
@@ -8164,7 +8171,7 @@ msgstr "DAW テンポマップを書き出し"
 msgid ""
 "The selected track's beatgrid written as a MIDI file into the Export "
 "tab's folder."
-msgstr "選択したトラックのビートグリッドを、「トラックのエクスポート」タブのフォルダーに MIDI ファイルとして書き出します。"
+msgstr "選択したトラックのビートグリッドを、エクスポートタブのフォルダーに MIDI ファイルとして書き出します。"
 
 #: ui/library/tabs/export.py:232 ui/shortcuts.py:177
 msgid "Export JAMS"
@@ -8174,7 +8181,7 @@ msgstr "JAMS を書き出し"
 msgid ""
 "The selected track's marks written as a JAMS file into the Export tab's "
 "folder."
-msgstr "選択したトラックのマークを、「トラックのエクスポート」タブのフォルダーに JAMS ファイルとして書き出します。"
+msgstr "選択したトラックのマークを、エクスポートタブのフォルダーに JAMS ファイルとして書き出します。"
 
 # | msgid "Prerender JumpCUE Audio"
 #: ui/shortcuts.py:179
@@ -8187,7 +8194,7 @@ msgstr "トラックのオーディオをレンダリング"
 msgid ""
 "The selected track's audio rendered as the Export tab is set, into its "
 "folder."
-msgstr "選択したトラックのオーディオを、エクスポートタブの設定でそのフォルダにレンダリングします。"
+msgstr "選択したトラックのオーディオを、エクスポートタブの設定でそのフォルダーにレンダリングします。"
 
 #: ui/library/actions.py:46 ui/shortcuts.py:181
 msgid "Show in Explorer"
@@ -8268,7 +8275,7 @@ msgstr "開始を早める"
 msgid ""
 "Key, Phrase: the current segment's start, by a beat or a bar (the "
 "boundary step)."
-msgstr "Key、Phrase: 現在の区間の開始を 1 拍または 1 小節ずつ (境界の単位)。"
+msgstr "Key、フレーズ: 現在の区間の開始を 1 拍または 1 小節ずつ (境界の単位)。"
 
 # | msgid "One beat later"
 #: ui/shortcuts.py:201
@@ -8284,7 +8291,7 @@ msgstr "終了を早める"
 msgid ""
 "Key, Phrase: the current segment's end, by a beat or a bar (the boundary "
 "step)."
-msgstr "Key、Phrase: 現在の区間の終了を 1 拍または 1 小節ずつ (境界の単位)。"
+msgstr "Key、フレーズ: 現在の区間の終了を 1 拍または 1 小節ずつ (境界の単位)。"
 
 # | msgid "One beat later"
 #: ui/shortcuts.py:205
@@ -8585,7 +8592,7 @@ msgstr "{keys} は複数の操作に割り当てられています (環境設定
 
 #: ui/widgets/analysis_progress.py:36
 msgid "The analyses of this batch; Workers lists each one."
-msgstr "今回の解析の進み具合です。1 曲ずつはタスクウィンドウに表示されます。"
+msgstr "今回の解析全体の進み具合です。各トラックはタスクに表示されます。"
 
 #: ui/widgets/analysis_progress.py:68
 #, python-brace-format
@@ -8836,7 +8843,7 @@ msgstr "ラテン語"
 # | (language-REGION: ko-" "KR)."
 #: ui/widgets/language_picker.py:118
 msgid "Type a language's name in any language, or its tag (ko-KR)."
-msgstr "言語名をどの言語でも入力するか、タグ（ko-KR）を入力してください。"
+msgstr "言語名をどの言語でも入力するか、タグ (ko-KR) を入力してください。"
 
 #: ui/windows/about_dialog.py:185
 msgid "About Mixlyzer"
@@ -8853,7 +8860,7 @@ msgid ""
 msgstr ""
 "Mixlyzer\n"
 "\n"
-"DJ のための音楽解析、メタデータ編集、ライブラリー管理、検索のインタラクティブなツールです。\n"
+"DJ のための音楽解析、メタデータ編集、ライブラリ管理、検索のインタラクティブなツールです。\n"
 "GNU Lesser General Public License v3.0 で配布されています。ライセンスの全文は下をご覧ください。"
 
 #: ui/windows/about_dialog.py:209
@@ -8872,7 +8879,7 @@ msgstr "サードパーティのライセンス"
 #: ui/windows/about_dialog.py:237
 #, python-brace-format
 msgid "The notices file is missing: {path}"
-msgstr "告知ファイルがありません: {path}"
+msgstr "ライセンス表記のファイルがありません: {path}"
 
 #: ui/windows/changes_dialog.py:52
 msgid "Field"
@@ -8896,7 +8903,7 @@ msgstr "トラックなし"
 # | msgid "(none)"
 #: ui/windows/deck_monitor.py:429
 msgid "(no name)"
-msgstr "（名前なし）"
+msgstr "(名前なし)"
 
 # | msgid "Loading the library"
 #: ui/windows/deck_monitor.py:429
@@ -8960,9 +8967,8 @@ msgid ""
 "computer only; the address of a network interface (or 0.0.0.0, all of "
 "them) takes them from that network too."
 msgstr ""
-"メッセージを受信するアドレスです。127.0.0.1 "
-"はこのコンピューターからのメッセージだけを受信し、ネットワークインターフェースのアドレス(またはすべてのインターフェースを表す "
-"0.0.0.0)はそのネットワークからのメッセージも受信します。"
+"メッセージを受信するアドレスです。127.0.0.1 はこのコンピューターからのメッセージだけを受信し、ネットワークインターフェースのアドレス "
+"(またはすべてのインターフェースを表す 0.0.0.0) はそのネットワークからのメッセージも受信します。"
 
 #: ui/windows/deck_monitor.py:663
 msgid "The UDP port the messages are sent to."
@@ -9025,7 +9031,7 @@ msgstr "{address} (見つかりません)"
 #: ui/windows/deck_monitor.py:1080
 #, python-brace-format
 msgid "Deck Monitor could not listen for OSC on {host}:{port} ({error})."
-msgstr "デッキモニターは {host}:{port} で OSC を受信できません（{error}）。"
+msgstr "デッキモニターは {host}:{port} で OSC を受信できません ({error})。"
 
 # | msgid "" "External Sync could not listen for OSC on {host}:{port}
 # ({error})
@@ -9036,7 +9042,7 @@ msgstr "デッキモニターは {host}:{port} で OSC を受信できません�
 #: ui/windows/deck_monitor.py:1082
 #, python-brace-format
 msgid "Deck Monitor could not join {protocol} on {network} ({error})."
-msgstr "デッキモニターは {network} で {protocol} に参加できません（{error}）。"
+msgstr "デッキモニターは {network} で {protocol} に参加できません ({error})。"
 
 #: ui/windows/deck_monitor.py:1083
 msgid "the first network"
@@ -9059,7 +9065,7 @@ msgstr "{address} で受信中。まだ何も受信していません。"
 msgid ""
 "Listening on {address}; decks {decks} heard (last message {age} s ago, "
 "from {sender})."
-msgstr "{address} で受信中。デッキ {decks} を受信（最後のメッセージ {age} 秒前、{sender} から）。"
+msgstr "{address} で受信中。デッキ {decks} を受信 (最後のメッセージ {age} 秒前、{sender} から)。"
 
 #: ui/windows/diagnostics_dialog.py:24
 msgid "What a report of a playback, device or decoding problem needs."
@@ -9333,7 +9339,7 @@ msgstr "すべてのカテゴリー"
 
 #: ui/windows/tieup_works.py:88
 msgid "The tracks with a tie-up to this work: a change to the work is theirs."
-msgstr "この作品のタイアップがあるトラック：作品の変更はこれらすべてに反映されます。"
+msgstr "この作品のタイアップがあるトラック: 作品の変更はこれらすべてに反映されます。"
 
 # | msgid "Redo Changes"
 #: ui/windows/tieup_works.py:90
@@ -9354,7 +9360,9 @@ msgid ""
 "<p>The same work entered twice: this one's names and references are added"
 " to the one picked, its tracks' tie-ups moved there, and this one "
 "deleted.</p>"
-msgstr "<p>同じ作品が二重に登録されている場合：この作品の名前と参考リンクを選んだ作品に加え、トラックのタイアップをそちらに移してから、この作品を削除します。</p>"
+msgstr ""
+"<p>同じ作品が二重に登録されている場合: "
+"この作品の名前と参考リンクを選んだ作品に加え、トラックのタイアップをそちらに移してから、この作品を削除します。</p>"
 
 # | msgid "New work"
 #: ui/windows/tieup_works.py:94 ui/windows/tieup_works.py:320
@@ -9376,12 +9384,12 @@ msgstr[0] "{n} 作品"
 #: ui/windows/tieup_works.py:206 ui/windows/tieup_works.py:338
 #, python-brace-format
 msgid "Save the changes to \"{title}\"? (No: they are dropped)"
-msgstr "「{title}」の変更を保存しますか？（いいえ：破棄します）"
+msgstr "「{title}」の変更を保存しますか? (いいえ: 破棄します)"
 
 #: ui/windows/tieup_works.py:296
 #, python-brace-format
 msgid "Merge \"{title}\" into:"
-msgstr "「{title}」の統合先："
+msgstr "「{title}」の統合先:"
 
 #: ui/windows/tieup_works.py:305
 #, python-brace-format
@@ -9391,13 +9399,13 @@ msgid ""
 msgid_plural ""
 "Merge \"{title}\" into \"{into}\"? Its {n} tracks' tie-ups move there and"
 " \"{title}\" is deleted."
-msgstr[0] "「{title}」を「{into}」に統合しますか？{n} トラックのタイアップがそちらに移り、「{title}」は削除されます。"
+msgstr[0] "「{title}」を「{into}」に統合しますか? {n} トラックのタイアップがそちらに移り、「{title}」は削除されます。"
 
 #: ui/windows/tieup_works.py:321
 #, python-brace-format
 msgid "Delete \"{title}\"? Its tie-up on {n} track is deleted too."
 msgid_plural "Delete \"{title}\"? Its tie-ups on {n} tracks are deleted too."
-msgstr[0] "「{title}」を削除しますか？{n} トラックにあるこの作品のタイアップも削除されます。"
+msgstr[0] "「{title}」を削除しますか? {n} トラックにあるこの作品のタイアップも削除されます。"
 
 # | msgid "Tie-ups"
 # | msgid "Tie-up Works"
