@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:29+0900\n"
+"POT-Creation-Date: 2026-12-17 00:53+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -9261,11 +9261,11 @@ msgstr ""
 "ライブラリを復元できませんでした:\n"
 "{error}"
 
-#: ui/windows/oss_support.py:80
+#: ui/windows/oss_support.py:83
 msgid "Support Python & Open Source"
 msgstr "Python とオープンソースを支援"
 
-#: ui/windows/oss_support.py:88
+#: ui/windows/oss_support.py:91
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
@@ -9273,15 +9273,7 @@ msgstr ""
 "このアプリはオープンソースプロジェクトの成果の上に作られています。\n"
 "エコシステムを支援したい場合は、次の方法があります。"
 
-#: ui/windows/oss_support.py:95
-msgid "Donate to Python (PSF)"
-msgstr "Python に寄付 (PSF)"
-
-#: ui/windows/oss_support.py:97
-msgid "Donate to Scientific Python (NumFOCUS)"
-msgstr "科学計算 Python に寄付 (NumFOCUS)"
-
-#: ui/windows/oss_support.py:119
+#: ui/windows/oss_support.py:129
 msgid "Open Link"
 msgstr "リンクを開く"
 

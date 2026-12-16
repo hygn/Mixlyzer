@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:29+0900\n"
+"POT-Creation-Date: 2026-12-17 00:53+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7918,25 +7918,17 @@ msgid ""
 "{error}"
 msgstr ""
 
-#: ui/windows/oss_support.py:80
+#: ui/windows/oss_support.py:83
 msgid "Support Python & Open Source"
 msgstr ""
 
-#: ui/windows/oss_support.py:88
+#: ui/windows/oss_support.py:91
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
 msgstr ""
 
-#: ui/windows/oss_support.py:95
-msgid "Donate to Python (PSF)"
-msgstr ""
-
-#: ui/windows/oss_support.py:97
-msgid "Donate to Scientific Python (NumFOCUS)"
-msgstr ""
-
-#: ui/windows/oss_support.py:119
+#: ui/windows/oss_support.py:129
 msgid "Open Link"
 msgstr ""
 

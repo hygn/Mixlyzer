@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 00:29+0900\n"
+"POT-Creation-Date: 2026-12-17 00:53+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -9267,11 +9267,11 @@ msgstr ""
 "라이브러리를 복원하지 못했습니다:\n"
 "{error}"
 
-#: ui/windows/oss_support.py:80
+#: ui/windows/oss_support.py:83
 msgid "Support Python & Open Source"
 msgstr "Python과 오픈 소스 후원"
 
-#: ui/windows/oss_support.py:88
+#: ui/windows/oss_support.py:91
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
@@ -9279,15 +9279,7 @@ msgstr ""
 "이 앱은 오픈 소스 프로젝트들 위에 만들어졌습니다.\n"
 "이 생태계를 후원하고 싶다면 이런 방법이 있습니다."
 
-#: ui/windows/oss_support.py:95
-msgid "Donate to Python (PSF)"
-msgstr "Python 후원 (PSF)"
-
-#: ui/windows/oss_support.py:97
-msgid "Donate to Scientific Python (NumFOCUS)"
-msgstr "과학용 Python 후원 (NumFOCUS)"
-
-#: ui/windows/oss_support.py:119
+#: ui/windows/oss_support.py:129
 msgid "Open Link"
 msgstr "링크 열기"
 

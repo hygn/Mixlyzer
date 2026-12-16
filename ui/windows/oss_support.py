@@ -23,7 +23,7 @@ DEPENDENCIES = (
     ("threadpoolctl", "https://github.com/joblib/threadpoolctl"),
     ("numba", "https://github.com/numba/numba"),
     ("llvmlite (LLVM)", "https://github.com/numba/llvmlite"),
-    ("librosa", "https://github.com/sponsors/librosa"),
+    ("librosa", "https://github.com/librosa/librosa"),
     ("audioread", "https://github.com/beetbox/audioread"),
     ("audioop-lts", "https://pypi.org/project/audioop-lts/"),
     ("standard-aifc / standard-chunk / standard-sunau", "https://github.com/youknowone/python-deadlib"),
@@ -72,6 +72,9 @@ DEPENDENCIES = (
 )
 
 
+RUST_FOUNDATION = "https://rustfoundation.org/get-involved/"
+
+
 class SupportDialog(QtWidgets.QDialog):
     """Dialog encouraging donations to Python and key dependencies."""
 
@@ -90,14 +93,21 @@ class SupportDialog(QtWidgets.QDialog):
         intro.setWordWrap(True)
         root.addWidget(intro)
 
-        # Quick actions
+        # Quick actions: where to donate (the organisations' names: not translated)
         quick = QtWidgets.QHBoxLayout()
-        btn_psf = QtWidgets.QPushButton(tr("Donate to Python (PSF)"))
+        btn_psf = QtWidgets.QPushButton("Python (PSF)")
         btn_psf.clicked.connect(lambda: self._open_url("https://www.python.org/psf/donations/"))
-        btn_numfocus = QtWidgets.QPushButton(tr("Donate to Scientific Python (NumFOCUS)"))
+        btn_numfocus = QtWidgets.QPushButton("NumFOCUS")
         btn_numfocus.clicked.connect(lambda: self._open_url("https://numfocus.org/donate"))
         quick.addWidget(btn_psf)
         quick.addWidget(btn_numfocus)
+        btn_ffmpeg = QtWidgets.QPushButton("FFmpeg")       # every audio file is read through it
+        btn_ffmpeg.clicked.connect(lambda: self._open_url("https://ffmpeg.org/donations.html"))
+        quick.addWidget(btn_ffmpeg)
+        if native_engine_built():       # the native audio engine is written in Rust
+            btn_rust = QtWidgets.QPushButton("Rust Foundation")
+            btn_rust.clicked.connect(lambda: self._open_url(RUST_FOUNDATION))
+            quick.addWidget(btn_rust)
         root.addLayout(quick)
 
         # Dependencies list with links
@@ -153,26 +163,29 @@ class SupportDialog(QtWidgets.QDialog):
     def _native_engine_dependencies():
         """What the native audio engine (audioengine/native) is built from: its library beside it (VOLK) and
         the crates compiled in (the whole list with licences: cargo metadata; LGPL volk-rs, the rest MIT /
-        Apache-2.0 / Zlib / BSD / Unlicense), with the C runtime parts linked in."""
+        Apache-2.0 / Zlib / BSD / Unlicense), with the C runtime parts linked in. Each links to where its maintainer
+        takes sponsorship (GitHub Sponsors; the Rust project's own: the Rust Foundation), else to its repository
+        (checked 2026-12-17)."""
         per_system = []
         if os_support.IS_WINDOWS:
             # the WASAPI output of its own, the threads' priority
             per_system.append(("windows-rs", "https://github.com/microsoft/windows-rs"))
         if not os_support.IS_WINDOWS:
-            per_system.append(("libc (Rust)", "https://github.com/rust-lang/libc"))
+            per_system.append(("libc (Rust)", RUST_FOUNDATION))
         if os_support.IS_LINUX:
             # rtkit's D-Bus calls (the threads' priority)
-            per_system.append(("zbus", "https://github.com/z-galaxy/zbus"))
+            per_system.append(("zbus", "https://github.com/sponsors/zeenix"))
         if os_support.IS_MACOS:
             # CoreAudio through cpal, the power activity (NSProcessInfo)
             per_system.append(("objc2", "https://github.com/madsmtm/objc2"))
         return [
-            ("Rust", "https://foundation.rust-lang.org/"),
+            ("Rust", RUST_FOUNDATION),
             # beside the engine as libvolk (LGPL-3.0-or-later), with Google's cpu_features (Apache-2.0) inside
             ("VOLK (cpu_features)", "https://github.com/gnuradio/volk"),
-            ("volk-rs", "https://github.com/ThomasHabets/volk-rs"),
+            ("volk-rs", "https://github.com/sponsors/ThomasHabets"),
             ("cpal", "https://github.com/RustAudio/cpal"),
-            ("RustFFT / RealFFT", "https://github.com/ejmahler/RustFFT"),
+            ("RustFFT", "https://github.com/ejmahler/RustFFT"),
+            ("RealFFT", "https://github.com/sponsors/HEnquist"),
             ("num-complex", "https://github.com/rust-num/num-complex"),
             ("crc32fast", "https://github.com/srijs/rust-crc32fast"),
             # a MIDI controller (WinMM, ALSA, CoreMIDI)
