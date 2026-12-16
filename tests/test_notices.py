@@ -20,7 +20,7 @@ def entries() -> set[str]:
 class NoticesTests(unittest.TestCase):
     def test_every_declared_dependency_is_named(self):
         project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-        names = {re.split(r"[<>=!~ ;\[]", d, 1)[0].lower() for d in project["dependencies"]}
+        names = {re.split(r"[<>=!~ ;\[]", d, maxsplit=1)[0].lower() for d in project["dependencies"]}
         named = {n.replace("_", "-") for n in entries()}
         self.assertEqual({n for n in names if n.replace("_", "-") not in named}, set())
 
@@ -49,7 +49,7 @@ class NoticesTests(unittest.TestCase):
         # and its binaries are the repository's and Python's own, none found on the build computer's search path
         self.assertIn("a.binaries = own_binaries(a.binaries)", spec)
         project =tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-        declared = {re.split(r"[<>=!~ ;\[]", d, 1)[0].lower() for d in project["dependencies"]}
+        declared = {re.split(r"[<>=!~ ;\[]", d, maxsplit=1)[0].lower() for d in project["dependencies"]}
         self.assertEqual(declared & {"pyinstaller", "setuptools", "pillow", "matplotlib", "torch", "babel"}, set())
         # the Cantonese readings are the tables written out (build/cantonese.py) with their data's licences; none of
         # pycantonese's corpora (CantoMap: GPL-3.0) is shipped

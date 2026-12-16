@@ -61,6 +61,7 @@ pub fn power_name(state: u32) -> &'static str {
     }
 }
 
+#[cfg_attr(target_os = "linux", allow(dead_code))] // Linux's is its match's last arm
 pub const PRIORITY_NORMAL: u32 = 0;
 pub const PRIORITY_ABOVE_NORMAL: u32 = 1;
 pub const PRIORITY_HIGH: u32 = 2;

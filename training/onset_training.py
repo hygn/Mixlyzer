@@ -78,7 +78,8 @@ def _read_current_cache(
     if not cache_path.is_file():
         return None
     try:
-        with np.load(cache_path, allow_pickle=False) as archive:
+        # the file opened here: np.load leaves its own open when a damaged zip fails NpzFile
+        with open(cache_path, "rb") as handle, np.load(handle, allow_pickle=False) as archive:
             if set(archive.files) != {
                 "cache_format",
                 "frame_times",
