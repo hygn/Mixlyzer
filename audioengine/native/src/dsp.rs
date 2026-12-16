@@ -3,7 +3,7 @@
 
 use crate::source::SPAN_MAX;
 
-/// Multiplies interleaved ``out`` by a linear ramp over ``fade`` frames (0 -> 1 when rising), held after.
+/// Multiplies interleaved ``out`` by a raised-cosine fade (fade_gain) over ``fade`` frames (0 -> 1 when rising), held after.
 pub fn fade(out: &mut [f32], ch: usize, fade: usize, rising: bool) {
     if !check!(ch > 0 && out.len() % ch == 0, "a fade's block whole frames") {
         return; // (as it is)

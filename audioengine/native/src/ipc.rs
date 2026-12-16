@@ -7,7 +7,7 @@
 //!   ring's write position (bytes ever written), its read position (bytes ever read, written by the engine),
 //!   then the records. A record is [size u32 (header included, 8-aligned), op u32, seq u64, checksum u32, payload
 //!   length u32, sent at f64 (the GUI's perf_counter: the response measurement)] + payload (+ padding); a record never wraps (the GUI pads to the ring's end with a size-only record of op 0). The
-//!   checksum (CRC-32 over op, seq and payload: Python's zlib.crc32) is checked before a record is taken: a weakly ordered CPU may
+//!   checksum (CRC-32 over op, seq, sent at and payload: Python's zlib.crc32) is checked before a record is taken: a weakly ordered CPU may
 //!   show the write position before the bytes it covers, which are then read again on the next tick.
 //! [MIDI_PORTS_OFFSET, MIDI_EVENTS_OFFSET): the MIDI input ports, written when asked (op::MIDI_LIST), as the devices.
 //! [MIDI_EVENTS_OFFSET, DEVICES_OFFSET): the MIDI messages received, a ring the engine writes (deck.rs: the GUI's
@@ -254,7 +254,8 @@ pub mod act {
     pub const JOG_SCRATCH: u32 = 35;
     pub const JOG_BEND: u32 = 36;
     pub const JOG_SEARCH: u32 = 37;
-    /// An output: the controller's level meter (a CC, 0 - 127 over the GUI meter's -24 - 0 dBFS).
+    /// An output: the controller's level meter (a CC, 0 - 127 as the GUI meter's 15 segments lit: 0 dBFS all, -42 dBFS the lowest,
+    /// controller.rs meter_value).
     pub const LEVEL_METER: u32 = 38;
     // the mixer (mixer.rs): the channel's trim and EQ bands (knobs: the middle 0 dB)
     pub const TRIM: u32 = 39;

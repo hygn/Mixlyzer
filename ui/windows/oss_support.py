@@ -155,6 +155,11 @@ class SupportDialog(QtWidgets.QDialog):
         the crates compiled in (the whole list with licences: cargo metadata; LGPL volk-rs, the rest MIT /
         Apache-2.0 / Zlib / BSD / Unlicense), with the C runtime parts linked in."""
         per_system = []
+        if os_support.IS_WINDOWS:
+            # the WASAPI output of its own, the threads' priority
+            per_system.append(("windows-rs", "https://github.com/microsoft/windows-rs"))
+        if not os_support.IS_WINDOWS:
+            per_system.append(("libc (Rust)", "https://github.com/rust-lang/libc"))
         if os_support.IS_LINUX:
             # rtkit's D-Bus calls (the threads' priority)
             per_system.append(("zbus", "https://github.com/z-galaxy/zbus"))
@@ -170,8 +175,8 @@ class SupportDialog(QtWidgets.QDialog):
             ("RustFFT / RealFFT", "https://github.com/ejmahler/RustFFT"),
             ("num-complex", "https://github.com/rust-num/num-complex"),
             ("crc32fast", "https://github.com/srijs/rust-crc32fast"),
-            ("windows-rs", "https://github.com/microsoft/windows-rs"),
-            ("libc (Rust)", "https://github.com/rust-lang/libc"),
+            # a MIDI controller (WinMM, ALSA, CoreMIDI)
+            ("midir", "https://github.com/Boddlnagg/midir"),
         ] + per_system
 
     def _detect_blas_backend(self):
