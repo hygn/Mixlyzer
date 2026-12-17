@@ -90,12 +90,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       # what build/ffmpeg.py and build/audio_engine.py need besides the runner's compilers, git and rustup;
-      # Qt's libraries, which PyInstaller's hooks need to import pyqtgraph
+      # Qt's libraries, which PyInstaller's hooks need to import pyqtgraph; libpulse0, Qt Multimedia's sound client,
+      # which a desktop has and the package leaves to the system (the spec's own_binaries), for the smoke test
       - name: Build tools (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm make libasound2-dev libjack-jackd2-dev libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libglib2.0-0
+          sudo apt-get install -y nasm make libasound2-dev libjack-jackd2-dev libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 libglib2.0-0 libpulse0
       - name: Build tools (macOS)
         if: runner.os == 'macOS'
         run: brew install nasm
