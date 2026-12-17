@@ -172,7 +172,11 @@ class SettingsDialog(
         self.sp_rekordbox_ramp_tolerance_ms.setValue(float(cfg.libconfig.rekordbox_ramp_tolerance_ms))
         self.cb_rekordbox_comment_tieups.setChecked(bool(cfg.libconfig.rekordbox_comment_tieups))
         self.cb_tieup_to_versions.setChecked(bool(cfg.libconfig.tieup_to_versions))
+        self.cb_tieup_lookup.setChecked(bool(cfg.libconfig.tieup_lookup))
         self.cb_tieup_web_search.setChecked(bool(cfg.libconfig.tieup_web_search))
+        self.cb_tieup_web_search.setEnabled(bool(cfg.libconfig.tieup_lookup))
+        self.cb_tieup_work_names.setChecked(bool(cfg.libconfig.tieup_work_names))
+        self.cb_tieup_work_names.setEnabled(bool(cfg.libconfig.tieup_lookup))
         for combo, value in ((self.cmb_tieup_language, cfg.libconfig.tieup_language),
                              (self.cmb_export_tieup_language, cfg.libconfig.export_tieup_language),
                              (self.cmb_rekordbox_tieup_language, cfg.libconfig.rekordbox_tieup_language)):
@@ -322,7 +326,9 @@ class SettingsDialog(
                 rekordbox_ramp_tolerance_ms=float(self.sp_rekordbox_ramp_tolerance_ms.value()),
                 rekordbox_comment_tieups=bool(self.cb_rekordbox_comment_tieups.isChecked()),
                 tieup_to_versions=bool(self.cb_tieup_to_versions.isChecked()),
+                tieup_lookup=bool(self.cb_tieup_lookup.isChecked()),
                 tieup_web_search=bool(self.cb_tieup_web_search.isChecked()),
+                tieup_work_names=bool(self.cb_tieup_work_names.isChecked()),
                 tieup_language=str(self.cmb_tieup_language.currentData() or ""),
                 export_tieup_language=str(self.cmb_export_tieup_language.currentData() or ""),
                 rekordbox_tieup_language=str(self.cmb_rekordbox_tieup_language.currentData() or ""),

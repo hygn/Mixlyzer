@@ -38,21 +38,23 @@ class Fake:
 
     def __call__(self, url: str, params: dict) -> dict:
         self.calls.append(params)
-        if params.get("list") == "search":
-            return {"query": {"search": [{"title": "結束バンド (アルバム)"}]}}
+        if params.get("generator") == "search":
+            return {"query": {"pages": [{"title": "結束バンド (アルバム)", "index": 1}]}}
         if params.get("prop") == "pageprops" and "ppprop" in params:
             pages = [{"title": "青い鳥 (曲)", "pageid": 1}] if self.own else [{"title": "青い鳥", "missing": True}]
             return {"query": {"pages": pages}}
         if params.get("action") == "parse":
             return {"parse": {"wikitext": SONG_PAGE if params["page"] == "青い鳥 (曲)" else ALBUM_PAGE}}
-        if params.get("prop") == "categories":
-            cats = {"ぼっち・ざ・ろっく! (アニメ)": ["アニメ作品 ほ"], "ボッチモバイル": ["2020年のコンピュータゲーム"],
-                    "別の作品": ["アニメ作品 へ"]}.get(params["titles"])
-            return {"query": {"pages": [{"title": params["titles"], "categories": [
-                {"title": f"Category:{c}"} for c in cats]} if cats else {"title": params["titles"], "missing": True}]}}
+        if params.get("prop") == "categories":      # one title or several (asked together: prefetch_categories)
+            known = {"ぼっち・ざ・ろっく! (アニメ)": ["アニメ作品 ほ"], "ボッチモバイル": ["2020年のコンピュータゲーム"],
+                     "別の作品": ["アニメ作品 へ"]}
+            return {"query": {"pages": [{"title": t, "categories": [{"title": f"Category:{c}"} for c in known[t]]}
+                                        if t in known else {"title": t, "missing": True}
+                                        for t in params["titles"].split("|")]}}
         if params.get("prop") == "pageprops":
-            item = {"ぼっち・ざ・ろっく! (アニメ)": "Q1", "ボッチモバイル": "Q2"}.get(params["titles"])
-            return {"query": {"pages": [{"pageprops": {"wikibase_item": item} if item else {}}]}}
+            items = {"ぼっち・ざ・ろっく! (アニメ)": "Q1", "ボッチモバイル": "Q2"}
+            return {"query": {"pages": [{"title": t, "pageprops": {"wikibase_item": items[t]} if t in items else {}}
+                                        for t in params["titles"].split("|")]}}
         if params.get("action") == "wbgetentities":
             entities = {
                 "Q1": {"labels": {"ja": {"value": "ぼっち・ざ・ろっく!"}, "ko": {"value": "봇치 더 록!"},
@@ -61,7 +63,7 @@ class Fake:
                        "claims": {"P31": [{"mainsnak": {"datavalue": {"value": {"id": "Q63952888"}}}}]}},
                 "Q2": {"labels": {"ja": {"value": "ボッチモバイル"}}, "claims": {}},
             }
-            return {"entities": {params["ids"]: entities[params["ids"]]}}
+            return {"entities": {i: entities[i] for i in params["ids"].split("|")}}
         raise AssertionError(params)
 
 
@@ -296,7 +298,7 @@ class TieupWebTests(unittest.TestCase):
         self.assertTrue(all(tieup.is_lang(lang) for lang, _t in c.work.titles))
         self.assertIn(("Wikidata", "https://www.wikidata.org/wiki/Q1"), c.work.urls)
         # no search asked: the song's page said it
-        self.assertFalse(any(p.get("list") == "search" for p in api._fetch.calls))
+        self.assertFalse(any(p.get("generator") == "search" for p in api._fetch.calls))
 
     def test_a_search_alone_gives_its_best_guess(self):
         api = tw.Wikimedia(Fake(own=False))
@@ -373,8 +375,8 @@ class TieupWebTests(unittest.TestCase):
         items = {"作品": "Q1", "歌手": "Q2"}
 
         def fetch(_url, params):
-            if params.get("list") == "search":
-                return {"query": {"search": [{"title": t} for t in ("歌手", "声優A", "声優B")]}}
+            if params.get("generator") == "search":
+                return {"query": {"pages": [{"title": t, "index": i} for i, t in enumerate(("歌手", "声優A", "声優B"))]}}
             if params.get("ppprop"):
                 return {"query": {"pages": [{"title": "星の歌", "missing": True}]}}
             if params.get("action") == "parse":
@@ -525,6 +527,89 @@ class TieupWebTests(unittest.TestCase):
         self.assertIsNone(tw.page_category(api, "人口"))
         self.assertEqual(tw.page_category(api, "BanG Dream!"), "media_mix")
 
+    def test_a_person_is_no_work(self):
+        """A writer's page (日本のライトノベル作家, 存命人物) is no work, though a light novel's category is one."""
+        cats = {"作家": ["日本のライトノベル作家", "東京都出身の人物"], "作家2": ["日本のライトノベル作家", "存命人物"],
+                "小説": ["日本のライトノベル", "ライトノベルを原作とするアニメ作品"]}
+
+        def fetch(_url, params):
+            titles = params["titles"]
+            return {"query": {"pages": [{"title": titles.split("|")[0], "categories": [
+                {"title": f"Category:{c}"} for c in cats.get(titles, [])]}]}}
+
+        api = tw.Wikimedia(fetch)
+        self.assertIsNone(tw.page_category(api, "作家"))
+        self.assertIsNone(tw.page_category(api, "作家2"))
+        self.assertEqual(tw.page_category(api, "小説"), "anime")
+
+    def test_a_songs_page_is_no_work_but_for_its_screen_adaptations(self):
+        cats = {"歌": ["楽曲 く", "2020年のシングル", "楽曲を原作とする漫画作品", "漫画作品 く", "宮殿を舞台とした作品"],
+                "アニメ化": ["楽曲 ち", "2015年の楽曲", "楽曲を原作とする小説", "アニメ作品 ち", "2019年のテレビアニメ"],
+                "漫画": ["楽曲を原作とする漫画作品", "漫画作品 ま"],
+                "番組": ["アニメ作品 き", "楽曲 き", "1999年のシングル"]}
+
+        def fetch(_url, params):
+            titles = params["titles"]
+            return {"query": {"pages": [{"title": titles.split("|")[0], "categories": [
+                {"title": f"Category:{c}"} for c in cats.get(titles, [])]}]}}
+
+        api = tw.Wikimedia(fetch)
+        self.assertIsNone(tw.page_category(api, "歌"))
+        self.assertEqual(tw.page_category(api, "アニメ化"), "anime")      # the anime's theme songs are its
+        self.assertEqual(tw.page_category(api, "漫画"), "anime")         # the manga itself a work (as anime's)
+        self.assertEqual(tw.page_category(api, "番組"), "anime")      # its theme song's categories on the work's page
+
+    def test_a_quoted_name_is_one_name(self):
+        lines = ["『歌名甲乙の作品』はアニメ。", "主題歌「歌名甲乙」", "歌名甲乙 (TV size)", "『歌名甲乙 (TV size)』"]
+        self.assertEqual(tw.found_in("歌名甲乙", lines), [1, 2, 3])
+
+    def test_a_table_cell_is_one_name(self):
+        lines = ["| LIGHTS of SKY || テレビアニメ『作品甲』エンディングテーマ", "| LIGHTS! || テレビアニメ『作品甲』",
+                 "| LIGHTS (TV size) || テレビアニメ『作品甲』", '| rowspan="3" |LIGHTS! || 2012年',
+                 "| 曲名甲 / LIGHTS! || テレビアニメ『作品甲』"]
+        self.assertEqual(tw.found_in("LIGHTS!", lines), [1, 2, 3, 4])
+        self.assertEqual(tw.found_in("1/3の歌", ["| 1/3の歌 || テレビアニメ『作品甲』"]), [0])
+        # its featured singer's credit aside, as the title's
+        self.assertEqual(tw.found_in("曲名甲", ["|曲名甲 feat. 歌手乙（バンド丙）", "「曲名甲 feat. 歌手乙」", "|曲名甲乙"]), [0, 1])
+
+    def test_a_name_is_found_by_its_sounds_within_one_piece(self):
+        # not across a quote mark or a cell's bar: アニメ』トロベル read together is no "metrobell"
+        self.assertEqual(tw.found_in("metrobell", ["テレビアニメ『トロベル』エンディングテーマ", "メトロベル"]), [1])
+        # a short name forgiven its voicing is another word (ニンク, オープニング); written as it is, found
+        self.assertEqual(tw.found_in("ニンク", ["テレビアニメ『作品甲』オープニングテーマ", "| ニンク || 2012年"]), [1])
+        # a full-width bracket is the name's own where it has the half-width one
+        self.assertEqual(tw.found_in("歌名(ダブル レインボウ)", ["=== 歌名（ダブル レインボウ）/曲名甲 ==="]), [0])
+
+    def test_a_name_as_wikipedia_titles_its_page(self):
+        self.assertEqual(tw.wiki_spelling("作品名！ソノニ"), "作品名! ソノニ")
+        self.assertEqual(tw.wiki_spelling("作品名？？ＢＬＯＯＭ"), "作品名?? BLOOM")
+        self.assertEqual(tw.wiki_spelling("作品名！！"), "作品名!!")
+        self.assertEqual(tw.wiki_spelling("作品名!サブ"), "作品名!サブ")      # written half-width: as written
+
+    def test_a_compilations_artist_is_no_artist(self):
+        self.assertEqual(tw.artist_names("Various Artists"), [])
+        self.assertEqual(tw.artist_names("V.A."), [])
+        self.assertEqual(tw.artist_names("オムニバス / 歌手甲"), ["歌手甲"])
+        _songs, artists, searches = tw.queries("曲名甲", "Various Artists")
+        self.assertEqual((artists, searches), ([], ['"曲名甲"']))
+
+    def test_the_work_an_albums_name_starts_with(self):
+        self.assertEqual(tw.album_leads("GAMENAME ALL STAR COLLECTION episode II 2", ["曲"])[-3:],
+                         ["GAMENAME ALL STAR", "GAMENAME ALL", "GAMENAME"])
+        self.assertEqual(tw.album_leads("作品名 うた♪ソロ!06「曲名」", ["曲名"]),
+                         ["作品名 うた♪ソロ!06", "作品名 うた♪ソロ!", "作品名 うた♪", "作品名"])
+        self.assertEqual(tw.album_leads("オンゲキ「曲名」", ["曲名"]), ["オンゲキ"])
+        self.assertEqual(tw.album_leads("Bootleg! Abc Abc Vol.2", ["曲"])[-2:], ["Bootleg! Abc Abc", "Bootleg! Abc"])
+        # unspaced: the work's name ends at a mark before a letter, where the script changes, before の
+        self.assertEqual(tw.album_leads("サクヒン音楽集『曲集』", ["曲"]), ["サクヒン音楽集", "サクヒン"])
+        self.assertEqual(tw.album_leads("サクヒン△8bit アレンジ", ["曲"]),
+                         ["サクヒン△8bit アレンジ", "サクヒン△8bit", "サクヒン△"])
+        self.assertEqual(tw.album_leads("さくひんのうた", ["曲"]), ["さくひんのうた", "さくひん"])
+        self.assertEqual(tw.album_leads("「作品名甲」Music Palette 1", ["曲"]), ["作品名甲"])    # quoted at its start
+        self.assertEqual(tw.album_leads("曲名甲!〇!曲名甲!", ["曲名甲!〇!曲名甲! ～Ver.～"]), [])   # the single's own
+        self.assertEqual(tw.album_leads("風の歌 / B面", ["曲"])[-1], "風の歌")          # not 風: a word
+        self.assertEqual(tw.album_leads("曲名", ["曲名"]), [])          # the single named as its song
+
     def test_a_full_width_title_read_as_the_page_it_names(self):
         def fetch(_url, params):     # the page's title has a half-width !
             return {"query": {"pages": [{"title": params["titles"], "missing": "！" in params["titles"]}]}}
@@ -539,6 +624,7 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual(tw.album_work("鬼滅の刃 O.S.T."), "鬼滅の刃")
         self.assertEqual(tw.album_work("Neko Hacker IV: Mirai Post"), "")     # OST a word of its own
         self.assertEqual(tw.album_work("結束バンド"), "")
+        self.assertEqual(tw.album_work("曲名 (TVアニメ『作品名 SEASON2』OPテーマ)"), "作品名 SEASON2")
         # a work quoted after a medium or before its songs' words; a song's name quoted is none
         self.assertEqual(tw.album_work("TVアニメ「三ツ星カラーズ」オープニングテーマシングル『カラーズぱわーにおまかせろ！』"),
                          "三ツ星カラーズ")
@@ -551,8 +637,8 @@ class TieupWebTests(unittest.TestCase):
         # the Korean one's categories make it a work, its Wikidata item gives its names
         def fetch(url, params):
             korean = url == tw.WIKIPEDIA_KO
-            if params.get("list") == "search":
-                return {"query": {"search": []}}
+            if params.get("generator") == "search":
+                return {"query": {"pages": []}}
             if params.get("prop") == "categories":
                 cats = ["2010년 소설", "대한민국의 라이트 노벨"] if korean else None
                 return {"query": {"pages": [{"title": params["titles"], "categories": [
@@ -580,8 +666,8 @@ class TieupWebTests(unittest.TestCase):
         """A fetch answering from pages' texts (``texts``), searches' hits by query (``hits``, the song's own pages
         by the pageprops query), and the works' pages' categories (``works``)."""
         def fetch(_url, params):
-            if params.get("list") == "search":
-                return {"query": {"search": [{"title": t} for t in hits.get(params["srsearch"], [])]}}
+            if params.get("generator") == "search":
+                return {"query": {"pages": [{"title": t, "index": i} for i, t in enumerate(hits.get(params["gsrsearch"], []))]}}
             if params.get("ppprop"):
                 return {"query": {"pages": [{"title": t} if t in texts else {"title": t, "missing": True}
                                             for t in params["titles"].split("|")]}}
@@ -595,6 +681,29 @@ class TieupWebTests(unittest.TestCase):
                 return {"query": {"pages": [{"pageprops": {}}]}}
             return {}
         return fetch
+
+    def test_a_search_gives_its_pages_texts(self):
+        # one request: the search's pages come with their wikitext (in the search's order, not the answer's), none
+        # asked for alone; a page the answer holds no text for is asked for alone
+        text = "結束バンドの楽曲。\n* 「ドッペルゲンガー」 - アニメ「[[ぼっち・ざ・ろっく!]]」オープニングテーマ\n"
+        calls = []
+        base = self._pages({"別のページ": "別のページ。"}, {}, {"ぼっち・ざ・ろっく!": ["アニメ作品 ほ"]})
+
+        def fetch(url, params):
+            calls.append(params)
+            if params.get("generator") == "search":
+                self.assertEqual((params["prop"], params["rvprop"], params["gsrlimit"]),
+                                 ("revisions", "content", str(tw.PAGES_MAX)))
+                return {"query": {"pages": [
+                    {"title": "別のページ", "index": 2},
+                    {"title": "結束バンド", "index": 1, "revisions": [{"slots": {"main": {"content": text}}}]}]}}
+            return base(url, params)
+        self.assertEqual(tw.search_pages(tw.Wikimedia(fetch), '"ドッペルゲンガー"'),
+                         [("結束バンド", text), ("別のページ", None)])
+        calls.clear()
+        found = tw.search(tw.Wikimedia(fetch), "ドッペルゲンガー", "結束バンド")
+        self.assertEqual([(c.work.title("ja-JP"), c.role) for c in found], [("ぼっち・ざ・ろっく!", "opening")])
+        self.assertEqual([p["page"] for p in calls if p.get("action") == "parse"], ["別のページ"])
 
     def test_a_page_of_the_songs_name_that_is_not_the_songs(self):
         # ドッペルゲンガー, the folklore, names a work of its own: not the song's page where it names no artist
@@ -611,6 +720,26 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual(tw.search(tw.Wikimedia(fetch), "再生", "ナナツカゼ"), [])
         self.assertEqual([c.work.title("ja-JP") for c in tw.search(tw.Wikimedia(fetch), "再生", "Perfume") if c.sure],
                          ["屍人荘の殺人"])
+
+    def test_the_own_page_states_its_tie_up_first(self):
+        # the lead says what the song is used in; a section further down names another work's opening and ending
+        # (the staff who made them), twice: a suggestion only, the work named first the sure one
+        texts = {"空の歌": "『空の歌』は、[[歌手]]の楽曲。テレビアニメ『[[作品A]]』のエンディングテーマ。\n"
+                          "== エンディング映像 ==\n映像はテレビアニメ『[[作品B]]』のオープニングと『[[作品B]]』の"
+                          "エンディングを手掛けた監督が担当した。\n"}
+        fetch = self._pages(texts, {}, {"作品A": ["アニメ作品 さ"], "作品B": ["アニメ作品 さ"]})
+        found = tw.search(tw.Wikimedia(fetch), "空の歌", "歌手")
+        self.assertEqual([(c.work.title("ja-JP"), c.role) for c in found if c.sure], [("作品A", "ending")])
+        self.assertIn("作品B", [c.work.title("ja-JP") for c in found])
+        # a lead naming no work: its first section's, though a later one names a work of a category further to the
+        # front (a song's own 2D idol anime first, another anime's ending in its video's section after)
+        texts = {"空の歌": "『空の歌』は、[[歌手]]によるシングル。\n== 背景 ==\nテレビアニメ『[[作品A]]』の"
+                          "エンディングテーマ。\n== エンディング映像 ==\n映像はテレビアニメ『[[作品B]]』の"
+                          "エンディングを手掛けた絵師が描いた。\n"}
+        fetch = self._pages(texts, {}, {"作品A": ["アイドルを題材としたアニメ作品", "アニメ作品 さ"],
+                                        "作品B": ["アニメ作品 さ"]})
+        self.assertEqual([(c.work.title("ja-JP"), c.role) for c in tw.search(tw.Wikimedia(fetch), "空の歌", "歌手")
+                          if c.sure], [("作品A", "ending")])
 
     def test_a_search_giving_the_pages_read_reads_on(self):
         # both searches give the same first three pages, none saying anything: the second reads the fourth, the
@@ -644,8 +773,8 @@ class TieupWebTests(unittest.TestCase):
                 return {"query": {"pages": [{"title": "Jumping!!/Your Voice"}]}}
             if params.get("action") == "parse":
                 return {"parse": {"wikitext": texts.get(params["page"], "")}}
-            if params.get("list") == "search":
-                return {"query": {"search": []}}
+            if params.get("generator") == "search":
+                return {"query": {"pages": []}}
             if params.get("prop") == "categories":
                 cats = ["アニメ作品 き"] if params["titles"] == "きんいろモザイク" else None
                 return {"query": {"pages": [{"title": params["titles"], "categories": [
@@ -654,6 +783,37 @@ class TieupWebTests(unittest.TestCase):
 
         found = tw.search(tw.Wikimedia(fetch), "Jumping!! (DJ Bootleg)", "")
         self.assertEqual([(c.work.title("ja-JP"), c.role, c.sure) for c in found], [("きんいろモザイク", "opening", True)])
+
+    def test_the_nearest_work_where_no_works_page_names_the_song(self):
+        # only a fictional unit's page lists the song: the work its Pathnav places it under (いきづらい部! under
+        # イキヅライブ! LOVELIVE! BLUEBIRD, a work by its subject alone), else the unit itself; a person's page never
+        unit = "{{Pathnav|シリーズ|作品X|frame=1}}\n架空のユニット。\n== 楽曲 ==\n* 「曲A」\n** 歌：ユニット\n"
+        cats = {"ユニット": ["架空の音楽グループ", "声優ユニット"], "作品X": ["アイドルを題材とした作品"],
+                "シリーズ": ["アニメ作品 し"], "作家": ["日本のライトノベル作家", "存命人物"]}
+        writer = "作家。\n== 作品 ==\n* 「曲A」（ユニット）\n"
+        fetch = self._pages({"ユニット": unit, "作家": writer}, {'"曲A"': ["作家", "ユニット"]}, cats)
+        found = tw.search(tw.Wikimedia(fetch), "曲A", "ユニット")
+        self.assertEqual([(c.work.title("ja-JP"), c.work.category, c.role, c.sure) for c in found],
+                         [("作品X", "idol_2d", "unspecified", True)])
+        fetch = self._pages({"ユニット": unit.split("\n", 1)[1]}, {'"曲A"': ["ユニット"]}, cats)
+        self.assertEqual([(c.work.title("ja-JP"), c.work.category, c.sure)
+                          for c in tw.search(tw.Wikimedia(fetch), "曲A", "ユニット")],
+                         [("ユニット", "media_mix", True)])
+        # a real voice actors' unit (声優ユニット alone, DIALOGUE+) is no work
+        cats["ユニット"] = ["声優ユニット"]
+        self.assertEqual(tw.search(tw.Wikimedia(fetch), "曲A", "ユニット"), [])
+
+    def test_a_song_or_record_is_no_work_by_its_subject(self):
+        cats = {"曲": ["2020年のシングル", "宇宙を題材とした作品"], "番組": ["日本のテレビ番組", "喫茶店を舞台とした作品"]}
+
+        def fetch(_url, params):
+            titles = params["titles"]
+            return {"query": {"pages": [{"title": titles, "categories": [
+                {"title": f"Category:{c}"} for c in cats.get(titles, [])]}]}}
+
+        api = tw.Wikimedia(fetch)
+        self.assertIsNone(tw.page_category(api, "曲"))
+        self.assertEqual(tw.page_category(api, "番組"), "other")
 
     def test_the_work_an_album_names_over_a_search_pages_other_work(self):
         # a voice actor's page found by the song's name says another work; the album names the song's

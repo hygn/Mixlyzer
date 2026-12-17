@@ -30,9 +30,15 @@ class libconfig:
     rekordbox_tieup_language: str
     # A tie-up added in the Edit tab added to the track's versions (its Variants) too.
     tieup_to_versions: bool
-    # A new track its versions gave no tie-up looked up on Wikipedia / Wikidata (core.tieups.web; sends its title and
-    # artist there).
+    # A new track its versions gave no tie-up looked up in the theme song table shipped with the app (core.tieups.offline;
+    # nothing sent anywhere).
+    tieup_lookup: bool
+    # ... and, the table having no sure one, on Wikipedia / Wikidata (core.tieups.web; sends its title and artist
+    # there): only while tieup_lookup is on.
     tieup_web_search: bool
+    # ... and the work the table found named in other languages too, by Wikidata (core.tieups.web._work_names; sends
+    # the work's Wikipedia page title there: the table has its Japanese title alone): only while tieup_lookup is on.
+    tieup_work_names: bool
     # The language the tie-ups' works are shown in (core.tieups.domain.TITLE_LANGUAGES; "": the UI's), and the one
     # the Sync tab writes them in after a file's comment ("": tieup_language's).
     tieup_language: str
@@ -606,7 +612,9 @@ def default_cfg():
         rekordbox_comment_tieups=False,
         rekordbox_tieup_language="",
         tieup_to_versions=True,
+        tieup_lookup=True,
         tieup_web_search=False,
+        tieup_work_names=False,
         tieup_language="",
         export_tieup_language="",
         sync_stored_analysis=True,
@@ -831,6 +839,7 @@ def restored_settings(current: config, payload: dict, deck: dict, *, libpath: st
     new.libconfig.local_api = current.libconfig.local_api
     new.libconfig.local_api_port = current.libconfig.local_api_port
     new.libconfig.tieup_web_search = current.libconfig.tieup_web_search    # going online is this device's choice
+    new.libconfig.tieup_work_names = current.libconfig.tieup_work_names
     new.libconfig.write_log = current.libconfig.write_log
     new.libconfig.libpath = libpath
     new.libconfig.logpath = current.libconfig.logpath

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 02:28+0900\n"
+"POT-Creation-Date: 2026-12-18 04:11+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -249,7 +249,7 @@ msgstr "コアオブジェクトと再生"
 msgid "Main view, editor and library"
 msgstr "メインビュー、エディター、ライブラリ"
 
-#: app/window.py:131 app/window.py:299 ui/config/window.py:63
+#: app/window.py:131 app/window.py:303 ui/config/window.py:63
 msgid "Settings"
 msgstr "環境設定"
 
@@ -292,52 +292,52 @@ msgstr ""
 msgid "Don't show this again for this folder"
 msgstr "このフォルダーについて今後表示しない"
 
-#: app/window.py:300 ui/windows/workers.py:31
+#: app/window.py:304 ui/windows/workers.py:31
 msgid "Workers"
 msgstr "タスク"
 
 # | msgid "Tie-ups"
-#: app/window.py:301 ui/shortcuts.py:163 ui/windows/tieup_works.py:34
+#: app/window.py:305 ui/shortcuts.py:163 ui/windows/tieup_works.py:34
 #: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
 #: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
 #: ui/windows/tieup_works.py:337
 msgid "Tie-up Works"
 msgstr "タイアップ作品"
 
-#: app/window.py:302
+#: app/window.py:306
 msgid "Open Source"
 msgstr "オープンソース"
 
-#: app/window.py:303 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:307 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "診断情報"
 
-#: app/window.py:304
+#: app/window.py:308
 msgid "About"
 msgstr "Mixlyzer について"
 
-#: app/window.py:321 core/controls/midi.py:56
+#: app/window.py:325 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "ミキサー"
 
-#: app/window.py:361
+#: app/window.py:365
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示"
 
-#: app/window.py:500
+#: app/window.py:505
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "デッキには一度に 1 曲ずつロードします。複数のファイルを追加するには、下のライブラリにドロップしてください。"
 
-#: app/window.py:502
+#: app/window.py:507
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "デッキにロードできるオーディオファイルではありません。解析ファイルをインポートするには、下のライブラリのトラックにドロップしてください。"
 
 # | msgid "Unload track"
-#: app/window.py:533 ui/pane.py:142
+#: app/window.py:538 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "デッキにロード"
 
@@ -345,69 +345,69 @@ msgstr "デッキにロード"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:548
+#: app/window.py:553
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI は Native オーディオエンジンでのみ動作します (環境設定 > オーディオ > エンジン)。"
 
 # | msgid "MIDI input"
-#: app/window.py:555
+#: app/window.py:560
 msgid "MIDI input on."
 msgstr "MIDI 入力オン。"
 
 # | msgid "MIDI input"
-#: app/window.py:555
+#: app/window.py:560
 msgid "MIDI input off."
 msgstr "MIDI 入力オフ。"
 
-#: app/window.py:607
+#: app/window.py:612
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python オーディオエンジンで再生中です。再起動する Native エンジンがありません。"
 
 # | msgid "Starting the reading worker"
-#: app/window.py:609
+#: app/window.py:614
 msgid "Restarting the audio engine..."
 msgstr "オーディオエンジンを再起動中..."
 
 # | msgid "Audio engine"
-#: app/window.py:613
+#: app/window.py:618
 msgid "Audio engine restarted."
 msgstr "オーディオエンジンを再起動しました。"
 
-#: app/window.py:614
+#: app/window.py:619
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "オーディオエンジンが起動しませんでした。2 秒ごとに再試行します。"
 
 # | msgid "Save Edits"
-#: app/window.py:674
+#: app/window.py:679
 msgid "Unsaved Edits"
 msgstr "未保存の編集"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:675
+#: app/window.py:680
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
-#: app/window.py:676
+#: app/window.py:681
 msgid "Save them, discard them, or cancel?"
 msgstr "保存しますか、破棄しますか、それともキャンセルしますか?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:689
+#: app/window.py:694
 msgid "The edits could not be saved now: nothing was done."
 msgstr "現在は編集を保存できないため、何も行いませんでした。"
 
-#: app/window.py:708 app/window.py:770
+#: app/window.py:713 app/window.py:775
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "区間の再解析をキャンセルしました (トラックが変わりました)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:751
+#: app/window.py:756
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "トラックの解析を読み込めませんでした: {file}"
 
-#: app/window.py:755
+#: app/window.py:760
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -417,15 +417,15 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "スロット Z を超える JumpCUE {n} 個は表示されません ({file})。JumpCUE を編集するまでは保存されたまま残ります。"
 
-#: app/window.py:773
+#: app/window.py:778
 msgid "Track unloaded."
 msgstr "トラックをアンロードしました。"
 
-#: app/window.py:816 app/window.py:841 app/window.py:863
+#: app/window.py:821 app/window.py:846 app/window.py:868
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
-#: app/window.py:817
+#: app/window.py:822
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -438,87 +438,87 @@ msgstr ""
 "\n"
 "ファイルの新しい場所を指定しますか?"
 
-#: app/window.py:821
+#: app/window.py:826
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "ファイルが見つからないトラックがあと {n} 曲あります。"
 
-#: app/window.py:831
+#: app/window.py:836
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} の場所を指定"
 
-#: app/window.py:873 app/window.py:891
+#: app/window.py:878 app/window.py:896
 msgid "Analysis saved to library."
 msgstr "解析をライブラリに保存しました。"
 
-#: app/window.py:876
+#: app/window.py:881
 msgid "Finished"
 msgstr "完了"
 
-#: app/window.py:887
+#: app/window.py:892
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "解析をライブラリに保存しました。エディターには未保存の編集が残っています。新しい解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:899
+#: app/window.py:904
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "解析をライブラリにインポートしました。エディターには未保存の編集が残っています。インポートした解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:905
+#: app/window.py:910
 msgid "Analysis imported to library."
 msgstr "解析をライブラリにインポートしました。"
 
-#: app/window.py:921
+#: app/window.py:926
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "Wikipedia での調査待ち"
 
-#: app/window.py:927
+#: app/window.py:932
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "Wikipedia と Wikidata で調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:932
+#: app/window.py:937
 msgid "The lookup failed."
 msgstr "調査できませんでした。"
 
-#: app/window.py:974
+#: app/window.py:979
 msgid "Rebuilding the sort index..."
 msgstr "並び替えインデックスを作り直しています..."
 
-#: app/window.py:976
+#: app/window.py:981
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "並び替えインデックスを作り直しました: 名前 {count} 件。"
 
-#: app/window.py:984 ui/windows/library_backup.py:57
+#: app/window.py:989 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "ライブラリのバックアップ"
 
-#: app/window.py:985 app/window.py:1001
+#: app/window.py:990 app/window.py:1006
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer ライブラリのバックアップ (*{suffix})"
 
-#: app/window.py:995
+#: app/window.py:1000
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
-#: app/window.py:997 app/window.py:1000 app/window.py:1007 app/window.py:1014
-#: app/window.py:1056 ui/windows/library_backup.py:137
+#: app/window.py:1002 app/window.py:1005 app/window.py:1012 app/window.py:1019
+#: app/window.py:1061 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:1037
+#: app/window.py:1042
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -530,29 +530,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:1040
+#: app/window.py:1045
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:1044
+#: app/window.py:1049
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:1048
+#: app/window.py:1053
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:1052
+#: app/window.py:1057
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:1054
+#: app/window.py:1059
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -1868,7 +1868,7 @@ msgstr "相対または絶対の .npz パス"
 msgid "relative or absolute .json path"
 msgstr "相対または絶対の .json パス"
 
-#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:263
+#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:278
 #: ui/config/view.py:206
 msgid "General"
 msgstr "一般"
@@ -1922,7 +1922,7 @@ msgstr ""
 "ビートトラッカーはこの値からその 2 倍までのテンポで読み取ります。\n"
 "範囲外の曲は半分または 2 倍のテンポで読み取られます。"
 
-#: ui/config/analysis.py:75 ui/config/window.py:252
+#: ui/config/analysis.py:75 ui/config/window.py:256
 #: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:78
 #, python-brace-format
 msgid "Reads {low} - {high} BPM"
@@ -1993,7 +1993,7 @@ msgid "BPM min"
 msgstr "最小 BPM"
 
 #: ui/config/analysis.py:127 ui/config/analysis.py:157
-#: ui/config/analysis.py:171 ui/config/library.py:256 ui/config/library.py:273
+#: ui/config/analysis.py:171 ui/config/library.py:271 ui/config/library.py:288
 #: ui/config/playback.py:112 ui/config/view.py:201
 msgid "Advanced"
 msgstr "詳細設定"
@@ -2566,7 +2566,7 @@ msgstr ""
 msgid "Kind"
 msgstr "種類"
 
-#: ui/config/backups.py:90 ui/config/library.py:199
+#: ui/config/backups.py:90 ui/config/library.py:214
 #: ui/windows/library_backup.py:150
 msgid "Backup"
 msgstr "バックアップ"
@@ -2796,7 +2796,7 @@ msgid ""
 "library's comment stays as it is.</p>"
 msgstr "<p>XML の各トラックのコメントの後に、曲のタイアップを付けます。ライブラリのコメントはそのままです。</p>"
 
-#: ui/config/library.py:104 ui/config/library.py:173
+#: ui/config/library.py:104 ui/config/library.py:188
 msgid "Sync Now"
 msgstr "今すぐ同期"
 
@@ -2870,23 +2870,48 @@ msgid ""
 msgstr "<p>編集タブで追加したタイアップを、このトラックの他のバージョンにも追加します。</p>"
 
 #: ui/config/library.py:145
-msgid "Look up a new track's tie-ups on Wikipedia"
-msgstr "新しいトラックのタイアップを Wikipedia で探す"
+msgid "Look up a new track's tie-ups"
+msgstr "新しいトラックのタイアップを探す"
 
 #: ui/config/library.py:147
 msgid ""
-"<p>After a new track's analysis, its tie-ups are looked up on Japanese "
-"Wikipedia and Wikidata and the ones found for certain are added. Its "
-"title and artist are sent there.</p>"
+"<p>After a new track's analysis, its tie-up is looked up in the theme "
+"song list made from Japanese Wikipedia that comes with the app, and the "
+"one found for certain is added. Nothing is sent.</p>"
 msgstr ""
-"<p>新しいトラックの解析後、日本語版 Wikipedia と Wikidata "
-"でタイアップを探し、確実なものを追加します。その際トラックのタイトルとアーティストが送信されます。</p>"
+"<p>新しいトラックの解析後、アプリに同梱された日本語版 Wikipedia "
+"をもとにした主題歌リストでタイアップを探し、確実なものを追加します。何も送信されません。</p>"
 
 #: ui/config/library.py:150
+msgid "Also look it up on Wikipedia"
+msgstr "Wikipedia でも探す"
+
+#: ui/config/library.py:152
+msgid ""
+"<p>A track the list has no tie-up for is looked up on Japanese Wikipedia "
+"and Wikidata. Its title and artist are sent there.</p>"
+msgstr ""
+"<p>リストにタイアップがないトラックは、日本語版 Wikipedia と Wikidata "
+"で探します。その際トラックのタイトルとアーティストが送信されます。</p>"
+
+#: ui/config/library.py:154
+msgid "Also look up the work's titles in other languages"
+msgstr "作品の他言語のタイトルも探す"
+
+#: ui/config/library.py:156
+msgid ""
+"<p>The list has a work's Japanese title alone: its titles in other "
+"languages are looked up on Wikidata. The work's Wikipedia page title is "
+"sent there.</p>"
+msgstr ""
+"<p>リストには作品の日本語タイトルしかないため、他言語のタイトルを Wikidata で探します。その際、作品の Wikipedia "
+"の記事名が送信されます。</p>"
+
+#: ui/config/library.py:165
 msgid "Clear Web Lookup Cache"
 msgstr "Web 検索のキャッシュを削除"
 
-#: ui/config/library.py:152
+#: ui/config/library.py:167
 msgid ""
 "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: "
 "each track is looked up again the next time. The tie-ups already added "
@@ -2895,39 +2920,39 @@ msgstr ""
 "<p>30 日間保存している Wikipedia と Wikidata "
 "の応答を削除します。次の検索で各トラックをもう一度調べます。追加済みのタイアップはそのまま残ります。</p>"
 
-#: ui/config/library.py:159
+#: ui/config/library.py:174
 msgid "The interface's language"
 msgstr "インターフェースの言語"
 
-#: ui/config/library.py:161
+#: ui/config/library.py:176
 msgid ""
 "<p>The language a tie-up's work is shown in: its title in that language "
 "where the work has one, else another of its titles.</p>"
 msgstr "<p>タイアップの作品を表示する言語です。作品にその言語のタイトルがあればそれを、なければほかのタイトルを表示します。</p>"
 
-#: ui/config/library.py:163
+#: ui/config/library.py:178
 msgid "Tie-up Titles"
 msgstr "タイアップのタイトルの言語"
 
-#: ui/config/library.py:164 ui/config/library.py:209
+#: ui/config/library.py:179 ui/config/library.py:224
 msgid "As the tie-up titles"
 msgstr "タイアップのタイトルの言語と同じ"
 
-#: ui/config/library.py:166
+#: ui/config/library.py:181
 msgid ""
 "<p>The language of the tie-ups the Sync tab writes after a file's "
 "comment.</p>"
 msgstr "<p>同期タブがファイルのコメントの後に付けるタイアップの言語です。</p>"
 
-#: ui/config/library.py:167
+#: ui/config/library.py:182
 msgid "Exported Tie-ups"
 msgstr "書き出すタイアップの言語"
 
-#: ui/config/library.py:170
+#: ui/config/library.py:185
 msgid "Update the library database when the editor saves"
 msgstr "エディターでの保存時にライブラリデータベースも更新"
 
-#: ui/config/library.py:172
+#: ui/config/library.py:187
 msgid ""
 "<p>The editor's save also writes the track's BPM, key and search tables "
 "into the library database.</p>"
@@ -2939,7 +2964,7 @@ msgstr "<p>エディターで保存するとき、トラックの BPM、キー�
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
 # | them), a BPM " "or key typed in the Edit Track tab replaced too. Titles,
 # | artists, ratings" " and comments are not touched.</p>"
-#: ui/config/library.py:175
+#: ui/config/library.py:190
 msgid ""
 "<p>Every track's BPM, key and search tables in the library database made "
 "again from its stored analysis. A BPM or key typed in the Edit Track tab "
@@ -2950,11 +2975,11 @@ msgstr ""
 "BPM とキーも置き換わります。タイトル、アーティスト、レーティング、コメントは変更しません。</p>"
 
 # | msgid "Library Path"
-#: ui/config/library.py:178
+#: ui/config/library.py:193
 msgid "Library Database"
 msgstr "ライブラリデータベース"
 
-#: ui/config/library.py:184
+#: ui/config/library.py:199
 msgid "Back Up Library…"
 msgstr "ライブラリのバックアップ…"
 
@@ -2963,7 +2988,7 @@ msgstr "ライブラリのバックアップ…"
 # | indexes, the " "settings, your shortcuts, MIDI mapping and retrained
 # models.
 # | The music " "files themselves are not packed.</p>"
-#: ui/config/library.py:186
+#: ui/config/library.py:201
 msgid ""
 "<p>The library packed into one file: its database, every track's stored "
 "analysis, the thumbnails, the search indexes, the settings, your "
@@ -2974,7 +2999,7 @@ msgstr ""
 "つのファイルにまとめます。データベース、全トラックの保存された解析、サムネイル、検索インデックス、設定、ショートカット、MIDI "
 "マッピング、再学習したモデルが入ります。音楽ファイルそのものは含めません。</p>"
 
-#: ui/config/library.py:189
+#: ui/config/library.py:204
 msgid "Restore Library…"
 msgstr "ライブラリの復元…"
 
@@ -2982,7 +3007,7 @@ msgstr "ライブラリの復元…"
 # or
 # | " "another; its music folders joined to this device's, then Mixlyzer "
 # | "restarts on it. The library in use now is kept as it is.</p>"
-#: ui/config/library.py:191
+#: ui/config/library.py:206
 msgid ""
 "<p>A backup unpacked into a new library folder, then Mixlyzer restarts on"
 " it. The library in use now is kept as it is.</p>"
@@ -2990,29 +3015,29 @@ msgstr ""
 "<p>バックアップを新しいライブラリフォルダーに展開し、Mixlyzer "
 "はそのライブラリで再起動します。今使っているライブラリはそのまま残ります。</p>"
 
-#: ui/config/library.py:203
+#: ui/config/library.py:218
 msgid "Rekordbox XML"
 msgstr "Rekordbox XML"
 
-#: ui/config/library.py:206
+#: ui/config/library.py:221
 msgid "XML Path"
 msgstr "XML のパス"
 
-#: ui/config/library.py:207
+#: ui/config/library.py:222
 msgid "Tempo ramp tolerance"
 msgstr "テンポのランプの許容誤差"
 
-#: ui/config/library.py:211
+#: ui/config/library.py:226
 msgid ""
 "<p>The language of the tie-ups written after each track's comment in the "
 "XML.</p>"
 msgstr "<p>XML で各トラックのコメントの後に付けるタイアップの言語です。</p>"
 
-#: ui/config/library.py:213
+#: ui/config/library.py:228
 msgid "Tie-up Language"
 msgstr "タイアップの言語"
 
-#: ui/config/library.py:216
+#: ui/config/library.py:231
 msgid "Rekordbox Phrases"
 msgstr "Rekordbox のフレーズ"
 
@@ -3021,48 +3046,48 @@ msgstr "Rekordbox のフレーズ"
 # | " "rekordbox's mood, and the phrase each label becomes. rekordbox's
 # phrases
 # | " "have fixed names per mood.</p>"
-#: ui/config/library.py:218
+#: ui/config/library.py:233
 msgid ""
 "<p>How the Sync tab writes the phrases into rekordbox's analysis: "
 "rekordbox's mood, and the phrase each label becomes.</p>"
 msgstr "<p>同期タブが rekordbox の解析にフレーズを書き込む方法: rekordbox のムードと、各ラベルをどのフレーズにするか。</p>"
 
-#: ui/config/library.py:222
+#: ui/config/library.py:237
 msgid "High (Intro, Up, Down, Chorus, Outro)"
 msgstr "High (Intro, Up, Down, Chorus, Outro)"
 
-#: ui/config/library.py:223
+#: ui/config/library.py:238
 msgid "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 msgstr "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:224
+#: ui/config/library.py:239
 msgid "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 msgstr "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:226
+#: ui/config/library.py:241
 msgid "Mood"
 msgstr "ムード"
 
 # | msgid "Min seg"
-#: ui/config/library.py:235 ui/config/library.py:271
+#: ui/config/library.py:250 ui/config/library.py:286
 msgid "Serato"
 msgstr "Serato"
 
-#: ui/config/library.py:238
+#: ui/config/library.py:253
 msgid "JumpCUEs (A-H in their slots)"
 msgstr "JumpCUE (A-H をそのスロットに)"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/config/library.py:239
+#: ui/config/library.py:254
 msgid "CUE points (in time order)"
 msgstr "CUEポイント (時間順)"
 
-#: ui/config/library.py:240
+#: ui/config/library.py:255
 msgid "JumpCUEs, then CUE points in the slots left"
 msgstr "JumpCUE、残りのスロットに CUEポイント"
 
-#: ui/config/library.py:243
+#: ui/config/library.py:258
 msgid ""
 "<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato "
 "has no memory cues: CUE points written there become hot cues.</p>"
@@ -3070,14 +3095,14 @@ msgstr ""
 "<p>同期タブのタグ書き込みが、Serato の 8 つのホットキューを何で埋めるかを決めます。Serato "
 "にはメモリーキューがないため、ここに書く CUEポイントはホットキューになります。</p>"
 
-#: ui/config/library.py:245
+#: ui/config/library.py:260
 msgid "Keep the file's Serato hot cues in the slots left"
 msgstr "ファイルの Serato ホットキューを残りのスロットに残す"
 
 # | msgid "" "<p>Hot cues set in Serato stay in the slots the written ones
 # | leave, and " "so do those written before (a JumpCUE removed since stays in
 # | Serato); " "off, every hot cue is replaced.</p>"
-#: ui/config/library.py:247
+#: ui/config/library.py:262
 msgid ""
 "<p>Hot cues set in Serato stay in the slots the written ones leave, and "
 "so do those written before; off, every hot cue is replaced.</p>"
@@ -3085,57 +3110,57 @@ msgstr ""
 "<p>Serato "
 "で設定したホットキューは、書き込むホットキューが空けたスロットに残り、以前に書き込んだホットキューも残ります。オフにすると、すべてのホットキューを置き換えます。</p>"
 
-#: ui/config/library.py:249
+#: ui/config/library.py:264
 msgid "Lock the beatgrid"
 msgstr "ビートグリッドをロック"
 
-#: ui/config/library.py:251
+#: ui/config/library.py:266
 msgid ""
 "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it"
 " is.</p>"
 msgstr "<p>Serato の BPM ロック: Serato の解析は書き込んだビートグリッドをそのままにします。</p>"
 
-#: ui/config/library.py:252
+#: ui/config/library.py:267
 msgid "Hot Cues"
 msgstr "ホットキュー"
 
-#: ui/config/library.py:259
+#: ui/config/library.py:274
 msgid "Log Path"
 msgstr "ログのパス"
 
 # | msgid "Library Path"
 # | msgid "Library Database"
-#: ui/config/library.py:264
+#: ui/config/library.py:279
 msgid "Database"
 msgstr "データベース"
 
-#: ui/config/library.py:266
+#: ui/config/library.py:281
 msgid "Backups"
 msgstr "バックアップ"
 
 # | msgid "Local Folders"
-#: ui/config/library.py:272 ui/config/local_api.py:30
+#: ui/config/library.py:287 ui/config/local_api.py:30
 msgid "Local Apps"
 msgstr "ローカルアプリ"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/library.py:315
+#: ui/config/library.py:330
 #, python-brace-format
 msgid "The cache could not be cleared: {error}"
 msgstr "キャッシュを削除できませんでした: {error}"
 
-#: ui/config/library.py:316
+#: ui/config/library.py:331
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
 msgstr[0] "応答を {count} 件削除しました。"
 
-#: ui/config/library.py:327
+#: ui/config/library.py:342
 msgid "Add Local Music Folder"
 msgstr "ローカルの音楽フォルダーを追加"
 
 # | msgid "Library Path"
-#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:390
+#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:405
 msgid "Sync Library Database"
 msgstr "ライブラリデータベースの同期"
 
@@ -3143,7 +3168,7 @@ msgstr "ライブラリデータベースの同期"
 # | database made " "again from its stored analysis (as the editor's save
 # writes
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
-#: ui/config/library.py:391
+#: ui/config/library.py:406
 msgid ""
 "Every track's BPM, key and search tables in the library database will be "
 "made again from its stored analysis. A BPM or key typed in the Edit Track"
@@ -3156,21 +3181,21 @@ msgstr ""
 "\n"
 "今すぐ同期しますか?"
 
-#: ui/config/library.py:436
+#: ui/config/library.py:451
 msgid "Enable Sync with Rekordbox XML first."
 msgstr "先に「Rekordbox XML と同期」を有効にしてください。"
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:436
-#: ui/config/library.py:441
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:451
+#: ui/config/library.py:456
 msgid "Sync Rekordbox XML"
 msgstr "Rekordbox XML の同期"
 
-#: ui/config/library.py:441
+#: ui/config/library.py:456
 msgid "Rekordbox XML Path is empty."
 msgstr "Rekordbox XML のパスが空です。"
 
 # | msgid "Writing Rekordbox XML"
-#: ui/config/library.py:475
+#: ui/config/library.py:490
 msgid "Writing the Rekordbox XML…"
 msgstr "Rekordbox XML を書き込み中…"
 
@@ -7689,7 +7714,7 @@ msgstr "トラックがロードされていません"
 msgid "Playback"
 msgstr "再生"
 
-#: ui/config/library.py:127 ui/config/library.py:288 ui/config/view.py:210
+#: ui/config/library.py:127 ui/config/library.py:303 ui/config/view.py:210
 #: ui/library/sources.py:340 ui/shortcuts.py:33
 msgid "Library"
 msgstr "ライブラリ"
@@ -9267,11 +9292,11 @@ msgstr ""
 "ライブラリを復元できませんでした:\n"
 "{error}"
 
-#: ui/windows/oss_support.py:83
+#: ui/windows/oss_support.py:87
 msgid "Support Python & Open Source"
 msgstr "Python とオープンソースを支援"
 
-#: ui/windows/oss_support.py:91
+#: ui/windows/oss_support.py:95
 msgid ""
 "This app is built on the shoulders of open-source projects.\n"
 "If you'd like to support the ecosystem, here are some ways."
@@ -9279,7 +9304,7 @@ msgstr ""
 "このアプリはオープンソースプロジェクトの成果の上に作られています。\n"
 "エコシステムを支援したい場合は、次の方法があります。"
 
-#: ui/windows/oss_support.py:129
+#: ui/windows/oss_support.py:133
 msgid "Open Link"
 msgstr "リンクを開く"
 

@@ -130,6 +130,8 @@ a = Analysis(
                                         and name != 'mixlyzer_large.png')
     + shipped('assets/fonts') + shipped('assets/sound')
     + shipped('assets/styles') + shipped('assets/readings')
+    # the tie-ups' theme song table with its licence and credits (CC BY-SA 4.0: assets/tieups/NOTICE.txt)
+    + shipped('assets/tieups')
     # the third-party notices Help > About shows (build/notices.py)
     + shipped('assets/notices')
     # the UI's languages (system.i18n): the list and each one's catalog

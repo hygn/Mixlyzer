@@ -42,7 +42,8 @@ def edited_cfg():
                                  max_parallel_analyses=1)
     cfg.libconfig = replace(cfg.libconfig, libpath="elsewhere/library", local_music_directories=["D:/Music"],
                             write_log=True, rekordbox_sync_enabled=False, rekordbox_ramp_tolerance_ms=2.5,
-                            rekordbox_comment_tieups=True, tieup_to_versions=False, tieup_web_search=True,
+                            rekordbox_comment_tieups=True, tieup_to_versions=False, tieup_lookup=False,
+                            tieup_web_search=True, tieup_work_names=True,
                             serato_hot_cues="both", serato_keep_cues=False, serato_bpm_lock=False,
                             rekordbox_phrase_mood="high", rekordbox_phrase_map="VERSE=down,SILENCE=outro",
                             local_api=True, local_api_port=49001,

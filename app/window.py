@@ -271,7 +271,11 @@ class AppWindow(QtWidgets.QMainWindow):
         self.reading_refresh.failed.connect(self.bus.sig_reading_refresh_failed)
         self.music_index = LibraryMusicIndex(library=self.library, parent=self)
         self.tieup_web = TieupWebLookup(library=self.library,
-                                        enabled=lambda: bool(self.cfg.libconfig.tieup_web_search), parent=self)
+                                        enabled=lambda: bool(self.cfg.libconfig.tieup_lookup),
+                                        web=lambda: bool(self.cfg.libconfig.tieup_lookup
+                                                         and self.cfg.libconfig.tieup_web_search),
+                                        names=lambda: bool(self.cfg.libconfig.tieup_lookup
+                                                           and self.cfg.libconfig.tieup_work_names), parent=self)
         self.tieup_web.tagged.connect(self._on_tieups_tagged)
         self._tieup_tasks: dict[str, int] = {}      # a track looked up in the background -> its task
         self.tieup_web.queued.connect(self._on_tieup_lookup_queued)
@@ -455,6 +459,7 @@ class AppWindow(QtWidgets.QMainWindow):
         app = QtWidgets.QApplication.instance()
         if app is not None:
             app.aboutToQuit.connect(self.local_api.shutdown)
+            app.aboutToQuit.connect(self.tieup_web.shutdown)      # its worker process
 
     def _start_metronome(self) -> None:
         """The metronome on the audio thread, the time stretch and the Python engine's kernels."""

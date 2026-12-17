@@ -11,6 +11,8 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication, QLabel
 
 from core.library import jobs
+from core.tieups import lookup_process
+from core.tieups import offline as tieup_offline
 from core.tieups import web as tieup_web
 from core.workflows import tieup_web as tieup_web_lookup
 from core.workflows.event_bus import EventBus
@@ -26,6 +28,11 @@ def _row_texts(listed, row: int) -> tuple[str, str]:
     """A task row's name and status, as its labels show them."""
     name, status = listed.itemWidget(listed.item(row)).findChildren(QLabel)[:2]
     return name.text(), status.text()
+
+
+def HERE(fn, *args):
+    """The lookups run in the test's process (the workflow's own run is a worker process)."""
+    return fn(*args)
 
 class WorkersTabTests(unittest.TestCase):
     def test_a_tab_per_kind(self):
@@ -91,12 +98,13 @@ class WorkersTabTests(unittest.TestCase):
                 Owner.writes += write
                 return None if write else ("曲", "歌手", "")
 
-        lookup = TieupWebLookup(library=Owner(), enabled=lambda: True)
+        lookup = TieupWebLookup(library=Owner(), enabled=lambda: True, web=lambda: True, run=HERE)
         events = []
         lookup.queued.connect(lambda uid, title: events.append(("queued", uid, title)))
         lookup.started.connect(lambda uid: events.append(("started", uid)))
         lookup.done.connect(lambda uid, outcome: events.append(("done", uid, outcome)))
-        with mock.patch.object(tieup_web, "sure_of", return_value=SimpleNamespace(as_tieup=lambda: None)):
+        with mock.patch.object(tieup_offline, "sure_of", return_value=None), \
+                mock.patch.object(tieup_web, "sure_of", return_value=SimpleNamespace(as_tieup=lambda: None)):
             lookup.new_track("u1", "曲")
             deadline = time.monotonic() + 5
             while len(events) < 3 and time.monotonic() < deadline:
@@ -104,6 +112,28 @@ class WorkersTabTests(unittest.TestCase):
                 time.sleep(0.01)
         self.assertEqual(events, [("queued", "u1", "曲"), ("started", "u1"), ("done", "u1", "tagged")])
         self.assertEqual(Owner.writes, 1)        # written by the owner, not the lookup's thread
+
+    def test_the_web_asked_only_where_the_table_has_none_and_it_is_allowed(self):
+        """A new track: the shipped table's sure tie-up written without the web; the web asked only where the table
+        has none and Settings allows it."""
+        class Owner:
+            def call(self, job, *_args, write=False):
+                return [] if job is jobs.tag_by_album else (None if write else ("曲", "歌手", ""))
+
+        sure = SimpleNamespace(as_tieup=lambda: None)
+        for table, web_on, web_asked, outcome in ((sure, True, False, "tagged"), (None, True, True, "tagged"),
+                                                  (None, False, False, "none")):
+            lookup = TieupWebLookup(library=Owner(), enabled=lambda: True, web=lambda w=web_on: w, run=HERE)
+            done = []
+            lookup.done.connect(lambda uid, o: done.append(o))
+            with mock.patch.object(tieup_offline, "sure_of", return_value=table), \
+                    mock.patch.object(tieup_web, "sure_of", return_value=sure) as web:
+                lookup.new_track("u1", "曲")
+                deadline = time.monotonic() + 5
+                while not done and time.monotonic() < deadline:
+                    APP.processEvents()
+                    time.sleep(0.01)
+            self.assertEqual((done, web.called), ([outcome], web_asked))
 
     def test_a_lookup_asked_while_the_thread_ends_is_done(self):
         """A new track put while the idle thread asks its albums' works (its last step): looked up all the same."""
@@ -120,11 +150,11 @@ class WorkersTabTests(unittest.TestCase):
                     return []
                 return None if write else ("曲", "歌手", "")
 
-        lookup = TieupWebLookup(library=Owner(), enabled=lambda: True)
+        lookup = TieupWebLookup(library=Owner(), enabled=lambda: True, run=HERE)
         done = []
         lookup.done.connect(lambda uid, outcome: done.append(uid))
         with mock.patch.object(tieup_web_lookup, "IDLE_SEC", 0.05), \
-                mock.patch.object(tieup_web, "sure_of", return_value=None):
+                mock.patch.object(tieup_offline, "sure_of", return_value=None):
             lookup.new_track("u1", "曲")                # nothing found: its album asked at once, then when idle
             self.assertTrue(album_asked.wait(5.0))
             lookup.new_track("u2", "曲 2")
@@ -142,7 +172,7 @@ class WorkersTabTests(unittest.TestCase):
             def call(self, _job, *_args, write=False):
                 return ("曲", "歌手", "")
 
-        lookup = TieupWebLookup(library=Owner())
+        lookup = TieupWebLookup(library=Owner(), run=HERE)
         events, told = [], []
         lookup.queued.connect(lambda uid, title: events.append(("queued", uid, title)))
         lookup.done.connect(lambda uid, outcome: events.append(("done", uid, outcome)))
@@ -157,10 +187,10 @@ class WorkersTabTests(unittest.TestCase):
                 APP.processEvents()
                 time.sleep(0.01)
 
-        with mock.patch.object(tieup_web, "lookup", return_value=["c"]):
+        with mock.patch.object(lookup_process, "candidates", return_value=["c"]):
             lookup.find("u1", then, title="曲")
             wait(1)
-        with mock.patch.object(tieup_web, "lookup", side_effect=OSError("offline")):
+        with mock.patch.object(lookup_process, "candidates", side_effect=OSError("offline")):
             lookup.find("u2", then)
             wait(2)
         self.assertEqual(told, [("u1", ["c"], "", True), ("u2", [], "offline", True)])

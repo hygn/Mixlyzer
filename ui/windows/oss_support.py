@@ -65,6 +65,10 @@ DEPENDENCIES = (
     # assets/readings/unihan_taiwan_mandarin.tsv: Unicode License V3
     ("Unicode Unihan Database", "https://www.unicode.org/charts/unihan.html"),
     ("CMU Pronouncing Dictionary", "http://www.speech.cs.cmu.edu/cgi-bin/cmudict"),
+    # the tie-ups' theme song table and the tie-up reader's model (assets/tieups/NOTICE.txt): made from its articles
+    ("Wikipedia (Wikimedia Foundation)", "https://donate.wikimedia.org/"),
+    # the tie-up reader's model was pretrained on its records
+    ("Media Arts Database (メディア芸術データベース)", "https://mediag.bunka.go.jp/madb_lab/"),
     ("Noto Sans (JP, KR, SC, TC)", "https://fonts.google.com/noto"),
     ("FFmpeg", "https://ffmpeg.org/donations.html"),
     # the package's bootloader and run-time hooks

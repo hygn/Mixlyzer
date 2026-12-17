@@ -23,6 +23,8 @@ LIBRARY = ("core/library/", "core/analysis_library/", "migration/")
 # files outside the library allowed SQLite, each for a database of its own that is not the library's
 OWN_SQLITE = {
     "core/tieups/web.py": "the Wikimedia answers' cache, cache/tieup_web.db",
+    "training/theme_songs.py": "the Wikipedia dump's pages, read to make the tie-up table",
+    "training/tieup_wiki.py": "the Wikipedia dumps' page store and search index, the tie-up reader's training's",
 }
 
 

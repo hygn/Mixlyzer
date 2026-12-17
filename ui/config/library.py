@@ -142,11 +142,26 @@ def build_library_tab(dialog) -> None:
     dialog.cb_tieup_to_versions.setToolTip(tr(
         "<p>A tie-up added in the Edit tab is added to the track's other versions as well.</p>"))
     f_library.addRow(dialog.cb_tieup_to_versions)
-    dialog.cb_tieup_web_search = QCheckBox(tr("Look up a new track's tie-ups on Wikipedia"))
+    dialog.cb_tieup_lookup = QCheckBox(tr("Look up a new track's tie-ups"))
+    dialog.cb_tieup_lookup.setToolTip(tr(
+        "<p>After a new track's analysis, its tie-up is looked up in the theme song list made from Japanese "
+        "Wikipedia that comes with the app, and the one found for certain is added. Nothing is sent.</p>"))
+    f_library.addRow(dialog.cb_tieup_lookup)
+    dialog.cb_tieup_web_search = QCheckBox(tr("Also look it up on Wikipedia"))
     dialog.cb_tieup_web_search.setToolTip(tr(
-        "<p>After a new track's analysis, its tie-ups are looked up on Japanese Wikipedia and Wikidata and the ones "
-        "found for certain are added. Its title and artist are sent there.</p>"))
-    f_library.addRow(dialog.cb_tieup_web_search)
+        "<p>A track the list has no tie-up for is looked up on Japanese Wikipedia and Wikidata. Its title and artist "
+        "are sent there.</p>"))
+    dialog.cb_tieup_work_names = QCheckBox(tr("Also look up the work's titles in other languages"))
+    dialog.cb_tieup_work_names.setToolTip(tr(
+        "<p>The list has a work's Japanese title alone: its titles in other languages are looked up on Wikidata. "
+        "The work's Wikipedia page title is sent there.</p>"))
+    for box in (dialog.cb_tieup_web_search, dialog.cb_tieup_work_names):
+        row = QtWidgets.QHBoxLayout()
+        row.addSpacing(24)
+        row.addWidget(box)
+        row.addStretch(1)
+        f_library.addRow(row)
+        dialog.cb_tieup_lookup.toggled.connect(box.setEnabled)
     dialog.btn_clear_tieup_cache = QPushButton(tr("Clear Web Lookup Cache"))
     dialog.btn_clear_tieup_cache.setToolTip(tr(
         "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: each track is looked up again the "

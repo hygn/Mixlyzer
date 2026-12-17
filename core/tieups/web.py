@@ -54,6 +54,7 @@ WIKIPEDIA_KO = "https://ko.wikipedia.org/w/api.php"     # an OST album's Korean 
 WIKIDATA = "https://www.wikidata.org/w/api.php"
 PAGES_READ = 3          # each search's first pages not read yet, read
 PAGES_MAX = 8           # pages read at most for a song
+READER_ON_OWN = False   # the reader also where the song's own page names a work (its searches: 3 requests more)
 MIN_INTERVAL_SEC = 1.0  # between two requests
 TIMEOUT_SEC = 10.0
 MAX_ANSWER_BYTES = 32 * 1024 * 1024     # an answer's size (a page's wikitext is 2 MiB at most, a few per answer)
@@ -64,7 +65,7 @@ MAXLAG_TRIES = 3        # a refused request asked again after the wait it names,
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
 CACHE_DAYS = 30
 CACHE_NAME = os.path.join("cache", "tieup_web.db")
-RULES = 14         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
+RULES = 26         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
 # Wikidata's language codes -> ll-RR tags (others are not taken)
 WIKIDATA_LANGS = {"ja": "ja-JP", "ko": "ko-KR", "en": "en-US", "zh-cn": "zh-CN", "zh-hans": "zh-CN", "zh": "zh-CN",
                   "zh-tw": "zh-TW", "zh-hant": "zh-TW", "zh-hk": "zh-HK"}
@@ -85,7 +86,24 @@ _FICTION = re.compile(r"作中|劇中劇|劇中アニメ|劇中ゲーム|劇中�
 # itself (a singer, an album or an article's plain words never are).
 _WORK_CATEGORY = re.compile(r"^(?:アニメ作品|漫画作品) |^\d{4}年の(?:テレビアニメ|アニメ映画|Webアニメ|OVA|漫画|小説|"
                             r"コンピュータゲーム|映画|テレビドラマ|ゲーム)$|ゲームソフト$|オンラインゲーム$|"
-                            r"の(?:アニメ|漫画|映画)作品$|^メディアミックス作品$|ライトノベル")
+                            r"の(?:アニメ|漫画|映画)作品$|^メディアミックス作品$|"
+                            # a work by its subject or setting (アイドルを題材とした作品: イキヅライブ! LOVELIVE!
+                            # BLUEBIRD has no category of a medium)
+                            r"を(?:題材|舞台)とした作品$|"
+                            # a light novel's (日本のライトノベル, KADOKAWAのライトノベル, 未完のライトノベル, the works
+                            # made from one), never its writers', labels, prizes, magazines or lists (日本のライトノベル作家)
+                            r"ライトノベル$|ライトノベルを原作とする|ライトノベルを題材とした作品$|ライトノベルのキャラクターゲーム$")
+# a real person's page (its categories: alive, born, died): never a work, whatever its other categories say (a writer
+# in 日本のライトノベル作家 had been taken for a work and given a song her works list named)
+_SUBJECT_CATEGORY = re.compile(r"を(?:題材|舞台)とした作品$")
+_PERSON_CATEGORY = re.compile(r"^存命人物$|^\d{4}年生$|^\d{4}年没$|^没年不明$|^生年不明$")
+# a song's or a single's own page with its adaptations (the songs' index or a year's singles, and 楽曲を原作とする…):
+# the song, where its adaptations are print only (a novel's, a manga's: no theme songs of their own; グッバイ宣言,
+# another song's tie-up is never it); one adapted for the screen, a game or the stage is that work's page too, its
+# theme songs tied up to it (厨病激発ボーイ's anime). A work's page holding its theme song's categories (a song with
+# no page of its own) is the work's still
+_SONG_PAGE_CATEGORY = re.compile(r"^楽曲 \S+$|^\d{4}年の(?:シングル|楽曲)$")
+_MUSICAL_MEDIUM = re.compile(r"アニメ|映画|ドラマ|ゲーム|舞台|ミュージカル")
 _NOT_WORK_CATEGORY = re.compile(r"存命人物|\d{4}年生$|没年|音楽グループ|アルバム|シングル|アーティスト|ディスコグラフィ|"
                                 r"歌手$|楽曲$|ユニット$")
 # a franchise's own category by its categories (アイドルマスター's: アイドルを題材とした作品, メディアミックス作品)
@@ -141,7 +159,7 @@ _MENTION = re.compile(rf"(?:(?P<medium>{_MEDIUM_RE})[^「『。\n]{{0,8}})?[「�
 _WORK_NAMED = re.compile(rf"(?P<medium>{_MEDIUM_RE})[^「『。\n]{{0,8}}[「『](?P<work>[^」』\n]{{1,80}})[」』]")
 # an album naming its work in quotes: after a medium (TVアニメ「X」…, OVA「X」…) or before its songs' words (「X」キャラクター
 # ソング…, 「X」コンプリートソングス, 「X」主題歌)
-_ALBUM_WORK = re.compile(rf"(?:{_MEDIUM_RE}|OVA|OAD)\s*[「『](?P<after_medium>[^」』]{1,200})[」』]|"
+_ALBUM_WORK = re.compile(rf"(?:{_MEDIUM_RE}|OVA|OAD)\s*[「『](?P<after_medium>[^」』]{{1,200}})[」』]|"
                          r"[「『](?P<before_songs>[^」』]{1,200})[」』]\s*(?:キャラクターソング|キャラソン|コンプリートソングス|"
                          r"主題歌|オープニング|エンディング|挿入歌|イメージソング)")
 # a work's Wikidata classes (P31) -> its category, where the article named no medium; a page whose item has none of
@@ -154,6 +172,31 @@ _EPISODES = re.compile(r"第\s*\d+\s*話\s*[-–〜～]\s*第?\s*\d+\s*話")   #
 # a sure candidate's order: categories of works a song is made for first, roles as a work credits them
 CATEGORY_ORDER = ("anime", "game", "idol_2d", "drama", "movie", "media_mix", "other", "commercial")
 ROLE_ORDER = ("opening", "ending", "theme", "insert", "character_song", "unit_song", "image_song")
+# the role words found in a text: a Latin abbreviation only as a word of its own (OP, not POP's)
+_ROLE_FIND = re.compile("|".join(
+    (rf"(?<![A-Za-z]){re.escape(w)}(?![A-Za-z])" if w.isascii() else re.escape(w))
+    for w, _r in sorted(ROLE_WORDS, key=lambda wr: -len(wr[0]))))
+_ROLE_OF = dict(ROLE_WORDS)
+SPECIFIC_ROLES = ("opening", "ending", "insert")
+
+
+def roles_in(text: str) -> list[tuple[int, str]]:
+    """The role words of a text, (where, role), in order."""
+    return [(m.start(), _ROLE_OF[m.group(0)]) for m in _ROLE_FIND.finditer(text or "")]
+
+
+def album_role(album: str, songs: list[str]) -> str:
+    """The role an album's name gives its track: a character song album's tracks are character songs; an opening,
+    ending or insert song only on the song's own single (its name in the album's: the other tracks of an opening's
+    single are not the opening); else not specified."""
+    found = {r for _at, r in roles_in(album)}
+    if "character_song" in found:
+        return "character_song"
+    specific = found & set(SPECIFIC_ROLES)
+    key = reading.fine_key(album or "")
+    if len(specific) == 1 and any(len(reading.fine_key(s)) >= 2 and reading.fine_key(s) in key for s in songs):
+        return specific.pop()
+    return tieup.UNSPECIFIED
 # each span of a length a page's own markup has (a title 255 bytes): a page of openings without their ends is read
 # in a time that grows with its length, not its square
 _LINK = re.compile(r"\[\[([^\[\]|#]{1,300})(?:#[^\]|]{0,300})?(?:\|([^\]]{0,1000}))?\]\]")
@@ -368,7 +411,13 @@ def artist_names(artist: str, featured: list[str] = ()) -> list[str]:
     names = [_CV_MARK.sub("", _SAVED.sub(lambda m: saved[int(m.group(1))], n).strip())
              for n in names + cast + characters if n and n.strip()]
     short = _kept_folded(kept_names())
-    return [n for n in dict.fromkeys(names) if len(reading.fine_key(n)) >= 3 or n.casefold() in short]
+    return [n for n in dict.fromkeys(names) if (len(reading.fine_key(n)) >= 3 or n.casefold() in short)
+            and not _COMPILATION.match(n.strip())]
+
+
+# a compilation's artist field: no artist (an article never credits it; a search with it finds anything)
+_COMPILATION = re.compile(r"^(?:Various Artists?|V\.?\s?A\.?|オムニバス|ヴァリアス・?アーティスト|"
+                          r"(?:여러|다양한)\s?아티스트)$", re.IGNORECASE)
 
 
 @lru_cache(maxsize=1)
@@ -448,8 +497,124 @@ def found_in(name: str, texts: list[str], similar: bool = True) -> list[int]:
     """The texts naming ``name`` as the library's search finds a title (core.search.reading.find): its letters contained,
     its sounds contained (最高潮! / 最高潮！, ヴァ / バ), or with ``similar`` nearly contained (one sound off per
     reading.SIMILAR_EVERY letters: a long vowel, a small kana, a typing slip)."""
-    query = [(reading.fine_key(name), reading.normalize(name))]
-    return sorted(reading.find(query, [(reading.fine_key(t), reading.normalize(t)) for t in texts], similar=similar))
+    q_fine, q_norm = reading.fine_key(name), reading.normalize(name)
+    keys = [(reading.fine_key(t), reading.normalize(t)) for t in texts]
+    found = reading.find([(q_fine, q_norm)], keys, similar=similar)
+    return sorted(i for i in found if not _inside_longer_name(name, texts[i])
+                  and (name in texts[i] or _by_sounds(name, q_fine, q_norm, texts[i], similar)))
+
+
+# the marks a name ends at (one the name itself has aside: 1/3の純情な感情, 「」 inside none)
+_NAME_ENDS = "「」『』“”\"（）()【】［］[]〈〉《》|、。，,／/：:；;　\n"
+
+
+def _ends_not_in(name: str, marks: str) -> str:
+    """The ``marks`` ``name`` has not, a full-width one as its half-width (二重の虹(ダブル レインボウ) has （）)."""
+    folded = unicodedata.normalize("NFKC", name)
+    return "".join(c for c in marks if unicodedata.normalize("NFKC", c) not in folded)
+
+
+def _pieces(name: str, text: str) -> list[str]:
+    """``text`` cut at the marks a name ends at that ``name`` has not."""
+    marks = _ends_not_in(name, _NAME_ENDS)
+    return [p for p in re.split("[" + re.escape(marks) + "]", text) if p.strip()] if marks else [text]
+
+
+def _by_sounds(name: str, q_fine: str, q_norm: str, text: str, similar: bool) -> bool:
+    """``name`` found in ``text`` by its sounds alone: in one piece of it (a name is not written across a quote mark,
+    a bracket or a cell's bar: アニメ』トロベル read together is no "metrobell"; the reading search's measures are
+    a title's against a title's, and a whole line gives chance matches by its length), where a sound starts, not
+    inside one (えがお is not in 鴨居つばめ's …me|kao…); its sounds as the search forgives them (the normalized key:
+    voicing, ヴァ / バ; or nearly, one sound off) only for a name of reading.SIMILAR_MIN letters on, a shorter one so
+    forgiven being another word (ニンク is not オープニング's)."""
+    long = len(q_norm) >= reading.SIMILAR_MIN
+    for piece in _pieces(name, text):
+        p_fine, p_norm = reading.fine_key(piece), reading.normalize(piece)
+        if _at_sound(q_fine, p_fine) or (long and _at_sound(q_norm, p_norm)):
+            return True
+        if similar and long and reading.rank([(q_fine, q_norm)], [(p_fine, p_norm)], similar=True).get(0) \
+                == reading.TIER["similar"]:
+            return True
+    return False
+
+
+def _at_sound(sub: str, s: str) -> bool:
+    """``sub`` within the romanized ``s`` where a sound starts: after a vowel, a mark, ん before a consonant, or the
+    same consonant (っ), never after another consonant (inside k|ya, me|kao)."""
+    if not sub:
+        return False
+    at = s.find(sub)
+    while at >= 0:
+        prev = s[at - 1] if at else ""
+        if (not prev or not prev.isalpha() or prev in "aeiou" or (prev == "n" and sub[0] not in "aeiouy")
+                or (prev == sub[0] and prev not in "aeiou")):
+            return True
+        at = s.find(sub, at + 1)
+    return False
+
+
+_QUOTE = re.compile(r"[「『]([^「」『』\n]*)[」』]")
+_KATAKANA = re.compile(r"[ァ-ヺー]")
+_LATIN = re.compile(r"[A-Za-z]")
+
+
+def _cells(name: str, text: str) -> list[tuple[int, int]]:
+    """A table row's cells in ``text`` (its line ``| a || b`` / ``! a !! b``; a cell's attributes before its own bar
+    left out), each cut at a list's separators the name has not (``曲A / 曲B``): (start, end)."""
+    stripped = text.lstrip()
+    if stripped[:1] not in ("|", "!"):
+        return []
+    sep = "||" if stripped[0] == "|" else "!!"
+    out, at = [], len(text) - len(stripped) + 1
+    for cell in stripped[1:].split(sep):
+        start = at
+        bar = cell.find("|")
+        if bar >= 0 and "=" in cell[:bar]:          # rowspan="3" |2012年
+            start += bar + 1
+        seps = _ends_not_in(name, "/／、，")
+        for m in re.finditer(rf"[^{re.escape(seps)}]+" if seps else r".+", text[start:at + len(cell)]):
+            out.append((start + m.start(), start + m.end()))
+        at += len(cell) + len(sep)
+    return out
+
+
+def _inside_longer_name(name: str, text: str) -> bool:
+    """Every place ``name`` is written in ``text`` is inside a longer name: a longer quoted one or a table cell's (a
+    quoted name or a cell is one name: 「AB」 is not the song B, nor a cell LIGHTS of SKY the song LIGHTS!; its version
+    note and its "feat. …" aside, 『曲 (TV size)』, | 曲 feat. 歌手 ||), or a longer word of the letters it starts or ends with, katakana or Latin (a katakana
+    word runs on unspaced: ヒカリ is not a song in ミナヒカリ, a character's name; a Latin word ends at a letter
+    that is not one). A name not written as it is, its letters without its marks at either end (LIGHTS! as LIGHTS)."""
+    written = name if name in text else re.sub(r"^[\W_]+|[\W_]+$", "", name)
+    if not written or written not in text:
+        return False
+    key = reading.fine_key(name)
+
+    def named(a: int, b: int) -> bool:
+        """The quote's or cell's name is the song's, cleaned as its title is (song_title: a "feat. …", a version or
+        tie-up note at its end; any parenthesis at its end too, 『曲 (TV size)』, 曲（作詞）)."""
+        inner, before = text[a:b], None
+        while inner != before:
+            before = inner
+            inner = re.sub(r"\s*[(（][^)）]*[)）]\s*$", "", song_title(inner)[0])
+        return reading.fine_key(inner) == key
+    quotes = [(m.start(1), m.end(1)) for m in _QUOTE.finditer(text)]
+    own = [s for s in quotes if named(*s)]
+    longer = [s for s in quotes + _cells(name, text) if not named(*s)]
+
+    def runs_on(letter: str, at: int) -> bool:
+        if not 0 <= at < len(text):
+            return False
+        return any(r.match(letter) and r.match(text[at]) for r in (_KATAKANA, _LATIN))
+    at = text.find(written)
+    while at >= 0:
+        end = at + len(written)
+        if any(a <= at and end <= b for a, b in own):
+            return False
+        if not any(a <= at and end <= b for a, b in longer) and not runs_on(written[0], at - 1) \
+                and not runs_on(written[-1], end):
+            return False
+        at = text.find(written, at + 1)
+    return True
 
 
 def _mark(line: str) -> str:
@@ -482,6 +647,31 @@ def _entry(lines: list[str], i: int) -> list[str]:
                             and (mark.endswith(";") or len(m) > len(mark))):
             break
         out.append(line)
+    if first.startswith(("|", "!")):
+        out += _spanned(lines, i)
+    return out
+
+
+_ROWSPAN = re.compile(r'^\s*[|!]?\s*[^|]*?rowspan\s*=\s*"?(\d+)"?[^|]*\|(?!\|)(.*)$')
+
+
+def _spanned(lines: list[str], i: int) -> list[str]:
+    """The cells of the rows above a table row's that span down over it (rowspan="6"|テレビアニメ『…』挿入歌 written
+    once for six songs): its row's cells as much as its own."""
+    out, rows_back = [], 0
+    for back in range(i - 1, max(-1, i - 80), -1):
+        text = lines[back].strip()
+        if text.startswith(("{|", "|}")):
+            break
+        if text.startswith("|-"):
+            rows_back += 1
+            continue
+        if not text.startswith(("|", "!")):
+            continue
+        for cell in re.split(r"\|\||!!", text):
+            m = _ROWSPAN.match(cell)
+            if m and int(m.group(1)) > rows_back and m.group(2).strip():
+                out.append("|" + m.group(2).strip())
     return out
 
 
@@ -556,7 +746,8 @@ def _without_covers(lines: list[str]) -> list[str]:
 
 
 def mentions(wikitext: str, song: str, whole: bool, page: str = "") -> list[tuple[str, str, str, int, str, str]]:
-    """The tie-ups a page states for the song: (work, its page, role, number, detail, category), each once. ``whole``:
+    """The tie-ups a page states for the song, in the order it states them: (work, its page, role, number, detail,
+    category), each once. ``whole``:
     every line (the song's own page; there a work named by its medium alone, メディアミックスプロジェクト『…』, too,
     with no role), else each line naming the song with the lines describing it (`_entry`).
     ``page``: the page read, the work (`listed_work`) where it lists the song without naming a work: under the role
@@ -572,6 +763,7 @@ def mentions(wikitext: str, song: str, whole: bool, page: str = "") -> list[tupl
     entries = [(-1, _without_other_tracks(_without_covers(lines), song))] if whole else \
         [(i, _entry(lines, i)) for i in at]
     found: dict[tuple, tuple] = {}
+    stated_at: dict[tuple, tuple] = {}     # where each is stated first: its entry, its place in it
     work = listed_work(page) if page and not whole else ""
     work_page = page if work == re.sub(r"\s*\([^)]*\)$", "", page) else work
     for i, entry in entries:
@@ -591,18 +783,22 @@ def mentions(wikitext: str, song: str, whole: bool, page: str = "") -> list[tupl
             episodes = _EPISODES.search(after)
             found.setdefault((name, role, seq), (name, pages.get(name, name), role, seq,
                                                  episodes.group(0) if episodes else "", _category(m.group("medium"))))
+            stated_at.setdefault((name, role, seq), (i, m.start()))
             stated = True
         for m in _WORK_NAMED.finditer(window) if whole else ():    # the song's own page: its work without a role
             name = m.group("work").strip()
             if (not name or reading.fine_key(name) == key or any(k[0] == name for k in found)
-                    or _FICTION.search(window[max(0, m.start("work") - 8):m.start("work")])):
+                    or _FICTION.search(window[max(0, m.start("work") - 8):m.start("work")])
+                    or _other_songs_mention(window, m.start(), song)):
                 continue
             found[(name, tieup.UNSPECIFIED, 0)] = (name, pages.get(name, name), tieup.UNSPECIFIED, 0, "",
                                                    _category(m.group("medium")))
+            stated_at.setdefault((name, tieup.UNSPECIFIED, 0), (i, m.start()))
         if work and not stated:      # listed here without a work named: this page's work
             role, seq = _listed_role(lines, i, entry, song) or (tieup.UNSPECIFIED, 0)
             found.setdefault((work, role, seq), (work, work_page, role, seq, "", "other"))
-    return list(found.values())
+            stated_at.setdefault((work, role, seq), (i, len(window)))
+    return [found[k] for k in sorted(found, key=lambda k: stated_at[k])]
 
 
 class _Memo:
@@ -618,17 +814,23 @@ class _Memo:
             self._answers[key] = self._api.get(url, **params)
         return self._answers[key]
 
+    def has(self, url: str, params: dict) -> bool:
+        return (url, *sorted(params.items())) in self._answers
+
+    def seed(self, url: str, params: dict, answer: dict) -> None:
+        """The answer a request would get, known from another (prefetch_categories)."""
+        self._answers.setdefault((url, *sorted(params.items())), answer)
+
 
 def _entity(api, page: str, wiki: str = WIKIPEDIA) -> tuple[Optional[str], dict]:
     """A Wikipedia page's (Japanese, or ``wiki``'s) Wikidata item and its labels, aliases and claims; (None, {})
     where it has none."""
     try:
-        info = api.get(wiki, action="query", prop="pageprops", titles=page, redirects="1")
+        info = api.get(wiki, **_pageprops_params([page]))
         item = (info.get("query", {}).get("pages") or [{}])[0].get("pageprops", {}).get("wikibase_item")
         if not item:
             return None, {}
-        data = api.get(WIKIDATA, action="wbgetentities", ids=item, props="labels|aliases|claims",
-                       languages="|".join(WIKIDATA_LANGS))
+        data = api.get(WIKIDATA, **_entities_params([item]))
         return item, data.get("entities", {}).get(item, {})
     except Busy:
         raise           # the lookup fails: not kept without the work's names
@@ -636,12 +838,110 @@ def _entity(api, page: str, wiki: str = WIKIPEDIA) -> tuple[Optional[str], dict]
         return None, {}
 
 
+def _categories_params(titles: list[str]) -> dict:
+    return {"action": "query", "prop": "categories", "titles": "|".join(titles), "cllimit": "max",
+            "clshow": "!hidden", "redirects": "1"}
+
+
 def _categories(api, titles: list[str], wiki: str = WIKIPEDIA) -> tuple[list[dict], list[str]]:
     """The pages (titles, at most 50) as the API gives them, and the categories they are in (no hidden ones)."""
-    out = api.get(wiki, action="query", prop="categories", titles="|".join(titles), cllimit="max",
-                  clshow="!hidden", redirects="1")
+    out = api.get(wiki, **_categories_params(titles))
     pages = out.get("query", {}).get("pages") or []
     return pages, [c.get("title", "").split(":", 1)[-1] for p in pages for c in p.get("categories", [])]
+
+
+def _pageprops_params(titles: list[str]) -> dict:
+    return {"action": "query", "prop": "pageprops", "titles": "|".join(titles), "redirects": "1"}
+
+
+def _entities_params(ids: list[str]) -> dict:
+    return {"action": "wbgetentities", "ids": "|".join(ids), "props": "labels|aliases|claims",
+            "languages": "|".join(WIKIDATA_LANGS)}
+
+
+def _batch_categories(api, titles: list[str], params_of=None) -> dict[str, dict]:
+    """Each title's page as a lone request would give it (its redirect followed; its categories, or what
+    ``params_of`` asks), asked 50 titles a request (the API's continuation followed: categories are counted over
+    the 50)."""
+    params_of = params_of or _categories_params
+    out: dict[str, dict] = {}
+    for start in range(0, len(titles), 50):
+        chunk = titles[start:start + 50]
+        entries: dict[str, dict] = {}
+        moved: dict[str, str] = {}
+        params = params_of(chunk)
+        for _ in range(20):
+            ans = api.get(WIKIPEDIA, **params)
+            q = ans.get("query", {})
+            for m in q.get("normalized", []) + q.get("redirects", []):
+                moved[m.get("from", "")] = m.get("to", "")
+            for page in q.get("pages") or []:
+                e = entries.setdefault(page.get("title", ""), {k: v for k, v in page.items() if k != "categories"})
+                if "categories" in page:
+                    e.setdefault("categories", []).extend(page["categories"])
+            more = ans.get("continue")
+            if not more:
+                break
+            params = {**params_of(chunk), **more}
+        for t in chunk:
+            at, seen = t, set()
+            while at in moved and at not in seen:
+                seen.add(at)
+                at = moved[at]
+            if at in entries:
+                out[t] = entries[at]
+    return out
+
+
+ENTITIES_PER_REQUEST = 10      # Wikidata items with their claims: a large answer each
+
+
+def prefetch_names(api: "_Memo", pages: list[str]) -> None:
+    """_entity's requests for these works' pages answered ahead: their Wikidata items 50 pages a request, the items
+    ENTITIES_PER_REQUEST a request (each work's names otherwise two requests, a second apart)."""
+    pages = [p for p in dict.fromkeys(pages) if p and "|" not in p and not api.has(WIKIPEDIA, _pageprops_params([p]))]
+    for title, entry in _batch_categories(api, pages, _pageprops_params).items():
+        api.seed(WIKIPEDIA, _pageprops_params([title]), {"query": {"pages": [entry]}})
+    items = []
+    for title in pages:
+        info = api.get(WIKIPEDIA, **_pageprops_params([title]))
+        item = (info.get("query", {}).get("pages") or [{}])[0].get("pageprops", {}).get("wikibase_item")
+        if item and not api.has(WIKIDATA, _entities_params([item])):
+            items.append(item)
+    items = list(dict.fromkeys(items))
+    for start in range(0, len(items), ENTITIES_PER_REQUEST):
+        chunk = items[start:start + ENTITIES_PER_REQUEST]
+        found = api.get(WIKIDATA, **_entities_params(chunk)).get("entities", {})
+        for item in chunk:
+            if item in found:
+                api.seed(WIKIDATA, _entities_params([item]), {"entities": {item: found[item]}})
+
+
+def prefetch_categories(api: "_Memo", pages: list[str]) -> None:
+    """page_category's requests for these pages answered ahead, 50 titles a request: each page's categories and its
+    categories' own, as page_category asks them one by one (a song's candidate works: 31 on average, two requests
+    each, a second apart). A page the answers do not hold is asked alone as before."""
+    pages = [p for p in dict.fromkeys(pages) if p and ("|" not in p)]
+    own = _batch_categories(api, [p for p in pages if not api.has(WIKIPEDIA, _categories_params([p]))])
+    for title, entry in own.items():
+        api.seed(WIKIPEDIA, _categories_params([title]), {"query": {"pages": [entry]}})
+    parents_of: dict[str, list[str]] = {}
+    for title in pages:
+        pages_, cats = _categories(api, [title])
+        info = pages_[0] if pages_ else {}
+        if cats and info and not info.get("missing") and "invalid" not in info:
+            parents_of[title] = [f"Category:{c}" for c in cats[:50]]
+    wanted = [c for cs in parents_of.values() for c in cs]
+    above = _batch_categories(api, [c for c in dict.fromkeys(wanted)
+                                    if not api.has(WIKIPEDIA, _categories_params([c]))])
+    for c, entry in above.items():
+        api.seed(WIKIPEDIA, _categories_params([c]), {"query": {"pages": [entry]}})
+    for cs in parents_of.values():
+        if not api.has(WIKIPEDIA, _categories_params(cs)) and all(c in above or api.has(WIKIPEDIA, _categories_params([c]))
+                                                                 for c in cs):
+            entries = [api.get(WIKIPEDIA, **_categories_params([c])).get("query", {}).get("pages", [{}])[0]
+                       for c in cs]
+            api.seed(WIKIPEDIA, _categories_params(cs), {"query": {"pages": entries}})
 
 
 def _not_a_work(api, page: str) -> bool:
@@ -654,11 +954,21 @@ def _not_a_work(api, page: str) -> bool:
         return False
 
 
+def wiki_spelling(name: str) -> str:
+    """``name`` as Japanese Wikipedia titles a page (記事名の付け方): NFKC (full-width letters half-width), and where
+    it had a full-width ! or ?, a space after them where a letter follows (…舞い降りた！プレシャス・フレンズ, the page
+    …舞い降りた! プレシャス・フレンズ). No request."""
+    nfkc = unicodedata.normalize("NFKC", name)
+    if re.search(r"[！？]", name):
+        nfkc = re.sub(r"([!?]+)(?=[^\s!?」』)）\]】])", r"\1 ", nfkc)
+    return nfkc
+
+
 def _title_of(api, page: str) -> str:
     """A work's page as Wikipedia titles it: a 『title』 written with full-width letters where the page's title has
     them half-width (『THE IDOLM@STER MOVIE 輝きの向こう側へ！』, the page …へ!) is the NFKC spelling where the one
-    written has no page."""
-    nfkc = unicodedata.normalize("NFKC", page)
+    written has no page (wiki_spelling)."""
+    nfkc = wiki_spelling(page)
     if nfkc == page:
         return page
     try:
@@ -697,9 +1007,16 @@ def page_category(api, page: str) -> Optional[str]:
         raise
     except Exception:
         return None
+    if any(_PERSON_CATEGORY.search(c) for c in cats) or (
+            any(_SONG_PAGE_CATEGORY.search(c) for c in cats) and any("楽曲を原作とする" in c for c in cats)
+            and not any(_MUSICAL_MEDIUM.search(c) for c in cats
+                        if _WORK_CATEGORY.search(c) and not _SUBJECT_CATEGORY.search(c))):
+        return None
     title = re.sub(r"\s*\([^)]*\)$", "", info.get("title", page))
     works = [c for c in cats if _WORK_CATEGORY.search(c)]
     not_work = any(_NOT_WORK_CATEGORY.search(c) for c in cats)
+    if not_work:      # a song's, a record's or a group's page is no work by its subject or setting (アポロ (曲))
+        works = [c for c in works if not _SUBJECT_CATEGORY.search(c)]
     # a page in a category of its own name is a franchise's only where that category is a work's (メディアミックス
     # 作品, …を題材とした作品, a work category above it): most pages of a topic have one (人口 in Category:人口, a
     # language's), and a song's short title found in them (A・I) made them works
@@ -771,6 +1088,44 @@ def album_work(album: str) -> str:
     return (quoted[-1] if quoted else before).strip(" -‐－:：(（[【")
 
 
+# where an unspaced album name may end its work's name and go on with what the album is (作品名音楽集,
+# 作品名△8bit アレンジアルバム, さくひんのうた, 作品名??Selection of …, バンド名LIVE-…): a
+# space; after marks (△, ??, ♪) before a letter; between Latin letters or digits and Japanese, katakana and kanji;
+# before の (the work's …)
+_LEAD_END = re.compile(r"\s+|(?<=[^\w\sー・･])(?=\w)|(?<=[A-Za-z0-9])(?=[^\x00-\x7f\s])|"
+                       r"(?<=[^\x00-\x7f\s])(?=[A-Za-z0-9])|(?<=[ァ-ヺー])(?=[一-龯])|(?<=[一-龯])(?=[ァ-ヺ])|(?=の)")
+LEADS_MAX = 12
+
+
+def album_leads(album: str, songs: list[str]) -> list[str]:
+    """The names an album's name may start with, its work's (GAMENAME ALL COLLECTION, 作品名 うた♪ソロ!06
+    「…」, 作品名音楽集, 「作品名」Music Palette): a name quoted at its very start, else its
+    start before a quote or bracket, cut where a name may end (_LEAD_END), the longest first (the work's whole name
+    before a shorter one inside it), LEADS_MAX of them; none from a single's name, the song's own (one starting the other: 曲名甲!〇!曲名甲!
+    for its ～Ver.～; 曲名甲 is the song's start, no work's); not a name of under 3 letters (風: a word), nor a
+    lone capitalised word (Bootleg!: a word, not a title)."""
+    album = (album or "").strip()
+    keys = {reading.fine_key(s) for s in songs}
+    quoted = re.match(r"[「『]([^」』]+)[」』]", album)
+    if quoted:
+        name = quoted.group(1).strip()
+        return [name] if len(re.sub(r"\W", "", name)) >= 3 and reading.fine_key(name) not in keys else []
+    head = re.split(r"[「『【\[〈《(（]", album, maxsplit=1)[0].strip()
+    album_key = reading.fine_key(head)
+    whole = {k for k in keys if not any(o != k and o.startswith(k) for o in keys)}   # not one cut from another
+    if album_key and any(k and (album_key.startswith(k) or k.startswith(album_key)) for k in whole):
+        return []
+    ends = sorted({m.start() for m in _LEAD_END.finditer(head) if m.start() > 0} | {len(head)}, reverse=True)
+    out = []
+    for end in ends:
+        name = head[:end].strip(" -‐－:：/／~〜～")
+        if len(re.sub(r"\W", "", name)) < 3 or len(reading.fine_key(name)) < 3 or name in out \
+                or re.fullmatch(r"[A-Z][a-z]+[!?.]?", name):
+            continue
+        out.append(name)
+    return out[:LEADS_MAX]
+
+
 def _ko_page_category(api, page: str) -> Optional[str]:
     """The category of the work a Korean Wikipedia page is, by its categories (_KO_WORK_CATEGORY: 2010년 소설,
     대한민국의 라이트 노벨, …), or None: not a work's page (a person's, a group's, a record's, or no page)."""
@@ -787,29 +1142,43 @@ def _ko_page_category(api, page: str) -> Optional[str]:
     return next((c for w, c in KO_CATEGORY_WORDS if w in words), "other") if words else None
 
 
-def _album_work(api, album: str) -> Optional[Candidate]:
+def _album_work(api, album: str, songs: list[str]) -> Optional[Candidate]:
     """The work an OST album names, where no page said anything of the song: its Japanese Wikipedia page where that
-    is a work's, else its Korean one (a Korean work, Japanese Wikipedia has none of: 나와 호랑이님); the role not
-    specified, sure (the album says it)."""
+    is a work's, else its Korean one (a Korean work, Japanese Wikipedia has none of: 나와 호랑이님); the role the
+    album's name states (album_role), sure (the album says it)."""
     name = album_work(album)
-    if len(reading.fine_key(name)) < 2:
-        return None
-    for wiki, lang, category_of in ((WIKIPEDIA, "ja-JP", page_category), (WIKIPEDIA_KO, "ko-KR", _ko_page_category)):
-        category = category_of(api, name)
-        if category is not None:
-            work = _work_names(api, name, category, wiki, lang)
-            return Candidate(work, tieup.UNSPECIFIED, source=work.urls[0][1], sure=True)
+    if len(reading.fine_key(name)) >= 2:
+        for wiki, lang, category_of in ((WIKIPEDIA, "ja-JP", page_category),
+                                        (WIKIPEDIA_KO, "ko-KR", _ko_page_category)):
+            for title in _spellings(name) if wiki == WIKIPEDIA else [name]:
+                category = category_of(api, title)
+                if category is not None:
+                    work = _work_names(api, title, category, wiki, lang)
+                    return Candidate(work, album_role(album, songs), source=work.urls[0][1], sure=True)
+    for lead in album_leads(album, songs):         # else the work its name starts with
+        for title in _spellings(lead):
+            category = page_category(api, title)
+            if category is not None:
+                work = _work_names(api, title, category)
+                return Candidate(work, album_role(album, songs), source=work.urls[0][1], sure=True)
     return None
 
 
-def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> list[Candidate]:
-    """The tie-ups Wikimedia gives for a song, the most mentioned first; a sure one marked (see the module)."""
-    songs, artists, searches = queries(title, artist, album)
-    if not songs:
-        return []
-    api = _Memo(api)
-    # the song's own page first (Japanese Wikipedia titles a song "曲名", "曲名 (曲)", "曲名 (歌手の曲)", "曲名
-    # (シングル)"): its lead says what the song is used in
+def _spellings(name: str) -> list[str]:
+    """A name as written, then as Japanese Wikipedia would title it where that differs (wiki_spelling)."""
+    return list(dict.fromkeys([name, wiki_spelling(name)]))
+
+
+def album_names(album: str, songs: list[str]) -> list[str]:
+    """The pages the album's name may name a work by (album_work, album_leads), each as written and as Wikipedia
+    titles it: their categories asked together (prefetch_categories)."""
+    return [t for n in ([album_work(album)] if album_work(album) else []) + album_leads(album, songs)
+            for t in _spellings(n)]
+
+
+def _own_pages(api, songs: list[str], artists: list[str]) -> tuple[list[str], "_Reading"]:
+    """The song's own pages (Japanese Wikipedia titles a song "曲名", "曲名 (曲)", "曲名 (歌手の曲)", "曲名
+    (シングル)": its lead says what the song is used in), read."""
     keys = {reading.fine_key(s) for s in songs}
     names = [n for s in songs for n in (s, f"{s} (曲)", f"{s} (シングル)", *(f"{s} ({a}の曲)" for a in artists[:2]))]
     own_pages = []
@@ -827,16 +1196,52 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
         # "曲名 (曲)" another artist's song of that name (再生 (曲), Perfume's): the song's own only where it names an
         # artist ("曲名 (歌手の曲)" is the artist's by its title)
         read.page(api, page, songs, named_by=None if re.search(r"の曲\)$", page) else artists)
+    return own_pages, read
+
+
+def reader_pages(api, title: str, artist: str = "", album: str = "") -> tuple[list, list[str]]:
+    """The pages the tie-up reader reads for a song, as search gives them (its own pages and every search's first
+    pages, READER_ON_OWN aside), and the song's names: the reader's training reads the same (training.tieup_reader)."""
+    songs, artists, searches = queries(title, artist, album)
+    if not songs:
+        return [], []
+    api = _Memo(api)
+    own_pages, read = _own_pages(api, songs, artists)
+    searched = {query: search_pages(api, query) for query in searches}
+    return _reader_pages(api, read, own_pages, searches, searched, artists), songs
+
+
+def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> list[Candidate]:
+    """The tie-ups Wikimedia gives for a song, the most mentioned first; a sure one marked (see the module)."""
+    songs, artists, searches = queries(title, artist, album)
+    if not songs:
+        return []
+    api = _Memo(api)
+    own_pages, read = _own_pages(api, songs, artists)
     own = bool(read.found)
+    # the reader's pages: every search's first pages (one request each, their texts with them), whatever the rules
+    # read of them; none where the song's own page names a work (READER_ON_OWN off: its lead states the tie-up)
+    own_sure = own and bool(read.works_pages(api))      # _sure then has a work
+    searched = {query: search_pages(api, query) for query in searches} if READER_ON_OWN or not own_sure else {}
+    # the reader reads them (no request), then the categories the rules and the reader ask of the pages found and of
+    # the works the reader's spans name are asked together
+    reader = _model_read(api, read, own_pages, searches, searched, songs, artists, album) \
+        if READER_ON_OWN or not own_sure else None
+    if hasattr(api, "seed"):
+        from core.tieups import chooser
+        prefetch_categories(api, [t for hits in searched.values() for t, _x in hits]
+                            + [listed_work(t) for hits in searched.values() for t, _x in hits] + own_pages
+                            + (chooser.spans(reader[1]) if reader else [])
+                            + album_names(album, songs))
+    model = _model_pick(api, reader, songs, album) if reader else None
     # else the search's pages, query after query (the song's names alone, with an artist, the album), until two of
     # them agree on one work or PAGES_MAX are read; each search's first pages not read by an earlier one (a search
     # giving the same first pages as the one before reads on, みらくりえーしょん's work page its fourth)
     for query in searches if not own else ():
-        hits = api.get(WIKIPEDIA, action="query", list="search", srsearch=query, srlimit=str(PAGES_MAX),
-                       srnamespace="0").get("query", {}).get("search", [])
-        for hit in [h for h in hits if h["title"] not in read.read][:PAGES_READ]:
+        hits = search_pages(api, query)
+        for title, wikitext in [h for h in hits if h[0] not in read.read][:PAGES_READ]:
             if len(read.read) < PAGES_MAX:
-                read.page(api, hit["title"], songs, artists)
+                read.page(api, title, songs, artists, wikitext=wikitext)
         if _agreed(read, read.works_pages(api), make=False, agreed=True) is not None or len(read.read) >= PAGES_MAX:
             break
     # a remix's, a bootleg's or a cover's artist field names its remixer or its singer, whom the original's pages do
@@ -845,10 +1250,14 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
         for page in read.skipped:
             read.read.discard(page)
             read.page(api, page, songs, [])
-    if not read.works_pages(api):   # no work's page says anything of the song: the work its OST album names, if any
-        found = _album_work(api, album)
+    if not read.works_pages(api):   # no work's page says anything of the song: the work its OST album names, if any,
+        found = (_album_work(api, album, songs) or (_picked(api, model) if model is not None and model.sure else None)
+                 or _approximate(api, read))      # else the reader's work, else the nearest the pages give
         if found is not None or not read.found:
             return [found] if found is not None else []
+    if hasattr(api, "seed"):              # the works' names asked together
+        prefetch_names(api, [read.work_pages[k] for k in read.found]
+                       + ([_resolved(api, model.work)] if model is not None and model.sure else []))
     for key, c in read.found.items():     # a 2D idol, else the medium the mention named, else Wikidata's class,
         page = read.work_pages[key]       # else the page's categories
         c.work = _work_names(api, page, c.work.category)
@@ -870,13 +1279,26 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
                       and any(reading.fine_key(t) == named_by_album for _l, t in c.work.titles))
     # else the album naming a work none of the searches' pages named (TVアニメ「X」オープニングテーマシングル: a voice
     # actor's page found by the song's name may say another work): the album's, sure, the pages' works suggestions
-    album_found = _album_work(api, album) if named_by_album and not own and not named_in_title and not by_album else None
+    album_found = _album_work(api, album, songs) if (named_by_album or album_leads(album, songs)) and not own \
+        and not named_in_title and not by_album else None
+    # else the reader's work (core.tieups.chooser) where it is sure: the rules' candidate of that work where they found
+    # it (its role), else its own
+    model_found = None
     if named_in_title:
         sure = named_in_title[0][1]
     elif by_album:
         sure = by_album[0][2]
     elif album_found is not None:
         sure = None
+    elif model is not None and model.sure and not (sure is not None and _reader_agrees(api, model, sure)):
+        # the reader's work, unless the reader reads the rules' sure work alike (a tie it would break by the order it
+        # read them in: the rules' reading decides it)
+        page = _resolved(api, model.work)
+        key = reading.fine_key(re.sub(r"\s*\([^)]*\)$", "", page))
+        if any(k[0] == key for k in read.found):
+            sure = (_sure if own else _agreed)(read, {key})
+        else:
+            model_found, sure = _picked(api, model), None
     if sure is not None:
         read.found[sure].sure = True
     # a work with a role found is not suggested again without one; nor a page a person's, a group's or a record's
@@ -884,7 +1306,8 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
     named = {k[0] for k in read.found if k[1] != tieup.UNSPECIFIED}
     out = [c for k, c in read.found.items() if (c.sure or k[1] != tieup.UNSPECIFIED or k[0] not in named)
            and (c.sure or not _not_a_work(api, read.work_pages[k]))]
-    return ([album_found] if album_found is not None else []) + sorted(out, key=lambda c: (not c.sure, -c.mentions))
+    first = [c for c in (album_found, model_found) if c is not None]
+    return first + sorted(out, key=lambda c: (not c.sure, -c.mentions))
 
 
 def queries(title: str, artist: str = "", album: str = "") -> tuple[list[str], list[str], list[str]]:
@@ -903,6 +1326,137 @@ def queries(title: str, artist: str = "", album: str = "") -> tuple[list[str], l
     if album_name and reading.fine_key(album_name) not in {reading.fine_key(s) for s in songs}:
         searches.append(f'"{album_name}"')
     return songs, artists, list(dict.fromkeys(searches))
+
+
+# a category of a work's own (BanG Dream!のバンド, …の楽曲, …の登場人物): the work's name before it
+_OWN_CATEGORY = re.compile(r"の(?:バンド|楽曲|キャラクター|登場人物|音楽グループ|ユニット|アルバム|シングル|ラジオ番組)$")
+# a page that is a project itself though no work's by its categories: a fictional group, a media mix (いきづらい部!, a
+# fictional group no work's page names); not a voice actors' unit alone, a real one (DIALOGUE+)
+_PATHNAV = re.compile(r"\{\{\s*Pathnav\s*\|([^{}]*)\}\}", re.I)
+_PROJECT_CATEGORY = re.compile(r"架空の(?:音楽グループ|アイドル|バンド)|メディアミックス")
+
+
+def _approximate(api, read: "_Reading") -> Optional[Candidate]:
+    """Where no work's page says anything of the song and its album names none: the nearest work the pages it was
+    found on give, sure, its role not specified (a tag a little off is better than none where the web has so little):
+    the first of them, in the order read, that is a work's page, or placed under one by its {{Pathnav}} (the nearest:
+    いきづらい部! under イキヅライブ! LOVELIVE! BLUEBIRD), or whose own category is a work's (夢限大みゅーたいぷ in
+    BanG Dream!のバンド: BanG Dream!), or that is a project itself (_PROJECT_CATEGORY). A person's page never
+    (page_category)."""
+    for page in read.song_pages:
+        try:
+            category = read.category(api, page)
+            if category is not None:
+                return _approximated(api, page, category, page)
+            cats = _categories(api, [page])[1]
+            if any(_PERSON_CATEGORY.search(c) for c in cats):
+                continue
+            for above in reversed(read.pathnav.get(page, [])):     # the nearest work its page is placed under
+                category = read.category(api, above)
+                if category is not None:
+                    return _approximated(api, above, category, page)
+            for c in cats:
+                work = _OWN_CATEGORY.sub("", c)
+                if work != c and work != page:
+                    category = read.category(api, work)
+                    if category is not None:
+                        return _approximated(api, work, category, page)
+            if any(_PROJECT_CATEGORY.search(c) for c in cats):
+                idols = any("アイドル" in c for c in cats)
+                return _approximated(api, page, "idol_2d" if idols else "media_mix", page)
+        except Busy:
+            raise
+        except Exception:
+            continue
+    return None
+
+
+def _resolved(api, name: str) -> str:
+    """A page's title as Wikipedia has it (a redirect followed)."""
+    try:
+        pages = _categories(api, [name])[0]
+    except Busy:
+        raise
+    except Exception:
+        return name
+    return (pages[0] if pages else {}).get("title", name)
+
+
+def _model_read(api, read: "_Reading", own_pages: list[str], searches: list[str], searched: dict,
+                songs: list[str], artists: list[str], album: str):
+    """The tie-up reader's reading (core.tieups.chooser) of the song's own pages and every search's: (pages,
+    examples), or None (the model not to be read: the rules alone then)."""
+    from core.tieups import chooser
+    pages = _reader_pages(api, read, own_pages, searches, searched, artists)
+    try:
+        return pages, chooser.read(pages, songs, album)
+    except Exception as exc:      # the model's file missing or unreadable: the rules alone
+        print(f"[Tie-ups] the tie-up reader failed: {exc}")
+        return None
+
+
+def _reader_pages(api, read: "_Reading", own_pages: list[str], searches: list[str], searched: dict,
+                  artists: list[str]) -> list:
+    """The pages the reader reads (chooser.Page): the song's own pages, then every search's first pages."""
+    from core.tieups import chooser
+
+    def named(text: str) -> bool:
+        return bool(artists) and any(found_in(a, [text], similar=False) for a in artists)
+
+    pages, seen = [], set()
+    for title in own_pages:
+        text = read.texts.get(title, "")
+        if text and title not in seen:
+            seen.add(title)
+            pages.append(chooser.Page(title, text, read.own_pages.get(title, False), named(text)))
+    for query in searches:
+        for title, text in searched.get(query, []):
+            if title in seen:
+                continue
+            seen.add(title)
+            if text is None:
+                text = read.texts.get(title)
+            if text is None:
+                text = api.get(WIKIPEDIA, action="parse", page=title, prop="wikitext",
+                               redirects="1").get("parse", {}).get("wikitext", "")
+            if text:
+                pages.append(chooser.Page(title, text, False, named(text)))
+    return pages
+
+
+def _model_pick(api, reader: tuple, songs: list[str], album: str):
+    """The reader's pick of its candidate works (their categories asked), or None (no work)."""
+    from core.tieups import chooser
+    pages, examples = reader
+    try:
+        return chooser.choose(api, pages, songs, album, examples=examples)
+    except Busy:
+        raise
+    except Exception as exc:
+        print(f"[Tie-ups] the tie-up reader failed: {exc}")
+        return None
+
+
+def _reader_agrees(api, pick, key: tuple) -> bool:
+    """Whether the reader reads the rules' sure work (its key) as surely as its own pick (a tie)."""
+    return any(reading.fine_key(re.sub(r"\s*\([^)]*\)$", "", _resolved(api, w))) == key[0]
+               for w in pick.ties)
+
+
+def _picked(api, pick) -> Optional[Candidate]:
+    """The reader's sure work as a candidate, with the role its sentence states (chooser.role_of)."""
+    page = _resolved(api, pick.work)
+    category = page_category(api, page)
+    if category is None:
+        return None
+    source = pick.source or page
+    return Candidate(_work_names(api, page, category), pick.role, 0, "",
+                     "https://ja.wikipedia.org/wiki/" + urllib.parse.quote(source.replace(" ", "_")), 1, True)
+
+
+def _approximated(api, work_page: str, category: str, found_on: str) -> Candidate:
+    return Candidate(_work_names(api, work_page, category), tieup.UNSPECIFIED, 0, "",
+                     "https://ja.wikipedia.org/wiki/" + urllib.parse.quote(found_on.replace(" ", "_")), 1, True)
 
 
 def _works(read: "_Reading", eligible: set[str]) -> dict[str, list[tuple]]:
@@ -931,6 +1485,21 @@ def _category_rank(read: "_Reading", keys: list[tuple]) -> int:
     return -CATEGORY_ORDER.index(category) if category in CATEGORY_ORDER else -len(CATEGORY_ORDER)
 
 
+def search_pages(api, query: str) -> list[tuple[str, Optional[str]]]:
+    """A search's first PAGES_MAX pages in its order, each with its wikitext: one request (the search as the
+    generator of a query for the pages' text). A page the answer holds no text for (an answer over the API's size
+    limit continues elsewhere) comes with None: its text is then asked for alone."""
+    pages = api.get(WIKIPEDIA, action="query", generator="search", gsrsearch=query, gsrlimit=str(PAGES_MAX),
+                    gsrnamespace="0", prop="revisions", rvprop="content",
+                    rvslots="main").get("query", {}).get("pages", [])
+    out = []
+    for p in sorted((p for p in pages if p.get("title")), key=lambda p: p.get("index", 0)):
+        revs = p.get("revisions") or [{}]
+        content = revs[0].get("slots", {}).get("main", {}).get("content")
+        out.append((p["title"], content if isinstance(content, str) else None))
+    return out
+
+
 def _agreed(read: "_Reading", eligible: set[str], make: bool = True, agreed: bool = False) -> Optional[tuple]:
     """The work the search's pages name most, of the ones whose pages are works' (``eligible``; each page one naming
     an artist; ties: the category nearer the front of CATEGORY_ORDER, then the one found first): whatever was found
@@ -953,11 +1522,12 @@ def _agreed(read: "_Reading", eligible: set[str], make: bool = True, agreed: boo
 
 def _sure(read: "_Reading", eligible: set[str]) -> Optional[tuple]:
     """The work of a song's own page to take: of the ones whose pages are works' (``eligible``), the one it names
-    most (a work its page: the names linking one page are one work; ties: the category nearer the front of
-    CATEGORY_ORDER, then the one named first), with the role it names first by ROLE_ORDER (an own page's lead names
-    the song's main role), else none."""
+    first (a work its page: the names linking one page are one work; a song's page states its tie-up before anything
+    else, in its lead or first section: another work further down is one its staff made, its video's, a cover's;
+    one song's video section named the anime its illustrator had made an ending of), with the role it
+    names first by ROLE_ORDER (an own page's lead names the song's main role), else none."""
     works = _works(read, eligible)
-    best = sorted(works, key=lambda w: (len(works[w]), _category_rank(read, works[w])), reverse=True)
+    best = sorted(works, key=lambda w: min(read.first.get(k, (len(read.read), 0)) for k in works[w]))
     if not best:
         return None
     keys = works[best[0]]
@@ -979,6 +1549,11 @@ class _Reading:
         self.read: set[str] = set()
         self.skipped: list[str] = []                    # the searches' pages naming no artist
         self.classes: dict[str, Optional[str]] = {}     # a page -> its work's category, or None: not a work's
+        self.first: dict[tuple, tuple] = {}             # the song's own pages: where each key is stated first
+        self.song_pages: list[str] = []                 # the pages the song was found on, in the order read
+        self.pathnav: dict[str, list[str]] = {}         # a page -> the pages its {{Pathnav}} places it under
+        self.texts: dict[str, str] = {}                 # a page read -> its wikitext (the reader's, core.tieups.chooser)
+        self.own_pages: dict[str, bool] = {}            # the song's own pages read -> named one of its artists
 
     def category(self, api, page: str) -> Optional[str]:
         if page not in self.classes:
@@ -990,24 +1565,35 @@ class _Reading:
         return {k[0] for k in self.found if self.category(api, self.work_pages[k]) is not None}
 
     def page(self, api, page: str, songs: list[str], artists: Optional[list[str]] = None,
-             named_by: Optional[list[str]] = None) -> None:
+             named_by: Optional[list[str]] = None, wikitext: Optional[str] = None) -> None:
         """One page read. ``artists``: a page a search found, read only where it names one of the artists (each
         mention of the song, and a work page listing it under a role; [] read all the same); else the song's own
-        page, read whole, where it names one of ``named_by`` when given."""
+        page, read whole, where it names one of ``named_by`` when given. ``wikitext``: the page's text the search
+        gave with it (else asked for)."""
         if page in self.read:
             return
         self.read.add(page)
-        parsed = api.get(WIKIPEDIA, action="parse", page=page, prop="wikitext", redirects="1").get("parse", {})
-        wikitext = parsed.get("wikitext", "")
+        if wikitext is None:
+            parsed = api.get(WIKIPEDIA, action="parse", page=page, prop="wikitext", redirects="1").get("parse", {})
+            wikitext = parsed.get("wikitext", "")
+        self.texts[page] = wikitext
         # its letters or its sounds only: one sound off is found anywhere in a whole page
         names = artists if artists is not None else named_by
-        if names and not any(found_in(a, [wikitext], similar=False) for a in names):
+        named = not names or any(found_in(a, [wikitext], similar=False) for a in names)
+        if artists is None:
+            self.own_pages[page] = named
+        if not named:
             if artists:
                 self.skipped.append(page)
             return
         own = artists is None
+        nav = _PATHNAV.search(wikitext[:5000])
+        self.pathnav[page] = [t.strip() for t in nav.group(1).split("|") if t.strip() and "=" not in t] if nav else []
         for song in songs:
-            for work, work_page, role, seq, detail, category in mentions(wikitext, song, own, "" if own else page):
+            for at, (work, work_page, role, seq, detail, category) in enumerate(mentions(wikitext, song, own,
+                                                                                         "" if own else page)):
+                if page not in self.song_pages:
+                    self.song_pages.append(page)
                 if work_page in (page, listed_work(page)):
                     # the page listing the song: a work only where its page is one (not a singer's, an album's)
                     category = self.category(api, work_page)
@@ -1022,6 +1608,8 @@ class _Reading:
                                                 "https://ja.wikipedia.org/wiki/" + urllib.parse.quote(page.replace(" ", "_")),
                                                 mentions=0)
                     self.work_pages[key] = work_page
+                if own:
+                    self.first[key] = min(self.first.get(key, (len(self.read), at)), (len(self.read), at))
                 if page not in self.stated_on.setdefault(key, set()):
                     self.stated_on[key].add(page)
                     self.found[key].mentions += 1

@@ -208,6 +208,15 @@ def bundled() -> str:
         ("rime-cantonese", "CC BY 4.0", "Cantonese readings (assets/readings/cantonese_*.tsv are made from it, as "
          "pycantonese reads it). https://github.com/rime/rime-cantonese",
          [ROOT / "assets" / "readings" / "RIME-CANTONESE-LICENSE.txt"]),
+        ("Japanese Wikipedia (Wikipedia contributors)", "CC BY-SA 4.0",
+         "The tie-ups' theme song table (assets/tieups/theme_songs.tsv) is made from its articles and the tie-up "
+         "reader's model (assets/weights/default_tieup_*) was trained on them; the table and the model are under CC "
+         "BY-SA 4.0 (assets/tieups/NOTICE.txt). https://ja.wikipedia.org/",
+         [ROOT / "assets" / "tieups" / "NOTICE.txt", ROOT / "assets" / "tieups" / "CC-BY-SA-4.0.txt"]),
+        ("Media Arts Database (メディア芸術データベース)", "free secondary use (政府標準利用規約 第2.0版, compatible with CC BY 4.0)",
+         "出典：文化庁「MADB Lab」（https://mediag.bunka.go.jp/madb_lab/）を加工して作成. The tie-up reader's model was "
+         "pretrained on its records (https://github.com/mediaarts-db/dataset, version 1.2.21), whose data is free for "
+         "secondary use.", []),
     ]
     lgpl3 = "Qt, PySide6, Shiboken6, VOLK" + (", FFmpeg" if ffmpeg is not None and "LGPL-3" in ffmpeg[1] else "")
     entries.append(("The GNU General Public License v3", "GPL-3.0",
