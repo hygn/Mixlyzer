@@ -38,6 +38,37 @@ def ffmpeg():
     return [(str(notices.FFMPEG), '.')]
 
 
+def build_info():
+    """The commit the package is built from, written into it (system.version.BUILD_INFO, read by the diagnostics and
+    the smoke test): git's HEAD, else GitHub Actions' GITHUB_SHA; "modified" when a tracked file differs from it (a
+    notices file made again counts; the untracked build outputs do not). Written in PyInstaller's work folder, not the
+    repository. Without git or a commit the package says none."""
+    import json
+    import shutil
+    import subprocess
+    sys.path.insert(0, REPO)
+    from system.version import BUILD_INFO
+    commit, modified = None, False
+    git = shutil.which('git')
+    if git:
+        head = subprocess.run([git, '-C', REPO, 'rev-parse', 'HEAD'], capture_output=True, text=True)
+        if head.returncode == 0:
+            commit = head.stdout.strip()
+            changes = subprocess.run([git, '-C', REPO, 'status', '--porcelain', '--untracked-files=no'],
+                                     capture_output=True, text=True)
+            modified = changes.returncode != 0 or bool(changes.stdout.strip())
+    commit = commit or os.environ.get('GITHUB_SHA') or None
+    if commit is None:
+        print("no git commit found: the package names none")
+        return []
+    path = os.path.join(workpath, BUILD_INFO)
+    os.makedirs(workpath, exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as out:
+        json.dump({'commit': commit, 'modified': modified}, out)
+    print(f"built from {commit}{' (modified)' if modified else ''}")
+    return [(path, '.')]
+
+
 def development_modules():
     """The modules of the installed packages the app does not run on (build/notices.py)."""
     sys.path.insert(0, SPECPATH)
@@ -103,6 +134,8 @@ a = Analysis(
     # the native audio engine and its VOLK (build/audio_engine.py), as built: copied, not analysed or packed
     + shipped('audioengine/native/bin')
     + ffmpeg()
+    # the commit it is built from (system.version.build_commit)
+    + build_info()
     # the title readings (core.search.reading): the readers' dictionaries and tables
     + collect_data_files('sudachipy')
     + collect_data_files('sudachidict_core')

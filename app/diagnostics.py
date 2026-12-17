@@ -1,9 +1,10 @@
 """The diagnostics (the menu's Diagnostics window: read there, then copied or saved by the user, never sent by the
-app): what a report of a playback, device or decoding problem needs, as plain text. The app's and the system's
-versions, FFmpeg's, the audio setup (app.audio_report's lines) with the output devices and MIDI inputs the engine
-lists, each output's buffer since the start (``BufferRecord``: the time it played, its dropouts, its last state),
-and the console's last lines (``CONSOLE``: the app's and the audio engine's, recorded from main()'s start whether
-the log file is written or not). The user's home folder is written ~ and their account's name <user>.
+app): what a report of a playback, device or decoding problem needs, as plain text. The app's version (a package's
+with the commit it was built from) and the system's, FFmpeg's, the audio setup (app.audio_report's lines) with the
+output devices and MIDI inputs the engine lists, each output's buffer since the start (``BufferRecord``: the time it
+played, its dropouts, its last state), and the console's last lines (``CONSOLE``: the app's and the audio engine's,
+recorded from main()'s start whether the log file is written or not). The user's home folder is written ~ and their
+account's name <user>.
 
 Kept light at import (main() installs CONSOLE first, and a spawned worker imports the main module again): the
 audio and the engine's modules are imported by ``report``. Its words are not translated (as the logs)."""
@@ -22,7 +23,7 @@ from datetime import datetime
 
 from app.startup_console import ConsoleTap
 from system import os_support
-from system.version import APP_VERSION
+from system.version import version_text
 
 CONSOLE_LINES = 3000
 
@@ -133,7 +134,7 @@ def report(cfg, player, buffers: BufferRecord, console: ConsoleRecord = CONSOLE)
     current, devices, channels = player.output_devices()
     midi = player.midi_ports()
     sections = [
-        ("Mixlyzer", [f"version {APP_VERSION} ({'package' if getattr(sys, 'frozen', False) else 'source'})",
+        ("Mixlyzer", [f"version {version_text()}",
                       f"made {datetime.now():%Y-%m-%d %H:%M:%S}", f"interface language {i18n.language()}",
                       f"engine {'native' if player.native else 'Python'}"]),
         ("System", [f"{os_support.os_name()}: {platform.platform()}", f"machine {platform.machine()}, processor "

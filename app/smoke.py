@@ -47,9 +47,9 @@ class SmokeTest(QtCore.QObject):
     def window_shown(self, window) -> None:
         """The window is up: the analysis asked for."""
         from system import os_support
-        from system.version import APP_VERSION
+        from system.version import APP_VERSION, build_commit
         self._window = window
-        self._report.update(version=APP_VERSION, os=os_support.os_name(),
+        self._report.update(version=APP_VERSION, commit=build_commit(), os=os_support.os_name(),
                             native_engine=bool(getattr(window.player, "native", False)),
                             startup_sec=round(time.monotonic() - self._started, 1))
         workflow = window.analysis_workflow
