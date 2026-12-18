@@ -87,7 +87,7 @@ class PlaylistsMixin:
         """The folder deleted with every folder and playlist in it, asked first (No by default)."""
         answer = QtWidgets.QMessageBox.question(
             self, tr("Delete Folder"),
-            tr('Delete folder "{name}" with every playlist and folder in it?\nTracks remain in the Library.').format(
+            tr('Delete folder "{name}" and everything in it?\nTracks remain in the Library.').format(
                 name=item.text(0)),
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
         if answer != QtWidgets.QMessageBox.Yes:

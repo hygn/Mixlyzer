@@ -255,16 +255,14 @@ class ActionsMixin:
 
         def said() -> None:
             if failed:
-                QtWidgets.QMessageBox.warning(self, tr("Reload Tags"), tr_n(
-                    "{count} file could not be read; its track is left as it was.",
-                    "{count} files could not be read; their tracks are left as they were.", failed).format(
-                        count=failed))
+                QtWidgets.QMessageBox.warning(self, tr("Reload Tags"), tr(
+                    "Unreadable (left as they were): {count}").format(count=failed))
 
         if not changes:
             said()
             if read:
                 QtWidgets.QMessageBox.information(self, tr("Reload Tags"),
-                                                  tr("The library already holds what the files' tags hold."))
+                                                  tr("Already the same: {count}").format(count=len(read)))
             return
         dialog = ReloadTagsDialog(changes, self)
         if dialog.exec() != QtWidgets.QDialog.Accepted or not dialog.chosen():

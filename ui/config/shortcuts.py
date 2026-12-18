@@ -162,7 +162,7 @@ class ShortcutSettingsMixin:
             if others:
                 notes.append(tr("Also used by: {actions}").format(actions=", ".join(others)))
             if taken:
-                notes.append(tr("Another program on this computer takes {keys}: Mixlyzer never receives it.")
+                notes.append(tr("Another program takes {keys}; Mixlyzer never receives it.")
                              .format(keys=_native(taken)))
             item.setForeground(1, warning if notes else QtGui.QBrush())
             item.setToolTip(1, "".join(f"<p>{note}</p>" for note in notes))
@@ -206,9 +206,7 @@ class ShortcutSettingsMixin:
         if held:
             answer = QMessageBox.question(
                 self, tr("Shortcuts"),
-                tr("Another program on this computer takes {keys}: Mixlyzer never receives it.\n"
-                   "\n"
-                   "Use it anyway?").format(keys=_native(held)))
+                tr("Another program takes {keys}; Mixlyzer never receives it.\n\nUse it anyway?").format(keys=_native(held)))
             if answer != QMessageBox.Yes:
                 self._show_selected_shortcut()
                 return
@@ -218,7 +216,7 @@ class ShortcutSettingsMixin:
             names = "\n".join(f"{_native([k])}: {_BY_ID[other].label()}" for k, other in taken)
             answer = QMessageBox.question(
                 self, tr("Shortcuts"),
-                tr("Already used:\n{uses}\n\nUse them here instead (taken from those actions)?").format(uses=names))
+                tr("Already used:\n{uses}\n\nMove them here?").format(uses=names))
             if answer != QMessageBox.Yes:
                 self._show_selected_shortcut()
                 return

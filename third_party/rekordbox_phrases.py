@@ -271,7 +271,7 @@ def plan(audio_path: str, phrases: list[Phrase], mood: int = MOOD_MID,
     only; ``folder``: analysis_folders' answer for the track, several tracks' planned after one walk of the
     collection); RekordboxError when it cannot be written."""
     if running():
-        raise RekordboxError(tr("rekordbox is running: close it, then write again."))
+        raise RekordboxError(tr("rekordbox is running. Close rekordbox."))
     dat_path, ext_path = _analysis_files(audio_path, folder)
     beats = beat_times(dat_path.read_bytes())
     if beats.size == 0:
@@ -330,7 +330,7 @@ def restore(backup: Path, folder: Path) -> list[str]:
     """The analysis folder's files put back as ``backup`` (backups_of's) holds them (the names put back returned);
     RekordboxError while rekordbox runs or for a backup that holds no analysis file (nothing changed then)."""
     if running():
-        raise RekordboxError(tr("rekordbox is running: close it, then restore again."))
+        raise RekordboxError(tr("rekordbox is running. Close rekordbox."))
     files = _anlz_files(backup)
     if not files:
         raise RekordboxError(tr("The backup holds no rekordbox analysis file."))
@@ -348,9 +348,9 @@ def write(p: PhrasePlan, backup: str = "ext") -> Optional[Path]:
     none); RekordboxError when rekordbox runs or the file changed since it was read (nothing written then). A write
     that fails leaves no backup behind."""
     if running():
-        raise RekordboxError(tr("rekordbox is running: close it, then write again."))
+        raise RekordboxError(tr("rekordbox is running. Close rekordbox."))
     if hashlib.sha256(p.ext.read_bytes()).digest() != hashlib.sha256(p.data).digest():
-        raise RekordboxError(tr("rekordbox's analysis file changed since it was read; write again."))
+        raise RekordboxError(tr("rekordbox's analysis file changed after it was read. Write again."))
     made: Optional[Path] = None
     if backup in ("ext", "folder"):
         day = backup_folder() / time.strftime("%Y%m%d")

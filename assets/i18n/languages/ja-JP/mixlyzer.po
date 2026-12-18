@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 16:59+0900\n"
+"POT-Creation-Date: 2026-12-18 22:18+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -74,9 +74,10 @@ msgid "Migrate it now?"
 msgstr "今すぐ移行しますか?"
 
 # | msgid "Mixlyzer now restarts to open the restored library."
+# | msgid "Mixlyzer restarts to migrate it. Restart now?"
 #: app/library_check.py:40
-msgid "Mixlyzer restarts to migrate it. Restart now?"
-msgstr "移行するため Mixlyzer を再起動します。今すぐ再起動しますか?"
+msgid "Restart Mixlyzer to migrate it?"
+msgstr "移行のため Mixlyzer を再起動しますか?"
 
 #: app/library_check.py:45
 #, python-brace-format
@@ -387,9 +388,10 @@ msgstr "未保存の編集"
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
+# | msgid "Save Edits"
 #: app/window.py:686
-msgid "Save them, discard them, or cancel?"
-msgstr "保存しますか、破棄しますか、それともキャンセルしますか?"
+msgid "Save them?"
+msgstr "保存しますか?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
@@ -425,18 +427,19 @@ msgstr "トラックをアンロードしました。"
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
+# | msgid "File not found: {path}"
 #: app/window.py:827
 #, python-brace-format
 msgid ""
-"Cannot load \"{name}\": its file is missing.\n"
+"File not found: \"{name}\"\n"
 "{path}\n"
 "\n"
-"Set the file's new location?"
+"Locate it?"
 msgstr ""
-"「{name}」を読み込めません: ファイルがありません。\n"
+"ファイルがありません: 「{name}」\n"
 "{path}\n"
 "\n"
-"ファイルの新しい場所を指定しますか?"
+"ファイルの場所を指定しますか?"
 
 #: app/window.py:831
 #, python-brace-format
@@ -1155,41 +1158,48 @@ msgstr "韓国漢字音 (Unihan)"
 msgid "Sino-Vietnamese (Unihan)"
 msgstr "ベトナム漢字音 (Unihan)"
 
-#: core/tags/backup.py:116 core/tags/backup.py:119 core/tags/backup.py:123
+#: core/tags/backup.py:121 core/tags/backup.py:124 core/tags/backup.py:128
 msgid "This is not a tag backup of Mixlyzer's."
 msgstr "Mixlyzer のタグバックアップではありません。"
 
-#: core/tags/backup.py:174 core/tags/backup.py:182 core/tags/backup.py:189
-msgid "The file has changed since this backup was made: it is not put back."
-msgstr "このバックアップの作成後にファイルが変更されています。元に戻しません。"
+# | msgid "The file has changed since this backup was made: it is not put
+# back."
+#: core/tags/backup.py:179 core/tags/backup.py:187 core/tags/backup.py:193
+msgid "The file changed after this backup was made."
+msgstr "このバックアップの作成後にファイルが変更されました。"
 
+# | msgid "" "The file's tags are damaged or of a kind not written here; the
+# | file is " "unchanged."
 #: core/tags/writer.py:164
-msgid ""
-"The file's tags are damaged or of a kind not written here; the file is "
-"unchanged."
-msgstr "ファイルのタグが壊れているか、ここでは書き込まない種類です。ファイルは変更されていません。"
+msgid "The file's tags are damaged or of an unsupported kind."
+msgstr "ファイルのタグが破損しているか、未対応の形式です。"
 
+# | msgid "The written tags did not read back as written; the file is
+# | unchanged."
 #: core/tags/writer.py:168
-msgid "The written tags did not read back as written; the file is unchanged."
-msgstr "書き込んだタグが書いたとおりに読み戻せませんでした。ファイルは変更されていません。"
+msgid "The written tags did not read back as written."
+msgstr "書き込んだタグを読み戻した値が一致しません。"
 
 #: core/tags/writer.py:282 core/tags/writer.py:315 core/tags/writer.py:397
-#: core/tags/writer.py:1566 ui/library/tabs/sync.py:690
-#: ui/library/tabs/sync.py:1004
+#: core/tags/writer.py:1566 ui/library/tabs/sync.py:897
+#: ui/library/tabs/sync.py:1242
 msgid "Tags cannot be written to this file's format."
 msgstr "このファイル形式にはタグを書き込めません。"
 
+# | msgid "The file changed while its tags were written; it is unchanged."
 #: core/tags/writer.py:510
-msgid "The file changed while its tags were written; it is unchanged."
-msgstr "タグの書き込み中にファイルが変更されました。ファイルは変更されていません。"
+msgid "The file changed while its tags were written."
+msgstr "タグの書き込み中にファイルが変更されました。"
 
 #: core/tags/writer.py:606 core/tags/writer.py:653
 msgid "The tags are too long for the file."
 msgstr "このファイルにはタグが長すぎます。"
 
+# | msgid "The file's chunk offsets cannot take the longer tags; it is
+# | unchanged."
 #: core/tags/writer.py:1382
-msgid "The file's chunk offsets cannot take the longer tags; it is unchanged."
-msgstr "ファイルのチャンクオフセットが長くなったタグに対応できません。ファイルは変更されていません。"
+msgid "The file's chunk offsets cannot take the longer tags."
+msgstr "ファイルのチャンクオフセットが長くなったタグに対応できません。"
 
 #: core/tags/writer.py:1409
 msgid "Fragmented MP4 files are not written."
@@ -1594,7 +1604,7 @@ msgstr "Windows で開くにはパスが長すぎます ({count} 文字)。Windo
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file} はオンラインのみのファイルです。ダウンロードしてから読み込みます。"
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:321
+#: core/workflows/analysis.py:306 ui/library/actions.py:319
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "ファイルが見つかりません: {path}"
@@ -1663,7 +1673,7 @@ msgstr "解析結果を保存できませんでした: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "インポートしませんでした: {file} を解析できませんでした。"
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:351
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:349
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "ファイルをインポートできませんでした: {error}"
@@ -1845,17 +1855,14 @@ msgstr "このトラックの rekordbox の解析にビートグリッドがあ�
 msgid "The track has no phrases to write."
 msgstr "このトラックには書き込むフレーズがありません。"
 
-#: third_party/rekordbox_phrases.py:333
-msgid "rekordbox is running: close it, then restore again."
-msgstr "rekordbox が起動しています。終了してから、もう一度復元してください。"
-
 #: third_party/rekordbox_phrases.py:336
 msgid "The backup holds no rekordbox analysis file."
 msgstr "このバックアップには rekordbox の解析ファイルがありません。"
 
+# | msgid "rekordbox's analysis file changed since it was read; write again."
 #: third_party/rekordbox_phrases.py:353
-msgid "rekordbox's analysis file changed since it was read; write again."
-msgstr "読み込んだ後に rekordbox の解析ファイルが変わりました。もう一度書き込んでください。"
+msgid "rekordbox's analysis file changed after it was read. Write again."
+msgstr "読み込み後に rekordbox の解析ファイルが変更されました。もう一度書き込んでください。"
 
 #: ui/config/analysis.py:33
 msgid "relative or absolute .npz path"
@@ -2594,11 +2601,13 @@ msgstr[0] "バックアップ {count} 個、合計 {size}"
 msgid "Delete Backups"
 msgstr "バックアップの削除"
 
+# | msgid "Delete {count} backup? It cannot be put back after this."
+# | msgid_plural "Delete {count} backups? They cannot be put back after this."
 #: ui/config/backups.py:125
 #, python-brace-format
-msgid "Delete {count} backup? It cannot be put back after this."
-msgid_plural "Delete {count} backups? They cannot be put back after this."
-msgstr[0] "バックアップ {count} 個を削除しますか? 削除すると元に戻せません。"
+msgid "Delete {count} backup? This cannot be undone."
+msgid_plural "Delete {count} backups? This cannot be undone."
+msgstr[0] "バックアップ {count} 個を削除しますか? 元に戻せません。"
 
 # | msgid "Reading the stored analyses: {done} / {total} tracks"
 #: ui/config/dialogs/library_sync.py:21
@@ -2781,7 +2790,7 @@ msgstr ""
 "<p>Rekordbox "
 "にはテンポのランプがないため、ランプは一定テンポのステップに分けて書き出されます。小さいほどステップが細かくなります。</p>"
 
-#: ui/config/library.py:100 ui/library/tabs/sync.py:128
+#: ui/config/library.py:100 ui/library/tabs/sync.py:241
 msgid "Tie-ups after the comment"
 msgstr "コメントにタイアップを付ける"
 
@@ -3195,34 +3204,39 @@ msgstr "ライブラリデータベースの同期"
 # | database made " "again from its stored analysis (as the editor's save
 # writes
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
+# | msgid "" "Every track's BPM, key and search tables in the library database
+# | will be " "made again from its stored analysis. A BPM or key typed in the
+# | Edit Track" " tab is replaced too, and this cannot be undone.\n" "\n"
+# "Sync
+# | now?"
 #: ui/config/library.py:414
 msgid ""
-"Every track's BPM, key and search tables in the library database will be "
-"made again from its stored analysis. A BPM or key typed in the Edit Track"
-" tab is replaced too, and this cannot be undone.\n"
+"Every track's BPM, key and search tables are rebuilt from its stored "
+"analysis, those typed in the Edit Track tab included. This cannot be "
+"undone.\n"
 "\n"
 "Sync now?"
 msgstr ""
-"ライブラリデータベースのすべてのトラックの BPM、キー、検索用の表を、保存された解析から作り直します。「トラックの編集」タブで入力した BPM "
-"とキーも置き換わり、元に戻すことはできません。\n"
+"すべてのトラックの BPM、キー、検索用の表を保存された解析から作り直します。「トラックの編集」タブで入力した値も置き換わります。元に戻せません。"
+"\n"
 "\n"
 "今すぐ同期しますか?"
 
-#: ui/config/library.py:459
+#: ui/config/library.py:458
 msgid "Enable Sync with Rekordbox XML first."
 msgstr "先に「Rekordbox XML と同期」を有効にしてください。"
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:459
-#: ui/config/library.py:464
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:458
+#: ui/config/library.py:463
 msgid "Sync Rekordbox XML"
 msgstr "Rekordbox XML の同期"
 
-#: ui/config/library.py:464
+#: ui/config/library.py:463
 msgid "Rekordbox XML Path is empty."
 msgstr "Rekordbox XML のパスが空です。"
 
 # | msgid "Writing Rekordbox XML"
-#: ui/config/library.py:498
+#: ui/config/library.py:497
 msgid "Writing the Rekordbox XML…"
 msgstr "Rekordbox XML を書き込み中…"
 
@@ -3334,6 +3348,7 @@ msgstr "拒否"
 #: ui/config/dialogs/library_sync.py:25 ui/config/dialogs/music_index.py:24
 #: ui/config/dialogs/readings.py:24 ui/config/dialogs/rekordbox.py:23
 #: ui/config/local_api.py:104 ui/edit_panel/jumpcue_editor.py:45
+#: ui/library/tabs/sync.py:1763 ui/windows/changes_dialog.py:260
 #: ui/windows/library_backup.py:67
 msgid "Close"
 msgstr "閉じる"
@@ -3407,9 +3422,8 @@ msgstr "ペアリングしたアプリのファイルを読み込めません。
 
 #: ui/config/local_api.py:252
 #, python-brace-format
-msgid "Unpair {names}? It pairs again to use Mixlyzer."
-msgid_plural "Unpair {count} apps ({names})? They pair again to use Mixlyzer."
-msgstr[0] "{names} のペアリングを解除しますか? もう一度使うにはペアリングし直す必要があります。"
+msgid "Unpair {names}?"
+msgstr "{names} のペアリングを解除しますか?"
 
 #: ui/config/midi.py:73
 msgid ""
@@ -3532,8 +3546,8 @@ msgid ""
 msgstr "MIDI コントローラーには Native オーディオエンジンが必要です: 環境設定 > オーディオ > エンジン。"
 
 # | msgid "none"
-#: ui/config/midi.py:211 ui/library/tabs/sync.py:1387
-#: ui/library/tabs/sync.py:1544
+#: ui/config/midi.py:211 ui/library/tabs/sync.py:1704
+#: ui/library/tabs/sync.py:2034
 msgid "None"
 msgstr "なし"
 
@@ -3551,26 +3565,28 @@ msgstr "接続中。"
 msgid "Could not be opened (in use by another program, or disconnected)."
 msgstr "開けませんでした (他のプログラムが使用中か、接続されていません)。"
 
-#: ui/config/midi.py:287 ui/config/shortcuts.py:221
+# | msgid "" "Already used:\n" "{uses}\n" "\n" "Use them here instead (taken
+# | from those actions)?"
+#: ui/config/midi.py:287 ui/config/shortcuts.py:219
 #, python-brace-format
 msgid ""
 "Already used:\n"
 "{uses}\n"
 "\n"
-"Use them here instead (taken from those actions)?"
+"Move them here?"
 msgstr ""
 "すでに使われています:\n"
 "{uses}\n"
 "\n"
-"その操作から外して、ここで使いますか?"
+"ここに移しますか?"
 
 #: ui/config/midi.py:309
 msgid "rekordbox MIDI mapping (*.csv)"
 msgstr "rekordbox MIDI マッピング (*.csv)"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/midi.py:315 ui/library/tabs/sync.py:779
-#: ui/library/tabs/sync.py:1023
+#: ui/config/midi.py:315 ui/library/tabs/sync.py:985
+#: ui/library/tabs/sync.py:1262
 #, python-brace-format
 msgid "The file could not be read: {error}"
 msgstr "ファイルを読み込めませんでした: {error}"
@@ -4580,7 +4596,7 @@ msgid "Alternative"
 msgstr "サブ"
 
 #: ui/config/shortcuts.py:107 ui/config/shortcuts.py:208
-#: ui/config/shortcuts.py:220
+#: ui/config/shortcuts.py:218
 msgid "Shortcuts"
 msgstr "ショートカット"
 
@@ -4589,22 +4605,25 @@ msgstr "ショートカット"
 msgid "Also used by: {actions}"
 msgstr "ほかの操作でも使用: {actions}"
 
+# | msgid "Another program on this computer takes {keys}: Mixlyzer never
+# | receives it."
 #: ui/config/shortcuts.py:165
 #, python-brace-format
-msgid "Another program on this computer takes {keys}: Mixlyzer never receives it."
-msgstr "このコンピューターのほかのプログラムが {keys} を使っているため、Mixlyzer には届きません。"
+msgid "Another program takes {keys}; Mixlyzer never receives it."
+msgstr "ほかのプログラムが {keys} を使っているため、Mixlyzer には届きません。"
 
 # | msgid "Another program on this computer takes {keys}: Mixlyzer never
 # | receives it."
+# | msgid "" "Another program on this computer takes {keys}: Mixlyzer never
+# | receives " "it.\n" "\n" "Use it anyway?"
 #: ui/config/shortcuts.py:209
 #, python-brace-format
 msgid ""
-"Another program on this computer takes {keys}: Mixlyzer never receives "
-"it.\n"
+"Another program takes {keys}; Mixlyzer never receives it.\n"
 "\n"
 "Use it anyway?"
 msgstr ""
-"このコンピューターのほかのプログラムが {keys} を使っているため、Mixlyzer には届きません。\n"
+"ほかのプログラムが {keys} を使っているため、Mixlyzer には届きません。\n"
 "\n"
 "それでも使いますか?"
 
@@ -5270,11 +5289,11 @@ msgstr "再解析と BPM の割り当てに使う基準 BPM"
 msgid "Double-click to rename"
 msgstr "ダブルクリックで名前を変更"
 
-#: ui/edit_panel/cue_slots.py:349
+#: ui/edit_panel/cue_slots.py:349 ui/widgets/pager.py:29
 msgid "Previous page"
 msgstr "前のページ"
 
-#: ui/edit_panel/cue_slots.py:350
+#: ui/edit_panel/cue_slots.py:350 ui/widgets/pager.py:33
 msgid "Next page"
 msgstr "次のページ"
 
@@ -5348,7 +5367,7 @@ msgid "Invalid JumpCUE Label"
 msgstr "無効な JumpCUE ラベル"
 
 #: ui/edit_panel/jumpcue_editor.py:48 ui/library/common.py:26
-#: ui/library/tabs/edit_song.py:131 ui/library/tabs/sync.py:117
+#: ui/library/tabs/edit_song.py:131 ui/library/tabs/sync.py:230
 msgid "Comment"
 msgstr "コメント"
 
@@ -5752,29 +5771,32 @@ msgstr[0] ""
 
 #: ui/library/actions.py:259
 #, python-brace-format
-msgid "{count} file could not be read; its track is left as it was."
-msgid_plural "{count} files could not be read; their tracks are left as they were."
-msgstr[0] "{count} 個のファイルを読めませんでした。そのトラックはそのままです。"
+msgid "Unreadable (left as they were): {count}"
+msgstr "読み込み失敗(変更なし): {count}"
 
-#: ui/library/actions.py:267
-msgid "The library already holds what the files' tags hold."
-msgstr "ライブラリはすでにファイルのタグと同じです。"
+# | msgid "Reading the library"
+# | msgid "Already in the library: {file}"
+#: ui/library/actions.py:265 ui/library/tabs/sync.py:1993
+#, python-brace-format
+msgid "Already the same: {count}"
+msgstr "変更なし: {count}"
 
-#: ui/library/actions.py:316 ui/library/tabs/export.py:576
-#: ui/library/tabs/export.py:807 ui/library/tabs/export.py:893
-#: ui/library/tabs/sync.py:390 ui/library/tabs/sync.py:506
-#: ui/library/tabs/sync.py:723 ui/library/tabs/sync.py:1015
+#: ui/library/actions.py:314 ui/library/tabs/export.py:576
+#: ui/library/tabs/export.py:806 ui/library/tabs/export.py:890
+#: ui/library/tabs/sync.py:502 ui/library/tabs/sync.py:667
+#: ui/library/tabs/sync.py:756 ui/library/tabs/sync.py:930
+#: ui/library/tabs/sync.py:1253
 msgid "The track's analysis could not be read."
 msgstr "トラックの解析を読み込めませんでした。"
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:319
+#: ui/library/actions.py:317
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "ライブラリに追加できるオーディオファイルではありません: {file}"
 
-#: ui/library/actions.py:350 ui/library/actions.py:370
+#: ui/library/actions.py:348 ui/library/actions.py:368
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "解析をインポート"
@@ -5788,20 +5810,20 @@ msgid "Artwork"
 msgstr "アートワーク"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:180 ui/library/tabs/sync.py:101
-#: ui/library/tabs/sync.py:114 ui/library/tabs/tieup_editor.py:193
+#: ui/library/tabs/export.py:180 ui/library/tabs/sync.py:214
+#: ui/library/tabs/sync.py:227 ui/library/tabs/tieup_editor.py:193
 #: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr "タイトル"
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:181 ui/library/tabs/sync.py:102
-#: ui/library/tabs/sync.py:115 ui/library/tabs/track_search_index.py:70
+#: ui/library/tabs/export.py:181 ui/library/tabs/sync.py:215
+#: ui/library/tabs/sync.py:228 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr "アーティスト"
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:127
-#: ui/library/tabs/sync.py:116 ui/library/tabs/track_search_index.py:70
+#: ui/library/tabs/sync.py:229 ui/library/tabs/track_search_index.py:70
 msgid "Album"
 msgstr "アルバム"
 
@@ -5876,7 +5898,7 @@ msgstr "レーベル"
 msgid "Keys"
 msgstr "キー"
 
-#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:167
+#: ui/library/import_analysis.py:29 ui/library/tabs/sync.py:280
 msgid "Phrases"
 msgstr "フレーズ"
 
@@ -5926,7 +5948,7 @@ msgstr "インポート"
 msgid "Now"
 msgstr "現在"
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1562
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:2052
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr "ファイル"
@@ -6174,13 +6196,16 @@ msgstr ""
 msgid "Delete Folder"
 msgstr "フォルダーを削除"
 
+# | msgid "" "Delete folder \"{name}\" with every playlist and folder in
+# it?\n"
+# | "Tracks remain in the Library."
 #: ui/library/playlists.py:90
 #, python-brace-format
 msgid ""
-"Delete folder \"{name}\" with every playlist and folder in it?\n"
+"Delete folder \"{name}\" and everything in it?\n"
 "Tracks remain in the Library."
 msgstr ""
-"フォルダー「{name}」を、中のすべてのプレイリストとフォルダーとともに削除しますか?\n"
+"フォルダー「{name}」と中身をすべて削除しますか?\n"
 "トラックはライブラリに残ります。"
 
 #: ui/library/playlists.py:116 ui/library/sources.py:364
@@ -6513,7 +6538,7 @@ msgstr ""
 "ファイルがありません:\n"
 "{path}"
 
-#: ui/library/tabs/export.py:182 ui/library/tabs/sync.py:103
+#: ui/library/tabs/export.py:182 ui/library/tabs/sync.py:216
 msgid "Source"
 msgstr "ソース"
 
@@ -6794,12 +6819,12 @@ msgstr ""
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr "ジャンプ元とは別の JumpCUE をジャンプ先に選んでください。"
 
+# | msgid "" "At this tempo the audio would be longer than {minutes} minutes:
+# | not " "rendered."
 #: ui/library/tabs/export.py:671
 #, python-brace-format
-msgid ""
-"At this tempo the audio would be longer than {minutes} minutes: not "
-"rendered."
-msgstr "このテンポではオーディオが {minutes} 分を超えるため、レンダリングしません。"
+msgid "At this tempo the audio is longer than {minutes} minutes."
+msgstr "このテンポではオーディオが {minutes} 分を超えます。"
 
 # | msgid "Phrase reanalysis completed"
 # | msgid "The track's analysis could not be read."
@@ -6834,19 +6859,22 @@ msgstr "JAMS ファイルを書き込み中..."
 msgid "Finding the files..."
 msgstr "ファイルを探しています..."
 
+# | msgid "" "{count} file is already in the destination folder. Overwrite it?
+# | (No: it " "is skipped)"
+# | msgid_plural "" "{count} files are already in the destination folder.
+# | Overwrite them? (No:" " they are skipped)"
 #: ui/library/tabs/export.py:780
 #, python-brace-format
 msgid ""
-"{count} file is already in the destination folder. Overwrite it? (No: it "
-"is skipped)"
-msgid_plural ""
-"{count} files are already in the destination folder. Overwrite them? (No:"
-" they are skipped)"
-msgstr[0] "保存先フォルダーにすでに {count} 個のファイルがあります。上書きしますか? (いいえ: スキップします)"
+"Already in the destination folder: {count}\n"
+"Overwrite? (No: skip them)"
+msgstr ""
+"保存先フォルダーに既存: {count}\n"
+"上書きしますか? (いいえ: スキップ)"
 
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
-#: ui/library/tabs/export.py:828
+#: ui/library/tabs/export.py:827
 #, python-brace-format
 msgid "Writing the tempo maps... {done} / {total}"
 msgstr "テンポマップを書き込み中... {done} / {total}"
@@ -6854,70 +6882,53 @@ msgstr "テンポマップを書き込み中... {done} / {total}"
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
 # | msgid "Writing the phrases... {done} / {total}"
-#: ui/library/tabs/export.py:829
+#: ui/library/tabs/export.py:828
 #, python-brace-format
 msgid "Writing the JAMS files... {done} / {total}"
 msgstr "JAMS ファイルを書き込み中... {done} / {total}"
 
-# | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-# | msgid "{n} file could not be read:"
-# | msgid_plural "{n} files could not be read:"
-# | msgid "{count} file could not be written."
-# | msgid_plural "{count} files could not be written."
-#: ui/library/tabs/export.py:847
+# | msgid "Written into {path}."
+#: ui/library/tabs/export.py:844 ui/library/tabs/sync.py:1991
 #, python-brace-format
-msgid "{count} file was written into {folder}."
-msgid_plural "{count} files were written into {folder}."
-msgstr[0] "{count} 個のファイルを {folder} に書き込みました。"
+msgid "Written: {count}"
+msgstr "書き込み完了: {count}"
 
-# | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-# | msgid "{n} file could not be read:"
-# | msgid_plural "{n} files could not be read:"
-# | msgid "{count} file could not be written."
-# | msgid_plural "{count} files could not be written."
+#: ui/library/tabs/export.py:846
+#, python-brace-format
+msgid "Skipped (already there): {count}"
+msgstr "スキップ(既存): {count}"
+
+# | msgid "{title} and {count} more"
+# | msgid_plural "{title} and {count} more"
+#: ui/library/tabs/export.py:848 ui/library/tabs/sync.py:1995
+#, python-brace-format
+msgid "Failed: {count}"
+msgstr "失敗: {count}"
+
 #: ui/library/tabs/export.py:850
 #, python-brace-format
-msgid "{count} file there was skipped."
-msgid_plural "{count} files there were skipped."
-msgstr[0] "すでにあった {count} 個のファイルはスキップしました。"
+msgid "Folder: {folder}"
+msgstr "フォルダー: {folder}"
 
-# | msgid "{title}: {relation}"
-#: ui/library/tabs/export.py:852 ui/library/tabs/sync.py:597
-#: ui/library/tabs/sync.py:1118
+# | msgid "Written into {path}."
+#: ui/library/tabs/export.py:861 ui/library/tabs/sync.py:467
 #, python-brace-format
-msgid "{title}: {error}"
-msgstr "{title}: {error}"
+msgid "Written: {path}"
+msgstr "書き込み完了: {path}"
 
-# | msgid "as written"
-# | msgid "As written"
-#: ui/library/tabs/export.py:854
-msgid "Nothing was written."
-msgstr "何も書き込みませんでした。"
-
-#: ui/library/tabs/export.py:864
-#, python-brace-format
-msgid ""
-"Export completed:\n"
-"{files}"
-msgstr ""
-"エクスポートが完了しました:\n"
-"{files}"
-
-#: ui/library/tabs/export.py:922
+#: ui/library/tabs/export.py:919
 #, python-brace-format
 msgid "{title} and {count} more"
 msgid_plural "{title} and {count} more"
 msgstr[0] "{title} ほか {count} 曲"
 
-#: ui/library/tabs/export.py:937
+#: ui/library/tabs/export.py:934
 msgid "The track has no beatgrid to write."
 msgstr "このトラックには書き出すビートグリッドがありません。"
 
-#: ui/library/tabs/export.py:939 ui/library/tabs/export.py:955
-#: ui/library/tabs/sync.py:931 ui/library/tabs/sync.py:934
-#: ui/library/tabs/sync.py:1164 ui/library/tabs/sync.py:1167
+#: ui/library/tabs/export.py:936 ui/library/tabs/export.py:952
+#: ui/library/tabs/sync.py:1136 ui/library/tabs/sync.py:1139
+#: ui/library/tabs/sync.py:1420 ui/library/tabs/sync.py:1423
 #: ui/windows/diagnostics_dialog.py:59
 #, python-brace-format
 msgid "The file could not be written: {error}"
@@ -6925,17 +6936,34 @@ msgstr "ファイルに書き込めません: {error}"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:949
+#: ui/library/tabs/export.py:946
 msgid "The audio file could not be read."
 msgstr "オーディオファイルを読み込めませんでした。"
 
 # | msgid "The file could not be written: {error}"
-#: ui/library/tabs/export.py:957
+#: ui/library/tabs/export.py:954
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr "JAMS ファイルを作成できませんでした: {error}"
 
-#: ui/library/tabs/sync.py:105
+#: ui/library/tabs/export.py:1014
+#, python-brace-format
+msgid "{error}: {count}"
+msgstr "{error}: {count}"
+
+# | msgid "{title}: {relation}"
+#: ui/library/tabs/export.py:1022
+#, python-brace-format
+msgid "{title}: {error}"
+msgstr "{title}: {error}"
+
+# | msgid "Not listening."
+#: ui/library/tabs/export.py:1025
+#, python-brace-format
+msgid "Not listed: {count}"
+msgstr "省略: {count}"
+
+#: ui/library/tabs/sync.py:218
 msgid "File Tags"
 msgstr "ファイルのタグ"
 
@@ -6944,31 +6972,31 @@ msgstr "ファイルのタグ"
 # | the " "fields checked change; the file's other tags, its artwork and its
 # | audio " "stay as they are. FLAC, MP3, AAC, WAV, AIFF and MP4 / M4A
 # | files.</p>"
-#: ui/library/tabs/sync.py:107
+#: ui/library/tabs/sync.py:220
 msgid ""
 "<p>Write the library's values into the audio file's own tags: only the "
 "fields checked change; the file's other tags, its artwork and its audio "
 "stay as they are.</p>"
 msgstr "<p>ライブラリの値をオーディオファイル自体のタグに書き込みます。チェックした項目だけが変わり、ファイルのほかのタグ、アートワーク、オーディオはそのままです。</p>"
 
-#: ui/library/tabs/sync.py:118
+#: ui/library/tabs/sync.py:231
 msgid "MP4 / M4A files hold a whole BPM only."
 msgstr "MP4 / M4A ファイルには整数の BPM しか入りません。"
 
-#: ui/library/tabs/sync.py:119
+#: ui/library/tabs/sync.py:232
 msgid "Written as a musical key (Am, F#)."
 msgstr "一般的なキー表記 (Am、F#) で書き込みます。"
 
 # | msgid "" "<p>The comment written with the song's tie-ups after it, as
 # [Title
 # | OP; " "Other ED]; the library's comment stays as it is.</p>"
-#: ui/library/tabs/sync.py:130
+#: ui/library/tabs/sync.py:243
 msgid ""
 "<p>The comment written with the song's tie-ups after it; the library's "
 "comment stays as it is.</p>"
 msgstr "<p>コメントの後に曲のタイアップを付けて書き込みます。ライブラリのコメントはそのままです。</p>"
 
-#: ui/library/tabs/sync.py:134
+#: ui/library/tabs/sync.py:247
 msgid "Serato beatgrid and hot cues"
 msgstr "Serato グリッド・ホットキュー"
 
@@ -6977,7 +7005,7 @@ msgstr "Serato グリッド・ホットキュー"
 # | beat), " "the hot cues made of the JumpCUEs, the CUE points or both, as
 # | Settings > " "Library > Serato says. The file's Serato loops and track
 # | colour are " "kept.</p>"
-#: ui/library/tabs/sync.py:136
+#: ui/library/tabs/sync.py:249
 msgid ""
 "<p>Serato DJ's beatgrid and hot cues, written into the file's tags; the "
 "hot cues as Settings > Library > Serato says. The file's Serato loops and"
@@ -6986,37 +7014,37 @@ msgstr ""
 "<p>Serato DJ のビートグリッドとホットキューをファイルのタグに書き込みます。ホットキューは環境設定 > ライブラリ > Serato "
 "に従います。ファイルの Serato のループとトラックカラーはそのままです。</p>"
 
-#: ui/library/tabs/sync.py:139
+#: ui/library/tabs/sync.py:252
 msgid "Serato beatgrid"
 msgstr "Serato のビートグリッド"
 
-#: ui/library/tabs/sync.py:139
+#: ui/library/tabs/sync.py:252
 msgid "Serato hot cues"
 msgstr "Serato のホットキュー"
 
-#: ui/library/tabs/sync.py:140
+#: ui/library/tabs/sync.py:253
 msgid "Serato's old hot cues (A-E)"
 msgstr "Serato の旧形式のホットキュー (A-E)"
 
-#: ui/library/tabs/sync.py:141
+#: ui/library/tabs/sync.py:254
 msgid "Serato's tempo map"
 msgstr "Serato のテンポマップ"
 
-#: ui/library/tabs/sync.py:144 ui/library/tabs/sync.py:731
-#: ui/library/tabs/sync.py:948 ui/library/tabs/sync.py:969
-#: ui/library/tabs/sync.py:1117 ui/library/tabs/sync.py:1561
+#: ui/library/tabs/sync.py:257 ui/library/tabs/sync.py:938
+#: ui/library/tabs/sync.py:1153 ui/library/tabs/sync.py:1176
+#: ui/library/tabs/sync.py:1375 ui/library/tabs/sync.py:2051
 msgid "Write Tags"
 msgstr "タグを書き込む"
 
-#: ui/library/tabs/sync.py:145
+#: ui/library/tabs/sync.py:258
 msgid "Write the checked fields' stored values into the file's tags."
 msgstr "チェックした項目の保存済みの値をファイルのタグに書き込みます。"
 
-#: ui/library/tabs/sync.py:147 ui/library/tabs/sync.py:186
+#: ui/library/tabs/sync.py:260 ui/library/tabs/sync.py:299
 msgid "Restore from Backup..."
 msgstr "バックアップから復元..."
 
-#: ui/library/tabs/sync.py:149
+#: ui/library/tabs/sync.py:262
 msgid ""
 "<p>Put the track's file back as it was before its tags were written, from"
 " its backup.</p>"
@@ -7025,7 +7053,7 @@ msgstr "<p>トラックのファイルを、タグを書き込む前の状態に
 # | msgid "" "<p>The track written into the Rekordbox XML again, as saving an
 # | edit " "does: its beatgrid, CUE points, JumpCUEs and values as stored now.
 # | The " "XML's file and its options are in Settings > Library.</p>"
-#: ui/library/tabs/sync.py:165
+#: ui/library/tabs/sync.py:278
 msgid ""
 "<p>The track written into the Rekordbox XML again: its beatgrid, CUE "
 "points, JumpCUEs and values as stored now.</p>"
@@ -7038,7 +7066,7 @@ msgstr "<p>このトラックを Rekordbox XML に書き直します: 現在保�
 # "
 # | "written, and its analysis file is copied first. The phrases' mood and "
 # | "names: Settings > Library > Rekordbox.</p>"
-#: ui/library/tabs/sync.py:169
+#: ui/library/tabs/sync.py:282
 msgid ""
 "<p>The track's phrases written into rekordbox's own analysis of it, on "
 "the beatgrid rekordbox holds: import the XML's beatgrid first. rekordbox "
@@ -7049,11 +7077,11 @@ msgstr ""
 "のビートグリッドを rekordbox にインポートしてください。rekordbox "
 "を終了しておく必要があります。書き込む内容はプレビューで確認でき、解析ファイルは先にバックアップされます。</p>"
 
-#: ui/library/tabs/sync.py:177
+#: ui/library/tabs/sync.py:290
 msgid "Sync"
 msgstr "同期"
 
-#: ui/library/tabs/sync.py:178
+#: ui/library/tabs/sync.py:291
 msgid "Sync what is checked: the XML at once, the phrases after a preview."
 msgstr "チェックした項目を同期します: XML はすぐに、フレーズはプレビューの後に。"
 
@@ -7061,7 +7089,7 @@ msgstr "チェックした項目を同期します: XML はすぐに、フレー
 # before
 # | " "writing its phrases holds it (the track's backups, newest first). "
 # | "rekordbox must be closed.</p>"
-#: ui/library/tabs/sync.py:188
+#: ui/library/tabs/sync.py:301
 msgid ""
 "<p>Put the track's rekordbox analysis back as it was before its phrases "
 "were written, from its backup. rekordbox must be closed.</p>"
@@ -7069,331 +7097,293 @@ msgstr ""
 "<p>トラックの rekordbox の解析を、フレーズを書き込む前の状態にバックアップから戻します。rekordbox "
 "は終了している必要があります。</p>"
 
-#: ui/library/tabs/sync.py:304
+#: ui/library/tabs/sync.py:417
 msgid ""
 "Sync with Rekordbox XML is off, or has no file: Settings > Library > "
 "Rekordbox."
 msgstr "Rekordbox XML との同期がオフか、ファイルが指定されていません: 環境設定 > ライブラリ > Rekordbox。"
 
-#: ui/library/tabs/sync.py:334
+#: ui/library/tabs/sync.py:447
 msgid "Sync to Rekordbox XML"
 msgstr "Rekordbox XML に同期"
 
-#: ui/library/tabs/sync.py:335
+# | msgid "" "The Edit tab has changes to this track that are not applied: the
+# | stored " "values are written.\n" "Sync anyway?"
+#: ui/library/tabs/sync.py:448
 msgid ""
-"The Edit tab has changes to this track that are not applied: the stored "
-"values are written.\n"
+"The Edit tab has unapplied changes; the stored values are written.\n"
 "Sync anyway?"
 msgstr ""
-"編集タブにこのトラックの未適用の変更があります。保存済みの値が書き込まれます。\n"
+"編集タブに未適用の変更があります。保存済みの値が書き込まれます。\n"
 "それでも同期しますか?"
 
-#: ui/library/tabs/sync.py:341
+#: ui/library/tabs/sync.py:453
 msgid "Writing the track into the Rekordbox XML..."
 msgstr "トラックを Rekordbox XML に書き込み中..."
 
-#: ui/library/tabs/sync.py:355
-#, python-brace-format
-msgid "Written into {path}."
-msgstr "{path} に書き込みました。"
-
-#: ui/library/tabs/sync.py:361
+#: ui/library/tabs/sync.py:473
 #, python-brace-format
 msgid "The Rekordbox XML could not be written: {error}"
 msgstr "Rekordbox XML を書き込めませんでした: {error}"
 
-#: ui/library/tabs/sync.py:405 ui/library/tabs/sync.py:607
+#: ui/library/tabs/sync.py:517 ui/library/tabs/sync.py:814
+#: ui/library/tabs/sync.py:1887
 msgid "Reading rekordbox's analysis of the track..."
 msgstr "このトラックの rekordbox の解析を読み込み中..."
 
-#: ui/library/tabs/sync.py:431
+#: ui/library/tabs/sync.py:543
 msgid "Writing the phrases..."
 msgstr "フレーズを書き込み中..."
 
-#: ui/library/tabs/sync.py:445
+# | msgid "as written"
+# | msgid "As written"
+#: ui/library/tabs/sync.py:557
+msgid "Phrases written"
+msgstr "フレーズ書き込み完了"
+
+# | msgid "Not a backup of Mixlyzer's: {path}"
+# | msgid "Their backups: {path}"
+#: ui/library/tabs/sync.py:558 ui/library/tabs/sync.py:1149
+#: ui/library/tabs/sync.py:1999
 #, python-brace-format
-msgid ""
-"The phrases were written into rekordbox's analysis.\n"
-"Its backup: {path}"
-msgstr ""
-"rekordbox の解析にフレーズを書き込みました。\n"
-"バックアップ: {path}"
+msgid "Backup: {path}"
+msgstr "バックアップ: {path}"
 
-#: ui/library/tabs/sync.py:446
-msgid "The phrases were written into rekordbox's analysis."
-msgstr "rekordbox の解析にフレーズを書き込みました。"
-
-#: ui/library/tabs/sync.py:449 ui/library/tabs/sync.py:596
-#: ui/library/tabs/sync.py:1349
+#: ui/library/tabs/sync.py:561 ui/library/tabs/sync.py:804
+#: ui/library/tabs/sync.py:1644
 msgid "Write Phrases to rekordbox"
 msgstr "rekordbox にフレーズを書き込む"
 
-#: third_party/rekordbox_phrases.py:274 third_party/rekordbox_phrases.py:351
-#: ui/library/tabs/sync.py:483
-msgid "rekordbox is running: close it, then write again."
-msgstr "rekordbox が起動しています。終了してから、もう一度書き込んでください。"
+# | msgid "rekordbox is running: close it, then restore again."
+#: third_party/rekordbox_phrases.py:274 third_party/rekordbox_phrases.py:333
+#: third_party/rekordbox_phrases.py:351 ui/library/tabs/sync.py:625
+msgid "rekordbox is running. Close rekordbox."
+msgstr "rekordbox が実行中です。rekordbox を終了してください。"
 
 # | msgid "Track File Not Found"
-#: ui/library/tabs/sync.py:488 ui/library/tabs/sync.py:1002
+#: ui/library/tabs/sync.py:660 ui/library/tabs/sync.py:1240
 msgid "The file is not found."
 msgstr "ファイルが見つかりません。"
 
+# | msgid "rekordbox already holds these phrases for {count} track."
+# | msgid_plural "rekordbox already holds these phrases for {count} tracks."
+#: ui/library/tabs/sync.py:695
+msgid "rekordbox already holds these phrases."
+msgstr "rekordbox にすでに同じフレーズがあります。"
+
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
-#: ui/library/tabs/sync.py:519
+#: ui/library/tabs/sync.py:721 ui/library/tabs/sync.py:727
 #, python-brace-format
 msgid "Writing the phrases... {done} / {total}"
 msgstr "フレーズを書き込み中... {done} / {total}"
 
 # | msgid "Reading rekordbox's analysis of the track..."
-#: ui/library/tabs/sync.py:520
+#: ui/library/tabs/sync.py:728 ui/library/tabs/sync.py:1938
 #, python-brace-format
 msgid "Reading rekordbox's analyses of the tracks... {done} / {total}"
 msgstr "トラックの rekordbox の解析を読み込み中... {done} / {total}"
 
-# | msgid "Not rebuilt: {error}"
-#: ui/library/tabs/sync.py:541 ui/library/tabs/sync.py:1053
-#, python-brace-format
-msgid "Not read: {title}: {error}"
-msgstr "読み込めませんでした: {title}: {error}"
+# | msgid "rekordbox's analysis file changed since it was read; write again."
+# | msgid "" "rekordbox's analysis file or the track's phrases changed since
+# the
+# | " "preview; write again."
+#: ui/library/tabs/sync.py:761
+msgid ""
+"rekordbox's analysis file or the track's phrases changed after the "
+"preview. Write again."
+msgstr "プレビュー後に rekordbox の解析ファイルまたはトラックのフレーズが変更されました。もう一度書き込んでください。"
 
-# | msgid "The phrases were written into rekordbox's analysis."
-#: ui/library/tabs/sync.py:581
-#, python-brace-format
-msgid "The phrases were written into rekordbox's analysis of {count} track."
-msgid_plural "The phrases were written into rekordbox's analysis of {count} tracks."
-msgstr[0] "{count} 曲の rekordbox の解析にフレーズを書き込みました。"
-
-# | msgid "Not a backup of Mixlyzer's: {path}"
-#: ui/library/tabs/sync.py:585 ui/library/tabs/sync.py:1107
-#, python-brace-format
-msgid "Their backups: {path}"
-msgstr "バックアップ: {path}"
-
-#: ui/library/tabs/sync.py:587
-#, python-brace-format
-msgid "rekordbox already holds these phrases for {count} track."
-msgid_plural "rekordbox already holds these phrases for {count} tracks."
-msgstr[0] "{count} 曲は rekordbox にすでにこのフレーズがあります。"
-
-# | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-# | msgid "{n} file could not be read:"
-# | msgid_plural "{n} files could not be read:"
-# | msgid "{count} file could not be written."
-# | msgid_plural "{count} files could not be written."
-#: ui/library/tabs/sync.py:591
-#, python-brace-format
-msgid "{count} track could not be written."
-msgid_plural "{count} tracks could not be written."
-msgstr[0] "{count} 曲に書き込めませんでした。"
-
-#: ui/library/tabs/sync.py:619 ui/library/tabs/sync.py:1498
+#: ui/library/tabs/sync.py:826 ui/library/tabs/sync.py:1971
 #, python-brace-format
 msgid "rekordbox's analysis file could not be read: {error}"
 msgstr "rekordbox の解析ファイルを読み込めませんでした: {error}"
 
-#: ui/library/tabs/sync.py:634
+#: ui/library/tabs/sync.py:841
 msgid "There is no backup of the track's rekordbox analysis."
 msgstr "このトラックの rekordbox の解析のバックアップはありません。"
 
-#: ui/library/tabs/sync.py:637 ui/library/tabs/sync.py:644
-#: ui/library/tabs/sync.py:674 ui/library/tabs/sync.py:1128
-#: ui/library/tabs/sync.py:1134 ui/library/tabs/sync.py:1141
-#: ui/library/tabs/sync.py:1175
+#: ui/library/tabs/sync.py:844 ui/library/tabs/sync.py:851
+#: ui/library/tabs/sync.py:881 ui/library/tabs/sync.py:1385
+#: ui/library/tabs/sync.py:1391 ui/library/tabs/sync.py:1398
+#: ui/library/tabs/sync.py:1431
 msgid "Restore from Backup"
 msgstr "バックアップから復元"
 
-#: ui/library/tabs/sync.py:638 ui/library/tabs/sync.py:1134
+#: ui/library/tabs/sync.py:845 ui/library/tabs/sync.py:1391
 msgid "The backup to put back:"
 msgstr "戻すバックアップ:"
 
-#: ui/library/tabs/sync.py:645
+# | msgid "Put the track's rekordbox analysis back as the backup of {when}
+# holds
+# | it?"
+#: ui/library/tabs/sync.py:852
 #, python-brace-format
-msgid "Put the track's rekordbox analysis back as the backup of {when} holds it?"
-msgstr "トラックの rekordbox の解析を {when} のバックアップのとおりに戻しますか?"
+msgid "Restore rekordbox's analysis from the backup of {when}?"
+msgstr "{when} のバックアップから rekordbox の解析を復元しますか?"
 
-#: ui/library/tabs/sync.py:650
+#: ui/library/tabs/sync.py:857
 msgid "Putting the files back..."
 msgstr "ファイルを戻しています..."
 
-#: ui/library/tabs/sync.py:658 ui/library/tabs/sync.py:662
-#: ui/library/tabs/sync.py:1497
+#: ui/library/tabs/sync.py:865 ui/library/tabs/sync.py:869
+#: ui/library/tabs/sync.py:1970
 #, python-brace-format
 msgid "rekordbox's analysis file could not be written: {error}"
 msgstr "rekordbox の解析ファイルに書き込めませんでした: {error}"
 
-#: ui/library/tabs/sync.py:670
+# | msgid "Restore from Backup"
+#: ui/library/tabs/sync.py:877
 #, python-brace-format
-msgid "Put back as the backup holds it: {files}"
-msgstr "バックアップのとおりに戻しました: {files}"
+msgid "Restored from backup: {files}"
+msgstr "バックアップから復元: {files}"
 
-#: ui/library/tabs/sync.py:714 ui/library/tabs/sync.py:964
+#: ui/library/tabs/sync.py:921 ui/library/tabs/sync.py:1171
 msgid "Check the fields to write."
 msgstr "書き込む項目をチェックしてください。"
 
-#: ui/library/tabs/sync.py:732
+# | msgid "" "The Edit tab has changes to this track that are not applied: the
+# | stored " "values are written.\n" "Write the tags anyway?"
+#: ui/library/tabs/sync.py:939
 msgid ""
-"The Edit tab has changes to this track that are not applied: the stored "
-"values are written.\n"
+"The Edit tab has unapplied changes; the stored values are written.\n"
 "Write the tags anyway?"
 msgstr ""
-"編集タブにこのトラックの未適用の変更があります。保存済みの値が書き込まれます。\n"
+"編集タブに未適用の変更があります。保存済みの値が書き込まれます。\n"
 "それでもタグを書き込みますか?"
 
-#: ui/library/tabs/sync.py:740
+#: ui/library/tabs/sync.py:946
 msgid "Reading the file's tags..."
 msgstr "ファイルのタグを読み込み中..."
 
-#: ui/library/tabs/sync.py:762 ui/library/tabs/sync.py:1013
+#: ui/library/tabs/sync.py:968 ui/library/tabs/sync.py:1251
 msgid "The track is no longer in the library."
 msgstr "このトラックはもうライブラリにありません。"
 
-#: ui/library/tabs/sync.py:847
-msgid "The file's tags already hold these values."
-msgstr "ファイルのタグはすでにこの値です。"
+# | msgid "Reading the library"
+# | msgid "Already in the library: {file}"
+#: ui/library/tabs/sync.py:1053
+msgid "Already the same"
+msgstr "変更なし"
 
-#: ui/library/tabs/sync.py:859
+#: ui/library/tabs/sync.py:1065
 msgid "Writing the tags..."
 msgstr "タグを書き込み中..."
 
 # | msgid "" "Also written to {place}, the field DJ software (rekordbox ...)
 # | reads. It " "holds now: {value}"
-#: ui/library/tabs/sync.py:887
+#: ui/library/tabs/sync.py:1093
 #, python-brace-format
 msgid ""
 "Also written to {place}, the field DJ software reads. It holds now: "
 "{value}"
 msgstr "{place} にも書き込みます。DJ ソフトウェアが読む項目です。現在の値: {value}"
 
-#: ui/library/tabs/sync.py:888 ui/windows/changes_dialog.py:115
+#: ui/library/tabs/sync.py:1094 ui/windows/changes_dialog.py:364
 msgid "(empty)"
 msgstr "(空)"
 
-#: ui/library/tabs/sync.py:890
+#: ui/library/tabs/sync.py:1096
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
 msgstr "Serato はここに書くホットキューより先にこれを読みます。そのため空にします (ループと名前はホットキューのタグにもあります)。"
 
-#: ui/library/tabs/sync.py:893
+#: ui/library/tabs/sync.py:1099
 msgid ""
 "Older Serato versions read the hot cues from here: the first five (A-E), "
 "without names; the file's old loops kept."
 msgstr "以前の Serato はここからホットキューを読み込みます: 最初の 5 つ (A-E)、名前なし。ファイルの既存のループは保持されます。"
 
-#: ui/library/tabs/sync.py:928
-msgid ""
-"Another program has the file open (a DJ program with the track loaded?): "
-"the tags were not written. Close it there, then write again."
-msgstr ""
-"ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
-"ソフト?)。タグは書き込まれていません。そちらで閉じてから、もう一度書き込んでください。"
+#: ui/library/tabs/sync.py:1134 ui/library/tabs/sync.py:1418
+msgid "Another program has the file open. Close that program."
+msgstr "別のプログラムがファイルを開いています。そのプログラムを終了してください。"
 
-#: ui/library/tabs/sync.py:943
-#, python-brace-format
-msgid ""
-"The tags were written to the file.\n"
-"Its backup: {path}"
-msgstr ""
-"ファイルにタグを書き込みました。\n"
-"バックアップ: {path}"
-
-#: ui/library/tabs/sync.py:944
-msgid "The tags were written to the file."
-msgstr "ファイルにタグを書き込みました。"
+# | msgid "as written"
+# | msgid "As written"
+#: ui/library/tabs/sync.py:1148
+msgid "Tags written"
+msgstr "タグ書き込み完了"
 
 # | msgid "" "The Edit tab has changes to this track that are not applied: the
 # | stored " "values are written.\n" "Write the tags anyway?"
-#: ui/library/tabs/sync.py:970
+# | msgid "" "The Edit tab has changes to one of these tracks that are not
+# | applied: the" " stored values are written.\n" "Write the tags anyway?"
+#: ui/library/tabs/sync.py:1177
 msgid ""
-"The Edit tab has changes to one of these tracks that are not applied: the"
-" stored values are written.\n"
+"The Edit tab has unapplied changes to one of these tracks; the stored "
+"values are written.\n"
 "Write the tags anyway?"
 msgstr ""
 "編集タブにこれらのトラックのいずれかの未適用の変更があります。保存済みの値が書き込まれます。\n"
 "それでもタグを書き込みますか?"
 
+#: ui/library/tabs/sync.py:1280
+msgid "The file's tags already hold these values."
+msgstr "ファイルのタグはすでにこの値です。"
+
 # | msgid "Writing the tags..."
-#: ui/library/tabs/sync.py:1030
+#: ui/library/tabs/sync.py:1310 ui/library/tabs/sync.py:1315
 #, python-brace-format
 msgid "Writing the tags... {done} / {total}"
 msgstr "タグを書き込み中... {done} / {total}"
 
 # | msgid "Reading the file's tags..."
-#: ui/library/tabs/sync.py:1031
+#: ui/library/tabs/sync.py:1316 ui/windows/changes_dialog.py:279
 #, python-brace-format
 msgid "Reading the files' tags... {done} / {total}"
 msgstr "ファイルのタグを読み込み中... {done} / {total}"
 
-# | msgid "The tags were written to the file."
-#: ui/library/tabs/sync.py:1104
-#, python-brace-format
-msgid "The tags were written to {count} file."
-msgid_plural "The tags were written to {count} files."
-msgstr[0] "{count} 個のファイルにタグを書き込みました。"
-
-# | msgid "The file's tags already hold these values."
-#: ui/library/tabs/sync.py:1109
-#, python-brace-format
-msgid "{count} file already holds these values."
-msgid_plural "{count} files already hold these values."
-msgstr[0] "{count} 個のファイルはすでにこの値です。"
-
-# | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-# | msgid "{n} file could not be read:"
-# | msgid_plural "{n} files could not be read:"
-#: ui/library/tabs/sync.py:1112
-#, python-brace-format
-msgid "{count} file could not be written."
-msgid_plural "{count} files could not be written."
-msgstr[0] "{count} 個のファイルに書き込めませんでした。"
-
-#: ui/library/tabs/sync.py:1131
+#: ui/library/tabs/sync.py:1388
 msgid "There is no backup of this file's tags."
 msgstr "このファイルのタグのバックアップはありません。"
 
-#: ui/library/tabs/sync.py:1139
+# | msgid "Put '{file}' back as the backup of {when} holds it?"
+#: ui/library/tabs/sync.py:1396
 #, python-brace-format
-msgid "Put '{file}' back as the backup of {when} holds it?"
-msgstr "「{file}」を {when} のバックアップのとおりに戻しますか?"
+msgid "Restore '{file}' from the backup of {when}?"
+msgstr "「{file}」を {when} のバックアップから復元しますか?"
 
-#: ui/library/tabs/sync.py:1149
+#: ui/library/tabs/sync.py:1406
 msgid "Putting the file back..."
 msgstr "ファイルを戻しています..."
 
-#: ui/library/tabs/sync.py:1161
-msgid ""
-"Another program has the file open (a DJ program with the track loaded?): "
-"it was not put back. Close it there, then restore again."
-msgstr ""
-"ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
-"ソフト?)。元に戻していません。そちらで閉じてから、もう一度復元してください。"
+# | msgid "Restore from Backup"
+#: ui/library/tabs/sync.py:1429
+msgid "Restored from backup"
+msgstr "バックアップから復元完了"
 
-#: ui/library/tabs/sync.py:1173
-msgid "The file was put back as the backup holds it."
-msgstr "ファイルをバックアップの状態に戻しました。"
+#: ui/library/tabs/sync.py:1447
+#, python-brace-format
+msgid "{field}: {warning}"
+msgstr "{field}: {warning}"
 
-#: ui/library/tabs/sync.py:1200 ui/library/tabs/sync.py:1212
+# | msgid "{field}: {warning}"
+#: ui/library/tabs/sync.py:1449
+#, python-brace-format
+msgid "{field} ({count} file): {warning}"
+msgid_plural "{field} ({count} files): {warning}"
+msgstr[0] "{field}（{count} ファイル）: {warning}"
+
+#: ui/library/tabs/sync.py:1483 ui/library/tabs/sync.py:1495
 msgid "(not read)"
 msgstr "(読み込めません)"
 
-#: ui/library/tabs/sync.py:1201
+#: ui/library/tabs/sync.py:1484
 #, python-brace-format
 msgid "{count} grid marker from {start}, {bpm} BPM at the end"
 msgid_plural "{count} grid markers from {start}, {bpm} BPM at the end"
 msgstr[0] "グリッドマーカー {count} 個、{start} から、最後は {bpm} BPM"
 
-#: ui/library/tabs/sync.py:1207 ui/library/tabs/sync.py:1218
+#: ui/library/tabs/sync.py:1490 ui/library/tabs/sync.py:1501
 msgid "no hot cues"
 msgstr "ホットキューなし"
 
-#: ui/library/tabs/sync.py:1208
+#: ui/library/tabs/sync.py:1491
 msgid "BPM locked"
 msgstr "BPM ロック"
 
-#: ui/library/tabs/sync.py:1213
+#: ui/library/tabs/sync.py:1496
 #, python-brace-format
 msgid "{count} tempo segment from {start}, {bpm} BPM at the end"
 msgid_plural "{count} tempo segments from {start}, {bpm} BPM at the end"
@@ -7401,112 +7391,120 @@ msgstr[0] "テンポ区間 {count} 個、{start} から、最後は {bpm} BPM"
 
 # | msgid "" "Serato counts 4-beat bars from the first downbeat: the bars of
 # | another " "length here (a 3-beat bar, 7/4) are not kept."
-#: ui/library/tabs/sync.py:1230
+#: ui/library/tabs/sync.py:1513
 msgid ""
 "Serato counts 4-beat bars from the first downbeat: bars of another length"
 " are not kept."
 msgstr "Serato は最初のダウンビートから 4 拍の小節で数えます。長さの違う小節は保持されません。"
 
-#: ui/library/tabs/sync.py:1233
+#: ui/library/tabs/sync.py:1516
 msgid "Serato has 8 hot cues: the JumpCUEs past H are left out."
 msgstr "Serato のホットキューは 8 つです。H より後の JumpCUE は省かれます。"
 
-#: ui/library/tabs/sync.py:1235
+#: ui/library/tabs/sync.py:1518
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
 msgstr "Serato にはメモリーキューがないため、CUEポイントは省かれます (環境設定 > ライブラリ > Serato でホットキューにできます)。"
 
-#: ui/library/tabs/sync.py:1238
+#: ui/library/tabs/sync.py:1521
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr "Serato のホットキューは 8 つです。空きスロットのない CUEポイントは省かれます。"
 
-#: ui/library/tabs/sync.py:1254 ui/library/tabs/sync.py:1388
+#: ui/library/tabs/sync.py:1537 ui/library/tabs/sync.py:1705
 msgid "The analysis file (.EXT)"
 msgstr "解析ファイル (.EXT)"
 
-#: ui/library/tabs/sync.py:1254 ui/library/tabs/sync.py:1389
+#: ui/library/tabs/sync.py:1537 ui/library/tabs/sync.py:1706
 msgid "The track's analysis folder"
 msgstr "トラックの解析フォルダー全体"
 
-#: ui/library/tabs/sync.py:1261 ui/library/tabs/sync.py:1545
+#: ui/library/tabs/sync.py:1544 ui/library/tabs/sync.py:2035
 msgid "The tags only"
 msgstr "タグのみ"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: ui/library/tabs/sync.py:1261 ui/library/tabs/sync.py:1548
+#: ui/library/tabs/sync.py:1544 ui/library/tabs/sync.py:2038
 msgid "The whole file"
 msgstr "ファイル全体"
 
-#: ui/library/tabs/sync.py:1272
+#: ui/library/tabs/sync.py:1555
 #, python-brace-format
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
 msgstr "{label} は前のフレーズに続けます (環境設定 > ライブラリ > Rekordbox)。"
 
-#: ui/library/tabs/sync.py:1274
+#: ui/library/tabs/sync.py:1557
 msgid ""
 "The mood has no more verses: the verse runs past its last verse are its "
 "last verse."
 msgstr "このムードにはこれ以上ヴァースがありません。最後のヴァース以降のまとまりは最後のヴァースになります。"
 
-#: ui/library/tabs/sync.py:1320 ui/library/tabs/sync.py:1459
+#: ui/library/tabs/sync.py:1603 ui/library/tabs/sync.py:1918
 msgid "(none)"
 msgstr "(なし)"
 
-#: ui/library/tabs/sync.py:1383 ui/library/tabs/sync.py:1540
+#: ui/library/tabs/sync.py:1700 ui/library/tabs/sync.py:2030
 msgid "Backup before writing"
 msgstr "書き込み前のバックアップ"
 
-#: ui/library/tabs/sync.py:1388
+#: ui/library/tabs/sync.py:1705
 msgid "The one file the phrases are written into."
 msgstr "フレーズが書き込まれる 1 つのファイルです。"
 
 # | msgid "Reading rekordbox's analysis of the track..."
-#: ui/library/tabs/sync.py:1390
+#: ui/library/tabs/sync.py:1707
 msgid "All of rekordbox's analysis files of the track."
 msgstr "このトラックの rekordbox の解析ファイルすべて。"
 
-#: ui/library/tabs/sync.py:1399
+#: ui/library/tabs/sync.py:1716
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr "{folder} に保管されます。元に戻すには元の場所にコピーし直してください。"
 
-#: ui/library/tabs/sync.py:1408
+#: ui/library/tabs/sync.py:1725
 msgid "Write Phrases"
 msgstr "フレーズを書き込む"
 
-#: ui/library/tabs/sync.py:1439
+#: ui/library/tabs/sync.py:1898
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr "「{file}」の rekordbox のフレーズが変わります:"
 
-#: ui/library/tabs/sync.py:1443
+#: ui/library/tabs/sync.py:1902
 msgid "rekordbox now"
 msgstr "現在の rekordbox"
 
-#: ui/library/tabs/sync.py:1444 ui/library/tabs/sync.py:1563
+#: ui/library/tabs/sync.py:1903 ui/library/tabs/sync.py:2053
 msgid "Written"
 msgstr "書き込む値"
 
-#: ui/library/tabs/sync.py:1484
+# | msgid "as written"
+# | msgid "As written"
+# | msgid "Nothing was written."
+#: ui/library/tabs/sync.py:1941 ui/windows/changes_dialog.py:282
+msgid "Nothing to write."
+msgstr "書き込むものはありません。"
+
+# | msgid "" "The phrases are {ms} ms off rekordbox's beats at most: its
+# | beatgrid is " "not the track's. Import the XML's beatgrid in rekordbox
+# | first, then write" " the phrases again."
+#: ui/library/tabs/sync.py:1958
 #, python-brace-format
 msgid ""
-"The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is "
-"not the track's. Import the XML's beatgrid in rekordbox first, then write"
-" the phrases again."
+"The phrases are up to {ms} ms off rekordbox's beats. Import the XML's "
+"beatgrid in rekordbox."
 msgstr ""
-"フレーズが rekordbox のビートから最大 {ms} ms ずれています。rekordbox "
-"のビートグリッドがこのトラックのものではありません。先に rekordbox で XML "
-"のビートグリッドをインポートしてから、フレーズをもう一度書き込んでください。"
+"フレーズが rekordbox のビートと最大 {ms} ms ずれています。rekordbox で XML "
+"のビートグリッドをインポートしてください。"
 
 # | msgid "" "The file's hot cues {slots} stay: Settings > Library > Serato
 # | keeps the " "file's hot cues in the slots left, those written here before
 # | too (a " "JumpCUE removed since). Turn that off to replace them all."
-#: ui/library/tabs/sync.py:1504
+#: ui/library/tabs/sync.py:1977
 #, python-brace-format
 msgid ""
 "The file's hot cues {slots} stay, as Settings > Library > Serato keeps "
@@ -7515,28 +7513,22 @@ msgstr ""
 "ファイルのホットキュー {slots} は残ります: 環境設定 > ライブラリ > Serato "
 "が空いたスロットにファイルのホットキューを残します。すべて置き換えるにはそのオプションをオフにしてください。"
 
-# | msgid "{field}: {warning}"
-#: ui/library/tabs/sync.py:1536
+#: ui/library/tabs/sync.py:1997
 #, python-brace-format
-msgid "{file}: {field}: {warning}"
-msgstr "{file}: {field}: {warning}"
+msgid "Not written (window closed): {count}"
+msgstr "未書き込み(ウィンドウを閉じた): {count}"
 
-#: ui/library/tabs/sync.py:1537
-#, python-brace-format
-msgid "{field}: {warning}"
-msgstr "{field}: {warning}"
-
-#: ui/library/tabs/sync.py:1546
+#: ui/library/tabs/sync.py:2036
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr "書き込みで置き換わる部分のバイト (数 KB、カバー画像があればそれ以上): オーディオがそのままである限り、ファイルを正確に元に戻せます。"
 
-#: ui/library/tabs/sync.py:1548
+#: ui/library/tabs/sync.py:2038
 msgid "A copy of the whole file, as large as it is."
 msgstr "ファイル全体のコピー (ファイルと同じサイズ)。"
 
-#: ui/library/tabs/sync.py:1556
+#: ui/library/tabs/sync.py:2046
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr "{folder} に保存されます。「バックアップから復元」で元に戻せます。"
@@ -8128,7 +8120,7 @@ msgstr "デッキモニター"
 
 #: ui/shortcuts.py:107
 msgid "Shows or closes the window of another DJ program's decks."
-msgstr "別の DJ ソフトのデッキのウィンドウを表示または閉じます。"
+msgstr "別の DJ ソフトのデッキを表示するウィンドウを開くか閉じます。"
 
 # | msgid "Audio engine"
 #: ui/shortcuts.py:108
@@ -8375,8 +8367,8 @@ msgstr "作品ウィンドウ: タイアップで使われているすべての�
 #: ui/library/tabs/export.py:626 ui/library/tabs/export.py:656
 #: ui/library/tabs/export.py:662 ui/library/tabs/export.py:670
 #: ui/library/tabs/export.py:680 ui/library/tabs/export.py:779
-#: ui/library/tabs/export.py:854 ui/library/tabs/export.py:861
-#: ui/library/tabs/export.py:863 ui/shortcuts.py:165
+#: ui/library/tabs/export.py:851 ui/library/tabs/export.py:858
+#: ui/library/tabs/export.py:860 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr "トラックのエクスポート"
 
@@ -8407,8 +8399,8 @@ msgstr "ファイルにタグを書き込む"
 msgid "The selected tracks' stored values written into their audio files' tags."
 msgstr "選択したトラックの保存済みの値をオーディオファイルのタグに書き込みます。"
 
-#: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:266
-#: ui/library/actions.py:285 ui/shortcuts.py:171
+#: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:264
+#: ui/library/actions.py:283 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "タグを再読み込み"
@@ -8814,15 +8806,15 @@ msgstr "キーが同じ隣り合う区間をすべて 1 つに結合します"
 
 #: ui/shortcuts.py:257
 msgid "Listening aid: root"
-msgstr "試聴の補助: 根音"
+msgstr "確認音: 根音"
 
 #: ui/shortcuts.py:258
 msgid "Listening aid: root and fifth"
-msgstr "試聴の補助: 根音と 5 度"
+msgstr "確認音: 根音と 5 度"
 
 #: ui/shortcuts.py:259
 msgid "Listening aid: tonic chord"
-msgstr "試聴の補助: 主和音"
+msgstr "確認音: 主和音"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
@@ -9115,6 +9107,11 @@ msgstr "ラテン語"
 msgid "Type a language's name in any language, or its tag (ko-KR)."
 msgstr "言語名をどの言語でも入力するか、タグ (ko-KR) を入力してください。"
 
+#: ui/widgets/pager.py:73
+#, python-brace-format
+msgid "{first}–{last} of {total}"
+msgstr "{first}–{last} / {total}"
+
 #: ui/windows/about_dialog.py:185
 msgid "About Mixlyzer"
 msgstr "Mixlyzer について"
@@ -9151,11 +9148,18 @@ msgstr "サードパーティのライセンス"
 msgid "The notices file is missing: {path}"
 msgstr "ライセンス表記のファイルがありません: {path}"
 
-#: ui/windows/changes_dialog.py:52
+#: ui/windows/changes_dialog.py:113
 msgid "Field"
 msgstr "項目"
 
-#: ui/windows/changes_dialog.py:114
+# | msgid "Reading the file's tags..."
+# | msgid "Finding the files..."
+#: ui/windows/changes_dialog.py:346
+#, python-brace-format
+msgid "{title}: reading the file..."
+msgstr "{title}: ファイルを読み込み中..."
+
+#: ui/windows/changes_dialog.py:363
 #, python-brace-format
 msgid "{field} ({place})"
 msgstr "{field} ({place})"

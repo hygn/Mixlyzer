@@ -284,7 +284,7 @@ class MidiSettingsMixin:
             names = "\n".join(f"{midi.Message.parse(t).label()}: {self._action_name(o)}" for t, o in taken)
             answer = QMessageBox.question(
                 self, "MIDI",
-                tr("Already used:\n{uses}\n\nUse them here instead (taken from those actions)?").format(uses=names))
+                tr("Already used:\n{uses}\n\nMove them here?").format(uses=names))
             if answer != QMessageBox.Yes:
                 return
             for t, other in taken:

@@ -122,8 +122,8 @@ def build_backups_group(dialog) -> QtWidgets.QGroupBox:
             return
         answer = QtWidgets.QMessageBox.question(
             dialog, tr("Delete Backups"),
-            tr_n("Delete {count} backup? It cannot be put back after this.",
-                 "Delete {count} backups? They cannot be put back after this.", len(paths)).format(count=len(paths)),
+            tr_n("Delete {count} backup? This cannot be undone.",
+                 "Delete {count} backups? This cannot be undone.", len(paths)).format(count=len(paths)),
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
         if answer != QtWidgets.QMessageBox.Yes:
             return

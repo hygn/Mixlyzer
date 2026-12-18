@@ -411,9 +411,8 @@ class LibrarySettingsMixin:
             return
         answer = QMessageBox.warning(
             self, tr("Sync Library Database"),
-            tr("Every track's BPM, key and search tables in the library database will be made again from its "
-               "stored analysis. A BPM or key typed in the Edit Track tab is replaced too, and this cannot be "
-               "undone.\n\nSync now?"),
+            tr("Every track's BPM, key and search tables are rebuilt from its stored analysis, those typed in the "
+               "Edit Track tab included. This cannot be undone.\n\nSync now?"),
             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if answer != QMessageBox.Yes:
             return

@@ -161,11 +161,11 @@ class TagWriteError(Exception):
 
 
 def _damaged() -> TagWriteError:
-    return TagWriteError(tr("The file's tags are damaged or of a kind not written here; the file is unchanged."))
+    return TagWriteError(tr("The file's tags are damaged or of an unsupported kind."))
 
 
 def _not_read_back() -> TagWriteError:
-    return TagWriteError(tr("The written tags did not read back as written; the file is unchanged."))
+    return TagWriteError(tr("The written tags did not read back as written."))
 
 
 def tag_text(value) -> str:
@@ -507,7 +507,7 @@ def _copy(src, out, length: int) -> None:
     while length > 0:
         block = src.read(min(length, _COPY_BLOCK))
         if not block:
-            raise TagWriteError(tr("The file changed while its tags were written; it is unchanged."))
+            raise TagWriteError(tr("The file changed while its tags were written."))
         out.write(block)
         length -= len(block)
 
@@ -1379,7 +1379,7 @@ def _shift_offsets(moov: bytearray, after: int, shift: int) -> None:
             if value >= after:
                 value += shift
                 if value >= 1 << (8 * width):
-                    raise TagWriteError(tr("The file's chunk offsets cannot take the longer tags; it is unchanged."))
+                    raise TagWriteError(tr("The file's chunk offsets cannot take the longer tags."))
                 moov[p:p + width] = value.to_bytes(width, "big")
 
 

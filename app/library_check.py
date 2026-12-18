@@ -37,7 +37,7 @@ def _migrate_question(status: LibraryStatus, now: bool) -> str:
                                      backup=_backup(status))
     if now:
         return text + "\n\n" + tr("Migrate it now?")
-    return text + "\n\n" + tr("Mixlyzer restarts to migrate it. Restart now?")
+    return text + "\n\n" + tr("Restart Mixlyzer to migrate it?")
 
 
 def _migrated(summary: MigrationSummary) -> str:

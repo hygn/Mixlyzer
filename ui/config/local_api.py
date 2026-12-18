@@ -249,9 +249,7 @@ class LocalApiSettingsMixin:
         names = ", ".join(self.tbl_paired_apps.item(r, 0).text() for r in rows)
         answer = QtWidgets.QMessageBox.question(
             self, tr("Unpair"),
-            tr_n("Unpair {names}? It pairs again to use Mixlyzer.",
-                 "Unpair {count} apps ({names})? They pair again to use Mixlyzer.", len(rows)).format(
-                count=len(rows), names=names),
+            tr("Unpair {names}?").format(names=names),
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
         if answer != QtWidgets.QMessageBox.Yes:
             return

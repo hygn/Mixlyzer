@@ -1059,7 +1059,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(shown, [("あのね", "Title", "あのね", "0"), ("あのね", "Artist", "Edited", "File Artist"),
                                  ("あのね", "Album", "Album One", "File Album"), ("あのね", "Track", "5", "(empty)")])
         self.assertEqual(len(warned), 1)
-        self.assertIn("1 file", warned[0])
+        self.assertIn(": 1", warned[0])
         self.assertEqual(synced, [self.uids[0]])                        # the track written, in the Rekordbox XML
 
     def drop_on_row(self, path: str, row: int) -> bool:

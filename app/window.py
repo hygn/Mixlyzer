@@ -683,7 +683,7 @@ class AppWindow(QtWidgets.QMainWindow):
             return
         box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Warning, tr("Unsaved Edits"),
                                     tr("The loaded track has edits not saved."), parent=self)
-        box.setInformativeText(tr("Save them, discard them, or cancel?"))
+        box.setInformativeText(tr("Save them?"))
         box.setStandardButtons(QtWidgets.QMessageBox.Save | QtWidgets.QMessageBox.Discard
                                | QtWidgets.QMessageBox.Cancel)
         box.setDefaultButton(QtWidgets.QMessageBox.Save)
@@ -824,7 +824,7 @@ class AppWindow(QtWidgets.QMainWindow):
         name = track.title or os.path.basename(track.path)
         box = QtWidgets.QMessageBox(
             QtWidgets.QMessageBox.Question, tr("Track File Not Found"),
-            tr('Cannot load "{name}": its file is missing.\n{path}\n\nSet the file\'s new location?').format(
+            tr('File not found: "{name}"\n{path}\n\nLocate it?').format(
                 name=name, path=track.path),
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, self)
         if more:
