@@ -83,19 +83,20 @@ class WorksWindow(QDialog):
                                       "comment show the title in the interface's language.</p>"))
         self.tbl_aliases = _TextTable(tr("Type"), tr("Language"), tr("Alias"), rows_shown=4,
                                       picks={0: tieup.ALIAS_TYPES, 1: LANG})
-        self.tbl_aliases.setToolTip(tr("<p>Other names the work is found by, never shown: a common name, an "
-                                       "abbreviation or a search hint.</p>"))
+        self.tbl_aliases.setToolTip(tr("<p>Other names the work is found by. They are never shown: a common name, "
+                                       "an abbreviation or a search hint.</p>"))
         self.tbl_urls = _TextTable(tr("Label"), tr("URL"), rows_shown=3)
         self.list_tracks = QListWidget()
         self.list_tracks.setFixedHeight(self.list_tracks.fontMetrics().lineSpacing() * 5 + 12)
-        self.list_tracks.setToolTip(tr("The tracks with a tie-up to this work: a change to the work is theirs."))
+        self.list_tracks.setToolTip(tr("Lists the tracks with a tie-up to this work. A change to the work applies "
+                                       "to all of them."))
         self.btn_save = QPushButton(tr("Save"))
         self.btn_revert = QPushButton(tr("Discard Changes"))
         self.btn_merge = QPushButton(tr("Merge Into…"))
-        self.btn_merge.setToolTip(tr("<p>The same work entered twice: this one's names and references are added to "
-                                     "the one picked, its tracks' tie-ups moved there, and this one deleted.</p>"))
+        self.btn_merge.setToolTip(tr("<p>For a work entered twice: adds this one's names and references to the one "
+                                     "picked, moves its tracks' tie-ups there, and deletes this one.</p>"))
         self.btn_delete = QPushButton(tr("Delete Work"))
-        self.btn_delete.setToolTip(tr("The work deleted with every track's tie-up to it."))
+        self.btn_delete.setToolTip(tr("Deletes the work and every track's tie-up to it."))
         right = QWidget()
         form = QFormLayout(right)
         form.setContentsMargins(0, 0, 0, 0)

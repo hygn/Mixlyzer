@@ -51,7 +51,7 @@ class JumpCUEEditMixin:
         self.jc_reanalyze = QtWidgets.QToolButton()
         self.jc_reanalyze.setIcon(icon("beatgrid_reanalyze"))
         self.jc_reanalyze.setIconSize(QtCore.QSize(14, 14))
-        self.jc_reanalyze.setToolTip(tr("Reanalyze the JumpCUEs with the current beatgrid"))
+        self.jc_reanalyze.setToolTip(tr("Reanalyze the JumpCUEs with the current beatgrid."))
         page.tool_slot.addWidget(self.jc_reanalyze)
         self.jc_reanalyze.clicked.connect(self._reanalyze_jumpCUE)
 
@@ -118,16 +118,16 @@ class JumpCUEEditMixin:
                 slot.show_cue(None)
                 slot.setEnabled(self._jc_slot_letter(i) is not None)
                 slot.btn_action.setEnabled(editable)
-                slot.btn_action.setToolTip(tr("SET: a JumpCUE in this slot at the nearest beat"))
+                slot.btn_action.setToolTip(tr("SET: set this slot's JumpCUE at the nearest beat."))
                 slot.set_action_lit(False)
                 continue
             slot.setEnabled(True)
             slot.btn_action.setEnabled(True)
-            slot.btn_action.setToolTip(tr("Jump here on the next beat (when stopped: move the playhead here)"))
+            slot.btn_action.setToolTip(tr("Jump here on the next beat. When stopped, moves the playhead here."))
             point = float(cue.point)
             color = get_jumpcue_pair_color(self._jump_cue_groups[self._jc_group_of(cue)].color_idx)
             slot.show_cue(tuple(color), cue.label, _jumpcue_name(cue), format_cue_time(point))
-            slot.name.setToolTip(tr("{time} - double-click to rename").format(time=format_cue_time(point)))
+            slot.name.setToolTip(tr("{time} - double-click to rename.").format(time=format_cue_time(point)))
             slot.set_action_lit(armed_point is not None and abs(point - armed_point) < 1e-3)
         self._refresh_jc_editor()
 

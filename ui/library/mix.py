@@ -24,8 +24,8 @@ class _CriteriaToggle(_MatchToggle):
     """AND | OR of the mix criteria."""
 
     def _update_tooltip(self) -> None:
-        self.setToolTip(tr("AND: every criterion turned on (click to switch)") if self.match_all()
-                        else tr("OR: any criterion turned on (click to switch)"))
+        self.setToolTip(tr("AND: tracks meet every criterion turned on. Click to switch.") if self.match_all()
+                        else tr("OR: tracks meet any criterion turned on. Click to switch."))
 
 
 class _DirectionToggle(_MatchToggle):
@@ -39,10 +39,10 @@ class _DirectionToggle(_MatchToggle):
         return self.isChecked()
 
     def _update_tooltip(self) -> None:
-        self.setToolTip(tr("<p>Next: tracks to blend in from the loaded one's interlude or outro, at their "
-                           "start (click to switch).</p>") if not self.previous()
-                        else tr("<p>Previous: tracks whose interlude or outro blends into the loaded one's start "
-                                "(click to switch).</p>"))
+        self.setToolTip(tr("<p>Next: tracks to blend in at their start from the loaded track's interlude or outro. "
+                           "Click to switch.</p>") if not self.previous()
+                        else tr("<p>Previous: tracks whose interlude or outro blends into the loaded track's start. "
+                                "Click to switch.</p>"))
 
 
 class MixMixin:

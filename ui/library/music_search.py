@@ -178,7 +178,7 @@ class MusicSearchBar(QtWidgets.QFrame):
         self.device.setTextFormat(QtCore.Qt.RichText)
         self.device.setTextInteractionFlags(QtCore.Qt.LinksAccessibleByMouse | QtCore.Qt.LinksAccessibleByKeyboard)
         self.device.setStyleSheet(f"color: {theme.text_dim}; background: transparent;")
-        self.device.setToolTip(tr("The microphone Search by Music listens to: click its name to pick another."))
+        self.device.setToolTip(tr("The microphone Search by Music listens to. Click its name to pick another."))
         self.device.linkActivated.connect(lambda _link: self._menu())
         self.status = ElidedLabel()
         self.status.setStyleSheet(f"color: {theme.text_dim}; background: transparent;")

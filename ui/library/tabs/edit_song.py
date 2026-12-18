@@ -114,8 +114,8 @@ class EditTrackPanel(QWidget):
         margins = 2 * (self.ed_comment.frameWidth() + int(self.ed_comment.document().documentMargin()))
         self.ed_comment.setFixedHeight(QFontMetrics(self.ed_comment.font()).lineSpacing() * COMMENT_LINES + margins)
         self.ed_path = QLineEdit()
-        self.ed_path.setToolTip(tr("The track's audio file. Set it when the file was moved or renamed;\n"
-                                   "the analysis, playlists and CUEs stay with the track."))
+        self.ed_path.setToolTip(tr("The track's audio file. Set it when the file was moved or renamed.\nThe "
+                                   "analysis, playlists and CUEs stay with the track."))
         btn_browse = QPushButton(tr("Browse..."))
         btn_browse.clicked.connect(self._browse_path)
         path_row = QWidget(); path_lay = QHBoxLayout(path_row); path_lay.setContentsMargins(0, 0, 0, 0)

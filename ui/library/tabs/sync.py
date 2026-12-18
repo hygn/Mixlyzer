@@ -217,7 +217,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
 
         tags = QtWidgets.QGroupBox(tr("File Tags"))
         tags.setToolTip(tr(
-            "<p>Write the library's values into the audio file's own tags: only the fields checked change; the "
+            "<p>Write the library's values into the audio file's own tags. Only the checked fields change; the "
             "file's other tags, its artwork and its audio stay as they are.</p>"
         ))
         self.tag_fields: dict[str, QtWidgets.QCheckBox] = {}
@@ -240,14 +240,14 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._field_names[field] = label
         self.cb_comment_tieups = QtWidgets.QCheckBox(tr("Tie-ups after the comment"))
         self.cb_comment_tieups.setToolTip(tr(
-            "<p>The comment written with the song's tie-ups after it; the library's comment stays as it is.</p>"))
+            "<p>Writes the comment with the song's tie-ups after it. The library's comment stays as it is.</p>"))
         self.cb_comment_tieups.setEnabled(False)
         self.tag_fields["comment"].toggled.connect(lambda _on: self._update_tag_controls())
         grid.addWidget(self.cb_comment_tieups, (len(self.tag_fields) + 1) // 2, 0, 1, 2)
         self.cb_serato = QtWidgets.QCheckBox(tr("Serato beatgrid and hot cues"))
         self.cb_serato.setToolTip(tr(
-            "<p>Serato DJ's beatgrid and hot cues, written into the file's tags; the hot cues as Settings > Library "
-            "> Serato says. The file's Serato loops and track colour are kept.</p>"))
+            "<p>Writes Serato DJ's beatgrid and hot cues into the file's tags, the hot cues as Settings > Library > "
+            "Serato sets. The file's Serato loops and track color are kept.</p>"))
         grid.addWidget(self.cb_serato, (len(self.tag_fields) + 1) // 2 + 1, 0, 1, 2)
         self._field_names.update({"serato_beatgrid": tr("Serato beatgrid"), "serato_markers": tr("Serato hot cues"),
                                   "serato_markers_old": tr("Serato's old hot cues (A-E)"),
@@ -259,7 +259,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self.btn_write_tags.clicked.connect(lambda: self.write_tags())
         self.btn_restore_tags = QtWidgets.QPushButton(tr("Restore from Backup..."))
         self.btn_restore_tags.setToolTip(tr(
-            "<p>Put the track's file back as it was before its tags were written, from its backup.</p>"))
+            "<p>Restore the track's file from its backup, as it was before its tags were written.</p>"))
         self.btn_restore_tags.clicked.connect(self.restore_tags)
         # one above the other, the panel's width each (side by side they widened a narrow panel)
         tag_btns = QtWidgets.QVBoxLayout()
@@ -275,12 +275,12 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self.cb_rekordbox_xml = QtWidgets.QCheckBox("Rekordbox XML")
         self.cb_rekordbox_xml.setChecked(True)
         self.cb_rekordbox_xml.setToolTip(tr(
-            "<p>The track written into the Rekordbox XML again: its beatgrid, CUE points, JumpCUEs and values as "
+            "<p>Writes this track into the Rekordbox XML again: its beatgrid, CUE points, JumpCUEs and values as "
             "stored now.</p>"))
         self.cb_rekordbox_phrases = QtWidgets.QCheckBox(tr("Phrases"))
         self.cb_rekordbox_phrases.setToolTip(tr(
-            "<p>The track's phrases written into rekordbox's own analysis of it, on the beatgrid rekordbox holds: "
-            "import the XML's beatgrid first. rekordbox must be closed; a preview shows what is written, and its "
+            "<p>Writes the track's phrases into rekordbox's own analysis of it, on the beatgrid rekordbox holds. "
+            "Import the XML's beatgrid first. rekordbox must be closed. A preview shows what is written, and the "
             "analysis file is backed up first.</p>"))
         self.rekordbox_note = QtWidgets.QLabel("")
         self.rekordbox_note.setWordWrap(True)
@@ -298,7 +298,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         rekordbox_layout.addWidget(self.btn_rekordbox_sync)
         self.btn_rekordbox_restore = QtWidgets.QPushButton(tr("Restore from Backup..."))
         self.btn_rekordbox_restore.setToolTip(tr(
-            "<p>Put the track's rekordbox analysis back as it was before its phrases were written, from its backup. "
+            "<p>Restore the track's rekordbox analysis from its backup, as it was before its phrases were written. "
             "rekordbox must be closed.</p>"))
         self.btn_rekordbox_restore.clicked.connect(self.restore_rekordbox)
         rekordbox_layout.addWidget(self.btn_rekordbox_restore)

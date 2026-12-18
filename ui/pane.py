@@ -339,7 +339,7 @@ class MainPane(QtWidgets.QWidget):
         widest = max(fm.horizontalAdvance(_range_text(r)) for r in TEMPO_STEP)
         self.btn_tempo_range.setFixedSize(widest + 2 * 4 + 2 + 4, fm.height() + 4)
         self.btn_tempo_range.setText(_range_text(self._tempo_range))
-        self.btn_tempo_range.setToolTip(tr("Tempo range: ±6% / ±10% / ±16% / WIDE; click for the next"))
+        self.btn_tempo_range.setToolTip(tr("Tempo range: ±6% / ±10% / ±16% / WIDE. Click for the next one."))
         self.btn_tempo_range.setStyleSheet(
             "QToolButton { border: 1px solid #4a4a4a; background: #181818; border-radius: 3px; color: #e6e6e6;"
             " padding: 0px 4px; }\n"
@@ -359,7 +359,7 @@ class MainPane(QtWidgets.QWidget):
         self.v_tempo.setFixedWidth(QtGui.QFontMetrics(f).horizontalAdvance(widest) + 4)
 
         self.tempo_slider = _OneStepWheelSlider(QtCore.Qt.Vertical)
-        self.tempo_slider.setToolTip(tr("Tempo (WIDE: 0%-200%, 0 stops)"))
+        self.tempo_slider.setToolTip(tr("Tempo. WIDE: 0%-200%; 0 stops the track."))
         self._set_tempo_fader(self._tempo_factor, self._tempo_range)
 
         tempo_v.addWidget(self.btn_tempo_range, 0, QtCore.Qt.AlignHCenter)
@@ -423,13 +423,13 @@ class MainPane(QtWidgets.QWidget):
             self.btn_cue.styleSheet() + f"QToolButton[lit=true] {{ background: {CUE_COLOR}; }}\n")
         self.btn_cue.setProperty("lit", False)
         self.btn_cue.setToolTip(tr(
-            "CUE: stopped, sets the cue point here / held on the cue point, plays until let go; playing, back to "
-            "the cue point and stop"))
+            "CUE: when stopped, sets the cue point here; when held on the cue point, plays until released; when "
+            "playing, returns to the cue point and stops."))
 
         self.btn_tempo_reset = _mk_square_btn("RST")
-        self.btn_tempo_reset.setToolTip(tr("Tempo reset (100%)"))
+        self.btn_tempo_reset.setToolTip(tr("Reset the tempo to 100%."))
         self.btn_mt = _mk_square_btn("MT", checkable=True)
-        self.btn_mt.setToolTip(tr("Master tempo: time stretch keeps the pitch"))
+        self.btn_mt.setToolTip(tr("Master tempo: time stretch keeps the pitch."))
         self.btn_mt.setChecked(self._timestretch_enabled())
 
         for btn in (self.btn_mt, self.btn_tempo_reset):

@@ -367,7 +367,8 @@ class AppWindow(QtWidgets.QMainWindow):
         # DECKS: Deck Monitor's window (another program's decks), lit while it is open
         self.deck_monitor_button = Lamp("OPEN")
         self.deck_monitor_button.setCheckable(True)
-        self.deck_monitor_button.setToolTip(tr("Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"))
+        self.deck_monitor_button.setToolTip(tr("Deck Monitor: show another DJ program's decks beside Mixlyzer's "
+                                               "analysis."))
         self.deck_monitor_button.clicked.connect(lambda: self.toggle_deck_monitor())
         self.deck_monitor_button.toggled.connect(self.deck_monitor_button.set_lit)
         self.deck_monitor.open_changed.connect(self.deck_monitor_button.setChecked)

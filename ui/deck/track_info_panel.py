@@ -181,7 +181,7 @@ class VerticalPeakMeter(QtWidgets.QWidget):
         self.setFixedWidth(10)
         self.setMinimumHeight(TrackInfoPanel.HEADER_H - 6)
         self.setMaximumHeight(TrackInfoPanel.HEADER_H - 6)
-        self.setToolTip(tr("Channel level (before the fader): -30 to +12 dB."))
+        self.setToolTip(tr("Sets the channel level before the fader: -30 to +12 dB."))
         self._anim.start()
 
     def set_level_dbfs(self, dbfs: float) -> None:
@@ -574,7 +574,8 @@ class TrackInfoPanel(QtWidgets.QWidget):
             # plain text (drawn the same): a rich-text label builds a new text document per change, every frame here
             cell.setTextFormat(QtCore.Qt.PlainText)
             cell.setCursor(QtCore.Qt.PointingHandCursor)
-            cell.setToolTip(tr("Click: elapsed / total, −remaining / total, elapsed / −remaining in turn."))
+            cell.setToolTip(tr("Click to switch between elapsed / total, −remaining / total and elapsed / "
+                               "−remaining."))
         # current phrase, last on the time row (its width never moves anything):
         # a squircle in the phrase colour, then the label in white
         self._phrase_swatch = QtWidgets.QLabel()
@@ -796,13 +797,13 @@ class TrackInfoPanel(QtWidgets.QWidget):
 
     def set_eq_available(self, available: bool) -> None:
         """The EQ knobs work on the native engine's mixer alone (the Python engine has no EQ)."""
-        self.knobs[0].setToolTip(tr("TRIM: the level before the volume fader, -24 to +9 dB. Double-click: 0 dB."))
+        self.knobs[0].setToolTip(tr("TRIM: sets the level before the volume fader, -24 to +9 dB. Double-click: 0 dB."))
         for text, which in CHANNEL_KNOBS[1:]:
             knob = self.knobs[which]
             knob.setEnabled(available)
-            knob.setToolTip(tr("EQ {band}: the isolator's band, from a kill to +6 dB (0 dB in the middle). "
+            knob.setToolTip(tr("EQ {band}: sets the isolator's band, from a cut to +6 dB (0 dB in the middle). "
                                "Double-click: 0 dB.").format(band=text) if available else
-                            tr("EQ {band}: the native audio engine's mixer only (Settings > Audio > "
+                            tr("EQ {band}: works with the native audio engine's mixer only (Settings > Audio > "
                                "Engine).").format(band=text))
 
     # Internal helper

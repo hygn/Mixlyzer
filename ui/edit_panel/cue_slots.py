@@ -237,7 +237,7 @@ class CueSlot(QtWidgets.QFrame):
         else:
             self.name.setText(detail)
             self.name.setStyleSheet(f"color: {theme.text_dim};")
-        self.name.setToolTip(tr("Double-click to rename") if filled else "")
+        self.name.setToolTip(tr("Double-click to rename.") if filled else "")
         self.btn_set.setText("DEL" if filled else "SET")
         if self._set_in_action:
             self.btn_action.setText(self._action_text if filled else "SET")

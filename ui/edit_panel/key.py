@@ -79,7 +79,7 @@ class KeyEditMixin:
         self.key_split = _btn("beatgrid_split", tr("Split the current key segment at the beat nearest the playhead"))
         self.key_merge_prev = _btn("beatgrid_merge_prev", tr("Merge the previous key segment into the current one (keeps the current key)"))
         self.key_merge_next = _btn("beatgrid_merge_next", tr("Merge the next key segment into the current one (keeps the current key)"))
-        self.key_merge_same = _btn("key_merge_same", tr("Merge every run of neighboring segments with the same key"))
+        self.key_merge_same = _btn("key_merge_same", tr("Merge every run of neighboring segments with the same key."))
         self.key_sel_reanalyze = _btn("beatgrid_reanalyze", tr("Reanalyze the current key segment's key from the audio"))
         self.key_reanalyze = _btn("key_reanalyze_all", tr("Reanalyze the keys of the whole track (dynamic)"))
 
@@ -218,8 +218,8 @@ class KeyEditMixin:
             btn.setStyleSheet(WARNING_BUTTON_STYLESHEET if moved else "")
         self._show_picker_key(getattr(self, "_picker_key", None))
         self.key_pick.setToolTip((
-            tr("Pick one key for the whole track: it becomes one segment in that key") if whole
-            else tr("Pick the current segment's key")) + warning)
+            tr("Pick one key for the whole track. The track becomes one segment in that key.") if whole
+            else tr("Pick the current segment's key.")) + warning)
         by_bar = self.key_step_bar.isChecked()
         for btn, name in ((self.key_start_back, "key_start_back"), (self.key_start_fwd, "key_start_fwd"),
                           (self.key_end_back, "key_end_back"), (self.key_end_fwd, "key_end_fwd")):

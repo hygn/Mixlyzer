@@ -184,8 +184,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         # the tempo change: the rendering's and the tempo map's (each says whether it takes it)
         tempo = QtWidgets.QGroupBox(tr("Tempo Change"))
-        tempo.setToolTip(tr("<p>The tempo for the rendered audio and the tempo map: up to ±100% from the track's, "
-                            "or a target BPM.</p>"))
+        tempo.setToolTip(tr("<p>Set the tempo for the rendered audio and the tempo map: up to ±100% from the "
+                            "track's, or a target BPM.</p>"))
         self.sld_tempo = QtWidgets.QSlider(QtCore.Qt.Horizontal)
         self.sld_tempo.setMinimumWidth(SLIDER_MIN_WIDTH)
         self.sld_tempo.setRange(-int(round(CHANGE_MAX * 100)), int(round(CHANGE_MAX * 100)))
@@ -219,7 +219,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         # the key change, with the tempo's or alone: the rendering's and the tempo map's keys (each says whether it
         # takes it)
         key = QtWidgets.QGroupBox(tr("Key Change"))
-        key.setToolTip(tr("<p>The key for the rendered audio and the tempo map: up to ±{max} semitones from the "
+        key.setToolTip(tr("<p>Set the key for the rendered audio and the tempo map: up to ±{max} semitones from the "
                           "track's, or a target key.</p>").format(
                               max=KEY_SHIFT_MAX))
         self.sld_key = QtWidgets.QSlider(QtCore.Qt.Horizontal)
@@ -234,7 +234,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.spn_key.setSuffix(tr(" semitones"))
         self.spn_key.setValue(0.0)
         self.btn_target_key = KeyPickButton()
-        self.btn_target_key.setToolTip(tr("The key aimed at, in the track's mode: shifted to it the nearest way."))
+        self.btn_target_key.setToolTip(tr("Pick the target key in the track's mode. The key shifts to it the "
+                                          "nearest way."))
         self.lbl_source_key = _NoteLabel()
         self.sld_key.valueChanged.connect(lambda v: self._set_key_shift(v / 100.0, self.sld_key))
         self.spn_key.valueChanged.connect(lambda v: self._set_key_shift(v, self.spn_key))
@@ -251,12 +252,12 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         # the track's audio rendered
         render = QtWidgets.QGroupBox(tr("Render Audio"))
-        render.setToolTip(tr("<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, the tempo or "
+        render.setToolTip(tr("<p>Writes the track as a WAV file: as it is, or with a JumpCUE's jump, the tempo or "
                              "the key changed.</p>"))
         self.btn_jump_from = JumpCuePickButton(none_text=tr("No jump"))
         self.btn_jump_to = JumpCuePickButton()
-        self.btn_jump_from.setToolTip(tr("The JumpCUE the audio jumps from (No jump: the whole track)."))
-        self.btn_jump_to.setToolTip(tr("The JumpCUE the audio jumps to."))
+        self.btn_jump_from.setToolTip(tr("Pick the JumpCUE the audio jumps from. No jump: the whole track."))
+        self.btn_jump_to.setToolTip(tr("Pick the JumpCUE the audio jumps to."))
         self.btn_jump_from.cueChanged.connect(self._update_jump_to)
         self.chk_render_tempo = QtWidgets.QCheckBox(tr("At the changed tempo"))
         self.chk_render_tempo.setChecked(True)
@@ -266,9 +267,9 @@ class ExportTrackPanel(QtWidgets.QWidget):
             for check in (self.chk_render_tempo, self.chk_render_key):
                 check.setChecked(False)
                 check.setEnabled(False)
-            self.chk_render_tempo.setToolTip(tr("The tempo is changed by the native audio engine, which is not "
+            self.chk_render_tempo.setToolTip(tr("Changing the tempo needs the native audio engine, which is not "
                                                 "built."))
-            self.chk_render_key.setToolTip(tr("The key is changed by the native audio engine, which is not built."))
+            self.chk_render_key.setToolTip(tr("Changing the key needs the native audio engine, which is not built."))
         self.btn_render = QtWidgets.QPushButton(tr("Render"))
         self.btn_render.clicked.connect(self.render_audio)
         render_form = QtWidgets.QFormLayout()
@@ -280,33 +281,33 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         tempo_map = QtWidgets.QGroupBox(tr("DAW Tempo Map"))
         tempo_map.setToolTip(tr(
-            "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put the audio at the project's "
-            "start and import the file's tempo map there.</p>"))
+            "<p>Writes the track's tempo, bars and key changes as a MIDI file for a DAW. Put the audio at the "
+            "project's start and import the file's tempo map there.</p>"))
         self.chk_map_tempo = QtWidgets.QCheckBox(tr("At the changed tempo"))
         self.chk_map_tempo.setChecked(True)
-        self.chk_map_tempo.setToolTip(tr("<p>The tempo map of the audio rendered at the tempo changed; off, of the "
-                                         "track as it is.</p>"))
+        self.chk_map_tempo.setToolTip(tr("<p>Writes the tempo map of the audio rendered at the changed tempo. Off: "
+                                         "the track as it is.</p>"))
         self.chk_map_key = QtWidgets.QCheckBox(tr("At the changed key"))
         self.chk_map_key.setChecked(True)
-        self.chk_map_key.setToolTip(tr("<p>The keys of the audio rendered at the key changed (the nearest "
-                                       "semitone); off, the track's own.</p>"))
+        self.chk_map_key.setToolTip(tr("<p>Writes the keys of the audio rendered at the changed key (the nearest "
+                                       "semitone). Off: the track's own keys.</p>"))
         self.btn_tempo_map = QtWidgets.QPushButton(tr("Export MIDI"))
         self.btn_tempo_map.clicked.connect(self.export_tempo_map)
         QtWidgets.QVBoxLayout(tempo_map).addWidget(
             _ChecksAndButton((self.chk_map_tempo, self.chk_map_key), self.btn_tempo_map))
 
         jams = QtWidgets.QGroupBox("JAMS")
-        jams.setToolTip(tr("<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for music analysis "
-                           "tools.</p>"))
+        jams.setToolTip(tr("<p>Writes the track's beats, tempo, keys, phrases and cues as a JAMS file for music "
+                           "analysis tools.</p>"))
         # what it holds as last checked (deck.json: deckconfig's export_jams_ values)
         deck = settings_store.current().deckconfig
         self.chk_jams_path = QtWidgets.QCheckBox(tr("Include file path"))
         self.chk_jams_path.setChecked(bool(getattr(deck, "export_jams_path", True)))
-        self.chk_jams_path.setToolTip(tr("<p>The audio file's path written into the file; off, the file is named by "
-                                         "its audio's hash alone.</p>"))
+        self.chk_jams_path.setToolTip(tr("<p>Writes the audio file's path into the file. Off: the audio file is "
+                                         "identified by its audio's hash alone.</p>"))
         self.chk_jams_uid = QtWidgets.QCheckBox(tr("Include track UID"))
         self.chk_jams_uid.setChecked(bool(getattr(deck, "export_jams_uid", True)))
-        self.chk_jams_uid.setToolTip(tr("<p>The track's ID in this library written into the file.</p>"))
+        self.chk_jams_uid.setToolTip(tr("<p>Writes the track's ID in this library into the file.</p>"))
         for box, name in ((self.chk_jams_path, "export_jams_path"), (self.chk_jams_uid, "export_jams_uid")):
             box.toggled.connect(lambda on, name=name: self._keep_choice(name, on))
         self.btn_jams = QtWidgets.QPushButton(tr("Export JAMS"))

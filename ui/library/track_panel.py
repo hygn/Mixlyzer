@@ -49,7 +49,7 @@ class TrackPanelMixin:
         self.panel_tabs.addTab(tr_ctx("track panel tab", "Export"))
         self.panel_tabs.addTab(tr_ctx("track panel tab", "Sync"))
         for i in range(self.panel_tabs.count()):
-            self.panel_tabs.setTabToolTip(i, tr("The selected track; click the open tab to fold the panel"))
+            self.panel_tabs.setTabToolTip(i, tr("The selected track. Click the open tab to fold the panel."))
         self.panel_tabs.tabBarClicked.connect(self._on_panel_tab_clicked)
         self._panel_follow = QtCore.QTimer(self)
         self._panel_follow.setSingleShot(True)

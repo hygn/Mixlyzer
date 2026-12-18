@@ -33,7 +33,7 @@ class AnalysisProgress(QtWidgets.QWidget):
         row.addWidget(self.bar)
         # its own width only (the status bar gives the room left to its widgets): the message keeps the rest
         self.setSizePolicy(QtWidgets.QSizePolicy.Fixed, QtWidgets.QSizePolicy.Fixed)
-        self.setToolTip(tr("The analyses of this batch; Workers lists each one."))
+        self.setToolTip(tr("Shows the progress of this batch's analyses. Workers lists each one."))
         self.hide()
         bus.sig_task_created.connect(self._on_created)
         bus.sig_task_progress.connect(self._on_progress)

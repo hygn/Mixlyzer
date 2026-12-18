@@ -100,20 +100,20 @@ class DeckSwitches(QtWidgets.QWidget):
 
         self.vinyl, self.cdj = Segment("VINYL"), Segment("CDJ")
         self.vinyl.setToolTip(tr("JOG MODE VINYL: touching the jog wheel's top holds the record (scratch)."))
-        self.cdj.setToolTip(tr("JOG MODE CDJ: the jog wheel bends the tempo only, its top's touch ignored."))
+        self.cdj.setToolTip(tr("JOG MODE CDJ: the jog wheel only bends the tempo; touching its top does nothing."))
         self.vinyl.clicked.connect(lambda: self.bus.sig_jog_mode_requested.emit(True))
         self.cdj.clicked.connect(lambda: self.bus.sig_jog_mode_requested.emit(False))
 
         self.eq = [Segment("ISO"), Segment("EQ")]
-        self.eq[0].setToolTip(tr("EQ CURVE ISO: an isolator, each band from a kill to +6 dB."))
-        self.eq[1].setToolTip(tr("EQ CURVE EQ: an equalizer, each band from -26 dB to +6 dB."))
+        self.eq[0].setToolTip(tr("EQ CURVE ISO: an isolator; each band goes from a cut to +6 dB."))
+        self.eq[1].setToolTip(tr("EQ CURVE EQ: an equalizer; each band goes from -26 dB to +6 dB."))
         for k, b in enumerate(self.eq):
             b.clicked.connect(lambda _c=False, k=k: self.bus.sig_mixer_requested.emit("eq_mode", float(k)))
 
         self.fader = []
-        tips = (tr("CH FADER curve: the app's (slow at first, full at the top)."),
-                tr("CH FADER curve: steep (up fast)."),
-                tr("CH FADER curve: slow (most of the rise at the top)."))
+        tips = (tr("CH FADER curve: the app's default; slow at first, full at the top."),
+                tr("CH FADER curve: steep; rises fast."),
+                tr("CH FADER curve: slow; most of the rise is at the top."))
         for k, tip in enumerate(tips):
             b = Segment()
             b.setIcon(_curve_icon(k, current_theme().text))
@@ -129,28 +129,28 @@ class DeckSwitches(QtWidgets.QWidget):
             self.color_type.addItem(name, code)
         self.color_type.addItem("OFF", controls.COLOR_OFF)
         self.color_type.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToContents)
-        self.color_type.setToolTip(tr("Sound Color FX: the effect the COLOR knob turns on (OFF: none)."))
+        self.color_type.setToolTip(tr("Sound Color FX: choose the effect the COLOR knob applies. OFF: none."))
         self.color_type.activated.connect(lambda _i: self._mix("color_type", self.color_type.currentData()))
         self.color = Knob(KNOB)
-        self.color.setToolTip(tr("COLOR: the effect on the deck's channel, its two flavours left and right of the "
-                                 "middle (off). Double-click: off."))
+        self.color.setToolTip(tr("COLOR: applies the effect to the deck's channel; off in the middle, a different "
+                                 "effect on each side. Double-click: off."))
         self.color.moved.connect(lambda v: self.bus.sig_knob_requested.emit(COLOR_KNOB, v))
         self.param = Knob(KNOB)
-        self.param.setToolTip(tr("PARAMETER: the effect's quantity."))
+        self.param.setToolTip(tr("PARAMETER: sets the effect's amount."))
         self.param.moved.connect(lambda v: self._mix("color_param", v))
 
         # the key shift: the knob continuous, 2 cents a pixel dragged (the whole range 600 px), the wheel a cent
         range_cents = 200.0 * controls.KEY_SHIFT_MAX
         self.key_knob = Knob(KNOB, drag_px=range_cents / 2.0, wheel_step=1.0 / range_cents)
-        self.key_knob.setToolTip(tr("Key shift, continuous (the tempo kept). The wheel moves it a cent; a double-click: "
-                                    "the track's own key."))
+        self.key_knob.setToolTip(tr("Shifts the key continuously; the tempo stays. The mouse wheel moves it by a "
+                                    "cent. Double-click: the track's own key."))
         self.key_knob.moved.connect(self._on_key_knob)
         # − / the shift (lit while shifted, a click back to the track's own key) / +: a semitone at once
         self.key_down, self.key_value, self.key_up = Segment("−"), _KeyValue(), Segment("+")
-        self.key_down.setToolTip(tr("Key a semitone down (the tempo kept)"))
-        self.key_value.setToolTip(tr("Key shift in semitones (±{max}); click: the track's own key")
+        self.key_down.setToolTip(tr("Lower the key by a semitone; the tempo stays."))
+        self.key_value.setToolTip(tr("Key shift in semitones (±{max}). Click: the track's own key.")
                                   .format(max=controls.KEY_SHIFT_MAX))
-        self.key_up.setToolTip(tr("Key a semitone up (the tempo kept)"))
+        self.key_up.setToolTip(tr("Raise the key by a semitone; the tempo stays."))
         self.key_down.clicked.connect(lambda: self._key_action(controls.ACT_KEY_DOWN))
         self.key_value.clicked.connect(lambda: self._key_action(controls.ACT_KEY_RESET))
         self.key_up.clicked.connect(lambda: self._key_action(controls.ACT_KEY_UP))

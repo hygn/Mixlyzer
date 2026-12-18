@@ -77,13 +77,13 @@ class BeatgridEditMixin:
         self.btn_shift_half_fwd = _btn("shift_half_fwd", "")
 
         # Row 2: reference BPM and tempo
-        self.btn_zeroBPM = _btn("zero", tr("Clear the reference BPM and the tap history"))
+        self.btn_zeroBPM = _btn("zero", tr("Clear the reference BPM and the tap history."))
         # ZERO and TAP share one cell; the reference BPM (tapped or typed) has its own
         self.btn_tapBPM = QtWidgets.QToolButton()
         self.btn_tapBPM.setIcon(icon("beatgrid_tap"))
         self.btn_tapBPM.setIconSize(QtCore.QSize(24, 12))
         self.btn_tapBPM.setStyleSheet(_TAP_STYLE)
-        self.btn_tapBPM.setToolTip(tr("Tap the beat to set the reference BPM"))
+        self.btn_tapBPM.setToolTip(tr("Tap the beat to set the reference BPM."))
         self.zero_tap_cell = QtWidgets.QWidget()
         zt_lay = QtWidgets.QHBoxLayout(self.zero_tap_cell)
         zt_lay.setContentsMargins(0, 0, 0, 0)
@@ -101,17 +101,21 @@ class BeatgridEditMixin:
         self.inp_refBPM.setPlaceholderText(tr("Ref"))
         self.inp_refBPM.setAlignment(QtCore.Qt.AlignCenter)
         self.inp_refBPM.setStyleSheet("QLineEdit { padding: 0 2px; }")
-        self.inp_refBPM.setToolTip(tr("Reference BPM (tapped or typed)"))
-        self.btn_setBPM = _btn("assign", tr("Assign the reference BPM to the current segment (downbeat at its start)"))
-        self.btn_ramp_start = _btn("ramp_start", tr("Make the reference BPM the current segment's starting tempo (a ramp to its end tempo; its first beat stays)"))
-        self.btn_ramp_end = _btn("ramp_end", tr("Make the reference BPM the current segment's ending tempo (a ramp from its start tempo; its first beat stays)"))
+        self.inp_refBPM.setToolTip(tr("Reference BPM. Tap or type it."))
+        self.btn_setBPM = _btn("assign", tr("Assign the reference BPM to the current segment, with the downbeat at "
+                                            "its start."))
+        self.btn_ramp_start = _btn("ramp_start", tr("Make the reference BPM the current segment's starting tempo, "
+                                                    "ramping to its end tempo. The first beat stays."))
+        self.btn_ramp_end = _btn("ramp_end", tr("Make the reference BPM the current segment's ending tempo, ramping "
+                                                "from its start tempo. The first beat stays."))
         self.btn_reanalyze_segment = _btn("reanalyze", "")
 
         # Row 3: split / merge, downbeat, BPM x1/2 / x2 (these two follow the edit scope)
         self.btn_merge_prev = _btn("merge_prev", tr("Merge the previous segment into the current one (keeps the current tempo / phase)"))
         self.btn_merge_next = _btn("merge_next", tr("Merge the next segment into the current one (keeps the current tempo / phase)"))
         self.btn_cutseg = _btn("split", tr("Split the current segment at the playhead"))
-        self.btn_set_downbeat = _btn("downbeat", tr("Make the beat nearest the playhead the current segment's downbeat"))
+        self.btn_set_downbeat = _btn("downbeat", tr("Make the beat nearest the playhead the current segment's "
+                                                    "downbeat."))
         self.btn_bpm_half = _btn("bpm_half", "")
         self.btn_bpm_double = _btn("bpm_double", "")
 
@@ -241,10 +245,10 @@ class BeatgridEditMixin:
         """Segment reanalysis follows the reference BPM when there is one."""
         if self._reference_bpm() is None:
             self.btn_reanalyze_segment.setIcon(icon("beatgrid_reanalyze"))
-            self.btn_reanalyze_segment.setToolTip(tr("Reanalyze the current segment's beatgrid from the audio"))
+            self.btn_reanalyze_segment.setToolTip(tr("Reanalyze the current segment's beatgrid from the audio."))
         else:
             self.btn_reanalyze_segment.setIcon(icon("beatgrid_reanalyze_ref"))
-            self.btn_reanalyze_segment.setToolTip(tr("Reanalyze the current segment's beatgrid at the reference BPM"))
+            self.btn_reanalyze_segment.setToolTip(tr("Reanalyze the current segment's beatgrid at the reference BPM."))
 
     def _reanalyze_segment_auto(self) -> None:
         if self._reference_bpm() is None:
@@ -509,15 +513,15 @@ class BeatgridEditMixin:
 
     def _on_playback_tempo_changed(self, tempofactor):
         if abs(tempofactor - 1) > 0.0001:
-            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM. The tempo is not 100 %: the tapped BPM is "
-                                          "scaled to the track's own."))
-            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment. The tempo is not 100 %: "
-                                          "it is scaled to the track's own."))
+            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM. The tempo is not 100%, so the tapped BPM "
+                                          "is scaled to the track's own."))
+            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment. The tempo is not 100%, "
+                                          "so it is scaled to the track's own."))
             self.btn_tapBPM.setStyleSheet(WARNING_BUTTON_STYLESHEET + _TAP_STYLE)
             self.btn_tapBPM.setIcon(icon("beatgrid_tap", inverted=True))  # dark on yellow
         else:
-            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM"))
-            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment"))
+            self.btn_tapBPM.setToolTip(tr("Tap to set the reference BPM."))
+            self.inp_refBPM.setToolTip(tr("Reference BPM for reanalysis and BPM assignment."))
             self.btn_tapBPM.setStyleSheet(BUTTON_STYLESHEET + _TAP_STYLE)
             self.btn_tapBPM.setIcon(icon("beatgrid_tap"))
         self.tempo_multiplier = tempofactor

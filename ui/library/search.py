@@ -161,8 +161,8 @@ class _MatchToggle(QtWidgets.QAbstractButton):
         return not self.isChecked()
 
     def _update_tooltip(self) -> None:
-        self.setToolTip(tr("AND: require every search condition (click to switch)") if self.match_all()
-                        else tr("OR: accept any search condition (click to switch)"))
+        self.setToolTip(tr("AND: tracks meet every search condition. Click to switch.") if self.match_all()
+                        else tr("OR: tracks meet any search condition. Click to switch."))
 
     def sizeHint(self) -> QtCore.QSize:
         fm = QtGui.QFontMetrics(self.font())
@@ -256,7 +256,7 @@ class SearchMixin:
             tr("<p>Titles, artists and albums are also found by how they read, in any script.</p>"))
         self.e_search.setClearButtonEnabled(True)
         self.cb_column = QtWidgets.QComboBox()   # its columns: _set_search_modes (the ones shown)
-        self.cb_column.setToolTip(tr("Column the text search looks in"))
+        self.cb_column.setToolTip(tr("Choose the column the text search looks in."))
         self.cb_column.setSizeAdjustPolicy(QtWidgets.QComboBox.AdjustToContents)
         self.cb_fuzzy = self._chip(
             tr("Fuzzy"), tr("<p>Also find a similar pronunciation. Off: the reading must match, up to its "
@@ -274,7 +274,7 @@ class SearchMixin:
         self.match_toggle = _MatchToggle()
         self.btn_clear_filters = QtWidgets.QToolButton()
         self.btn_clear_filters.setText(tr("Clear"))
-        self.btn_clear_filters.setToolTip(tr("Remove every search condition (text and filters)"))
+        self.btn_clear_filters.setToolTip(tr("Remove every search condition (text and filters)."))
 
         # Phrase filter: the label always applies; BPM and key refine it.
         self.cmb_phrase_label = QtWidgets.QComboBox()
@@ -286,10 +286,10 @@ class SearchMixin:
         self.lbl_phrase_bpm_tol = dim_label("\u00b1")
         self.sp_phrase_bpm_tolerance = compact_spin(
             QtWidgets.QDoubleSpinBox(), 0.0, 100.0, 2.0, "%")
-        self.sp_phrase_bpm_tolerance.setToolTip(tr("Phrase BPM tolerance"))
+        self.sp_phrase_bpm_tolerance.setToolTip(tr("Set the phrase BPM tolerance."))
         self.cb_phrase_key = self._chip("Key", tr("Also require this key inside the phrase"), small=True)
         self.cmb_phrase_key = KeyPickButton()
-        self.cmb_phrase_key.setToolTip(tr("Key inside the selected phrase (Alphanumeric wheel)"))
+        self.cmb_phrase_key.setToolTip(tr("Pick the key inside the selected phrase (Alphanumeric wheel)."))
         self.cb_phrase_key_compatible = self._chip(
             tr("Compat"), tr("Also match harmonically compatible keys (\u00b11 on the Alphanumeric wheel, relative key)"),
             small=True)
@@ -300,16 +300,16 @@ class SearchMixin:
         self.sp_to_bpm = compact_spin(QtWidgets.QDoubleSpinBox(), 0.0, 400.0, 129.0)
         self.lbl_bpm_tol = dim_label("\u00b1")
         self.sp_bpm_tolerance = compact_spin(QtWidgets.QDoubleSpinBox(), 0.0, 100.0, 2.0, "%")
-        self.sp_bpm_tolerance.setToolTip(tr("BPM transition tolerance"))
+        self.sp_bpm_tolerance.setToolTip(tr("Set the BPM transition tolerance."))
         self.cb_bpm_first_segment = self._chip(
             tr("1st"), tr("Require the transition to start at the first BPM segment"), small=True)
 
         # Key transition
         self.cmb_from_key = KeyPickButton()
-        self.cmb_from_key.setToolTip(tr("Key before the change (Alphanumeric wheel)"))
+        self.cmb_from_key.setToolTip(tr("Pick the key before the change (Alphanumeric wheel)."))
         self.lbl_arrow = dim_label("\u2192")
         self.cmb_to_key = KeyPickButton()
-        self.cmb_to_key.setToolTip(tr("Key after the change (Alphanumeric wheel)"))
+        self.cmb_to_key.setToolTip(tr("Pick the key after the change (Alphanumeric wheel)."))
         for picker in (self.cmb_phrase_key, self.cmb_from_key, self.cmb_to_key):
             grow(picker, 84)
             # as tall as the text inputs beside it
@@ -326,7 +326,7 @@ class SearchMixin:
         self.sp_transition_min_duration = compact_spin(
             QtWidgets.QDoubleSpinBox(), 0.0, 600.0, 4.0, "s")
         self.sp_transition_min_duration.setToolTip(
-            tr("Minimum duration of both sides of each enabled transition"))
+            tr("Set the minimum duration of both sides of each enabled transition."))
 
         self.card_phrase = self._card(tr("Phrase"), (
             self.cmb_phrase_label, self.cb_phrase_bpm, self.sp_phrase_bpm,
@@ -339,7 +339,7 @@ class SearchMixin:
             self.cmb_from_key, self.lbl_arrow, self.cmb_to_key,
             self.cb_key_compatible, self.cb_key_first_segment))
         self.card_min_sec = self._card(tr("Min seg"), (self.lbl_min_sec, self.sp_transition_min_duration))
-        self.card_min_sec.setToolTip(tr("Minimum duration of both sides of each enabled transition"))
+        self.card_min_sec.setToolTip(tr("Set the minimum duration of both sides of each enabled transition."))
 
         row_h = self.e_search.sizeHint().height()
         for widget in (self.cb_column, self.cb_fuzzy, self.cb_as_written, self.cb_phrase_filter,

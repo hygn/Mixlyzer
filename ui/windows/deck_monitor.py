@@ -588,7 +588,7 @@ class PhraseLine(QtWidgets.QWidget):
             column += 1
         grid.setColumnStretch(column, 1)
         self.setCursor(QtCore.Qt.PointingHandCursor)
-        self.setToolTip(tr("Click: the phrases by section or by label, on every deck."))
+        self.setToolTip(tr("Click to show the phrases by section or by label on every deck."))
         self.set_unit(SECTION)
 
     def set_unit(self, unit: str) -> None:
@@ -647,20 +647,21 @@ class ConnectionBar(QtWidgets.QWidget):
         self.protocol = QtWidgets.QComboBox()
         for protocol in SHOWN_PROTOCOLS:
             self.protocol.addItem("OSC Basic / Full" if protocol == OSC else PROTOCOL_NAMES[protocol], protocol)
-        self.protocol.setToolTip(tr("How the other program's decks come: OSC from a sender, or a DJ network."))
+        self.protocol.setToolTip(tr("Choose how the other program's decks come in: OSC from a sender, or a DJ "
+                                    "network."))
         self.protocol.currentIndexChanged.connect(self._sync_protocol)
         self.interface = QtWidgets.QComboBox()
-        self.interface.setToolTip(tr("The network the DJ equipment is on."))
+        self.interface.setToolTip(tr("Choose the network the DJ equipment is on."))
         self.interface_label = QtWidgets.QLabel(tr("Network"))
         self.host = QtWidgets.QLineEdit()
         self.host.setPlaceholderText("127.0.0.1")
         self.host.setFixedWidth(self.host.fontMetrics().horizontalAdvance("255.255.255.255") + 24)
         self.host.setToolTip(
-            tr("The address the messages are received on. 127.0.0.1 takes them from this computer only; the address "
-               "of a network interface (or 0.0.0.0, all of them) takes them from that network too."))
+            tr("Set the address the messages are received on. 127.0.0.1 takes them from this computer only; a "
+               "network interface's address (or 0.0.0.0, all of them) takes them from that network too."))
         self.port = QtWidgets.QSpinBox()
         self.port.setRange(1, 65535)
-        self.port.setToolTip(tr("The UDP port the messages are sent to."))
+        self.port.setToolTip(tr("Set the UDP port the messages are sent to."))
         self.apply = QtWidgets.QPushButton(tr("Listen"))
         self.apply.clicked.connect(self._apply)
         self.host.returnPressed.connect(self._apply)

@@ -28,7 +28,7 @@ class CuePointEditMixin:
         self.cp_memory = QtWidgets.QToolButton()
         self.cp_memory.setIcon(icon("cue_memory"))
         self.cp_memory.setIconSize(QtCore.QSize(14, 14))
-        self.cp_memory.setToolTip(tr("MEMORY: set a CUE point at the nearest beat or track edge"))
+        self.cp_memory.setToolTip(tr("MEMORY: sets a CUE point at the nearest beat or track edge."))
         self.cp_memory.clicked.connect(self._add_memory_cue)
         page.tool_slot.addWidget(self.cp_memory)
 
@@ -39,7 +39,7 @@ class CuePointEditMixin:
             policy = slot.btn_action.sizePolicy()
             policy.setRetainSizeWhenHidden(True)
             slot.btn_action.setSizePolicy(policy)
-            slot.btn_action.setToolTip(tr("Move the playhead to this CUE (not while playing)"))
+            slot.btn_action.setToolTip(tr("Move the playhead to this CUE. Not available while playing."))
             slot.squircle.setToolTip(tr("CUE color / delete"))
             slot.squircle_clicked.connect(lambda i=i: self._cp_color_menu(i))
             slot.action_clicked.connect(lambda i=i: self._cp_call(i))
@@ -66,7 +66,7 @@ class CuePointEditMixin:
                 continue
             t = format_cue_time(float(cue.time_sec))
             slot.show_cue(get_cue_point_color(int(cue.color_idx or 0)), t, str(cue.label or ""))
-            slot.name.setToolTip(tr("{time} - double-click to rename").format(time=t))
+            slot.name.setToolTip(tr("{time} - double-click to rename.").format(time=t))
             slot.btn_action.setEnabled(not playing)
 
     def _add_memory_cue(self) -> None:

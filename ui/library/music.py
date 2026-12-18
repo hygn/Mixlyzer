@@ -28,7 +28,7 @@ class MusicMixin:
         self.btn_mic.setCheckable(True)
         self.btn_mic.setAutoRaise(True)
         self.btn_mic.setToolTip(tr(
-            "<p>Search by Music: the library finds the songs the microphone hears.</p>"))
+            "<p>Search by Music: finds the songs the microphone hears in the library.</p>"))
         self.btn_mic.clicked.connect(self._toggle_mic)
         self.btn_music_close = QtWidgets.QToolButton()
         self.btn_music_close.setIcon(close_icon())
@@ -135,10 +135,10 @@ class MusicMixin:
         marks = {}
         for m in self._music_matches:
             if m.kind == "recording":
-                tip = tr("Matched at {start} - {end}, by the sound of the recording ({n} matches)").format(
+                tip = tr("Matched at {start} - {end} by the sound of the recording ({n} matches).").format(
                     start=_mmss(m.start_sec), end=_mmss(m.end_sec), n=int(m.score))
             else:
-                tip = tr("Matched at {start} - {end}, by the melody").format(
+                tip = tr("Matched at {start} - {end} by the melody.").format(
                     start=_mmss(m.start_sec), end=_mmss(m.end_sec))
             marks[m.uid] = (tip, None)
         return marks

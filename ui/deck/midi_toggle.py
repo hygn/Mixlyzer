@@ -48,20 +48,20 @@ class MidiToggle(QtWidgets.QToolButton):
         self._shown = (enabled, port, state)
         if not enabled:
             look = "off"
-            tip = tr("MIDI input off: the controller is not read. Click: on.")
+            tip = tr("MIDI input off: the controller is not read. Click to turn it on.")
         elif not port:
             look = "closed"
-            tip = tr("MIDI input on, no port picked (Settings > MIDI).")
+            tip = tr("MIDI input on: no port is selected (Settings > MIDI).")
         elif state == 1:
             look = "open"
-            tip = tr("MIDI input on: {port}. Click: off.").format(port=port)
+            tip = tr("MIDI input on: {port}. Click to turn it off.").format(port=port)
         elif state == 2:
             look = "failed"
-            tip = tr("MIDI input on, {port} could not be opened (in use by another program, or disconnected). "
-                     "Click: off.").format(port=port)
+            tip = tr("MIDI input on: {port} could not be opened. Another program uses it, or it is disconnected. "
+                     "Click to turn it off.").format(port=port)
         else:
             look = "closed"
-            tip = tr("MIDI input on, {port} not open yet. Click: off.").format(port=port)
+            tip = tr("MIDI input on: {port} is not open yet. Click to turn it off.").format(port=port)
         if self.property("look") != look:
             self.setProperty("look", look)
             self.style().unpolish(self)

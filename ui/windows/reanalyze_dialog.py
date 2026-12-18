@@ -38,29 +38,29 @@ class ReanalyzeDialog(QtWidgets.QDialog):
                 tr("Reads {low} - {high} BPM").format(low=int(value), high=2 * int(value))))
         self.cb_bpm_dynamic = QtWidgets.QCheckBox(tr("Dynamic Analysis"))
         self.cb_bpm_dynamic.setToolTip(tr(
-            "Checked: tempo changes within a track (sections, ramps).\n"
-            "Unchecked: one steady BPM for the whole track."
+            "Checked: finds tempo changes within a track (sections, ramps).\nUnchecked: uses one steady BPM for the "
+            "whole track."
         ))
         self.cb_dynamic_downbeat = QtWidgets.QCheckBox(tr("Dynamic Downbeat"))
         self.cb_dynamic_downbeat.setToolTip(tr(
-            "Checked: odd bars and meter changes within a track.\n"
-            "Unchecked: one bar length and downbeat phase for the whole track."
+            "Checked: finds odd bars and meter changes within a track.\nUnchecked: uses one bar length and downbeat "
+            "phase for the whole track."
         ))
         self.cb_key_dynamic = QtWidgets.QCheckBox(tr("Dynamic Analysis"))
         self.cb_key_dynamic.setToolTip(tr(
-            "Key changes within a track. Off: one key for the whole track, the key of its intro, outro and "
-            "interludes."
+            "Finds key changes within a track. Off: uses one key for the whole track, the key of its intro, outro "
+            "and interludes."
         ))
         self.cmb_autocue = QtWidgets.QComboBox()
         self.cmb_autocue.addItem(tr("CUE point"), "cue_point")
         self.cmb_autocue.addItem("JumpCUE", "jumpcue")
         self.cmb_autocue.addItem(tr("Off"), "off")
         self.cmb_autocue.setToolTip(tr(
-            "The mark the analysis puts at the automatic start position (the lead-in end, the first downbeat or "
-            "0:00)."
+            "Choose the mark the analysis puts at the automatic start position (the lead-in end, the first downbeat "
+            "or 0:00)."
         ))
         self.cb_jumpcue_analysis = QtWidgets.QCheckBox(tr("Analyze JumpCUEs"))
-        self.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."))
+        self.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE. AutoCUE's JumpCUE is still set."))
 
         # a dynamic grid always has dynamic bars; static analysis may have either (as in the settings)
         self._static_downbeat = bool(analysis.dynamic_downbeat)

@@ -183,7 +183,7 @@ class TieupDialog(QDialog):
         self.ed_find = QLineEdit()
         self.ed_find.setPlaceholderText(tr("Type a title in any language or script"))
         self.ed_find.setToolTip(tr("<p>Finds the works already entered by any of their titles. Pick one to use it, "
-                                   "or New work.</p>"))
+                                   "or pick New work.</p>"))
         self.list_works = QListWidget()
         self.list_works.setFixedHeight(self.list_works.fontMetrics().lineSpacing() * 6 + 12)
         self.cmb_category = QComboBox()
@@ -195,8 +195,8 @@ class TieupDialog(QDialog):
                                       "comment show the title in the interface's language.</p>"))
         self.tbl_aliases = _TextTable(tr("Type"), tr("Language"), tr("Alias"), rows_shown=2,
                                       picks={0: tieup.ALIAS_TYPES, 1: LANG})
-        self.tbl_aliases.setToolTip(tr("<p>Other names the work is found by, never shown: a common name, an "
-                                       "abbreviation or a search hint.</p>"))
+        self.tbl_aliases.setToolTip(tr("<p>Other names the work is found by. They are never shown: a common name, "
+                                       "an abbreviation or a search hint.</p>"))
         self.tbl_urls = _TextTable(tr("Label"), tr("URL"), rows_shown=2)
 
         self.cmb_role = QComboBox()
@@ -205,10 +205,10 @@ class TieupDialog(QDialog):
         self.sp_seq = QSpinBox()
         self.sp_seq.setRange(0, 99)
         self.sp_seq.setSpecialValueText("—")
-        self.sp_seq.setToolTip(tr("Which one, when the work has several (OP2: 2)."))
+        self.sp_seq.setToolTip(tr("The number when the work has several, as in OP2: 2."))
         self.ed_detail = QLineEdit()
         self.ed_detail.setPlaceholderText(tr("Season 2, episodes 1-12; TV size"))
-        self.ed_detail.setToolTip(tr("Where and how it is used: the episodes, the version of the song."))
+        self.ed_detail.setToolTip(tr("Where and how the song is used: the episodes, the version of the song."))
 
         work_box = QGroupBox(tr("Work"))
         wf = QFormLayout(work_box)
