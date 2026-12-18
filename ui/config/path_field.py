@@ -5,11 +5,13 @@ shipped settings are (assets/sound/click.wav: the package's folder may move), an
 from __future__ import annotations
 
 import enum
+import os
 from pathlib import Path
 
 from PySide6 import QtWidgets
 
 from system.i18n import tr
+from system.os_support import path_key
 from system.resource_paths import app_folder, project_root
 
 
@@ -63,11 +65,24 @@ def _start(text: str) -> str:
 
 def setting_text(picked: str) -> str:
     """A picked path as the setting writes it: relative (with /) inside the app's resources or its folder, else
-    absolute."""
-    path = Path(picked).resolve()
+    absolute as the user picked it: links and drives are not followed (a mapped drive stays its letter, not the
+    share's UNC path; a subst drive or a link stays as spelled). Whether it is inside is asked of the path as picked
+    and of where it leads (the app's root is resolved: run from a subst drive, the picked spelling is not its)."""
+    path = os.path.abspath(picked)
     for root in (project_root(), app_folder()):
-        try:
-            return path.relative_to(Path(root).resolve()).as_posix()
-        except ValueError:
-            continue
-    return str(path)
+        for inside, base in ((path, os.path.abspath(root)), (os.path.realpath(path), os.path.realpath(root))):
+            rest = _under(inside, base)
+            if rest is not None:
+                return rest
+    return path
+
+
+def _under(path: str, root: str) -> str | None:
+    """``path`` relative to ``root`` with /, when it is in it (compared by ``path_key``: Windows' case, macOS'
+    NFC / NFD alike); else None."""
+    key, root_key = path_key(path), path_key(root)
+    if key == root_key:
+        return "."
+    if not key.startswith(root_key.rstrip(os.sep) + os.sep):
+        return None
+    return Path(*Path(path).parts[len(Path(root_key).parts):]).as_posix()
