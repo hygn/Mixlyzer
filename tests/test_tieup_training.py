@@ -81,6 +81,75 @@ class LocalWikipediaTests(unittest.TestCase):
         self.assertIn("架空アニメ", spans)
 
 
+class WorkDateTests(unittest.TestCase):
+    """The theme song table's dates (training.theme_songs.work_date), on made-up pages: the first year the medium's
+    year categories file the work under, with its infoboxes' date of that year; an adaptation's own article read too;
+    without categories, the work's own medium's infobox alone."""
+    PAGES = {
+        "作品A": "{{Infobox animanga/Manga\n| 開始日 = 2017年1月1日\n}}\n[[Category:2017年の漫画]]",
+        "作品A (テレビアニメ)": "{{Infobox animanga/TVAnime\n| 放送開始 = [[2019年]][[4月5日]]<ref>出典 2018年</ref>\n}}\n"
+                             "{{Infobox animanga/TVAnime\n| 放送開始 = 2021年1月\n}}\n"
+                             "[[Category:2019年のテレビアニメ]]\n[[Category:2021年のテレビアニメ]]",
+        "作品B": "{{Infobox Film\n| 公開 = {{Flagicon|JPN}} 1995年8月12日\n}}\n"
+                "{{Infobox Film\n| 公開 = 2017年8月18日<br />2018年1月1日\n}}\n[[Category:2017年のアニメ映画]]",
+        "作品C": "{{コンピュータゲーム\n| Title = 作品C\n| Date = 2015年9月3日（iOS）<br>2015年9月10日（Android）\n}}",
+        "作品D": "作品DはOVA。\n[[Category:1990年のOVA]]",
+        "作品E": "{{Infobox Film\n| 公開 = 1988年12月24日\n}}",
+        "作品F (漫画)": "[[Category:2010年の漫画]]",
+        "作品F (アニメ)": "{{Infobox animanga/TVAnime\n| 放送開始 = 2012年1月6日\n}}\n[[Category:2012年のテレビアニメ]]",
+        "作品G": "{{Infobox animanga/Movie\n| 封切日 = 2026年5月8日\n}}\n"
+                "{{Infobox animanga/TVAnime\n| 放送開始 = 2027年1月10日\n}}\n[[Category:2027年のテレビアニメ]]",
+        "作品H": "{{コンピュータゲーム\n| Date = 2005年10月28日（PC）<br>2014年11月27日（PS Vita）\n}}\n"
+                "[[Category:2005年のアダルトゲーム]]\n[[Category:2014年のコンピュータゲーム]]",
+    }
+
+    def setUp(self):
+        from training import theme_songs
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        path = Path(d.name) / "pages.db"
+        con = sqlite3.connect(path)
+        con.execute("CREATE TABLE page (title TEXT PRIMARY KEY, ns INTEGER, text TEXT)")
+        con.execute("CREATE TABLE redirect (title TEXT PRIMARY KEY, target TEXT)")
+        con.executemany("INSERT INTO page VALUES (?, 0, ?)", self.PAGES.items())
+        con.commit()
+        con.close()
+        self.store = tieup_wiki.PageStore(path)
+        self.addCleanup(self.store.con.close)
+        self.ts = theme_songs
+
+    def date(self, page, category):
+        d = self.ts.work_date(self.store, page, category)
+        return d.text() if d else None
+
+    def test_dates(self):
+        self.assertEqual(self.date("作品A", "anime"), "2019/04/05")      # its TV anime's own article, first season
+        self.assertEqual(self.date("作品B", "anime"), "2017/08/18")      # the anime film, not the earlier live one
+        self.assertEqual(self.date("作品C", "game"), "2015/09/03")       # the first platform's
+        self.assertEqual(self.date("作品D", "anime"), "1990")            # filed under a year, no infobox
+        self.assertIsNone(self.date("作品E", "anime"))                   # a film unconfirmed for an anime: none
+        self.assertEqual(self.date("作品E", "movie"), "1988/12/24")
+        self.assertIsNone(self.date("ない作品", "anime"))
+        self.assertEqual(self.date("作品F (漫画)", "anime"), "2012/01/06")     # a source's page: its anime's read
+        self.assertEqual(self.date("作品G", "anime"), "2027/01/10")
+        self.assertEqual(self.date("作品G", "idol_2d"), "2026/05/08")     # a project spanning media: its earliest
+        self.assertEqual(self.date("作品H", "game"), "2005/10/28")        # the PC original, not the port
+
+    def test_companions(self):
+        from core.tieups import work_dates
+        self.assertEqual(work_dates.companions("日常 (漫画)", "movie"), ["日常 (映画)", "日常 (アニメ映画)"])
+        self.assertEqual(work_dates.companions("作品", "game"), ["作品 (ゲーム)", "作品 (コンピュータゲーム)"])
+        self.assertEqual(work_dates.companions("作品 (映画)", "anime"), [])           # the film's own page
+        self.assertEqual(work_dates.companions("学校の怪談 (某氏の漫画)", "anime"), [])  # another work of the name
+
+    def test_dates_as_written(self):
+        from core.tieups import work_dates
+        D = work_dates.WorkDate
+        self.assertEqual(work_dates.dates_in("{{Start date|2014|6|22}}"), [D(2014, 6, 22)])
+        self.assertEqual(work_dates.dates_in("<!-- 2001年 -->2002年9月"), [D(2002, 9)])
+        self.assertEqual(work_dates.dates_in("2019年2月30日"), [])           # no such day
+
+
 class ChooserFitTests(unittest.TestCase):
     def test_each_weight_keeps_its_reasons_sign(self):
         rng = np.random.default_rng(0)

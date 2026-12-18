@@ -85,7 +85,8 @@ class PageStore:
 
     def query(self, params: dict) -> dict:
         """action=query with titles: each page's title or missing, its categories where prop asks them, its
-        disambiguation mark where ppprop asks it; the redirects followed, listed as the API lists them."""
+        disambiguation mark where ppprop asks it, its text where it asks revisions; the redirects followed, listed as
+        the API lists them."""
         props = params.get("prop", "")
         pages, moved = [], []
         for title in params["titles"].split("|"):
@@ -101,6 +102,8 @@ class PageStore:
             if "pageprops" in props:
                 p["pageprops"] = {"disambiguation": ""} if params.get("ppprop") == "disambiguation" \
                     and DISAMBIGUATION.search(text) else {}
+            if "revisions" in props:
+                p["revisions"] = [{"slots": {"main": {"content": text}}}]
             pages.append(p)
         return {"query": {"pages": pages, **({"redirects": moved} if moved else {})}}
 

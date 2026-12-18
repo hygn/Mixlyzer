@@ -46,7 +46,7 @@ from typing import Callable, Optional
 from core.search import reading, titles
 from system.resource_paths import resource_path
 
-from core.tieups import domain as tieup
+from core.tieups import domain as tieup, work_dates
 
 USER_AGENT = "Mixlyzer (https://github.com/hygn/Mixlyzer) tie-up lookup"
 WIKIPEDIA = "https://ja.wikipedia.org/w/api.php"
@@ -65,7 +65,7 @@ MAXLAG_TRIES = 3        # a refused request asked again after the wait it names,
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
 CACHE_DAYS = 30
 CACHE_NAME = os.path.join("cache", "tieup_web.db")
-RULES = 27         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
+RULES = 28         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
 # Wikidata's language codes -> ll-RR tags (others are not taken)
 WIKIDATA_LANGS = {"ja": "ja-JP", "ko": "ko-KR", "en": "en-US", "zh-cn": "zh-CN", "zh-hans": "zh-CN", "zh": "zh-CN",
                   "zh-tw": "zh-TW", "zh-hant": "zh-TW", "zh-hk": "zh-HK"}
@@ -854,6 +854,17 @@ def _pageprops_params(titles: list[str]) -> dict:
     return {"action": "query", "prop": "pageprops", "titles": "|".join(titles), "redirects": "1"}
 
 
+def _text_params(titles: list[str]) -> dict:
+    return {"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "titles": "|".join(titles),
+            "redirects": "1"}
+
+
+def _both_params(titles: list[str]) -> dict:
+    """The pages' Wikidata items and their texts in one request: its answer is each title's _pageprops_params and
+    _text_params answer (_seed_pages)."""
+    return {**_text_params(titles), "prop": "pageprops|revisions"}
+
+
 def _entities_params(ids: list[str]) -> dict:
     return {"action": "wbgetentities", "ids": "|".join(ids), "props": "labels|aliases|claims",
             "languages": "|".join(WIKIDATA_LANGS)}
@@ -876,9 +887,14 @@ def _batch_categories(api, titles: list[str], params_of=None) -> dict[str, dict]
             for m in q.get("normalized", []) + q.get("redirects", []):
                 moved[m.get("from", "")] = m.get("to", "")
             for page in q.get("pages") or []:
-                e = entries.setdefault(page.get("title", ""), {k: v for k, v in page.items() if k != "categories"})
-                if "categories" in page:
-                    e.setdefault("categories", []).extend(page["categories"])
+                e = entries.setdefault(page.get("title", ""), {})
+                for k, v in page.items():       # a page's text may come in a later answer than its first mention
+                    if k == "categories":
+                        e.setdefault(k, []).extend(v)
+                    elif k == "revisions" and not e.get(k):
+                        e[k] = v
+                    else:
+                        e.setdefault(k, v)
             more = ans.get("continue")
             if not more:
                 break
@@ -896,12 +912,28 @@ def _batch_categories(api, titles: list[str], params_of=None) -> dict[str, dict]
 ENTITIES_PER_REQUEST = 10      # Wikidata items with their claims: a large answer each
 
 
-def prefetch_names(api: "_Memo", pages: list[str]) -> None:
-    """_entity's requests for these works' pages answered ahead: their Wikidata items 50 pages a request, the items
-    ENTITIES_PER_REQUEST a request (each work's names otherwise two requests, a second apart)."""
-    pages = [p for p in dict.fromkeys(pages) if p and "|" not in p and not api.has(WIKIPEDIA, _pageprops_params([p]))]
-    for title, entry in _batch_categories(api, pages, _pageprops_params).items():
+def _seed_pages(api: "_Memo", items: list[str], texts: list[str] = ()) -> None:
+    """The answers for these titles not asked yet, 50 titles a request: their Wikidata items (``items``: a work's
+    page, _pageprops_params), their texts too (``texts``: a work's page and its adaptations', _text_params), both
+    from one request where a title asks both."""
+    texts = [t for t in dict.fromkeys(texts) if t and "|" not in t and not api.has(WIKIPEDIA, _text_params([t]))]
+    items = [t for t in dict.fromkeys(items) if t and "|" not in t and t not in texts
+             and not api.has(WIKIPEDIA, _pageprops_params([t]))]
+    for title, entry in _batch_categories(api, texts, _both_params).items():
+        api.seed(WIKIPEDIA, _text_params([title]), {"query": {"pages": [entry]}})
         api.seed(WIKIPEDIA, _pageprops_params([title]), {"query": {"pages": [entry]}})
+    for title, entry in _batch_categories(api, items, _pageprops_params).items():
+        api.seed(WIKIPEDIA, _pageprops_params([title]), {"query": {"pages": [entry]}})
+
+
+def prefetch_names(api: "_Memo", pages: list[str], categories: Optional[list[Optional[str]]] = None) -> None:
+    """_work_names' requests for these works' pages answered ahead, 50 pages a request: their Wikidata items, with
+    their texts and their adaptations' (work_dates.companions) where ``categories`` (beside ``pages``) gives the
+    work's category (None: its date known, no text asked); the items ENTITIES_PER_REQUEST a request (each work's
+    names otherwise two requests, a second apart)."""
+    pairs = [(p, categories[i] if categories else None) for i, p in enumerate(pages) if p and "|" not in p]
+    pages = list(dict.fromkeys(p for p, _c in pairs))
+    _seed_pages(api, pages, [t for p, c in dict.fromkeys(pairs) if c for t in [p] + work_dates.companions(p, c)])
     items = []
     for title in pages:
         info = api.get(WIKIPEDIA, **_pageprops_params([title]))
@@ -1071,18 +1103,51 @@ def _work_date(entity: dict) -> Optional[tieup.WorkDate]:
     return min(dates, key=tieup.WorkDate.order) if dates else None
 
 
-def _work_names(api, page: str, category: str, wiki: str = WIKIPEDIA, lang: str = "ja-JP") -> tieup.Work:
+def page_date(api, page: str, category: str) -> Optional[tieup.WorkDate]:
+    """When the work of a Japanese Wikipedia page first aired or came out, read in its page and its adaptations'
+    (work_dates: as the theme song table reads them), their texts asked together (one request, none where
+    prefetch_names asked them); None where they do not say."""
+    titles = [page] + work_dates.companions(page, category)
+    try:
+        if hasattr(api, "seed"):
+            _seed_pages(api, [page], titles)
+        texts, seen = [], set()
+        for t in titles:
+            if hasattr(api, "has") and not api.has(WIKIPEDIA, _text_params([t])):
+                continue        # not in the answer (an invalid title): never asked alone
+            entry = (api.get(WIKIPEDIA, **_text_params([t])).get("query", {}).get("pages") or [{}])[0]
+            content = ((entry.get("revisions") or [{}])[0].get("slots", {}).get("main", {}).get("content")
+                       if not entry.get("missing") else None)
+            if isinstance(content, str) and entry.get("title") not in seen:      # an adaptation's own page only
+                seen.add(entry.get("title"))
+                texts.append(content[:MAX_PAGE_CHARS])
+    except Busy:
+        raise
+    except Exception:
+        return None
+    return work_dates.date_of(texts, category) if texts else None
+
+
+def _work_names(api, page: str, category: str, wiki: str = WIKIPEDIA, lang: str = "ja-JP",
+                dated: bool = True) -> tieup.Work:
     """The work of a Wikipedia page (Japanese, or ``wiki``'s in ``lang``): its Wikidata item's labels and aliases as
-    titles and other names (the page's title first, in its language), the page as its reference."""
+    titles and other names (the page's title first, in its language), the page as its reference; its date (where
+    ``dated``) read in its Japanese pages (page_date), else its item's (_work_date)."""
     page = page.replace("_", " ")       # a link's spelling: Wikipedia's titles have spaces (Work_Name! -> Work Name!)
     w = tieup.Work("", category, [(lang, re.sub(r"\s*\([^)]*\)$", "", page))], [],
                    [("Wikipedia", wiki.replace("/w/api.php", "/wiki/") + urllib.parse.quote(page.replace(" ", "_")))])
+    read_text = dated and wiki == WIKIPEDIA
+    if read_text and not hasattr(api, "seed"):
+        api = _Memo(api)        # the page's item and text, and its adaptations' texts: one request
+    w.date = page_date(api, page, category) if read_text else None
     item, entity = _entity(api, page, wiki)
     if not item:
         return w
     if w.category == "other":
         w.category = _work_class(entity) or "other"
-    w.date = _work_date(entity)
+        if read_text and w.category != "other":
+            w.date = page_date(api, page, w.category)
+    w.date = (w.date or _work_date(entity)) if dated else None
     seen = {reading.fine_key(t) for _l, t in w.titles}
     for code, label in entity.get("labels", {}).items():
         lang = WIKIDATA_LANGS.get(code)
@@ -1282,13 +1347,17 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
         if found is not None or not read.found:
             return [found] if found is not None else []
     if hasattr(api, "seed"):              # the works' names asked together
-        prefetch_names(api, [read.work_pages[k] for k in read.found]
-                       + ([_resolved(api, model.work)] if model is not None and model.sure else []))
+        sure_model = model is not None and model.sure
+        prefetch_names(api, [read.work_pages[k] for k in read.found] + ([_resolved(api, model.work)] if sure_model else []),
+                       [c.work.category for c in read.found.values()] + (["other"] if sure_model else []))
     for key, c in read.found.items():     # a 2D idol, else the medium the mention named, else Wikidata's class,
         page = read.work_pages[key]       # else the page's categories
         c.work = _work_names(api, page, c.work.category)
         if c.work.category == "other" or read.category(api, page) == "idol_2d":
+            named_as = c.work.category
             c.work.category = read.category(api, page) or "other"
+            if c.work.category != named_as:      # its date read as that medium's
+                c.work.date = page_date(api, page, c.work.category) or c.work.date
     works = read.works_pages(api)
     sure = _sure(read, works) if own else _agreed(read, works)
     # the title's own words on its tie-up ("(アニメ幼女社長R EDテーマ)") name the work: the found work they name (the

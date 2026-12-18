@@ -40,7 +40,7 @@ class Fake:
         self.calls.append(params)
         if params.get("generator") == "search":
             return {"query": {"pages": [{"title": "結束バンド (アルバム)", "index": 1}]}}
-        if params.get("prop") == "pageprops" and "ppprop" in params:
+        if "pageprops" in params.get("prop", "") and "ppprop" in params:
             pages = [{"title": "青い鳥 (曲)", "pageid": 1}] if self.own else [{"title": "青い鳥", "missing": True}]
             return {"query": {"pages": pages}}
         if params.get("action") == "parse":
@@ -51,7 +51,7 @@ class Fake:
             return {"query": {"pages": [{"title": t, "categories": [{"title": f"Category:{c}"} for c in known[t]]}
                                         if t in known else {"title": t, "missing": True}
                                         for t in params["titles"].split("|")]}}
-        if params.get("prop") == "pageprops":
+        if "pageprops" in params.get("prop", ""):
             items = {"ぼっち・ざ・ろっく! (アニメ)": "Q1", "ボッチモバイル": "Q2"}
             return {"query": {"pages": [{"title": t, "pageprops": {"wikibase_item": items[t]} if t in items else {}}
                                         for t in params["titles"].split("|")]}}
@@ -385,7 +385,7 @@ class TieupWebTests(unittest.TestCase):
                 cats = {"作品": ["漫画作品 さ"], "歌手": ["存命人物", "日本の女性歌手"]}.get(params["titles"], [])
                 return {"query": {"pages": [{"title": params["titles"],
                                              "categories": [{"title": f"Category:{c}"} for c in cats]}]}}
-            if params.get("prop") == "pageprops":
+            if "pageprops" in params.get("prop", ""):
                 item = items.get(params["titles"])
                 return {"query": {"pages": [{"pageprops": {"wikibase_item": item} if item else {}}]}}
             classes = {"Q1": "Q21198342", "Q2": "Q215380"}
@@ -643,7 +643,7 @@ class TieupWebTests(unittest.TestCase):
                 cats = ["2010년 소설", "대한민국의 라이트 노벨"] if korean else None
                 return {"query": {"pages": [{"title": params["titles"], "categories": [
                     {"title": f"분류:{c}"} for c in cats]} if cats else {"title": params["titles"], "missing": True}]}}
-            if params.get("prop") == "pageprops":
+            if "pageprops" in params.get("prop", ""):
                 item = "Q12589593" if korean and params["titles"] == "나와 호랑이님" else None
                 return {"query": {"pages": [{"pageprops": {"wikibase_item": item} if item else {},
                                              "missing": item is None and "ppprop" in params}]}}
@@ -677,7 +677,7 @@ class TieupWebTests(unittest.TestCase):
                 cats = works.get(params["titles"])
                 return {"query": {"pages": [{"title": params["titles"], "categories": [
                     {"title": f"Category:{c}"} for c in cats]} if cats else {"title": params["titles"], "missing": True}]}}
-            if params.get("prop") == "pageprops":
+            if "pageprops" in params.get("prop", ""):
                 return {"query": {"pages": [{"pageprops": {}}]}}
             return {}
         return fetch
@@ -865,6 +865,45 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual(tw._work_date(year_only), D(2019, 4, 5))       # the same year known to the day
         self.assertIsNone(tw._work_date({"claims": {}}))
         self.assertIsNone(tw._work_date({}))
+
+    def test_a_works_date_from_its_pages(self):
+        """Read in its page and its anime's own article as the theme song table reads them (work_dates), their texts
+        and its item asked in one request; its item's date only where they say nothing."""
+        texts = {"作品X": "{{Infobox animanga/Manga\n| 開始日 = 2017年1月1日\n}}\n[[Category:2017年の漫画]]",
+                 "作品X (アニメ)": "{{Infobox animanga/TVAnime\n| 放送開始 = 2019年4月5日\n}}\n"
+                                 "[[Category:2019年のテレビアニメ]]",
+                 "作品Y": "作品Y。"}
+        claim = {"mainsnak": {"datavalue": {"value": {"time": "+2017-01-01T00:00:00Z", "precision": 11}}}}
+        calls = []
+
+        def fetch(_url, params):
+            calls.append(params)
+            if params.get("action") == "wbgetentities":
+                return {"entities": {i: {"labels": {}, "claims": {"P577": [claim]}} for i in params["ids"].split("|")}}
+            pages = []
+            for t in params["titles"].split("|"):
+                if t not in texts:
+                    pages.append({"title": t, "missing": True})
+                    continue
+                p = {"title": t, "pageprops": {"wikibase_item": "Q" + str(len(t))}}
+                if "revisions" in params.get("prop", ""):
+                    p["revisions"] = [{"slots": {"main": {"content": texts[t]}}}]
+                pages.append(p)
+            return {"query": {"pages": pages}}
+        api = tw._Memo(tw.Wikimedia(fetch))
+        with mock.patch.object(tw, "MIN_INTERVAL_SEC", 0):
+            tw.prefetch_names(api, ["作品X", "作品Y"], ["anime", "anime"])
+            x, y = tw._work_names(api, "作品X", "anime"), tw._work_names(api, "作品Y", "anime")
+        self.assertEqual(x.date, tieup.WorkDate(2019, 4, 5))       # its TV anime's, not the manga's (Wikidata's)
+        self.assertEqual(y.date, tieup.WorkDate(2017, 1, 1))       # its item's
+        self.assertEqual(sum(1 for c in calls if c.get("action") == "query"), 1)
+        # a work whose date is known already (the table's): no text asked
+        calls.clear()
+        api = tw._Memo(tw.Wikimedia(fetch))
+        with mock.patch.object(tw, "MIN_INTERVAL_SEC", 0):
+            tw.prefetch_names(api, ["作品X"], [None])
+            self.assertIsNone(tw._work_names(api, "作品X", "anime", dated=False).date)
+        self.assertFalse(any("revisions" in c.get("prop", "") for c in calls))
 
 if __name__ == "__main__":
     unittest.main()

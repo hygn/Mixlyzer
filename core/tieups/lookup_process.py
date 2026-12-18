@@ -50,19 +50,21 @@ def named(api, found: list) -> list:
     pages = [_page(c) for c in found]
     memo = web._Memo(api)
     try:
-        web.prefetch_names(memo, [p for p in pages if p])
+        web.prefetch_names(memo, [p for p in pages if p],     # the pages' texts only for a work the table has no date of
+                           [None if c.work.date else c.work.category for c, p in zip(found, pages) if p])
     except Exception as exc:        # web.Busy too: the table's own titles kept, nothing waited for
         print(f"[Tie-ups] the works' names were not looked up: {exc}")
         return list(found)
     out = []
     for c, page in zip(found, pages):
         try:
-            work = web._work_names(memo, page, c.work.category) if page else None
+            work = web._work_names(memo, page, c.work.category, dated=c.work.date is None) if page else None
         except Exception:
             work = None
         if work is not None and work.titles:
             work.titles[0] = c.work.titles[0] if c.work.titles else work.titles[0]
             work.category = c.work.category
+            work.date = c.work.date or work.date        # the table's, read from the work's infobox; else Wikidata's
             c = replace(c, work=work)
         out.append(c)
     return out

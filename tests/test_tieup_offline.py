@@ -7,8 +7,8 @@ from unittest import mock
 from core.tieups import offline
 
 ROWS = [
-    # song, artist, role, work, page, category
-    ("星のかけら", "青空バンド", "opening", "架空アニメ", "架空アニメ", "anime"),
+    # song, artist, role, work, page, category, date
+    ("星のかけら", "青空バンド", "opening", "架空アニメ", "架空アニメ", "anime", "2019/04/05"),
     ("星のかけら", "別の歌手", "ending", "別のドラマ", "別のドラマ (テレビドラマ)", "drama"),
     ("同名曲", "", "insert", "作品甲", "作品甲", "anime"),
     ("同名曲", "", "ending", "作品乙", "作品乙", "game"),
@@ -24,9 +24,9 @@ class OfflineLookupTests(unittest.TestCase):
     def setUp(self):
         fd, path = tempfile.mkstemp(suffix=".tsv")
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as f:
-            f.write("song\tartist\trole\twork\tpage\tcategory\n")
+            f.write("song\tartist\trole\twork\tpage\tcategory\tdate\n")
             for r in ROWS:
-                f.write("\t".join(r) + "\n")
+                f.write("\t".join(r + ("",) * (7 - len(r))) + "\n")
         self.addCleanup(os.remove, path)
         patcher = mock.patch.object(offline, "_table", offline._Table(path))
         patcher.start()
@@ -36,8 +36,10 @@ class OfflineLookupTests(unittest.TestCase):
         sure = offline.sure_of(("星のかけら", "青空バンド", ""))
         self.assertEqual((sure.work.titles[0][1], sure.role, sure.source), ("架空アニメ", "opening", "theme_songs"))
         self.assertEqual(sure.work.urls[0][1], "https://ja.wikipedia.org/wiki/%E6%9E%B6%E7%A9%BA%E3%82%A2%E3%83%8B%E3%83%A1")
+        self.assertEqual(sure.work.date, offline.tieup.WorkDate(2019, 4, 5))      # when the work first aired
         other = offline.sure_of(("星のかけら", "別の歌手", ""))
         self.assertEqual((other.work.titles[0][1], other.work.category), ("別のドラマ", "drama"))
+        self.assertIsNone(other.work.date)
 
     def test_another_artist_finds_nothing(self):
         self.assertIsNone(offline.sure_of(("星のかけら", "知らない人", "")))

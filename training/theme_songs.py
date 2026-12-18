@@ -4,7 +4,7 @@ Wikipedia's work pages list as their own, baked from its dump. With the training
 imports this). CC BY-SA 4.0, as Wikipedia's text: credits and licence in
 assets/tieups/NOTICE.txt (update its dump's date when the table is made from another).
 
-Two steps, each run alone too:
+Three steps, each run alone too:
   store  the dump (jawiki-latest-pages-articles.xml.bz2 from https://dumps.wikimedia.org/jawiki/) as a page store:
          title -> wikitext for the articles and the categories' pages, title -> target for the redirects (SQLite,
          about 17 GB, an hour)
@@ -22,9 +22,15 @@ Two steps, each run alone too:
     work      the section's own work (a heading whose first paragraph opens with a bold 『title』: a film, a
               season), else the page's (web.listed_work); its page (the section work's own where it has one) and
               its category (web.page_category, by the store's categories)
+    date      when the work first aired or came out, read on its page and its adaptations' own
+              (core.tieups.work_dates, as the web lookup reads them: the first year its medium's year categories file
+              it under, 2009年のテレビアニメ, with its infoboxes' date of that year; without them its own medium's
+              infobox; YYYY/MM/DD, YYYY/MM, YYYY or empty)
+  dates  the date column of a table made already, from the store (the rest of the table kept)
 
     uv run python -m training.theme_songs store --dump D:/jawiki/jawiki-latest-pages-articles.xml.bz2 --db D:/jawiki/pages.db
     uv run python -m training.theme_songs table --db D:/jawiki/pages.db
+    uv run python -m training.theme_songs dates --db D:/jawiki/pages.db
 """
 import argparse
 import bz2
@@ -36,12 +42,12 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from core.tieups import web
+from core.tieups import domain as tieup, web, work_dates
 from system.resource_paths import project_root
 from training.tieup_wiki import CAT, PageStore      # the store read as the API answers
 
 OUT = project_root() / "assets" / "tieups" / "theme_songs.tsv"
-COLUMNS = ("song", "artist", "role", "work", "page", "category")
+COLUMNS = ("song", "artist", "role", "work", "page", "category", "date")
 
 
 def store(dump: Path, db: Path) -> None:
@@ -257,6 +263,7 @@ def table(db: Path, out: Path, limit=None) -> None:
 
     t0 = time.monotonic()
     n_pages = n_work = n_rows = 0
+    dated: dict[tuple[str, str], str] = {}      # (page, category) -> its date, read once
     tmp = out.with_name(out.name + ".tmp")      # the table replaced whole at the end: never seen half written
     with open(tmp, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
@@ -285,15 +292,60 @@ def table(db: Path, out: Path, limit=None) -> None:
                 cat = category(page)
                 if cat is None:      # a page of the categories' words that page_category takes for no work's
                     continue
-                w.writerow([" ".join(str(r[k]).split()) for k in ("song", "artist", "role", "work")] + [page, cat])
+                if (page, cat) not in dated:
+                    date = work_date(store, page, cat)
+                    dated[(page, cat)] = date.text() if date else ""
+                w.writerow([" ".join(str(r[k]).split()) for k in ("song", "artist", "role", "work")]
+                           + [page, cat, dated[(page, cat)]])
                 n_rows += 1
     os.replace(tmp, out)
     print(f"done: {n_pages} pages, {n_work} work pages, {n_rows} rows, {time.monotonic() - t0:.0f} s -> {out}")
 
 
+# ---- when a work first aired or came out (core.tieups.work_dates: the web lookup reads its pages alike)
+
+def work_date(store: PageStore, page: str, category: str) -> tieup.WorkDate | None:
+    """When the work of a page first aired or came out (work_dates.date_of), read on its page and its adaptations'
+    own (work_dates.companions), redirects followed."""
+    title, text = store.resolve(page)
+    if text is None:
+        return None
+    texts = [text]
+    for other in work_dates.companions(title, category):
+        resolved, more = store.resolve(other)
+        if more is not None and resolved != title:
+            texts.append(more)
+    return work_dates.date_of(texts, category)
+
+
+def dates(db: Path, out: Path) -> None:
+    """The table's date column from the store: each (page, category) once; the other columns as they are."""
+    store = PageStore(db)
+    with open(out, encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    t0 = time.monotonic()
+    known: dict[tuple[str, str], str] = {}
+    for r in rows:
+        key = (r["page"], r["category"])
+        if key not in known:
+            date = work_date(store, r["page"], r["category"])
+            known[key] = date.text() if date else ""
+        r["date"] = known[key]
+    tmp = out.with_name(out.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, delimiter="\t", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+        w.writerow(COLUMNS)
+        for r in rows:
+            w.writerow([r.get(c, "") for c in COLUMNS])
+    os.replace(tmp, out)
+    dated = [v for v in known.values() if v]
+    print(f"done: {len(known)} works, {len(dated)} dated ({sum(v.count('/') == 2 for v in dated)} to the day, "
+          f"{sum(v.count('/') == 1 for v in dated)} to the month), {time.monotonic() - t0:.0f} s -> {out}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("step", choices=("store", "table"))
+    ap.add_argument("step", choices=("store", "table", "dates"))
     ap.add_argument("--dump", type=Path)
     ap.add_argument("--db", type=Path, required=True)
     ap.add_argument("--out", type=Path, default=OUT)
@@ -303,8 +355,10 @@ def main() -> None:
         if not a.dump:
             ap.error("store needs --dump")
         store(a.dump, a.db)
-    else:
+    elif a.step == "table":
         table(a.db, a.out, a.limit)
+    else:
+        dates(a.db, a.out)
 
 
 if __name__ == "__main__":

@@ -135,8 +135,17 @@ def by_singer(artist: str) -> Optional[dict]:
 def _candidate(row: dict, role: str, sure: bool, source: str) -> web.Candidate:
     page = row["page"]
     work = tieup.Work("", row["category"] or "other", [("ja-JP", row["work"] or re.sub(r"\s*\([^)]*\)$", "", page))],
-                      [], [("Wikipedia", "https://ja.wikipedia.org/wiki/" + web.urllib.parse.quote(page.replace(" ", "_")))])
+                      [], [("Wikipedia", "https://ja.wikipedia.org/wiki/" + web.urllib.parse.quote(page.replace(" ", "_")))],
+                      _date(row.get("date")))
     return web.Candidate(work, role or tieup.UNSPECIFIED, 0, "", source, 1, sure)
+
+
+def _date(text) -> Optional[tieup.WorkDate]:
+    """The row's date (when the work first aired or came out); none where it has none or it is no date."""
+    try:
+        return tieup.WorkDate.parse(text or "")
+    except ValueError:
+        return None
 
 
 def candidates(title: str, artist: str = "", album: str = "") -> list[web.Candidate]:

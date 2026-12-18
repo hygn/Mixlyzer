@@ -1,7 +1,7 @@
 Mixlyzer's tie-up data: the theme song table and the tie-up reader's model
 
 Files:
-  assets/tieups/theme_songs.tsv          the theme song table (a work's songs, their artists and roles)
+  assets/tieups/theme_songs.tsv          the theme song table (a work's songs, their artists and roles, when the work began)
   assets/weights/default_tieup_span.npz  the tie-up reader's model (which work a sentence says a song is used in)
   assets/weights/default_tieup_chooser.json  the chooser's weights (which of the candidate works is the song's)
 
