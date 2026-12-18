@@ -5,9 +5,11 @@ kick and click, written with the standard library): no track of anyone's is need
 
     uv run python build/smoke_test.py [DIST]      (DIST: the folder the package was built into, dist/ by default)
 
-On Windows the app refuses to run as administrator, which the CI's account is: SMOKE_USER and SMOKE_PASSWORD in the
-environment name a standard account it is started as instead (the manual workflow makes one), and SMOKE_DIR a folder
-it can write, which the file and the report go to; the package's folder writable by it too."""
+On Windows the app refuses to run as administrator, which the CI's account is: run as one, this starts the package
+with the account's own token restricted (the Administrators group deny-only, as `runas /trustlevel` does), in the
+same session and desktop (another account's process has no right to the runner's desktop: its start failed and
+waited on an error box). SMOKE_DIR names a folder the restricted token can write (its folder and the package's
+granted to the account itself, the manual workflow), which the file and the report go to."""
 from __future__ import annotations
 
 import json
@@ -55,17 +57,93 @@ def write_clicks(path: Path) -> None:
 
 
 def run(exe: Path, args: list[str]) -> subprocess.CompletedProcess:
-    user = os.environ.get("SMOKE_USER")
-    if os_support.IS_WINDOWS and user:
-        quoted = ", ".join("'" + a.replace("'", "''") + "'" for a in args)
-        script = ("$c = New-Object System.Management.Automation.PSCredential($env:SMOKE_USER, "
-                  "(ConvertTo-SecureString $env:SMOKE_PASSWORD -AsPlainText -Force)); "
-                  f"$p = Start-Process -FilePath '{exe}' -ArgumentList @({quoted}) -Credential $c "
-                  f"-WorkingDirectory '{exe.parent}' -PassThru; $p.WaitForExit()")
-        command = ["powershell", "-NoProfile", "-NonInteractive", "-Command", script]
-    else:
-        command = [str(exe), *args]
+    command = [str(exe), *args]
+    if os_support.IS_WINDOWS and os_support.is_elevated():
+        code = run_restricted(command, exe.parent)
+        return subprocess.CompletedProcess(command, code, "", "")
     return subprocess.run(command, capture_output=True, text=True, errors="replace", timeout=WAIT_SEC)
+
+
+def run_restricted(command: list[str], folder: Path) -> int:
+    """Windows: ``command`` run with this process's token, the Administrators group deny-only (IsUserAnAdmin then
+    false), waited for up to WAIT_SEC (then ended); its exit code. A restricted version of the caller's own token
+    needs no privilege to start a process with (CreateProcessAsUserW)."""
+    import ctypes
+    from ctypes import wintypes as w
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
+
+    def check(ok, what):
+        if not ok:
+            raise ctypes.WinError(ctypes.get_last_error(), what)
+
+    class SidAndAttributes(ctypes.Structure):
+        _fields_ = [("Sid", ctypes.c_void_p), ("Attributes", w.DWORD)]
+
+    class StartupInfo(ctypes.Structure):
+        _fields_ = [("cb", w.DWORD), ("lpReserved", w.LPWSTR), ("lpDesktop", w.LPWSTR), ("lpTitle", w.LPWSTR),
+                    ("dwX", w.DWORD), ("dwY", w.DWORD), ("dwXSize", w.DWORD), ("dwYSize", w.DWORD),
+                    ("dwXCountChars", w.DWORD), ("dwYCountChars", w.DWORD), ("dwFillAttribute", w.DWORD),
+                    ("dwFlags", w.DWORD), ("wShowWindow", w.WORD), ("cbReserved2", w.WORD),
+                    ("lpReserved2", ctypes.c_void_p), ("hStdInput", w.HANDLE), ("hStdOutput", w.HANDLE),
+                    ("hStdError", w.HANDLE)]
+
+    class ProcessInformation(ctypes.Structure):
+        _fields_ = [("hProcess", w.HANDLE), ("hThread", w.HANDLE), ("dwProcessId", w.DWORD),
+                    ("dwThreadId", w.DWORD)]
+
+    kernel32.GetCurrentProcess.restype = w.HANDLE
+    advapi32.OpenProcessToken.argtypes = [w.HANDLE, w.DWORD, ctypes.POINTER(w.HANDLE)]
+    advapi32.CreateWellKnownSid.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+                                            ctypes.POINTER(w.DWORD)]
+    advapi32.CreateRestrictedToken.argtypes = [w.HANDLE, w.DWORD, w.DWORD, ctypes.POINTER(SidAndAttributes),
+                                               w.DWORD, ctypes.c_void_p, w.DWORD, ctypes.c_void_p,
+                                               ctypes.POINTER(w.HANDLE)]
+    advapi32.CreateProcessAsUserW.argtypes = [w.HANDLE, w.LPCWSTR, w.LPWSTR, ctypes.c_void_p, ctypes.c_void_p,
+                                              w.BOOL, w.DWORD, ctypes.c_void_p, w.LPCWSTR,
+                                              ctypes.POINTER(StartupInfo), ctypes.POINTER(ProcessInformation)]
+    kernel32.WaitForSingleObject.argtypes = [w.HANDLE, w.DWORD]
+    kernel32.WaitForSingleObject.restype = w.DWORD
+    kernel32.GetExitCodeProcess.argtypes = [w.HANDLE, ctypes.POINTER(w.DWORD)]
+    kernel32.TerminateProcess.argtypes = [w.HANDLE, w.UINT]
+    kernel32.CloseHandle.argtypes = [w.HANDLE]
+
+    TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE, TOKEN_QUERY = 0x0001, 0x0002, 0x0008
+    TOKEN_ADJUST_DEFAULT, TOKEN_ADJUST_SESSIONID = 0x0080, 0x0100
+    WIN_BUILTIN_ADMINISTRATORS_SID, DISABLE_MAX_PRIVILEGE = 26, 0x1
+    WAIT_TIMEOUT = 0x102
+
+    token, restricted = w.HANDLE(), w.HANDLE()
+    check(advapi32.OpenProcessToken(kernel32.GetCurrentProcess(), TOKEN_ASSIGN_PRIMARY | TOKEN_DUPLICATE
+                                    | TOKEN_QUERY | TOKEN_ADJUST_DEFAULT | TOKEN_ADJUST_SESSIONID,
+                                    ctypes.byref(token)), "OpenProcessToken")
+    sid = ctypes.create_string_buffer(68)       # SECURITY_MAX_SID_SIZE
+    size = w.DWORD(len(sid))
+    check(advapi32.CreateWellKnownSid(WIN_BUILTIN_ADMINISTRATORS_SID, None, sid, ctypes.byref(size)),
+          "CreateWellKnownSid")
+    deny = SidAndAttributes(ctypes.cast(sid, ctypes.c_void_p), 0)
+    check(advapi32.CreateRestrictedToken(token, DISABLE_MAX_PRIVILEGE, 1, ctypes.byref(deny), 0, None, 0, None,
+                                         ctypes.byref(restricted)), "CreateRestrictedToken")
+    startup, info = StartupInfo(), ProcessInformation()
+    startup.cb = ctypes.sizeof(startup)
+    line = ctypes.create_unicode_buffer(subprocess.list2cmdline(command))
+    try:
+        check(advapi32.CreateProcessAsUserW(restricted, None, line, None, None, False, 0, None, str(folder),
+                                            ctypes.byref(startup), ctypes.byref(info)), "CreateProcessAsUserW")
+        try:
+            if kernel32.WaitForSingleObject(info.hProcess, WAIT_SEC * 1000) == WAIT_TIMEOUT:
+                kernel32.TerminateProcess(info.hProcess, 1)
+                print(f"the package did not end in {WAIT_SEC} s: ended")
+                return 1
+            code = w.DWORD()
+            check(kernel32.GetExitCodeProcess(info.hProcess, ctypes.byref(code)), "GetExitCodeProcess")
+            return int(code.value)
+        finally:
+            kernel32.CloseHandle(info.hThread)
+            kernel32.CloseHandle(info.hProcess)
+    finally:
+        kernel32.CloseHandle(restricted)
+        kernel32.CloseHandle(token)
 
 
 def main() -> int:
@@ -73,7 +151,8 @@ def main() -> int:
     if not exe.is_file():
         print(f"no package at {exe}: build it first (build/make.py)")
         return 1
-    # SMOKE_DIR as it is (a folder made by Python 3.13's mkdtemp is its owner's alone on Windows: not SMOKE_USER's)
+    # SMOKE_DIR as it is (a folder made by Python 3.13's mkdtemp is its owner's alone on Windows: the restricted
+    # token, the Administrators group deny-only, may not be its owner)
     with tempfile.TemporaryDirectory(prefix="mixlyzer-smoke-") as tmp:
         folder = Path(os.environ.get("SMOKE_DIR") or tmp)
         audio, report = folder / "clicks.wav", folder / "report.json"

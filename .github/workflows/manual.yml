@@ -129,18 +129,15 @@ jobs:
         run: |
           $dist = 'dist'
           if ($env:RUNNER_OS -eq 'Windows') {
-            # the app refuses an administrator, which the runner's account is: a standard account of its own
-            # starts it, on a copy in a folder it can write
-            # 14 characters at most: net user asks (Y/N) about a longer one, which no one answers here
-            $pw = 'Mx1!' + [guid]::NewGuid().ToString('N').Substring(0, 10)
-            Write-Output "::add-mask::$pw"
-            net user mxsmoke $pw /add | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw "the account mxsmoke was not made" }
+            # the app refuses an administrator, which the runner's account is: smoke_test.py starts it with the
+            # account's token restricted (the Administrators group deny-only), on a copy in a folder granted to
+            # the account itself (what only the Administrators group may write, it may not)
+            $who = [Security.Principal.WindowsIdentity]::GetCurrent().Name
             New-Item -ItemType Directory C:\mxsmoke\dist | Out-Null
             Copy-Item -Recurse dist\Mixlyzer C:\mxsmoke\dist\Mixlyzer
-            icacls C:\mxsmoke /grant 'mxsmoke:(OI)(CI)M' /T /Q | Out-Null
-            if ($LASTEXITCODE -ne 0) { throw "mxsmoke was not given C:\mxsmoke" }
-            $env:SMOKE_USER = 'mxsmoke'; $env:SMOKE_PASSWORD = $pw; $env:SMOKE_DIR = 'C:\mxsmoke'
+            icacls C:\mxsmoke /grant "${who}:(OI)(CI)M" /T /Q | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "$who was not given C:\mxsmoke" }
+            $env:SMOKE_DIR = 'C:\mxsmoke'
             $dist = 'C:\mxsmoke\dist'
           }
           uv run --no-sync python build/smoke_test.py $dist
