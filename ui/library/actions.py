@@ -139,7 +139,7 @@ class ActionsMixin:
             self.open_track_panel(self.EXPORT_TAB)
 
     def _write_tags_selected(self):
-        """The Sync tab with the selected track, its checked fields written into the file's tags."""
+        """The Sync tab with the selected tracks, their checked fields written into each file's tags."""
         if self._selected_uids():
             self.open_track_panel(self.SYNC_TAB, focus=False)
             flash(self.sync_panel.btn_write_tags)

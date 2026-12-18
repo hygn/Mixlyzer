@@ -47,6 +47,11 @@ class SyncTrackPanel(QtWidgets.QWidget):
     _sig_phrases_written = QtCore.Signal(str, str, str)      # the track's uid, the backup made, the error ("": written)
     _sig_rb_backups = QtCore.Signal(str, object, object, str)   # the uid, its analysis folder, its backups, the error
     _sig_rb_restored = QtCore.Signal(str, object, str)          # the uid, the names put back, the error ("": put back)
+    # several tracks' tags (write_tags with more than one track): the files done of all, while reading (False) or
+    # writing (True); what was read of each; what was written (the uids, the failures (title, error), the backups)
+    _sig_batch_progress = QtCore.Signal(int, int, bool)
+    _sig_batch_read = QtCore.Signal(object)
+    _sig_batch_done = QtCore.Signal(object, object, object)
 
     def __init__(self, library: LibraryService, parent: Optional[QtWidgets.QWidget] = None, *,
                  model: Optional[DataModel] = None, bus=None,
@@ -70,9 +75,14 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._sig_phrases_written.connect(self._on_phrases_written)
         self._sig_rb_backups.connect(self._choose_rekordbox_backup)
         self._sig_rb_restored.connect(self._on_rekordbox_restored)
+        self._sig_batch_progress.connect(self._on_batch_progress)
+        self._sig_batch_read.connect(self._confirm_batch)
+        self._sig_batch_done.connect(self._on_batch_done)
         self._phrases_writing: Optional[str] = None   # the uid whose rekordbox phrases are being written
         self._phrase_wave = (None, 0.0)                # the overview waveform the preview shows, and its length (s)
-        self._track: Optional[TrackRow] = None
+        self._track: Optional[TrackRow] = None      # the one track shown (None while several are)
+        self._tracks: list[TrackRow] = []            # the tracks selected (set_tracks): one, or several
+        self._batch_uids: tuple = ()                 # the tracks of the last several-track write
         self._source: Optional[Path] = None
 
         self.lbl_title = ElidedLabel("-")
@@ -217,10 +227,35 @@ class SyncTrackPanel(QtWidgets.QWidget):
         settings_store.deck_changed()
 
     def track_uid(self) -> Optional[str]:
-        return self._track.uid if self._track is not None else None
+        return self._tracks[0].uid if self._tracks else None
+
+    def track_uids(self) -> tuple:
+        return tuple(t.uid for t in self._tracks)
+
+    def _several(self) -> bool:
+        return len(self._tracks) > 1
+
+    def set_tracks(self, tracks: list[TrackRow]) -> None:
+        """The tracks selected: one shown as set_track does; several named by their count, the tags written into
+        each one's file, what takes one track only (the XML's track, a backup put back) off."""
+        if len(tracks) <= 1:
+            if tracks:
+                self.set_track(tracks[0])
+            return
+        self._tracks = list(tracks)
+        self._track, self._source = None, None
+        self.lbl_title.setText(tr_n("{count} track", "{count} tracks", len(tracks)).format(count=len(tracks)))
+        self.lbl_artist.setText("-")
+        self.lbl_source.setText("-")
+        self._set_tag_note("")
+        self._update_tag_controls()
+        self._set_rekordbox_note("")
+        self._set_phrase_note("")
+        self._update_rekordbox_controls()
 
     def set_track(self, track: TrackRow) -> None:
         self._track = track
+        self._tracks = [track]
         self.lbl_title.setText(track.title or "-")
         self.lbl_artist.setText(track.artist or "-")
         self._source = track_source(track, self._model)
@@ -251,7 +286,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         return self._rekordbox_ready() and self._track is not None and bool(self._track.uid) and self._bus is not None
 
     def _update_rekordbox_controls(self) -> None:
-        ready = self._rekordbox_ready()
+        ready = self._rekordbox_ready() and not self._several()
         self.cb_rekordbox_xml.setEnabled(ready)
         phrases = (self.cb_rekordbox_phrases.isChecked() and self._source is not None and self._source.is_file()
                    and self._phrases_writing is None)
@@ -259,7 +294,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self.btn_rekordbox_restore.setEnabled(self._source is not None and self._source.is_file()
                                               and self._phrases_writing is None)
         off = tr("Sync with Rekordbox XML is off, or has no file: Settings > Library > Rekordbox.")
-        if not ready:
+        if not self._rekordbox_ready():
             self._set_rekordbox_note(off)
         elif self.rekordbox_note.text() == off:
             self._set_rekordbox_note("")
@@ -501,13 +536,14 @@ class SyncTrackPanel(QtWidgets.QWidget):
         return tag_format(self._source) if self._source is not None and self._source.is_file() else None
 
     def _update_tag_controls(self) -> None:
-        fmt = self._tag_format()
+        # several tracks: each file's format checked as it is read, on the batch's thread (never here: a file read)
+        fmt = "several" if self._several() else self._tag_format()
         for box in (*self.tag_fields.values(), self.cb_serato):
             box.setEnabled(fmt is not None)
         self.cb_comment_tieups.setEnabled(fmt is not None and self.tag_fields["comment"].isChecked())
         self.btn_write_tags.setEnabled(fmt is not None and self._tags_writing is None)
         self.btn_restore_tags.setEnabled(self._source is not None and self._source.is_file()
-                                         and self._tags_writing is None)
+                                         and self._tags_writing is None and not self._several())
         if self._source is not None and self._source.is_file() and fmt is None:
             self._set_tag_note(tr("Tags cannot be written to this file's format."))
 
@@ -521,7 +557,10 @@ class SyncTrackPanel(QtWidgets.QWidget):
         """The checked fields' stored values (read from the library now) written into the track's file, in a
         thread; the result shown under the fields. Serato's marks: the deck's when it holds the track, else the
         stored analysis read now (``analysis``: the one just read for this write; never one kept from an earlier
-        write, which an edit saved since would make stale)."""
+        write, which an edit saved since would make stale). Several tracks: write_tags_of_tracks."""
+        if self._several():
+            self.write_tags_of_tracks()
+            return
         if self._track is None or not self._track.uid or self._tags_writing is not None:
             return
         if self._tag_format() is None:
@@ -580,15 +619,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._update_tag_controls()
             self._set_tag_note(tr("The track is no longer in the library."), error=True)
             return
-        stored = {
-            "title": row.title or "",
-            "artist": row.artist or "",
-            "album": row.album or "",
-            "comment": tieup.with_suffix(row.comment or "", suffix),
-            "bpm": row.bpm,
-            "key": idx_to_labels(row.key)[1] if row.key is not None else "",
-        }
-        values = {field: stored[field] for field in fields}
+        values = _stored_values(row, suffix, fields)
         write = (str(self._source), row.path, values, marks, settings_store.current().libconfig)
         threading.Thread(target=self._read_tags_job, args=(uid, write), daemon=True).start()
 
@@ -598,8 +629,20 @@ class SyncTrackPanel(QtWidgets.QWidget):
         track without them (one added before they were kept, or given another file) has them found now as the
         analysis would read the file, kept with the write. The library's part asked of its owner
         (LibraryService.call)."""
-        from core.tags.reader import extract_tags, read_tag_sources
         file_path, stored_path, values, marks, lib = write
+        try:
+            plan, sources, kept, losses = self._plan_write(uid, file_path, values, marks, lib)
+        except Exception as exc:   # any other (a tag it cannot parse, the library's): said, nothing written
+            traceback.print_exc()
+            self._sig_tags_done.emit(uid, tr("The file could not be read: {error}").format(error=exc), "")
+            return
+        self._sig_tags_read.emit(uid, plan, (file_path, stored_path, values, sources, kept, losses))
+
+    def _plan_write(self, uid: str, file_path: str, values: dict, marks: Optional[tuple], lib) -> tuple:
+        """On a worker thread: (the planned writes, None where the file could not be read; the fields' sources;
+        the sources found now, kept with the write; what Serato loses), ``values`` given Serato's fields from
+        ``marks``. Another error (a tag it cannot parse, the library's) raised."""
+        from core.tags.reader import extract_tags, read_tag_sources
         sources, kept, losses = {}, {}, []
         try:
             sources = self._library.call(jobs.tag_sources, uid)
@@ -614,11 +657,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             plan = planned_writes(file_path, values, sources)
         except (TagWriteError, OSError):
             plan = None
-        except Exception as exc:   # any other (a tag it cannot parse, the library's): said, nothing written
-            traceback.print_exc()
-            self._sig_tags_done.emit(uid, tr("The file could not be read: {error}").format(error=exc), "")
-            return
-        self._sig_tags_read.emit(uid, plan, (file_path, stored_path, values, sources, kept, losses))
+        return plan, sources, kept, losses
 
     @staticmethod
     def _serato_values(file_path: str, marks: tuple, values: dict, lib=None) -> list[str]:
@@ -659,6 +698,33 @@ class SyncTrackPanel(QtWidgets.QWidget):
         written beside the one the library read (a store's M4A with a blank ©cmt and its comment in desc).
         Each place is checked to be written (unchecked: left as it is). Nothing changing: said, not written."""
         file_path, stored_path, values, sources, kept, losses = write
+        changes = self._changes(values, plan, losses)
+        if not changes:
+            self._tags_writing = None
+            self._update_tag_controls()
+            notes = [tr("The file's tags already hold these values.")]
+            notes += [_kept_note(loss[len("kept:"):]) for loss in losses if loss.startswith("kept:")]
+            self._set_tag_note("\n".join(notes))
+            return
+        dialog = TagWriteDialog([(uid, Path(file_path).name, changes)],
+                                str(getattr(settings_store.current().deckconfig, "tag_backup", "tags")), self)
+        if dialog.exec() != QtWidgets.QDialog.Accepted:
+            self._tags_writing = None
+            self._update_tag_controls()
+            self._set_tag_note("")
+            return
+        self._keep_backup("tag_backup", dialog.backup())
+        self._set_tag_note(tr("Writing the tags..."))
+        places = dialog.places() if plan is not None else None
+        if plan is None:    # the places not known: the fields checked written where write_tags puts them
+            values = {field: value for field, value in values.items() if field in dialog.fields()}
+        threading.Thread(target=self._write_tags_job,
+                         args=(uid, file_path, stored_path, values, sources, kept, dialog.backup(), places),
+                         daemon=True).start()
+
+    def _changes(self, values: dict, plan: Optional[dict], losses: list) -> list:
+        """What the confirmation shows of a file (TagWriteDialog's ``changes``): a field where a place it is written
+        to does not hold it yet (every field where ``plan`` is None: the file not read)."""
         changes = []
         for field, value in values.items():
             new = bpm_text(value) if field == "bpm" else str(value or "")
@@ -685,28 +751,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
                 warning = tr("Older Serato versions read the hot cues from here: the first five (A-E), without "
                              "names; the file's old loops kept.")
             changes.append((field, self._field_names.get(field, field), olds, new, warning))
-        if not changes:
-            self._tags_writing = None
-            self._update_tag_controls()
-            notes = [tr("The file's tags already hold these values.")]
-            notes += [_kept_note(loss[len("kept:"):]) for loss in losses if loss.startswith("kept:")]
-            self._set_tag_note("\n".join(notes))
-            return
-        dialog = TagWriteDialog(Path(file_path).name, changes,
-                                str(getattr(settings_store.current().deckconfig, "tag_backup", "tags")), self)
-        if dialog.exec() != QtWidgets.QDialog.Accepted:
-            self._tags_writing = None
-            self._update_tag_controls()
-            self._set_tag_note("")
-            return
-        self._keep_backup("tag_backup", dialog.backup())
-        self._set_tag_note(tr("Writing the tags..."))
-        places = dialog.places() if plan is not None else None
-        if plan is None:    # the places not known: the fields checked written where write_tags puts them
-            values = {field: value for field, value in values.items() if field in dialog.fields()}
-        threading.Thread(target=self._write_tags_job,
-                         args=(uid, file_path, stored_path, values, sources, kept, dialog.backup(), places),
-                         daemon=True).start()
+        return changes
 
     def _write_tags_job(self, uid: str, file_path: str, stored_path: str, values: dict, sources: dict,
                         kept: dict, backup: str, places: Optional[dict] = None) -> None:
@@ -716,6 +761,13 @@ class SyncTrackPanel(QtWidgets.QWidget):
         ``places``: the places checked there, None: where ``write_tags`` puts them), the file's new size and time
         stored. A write that fails leaves no backup behind. The library's part asked of its owner
         (LibraryService.call)."""
+        error, made = self._write_one(uid, file_path, stored_path, values, sources, kept, backup, places)
+        self._sig_tags_done.emit(uid, error, made)
+
+    def _write_one(self, uid: str, file_path: str, stored_path: str, values: dict, sources: dict, kept: dict,
+                   backup: str, places: Optional[dict]) -> tuple[str, str]:
+        """On a worker thread: one file written as _write_tags_job says; (the error, "" written; the backup made,
+        "" none)."""
         library = self._library
         made: list[Path] = []
         try:
@@ -741,7 +793,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if error:
             for path in made:
                 path.unlink(missing_ok=True)
-        self._sig_tags_done.emit(uid, error, str(made[0]) if made and not error else "")
+        return error, str(made[0]) if made and not error else ""
 
     def _on_tags_done(self, uid: str, error: str, backup: str) -> None:
         self._tags_writing = None
@@ -755,6 +807,173 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._update_tag_controls()
         if not error and self._bus is not None:
             self._bus.sig_rekordbox_sync_track_requested.emit(uid)   # the file's size in the XML
+
+    # several tracks' tags: each file read, then written, on one thread each time; one confirmation for all
+    def write_tags_of_tracks(self) -> None:
+        """The checked fields written into each selected track's file as write_tags writes one: the files read on a
+        thread (their stored values and analyses asked of the library's owner there), every change shown in one
+        confirmation (TagWriteDialog, a file a row), then written on a thread with the backup asked for; the
+        progress and the outcome under the fields, the files that failed listed."""
+        if self._tags_writing is not None or not self._several():
+            return
+        fields = [field for field, box in self.tag_fields.items() if box.isChecked()]
+        with_serato = self.cb_serato.isChecked()
+        if not fields and not with_serato:
+            self._set_tag_note(tr("Check the fields to write."), error=True)
+            return
+        rows = list(self._tracks)
+        if self._unapplied_edits is not None and any(self._unapplied_edits(r.uid) for r in rows):
+            answer = QtWidgets.QMessageBox.question(
+                self, tr("Write Tags"),
+                tr("The Edit tab has changes to one of these tracks that are not applied: the stored values are "
+                   "written.\nWrite the tags anyway?"),
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
+            if answer != QtWidgets.QMessageBox.Yes:
+                return
+        # the deck's marks as edited, for the track it holds (read here: the model is the GUI thread's)
+        held = {}
+        if with_serato:
+            for row in rows:
+                if model_holds(self._model, row):
+                    m = self._model
+                    held[row.uid] = (m.beats, m.tempo_segments, list(m.jump_cues), list(m.cue_points))
+        lang = self._tieup_language() if self._tieup_language is not None else ""
+        lib = settings_store.current().libconfig
+        ask = (fields, self.cb_comment_tieups.isChecked(), lang, tuple(lib.export_tieup_parts), with_serato, held, lib)
+        self._tags_writing = "several"
+        self._batch_uids = tuple(r.uid for r in rows)
+        self._update_tag_controls()
+        self._on_batch_progress(0, len(rows), False)
+        threading.Thread(target=self._batch_read_job, args=(rows, ask), daemon=True).start()
+
+    def _batch_read_job(self, rows: list, ask: tuple) -> None:
+        """A worker thread: each track's file, its stored values and (with Serato) its marks read, its writes
+        planned; a track that cannot be (no file, a format not written, its analysis not read) carries its error."""
+        fields, with_tieups, lang, parts, with_serato, held, lib = ask
+        out = []
+        for i, row in enumerate(rows):
+            self._sig_batch_progress.emit(i, len(rows), False)
+            entry = {"uid": row.uid, "title": row.title or Path(row.path or "").name or row.uid}
+            try:
+                source = track_source(row, None)
+                if source is None or not source.is_file():
+                    entry["error"] = tr("The file is not found.")
+                elif tag_format(source) is None:
+                    entry["error"] = tr("Tags cannot be written to this file's format.")
+                else:
+                    stored, suffix = self._library.call(jobs.tag_values, row.uid, with_tieups, lang, parts)
+                    marks = held.get(row.uid)
+                    if with_serato and marks is None:
+                        a = self._library.call(analysis_jobs.analysis, row.uid)
+                        marks = None if a is None else (a.beats, a.tempo_segments, list(a.jump_cues),
+                                                        list(a.cue_points))
+                    if stored is None:
+                        entry["error"] = tr("The track is no longer in the library.")
+                    elif with_serato and marks is None:
+                        entry["error"] = tr("The track's analysis could not be read.")
+                    else:
+                        values = _stored_values(stored, suffix, fields)
+                        plan, sources, kept, losses = self._plan_write(row.uid, str(source), values, marks, lib)
+                        entry.update(file=str(source), stored_path=stored.path, values=values, plan=plan,
+                                     sources=sources, kept=kept, losses=losses)
+            except Exception as exc:    # a tag it cannot parse, the library's: that file said, the others go on
+                traceback.print_exc()
+                entry["error"] = tr("The file could not be read: {error}").format(error=exc)
+            out.append(entry)
+        self._sig_batch_read.emit(out)
+
+    def _on_batch_progress(self, done: int, total: int, writing: bool) -> None:
+        if self.track_uids() != self._batch_uids:     # another selection shown now: its own notes kept
+            return
+        text = (tr("Writing the tags... {done} / {total}") if writing else
+                tr("Reading the files' tags... {done} / {total}"))
+        self._set_tag_note(text.format(done=done, total=total))
+
+    def _confirm_batch(self, entries: list) -> None:
+        """Every file's changes in one confirmation (a file with none, or not read, left out and counted); the
+        ones confirmed written on a thread."""
+        files, by_uid, failed, unchanged = [], {}, [], 0
+        for e in entries:
+            if e.get("error"):
+                failed.append((e["title"], e["error"]))
+                continue
+            changes = self._changes(e["values"], e["plan"], e["losses"])
+            if not changes:
+                unchanged += 1
+                continue
+            files.append((e["uid"], Path(e["file"]).name, changes))
+            by_uid[e["uid"]] = e
+        if not files:
+            self._tags_writing = None
+            self._update_tag_controls()
+            self._batch_outcome([], failed, [], unchanged)
+            return
+        notes = [tr("Not read: {title}: {error}").format(title=title, error=error) for title, error in failed]
+        dialog = TagWriteDialog(files, str(getattr(settings_store.current().deckconfig, "tag_backup", "tags")), self,
+                                notes=notes)
+        if dialog.exec() != QtWidgets.QDialog.Accepted:
+            self._tags_writing = None
+            self._update_tag_controls()
+            self._set_tag_note("")
+            return
+        self._keep_backup("tag_backup", dialog.backup())
+        chosen = dialog.chosen()
+        items = []
+        for uid, e in by_uid.items():
+            if uid not in chosen:       # none of its rows checked: left as it is
+                continue
+            values, places = e["values"], dialog.places(uid) if e["plan"] is not None else None
+            if e["plan"] is None:
+                values = {f: v for f, v in values.items() if f in dialog.fields(uid)}
+            items.append((uid, e["title"], e["file"], e["stored_path"], values, e["sources"], e["kept"], places))
+        threading.Thread(target=self._batch_write_job, args=(items, dialog.backup(), failed, unchanged),
+                         daemon=True).start()
+
+    def _batch_write_job(self, items: list, backup: str, failed: list, unchanged: int) -> None:
+        """A worker thread: each file written as write_tags writes one, the next after it whatever it gave."""
+        written, backups, failed = [], [], list(failed)
+        for i, (uid, title, file_path, stored_path, values, sources, kept, places) in enumerate(items):
+            self._sig_batch_progress.emit(i, len(items), True)
+            error, made = self._write_one(uid, file_path, stored_path, values, sources, kept, backup, places)
+            if error:
+                failed.append((title, error))
+            else:
+                written.append(uid)
+                if made:
+                    backups.append(made)
+        self._sig_batch_done.emit(written, failed, (backups, unchanged))
+
+    def _on_batch_done(self, written: list, failed: list, more: tuple) -> None:
+        backups, unchanged = more
+        self._tags_writing = None
+        self._update_tag_controls()
+        self._batch_outcome(written, failed, backups, unchanged)
+        if written and self._bus is not None:      # the files' sizes in the XML: one track's entry, else the library's
+            if len(written) == 1:
+                self._bus.sig_rekordbox_sync_track_requested.emit(written[0])
+            else:
+                self._bus.sig_rekordbox_sync_requested.emit(False)
+
+    def _batch_outcome(self, written: list, failed: list, backups: list, unchanged: int) -> None:
+        """Under the fields: how many files were written, already held the values, failed; the failures listed in a
+        box."""
+        lines = []
+        if written:
+            lines.append(tr_n("The tags were written to {count} file.", "The tags were written to {count} files.",
+                              len(written)).format(count=len(written)))
+        if backups:
+            lines.append(tr("Their backups: {path}").format(path=breakable_path(str(Path(backups[0]).parent))))
+        if unchanged:
+            lines.append(tr_n("{count} file already holds these values.", "{count} files already hold these values.",
+                              unchanged).format(count=unchanged))
+        if failed:
+            lines.append(tr_n("{count} file could not be written.", "{count} files could not be written.",
+                              len(failed)).format(count=len(failed)))
+        if self.track_uids() == self._batch_uids:     # another selection shown now: its own notes kept
+            self._set_tag_note("\n".join(lines), error=bool(failed) and not written)
+        if failed:
+            QtWidgets.QMessageBox.warning(self, tr("Write Tags"), "\n".join(
+                tr("{title}: {error}").format(title=title, error=error) for title, error in failed))
 
     def restore_tags(self) -> None:
         """One of the file's backups (core.tags.backup.backups_of: the track's file's, newest first) chosen, and the
@@ -815,6 +1034,19 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._update_tag_controls()
         if not error and self._bus is not None:
             self._bus.sig_rekordbox_sync_track_requested.emit(uid)
+
+
+def _stored_values(row: TrackRow, suffix: str, fields: list) -> dict:
+    """What Write Tags writes of the track's stored values (``fields``), the comment with its tie-ups' ``suffix``."""
+    stored = {
+        "title": row.title or "",
+        "artist": row.artist or "",
+        "album": row.album or "",
+        "comment": tieup.with_suffix(row.comment or "", suffix),
+        "bpm": row.bpm,
+        "key": idx_to_labels(row.key)[1] if row.key is not None else "",
+    }
+    return {field: stored[field] for field in fields}
 
 
 def _serato_shown(field: str, text: str) -> str:
@@ -1059,15 +1291,22 @@ class TagWriteDialog(ChangesDialog):
     FLAT = True      # one file: nothing to fold
     BACKUPS = ("", "tags", "file")
 
-    def __init__(self, file_name: str, changes: list[tuple[str, str, list[tuple[str, str, str]], str, str]],
-                 backup: str, parent: Optional[QtWidgets.QWidget] = None) -> None:
-        """``changes``: (the field, its name shown, the places written: (the place as write_tags takes it, its name,
-        its value now; "" place: not known), the value written, a warning: "" none)."""
-        self.changes = changes
-        rows = [(field, now, new, place, place_name if place else "")
-                for field, _name, olds, new, _warning in changes for place, place_name, now in olds]
-        notes = [tr("{field}: {warning}").format(field=name, warning=warning)
-                 for _field, name, _olds, _new, warning in changes if warning]
+    def __init__(self, files: list[tuple[str, str, list]], backup: str, parent: Optional[QtWidgets.QWidget] = None,
+                 notes: Optional[list[str]] = None) -> None:
+        """``files``: (the track's key, its file's name, its changes), each change (the field, its name shown, the
+        places written: (the place as write_tags takes it, its name, its value now; "" place: not known), the value
+        written, a warning: "" none); ``notes``: lines over them (the files not read)."""
+        self.files = files
+        self.changes = files[0][2] if files else []
+        tracks = [(key, name, [(field, now, new, place, place_name if place else "")
+                               for field, _name, olds, new, _warning in changes for place, place_name, now in olds])
+                  for key, name, changes in files]
+        several = len(files) > 1
+        notes = list(notes or []) + [
+            (tr("{file}: {field}: {warning}").format(file=file_name, field=name, warning=warning) if several else
+             tr("{field}: {warning}").format(field=name, warning=warning))
+            for _key, file_name, changes in files for _field, name, _olds, _new, warning in changes if warning]
+        fields = list(dict.fromkeys((field, name) for _k, _n, changes in files for field, name, *_rest in changes))
         box = QtWidgets.QGroupBox(tr("Backup before writing"))
         row = QtWidgets.QVBoxLayout(box)
         self._choices = {}
@@ -1089,19 +1328,21 @@ class TagWriteDialog(ChangesDialog):
         where.setWordWrap(True)
         where.setToolTip(tooltips.plain(tag_backup.folder()))
         row.addWidget(where)
-        super().__init__([(file_name, file_name, rows)], title=tr("Write Tags"), action=tr("Write Tags"),
-                         fields=[(field, name) for field, name, *_rest in changes], now_header=tr("In the file"),
+        super().__init__(tracks, title=tr("Write Tags"), action=tr("Write Tags"),
+                         fields=fields, now_header=tr("In the file"),
                          after_header=tr("Written"), note="\n".join(notes), footer=box, parent=parent)
         self.resize(780, 640)
 
-    def places(self) -> dict[str, list[str]]:
-        """The places checked, by field (a field with none, or whose places are not known: not listed)."""
-        return {field: places for chosen in self.chosen_places().values()
+    def places(self, key: Optional[str] = None) -> dict[str, list[str]]:
+        """The places checked, by field (a field with none, or whose places are not known: not listed), of the file
+        ``key`` names (None: the one file's)."""
+        return {field: places for k, chosen in self.chosen_places().items() if key is None or k == key
                 for field, places in chosen.items() if places}
 
-    def fields(self) -> list[str]:
-        """The fields checked (where the file could not be read: its places not known)."""
-        return [field for chosen in self.chosen_places().values() for field in chosen]
+    def fields(self, key: Optional[str] = None) -> list[str]:
+        """The fields checked (where the file could not be read: its places not known), of the file ``key`` names
+        (None: the one file's)."""
+        return [field for k, chosen in self.chosen_places().items() if key is None or k == key for field in chosen]
 
     def backup(self) -> str:
         """The backup asked for: "" none, "tags" the tag block, "file" the whole file."""

@@ -109,13 +109,16 @@ class TrackPanelMixin:
     def _show_selection_in_panel(self, reload: bool = False) -> None:
         """The open tab shows the selected track (the first analyzed one), unless it shows it already (``reload``:
         read again, a tab just opened: another tab may have changed it, unless it holds changes not applied); a
-        tab's changes not applied (Edit, Search Index) are asked about first (applied, or dropped)."""
+        tab's changes not applied (Edit, Search Index) are asked about first (applied, or dropped). A tab that acts
+        on several tracks (``set_tracks``: Sync) is given every selected one."""
         if not self.panel_stack.isVisible():
             return
         uids = self._selected_uids()
         panel = self.panel_stack.currentWidget()
         unapplied = getattr(panel, "has_changes", lambda: False)()
-        if not uids or (uids[0] == panel.track_uid() and (not reload or unapplied)):
+        several = hasattr(panel, "set_tracks")
+        shown = panel.track_uids() == tuple(uids) if several else uids[:1] == [panel.track_uid()]
+        if not uids or (shown and (not reload or unapplied)):
             return
         if unapplied:
             title = next((t.title for t in self._all_tracks if t.uid == panel.track_uid()), "") or panel.track_uid()
@@ -126,6 +129,11 @@ class TrackPanelMixin:
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.Yes)
             if answer == QtWidgets.QMessageBox.Yes and not panel.apply():
                 return  # not saved (said why): the panel keeps them
+        if several:
+            rows = [row for row in map(self.library.snapshot.track, uids) if row is not None]
+            if rows:
+                panel.set_tracks(rows)
+            return
         row = self.library.snapshot.track(uids[0])
         if row is not None:
             panel.set_track(row)

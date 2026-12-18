@@ -6,6 +6,7 @@ import os
 import shutil
 import struct
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -350,6 +351,103 @@ class WriteTagsTests(unittest.TestCase):
         self.assertEqual(self.shown, [])
         self.assertEqual(self.file.read_bytes(), written)
         self.assertEqual(self.panel.tag_note.text(), "The file's tags already hold these values.")
+
+
+class _Tracks:
+    """Several tracks' library: each track's stored values, its fields' sources none; a call waits for ``gate``."""
+    def __init__(self, rows: list[TrackRow]):
+        self.rows = {row.uid: row for row in rows}
+        self.gate = threading.Event()
+        self.threads = set()
+
+    def read(self, job, *args, done, failed=None):
+        raise AssertionError("several tracks are read on the batch's thread")
+
+    def call(self, job, uid, *args, **kwargs):
+        self.threads.add(threading.get_ident())
+        self.gate.wait(5)
+        if job is jobs.tag_values:
+            return self.rows.get(uid), ""
+        return {} if job is jobs.tag_sources else None
+
+
+class WriteTagsOfTracksTests(unittest.TestCase):
+    """Several tracks selected: every file read and written on a worker thread, one confirmation for all, a file
+    that cannot be read said and the others written; what takes one track only off."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.app = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.addCleanup(shutil.rmtree, self.app, ignore_errors=True)
+        self.cfg = default_cfg()
+        for patcher in (mock.patch.object(tag_backup, "app_folder", return_value=self.app),
+                        mock.patch.object(sync_tab.settings_store, "current", return_value=self.cfg)):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.files = []
+        rows = []
+        for i, title in enumerate(("ヴヴヴ", "Second")):
+            path = self.dir / f"{i}.flac"
+            sf.write(path, (0.1 * np.sin(np.arange(22050) / 10)).astype(np.float32), 22050, format="FLAC")
+            self.files.append(path)
+            rows.append(TrackRow(uid=f"{UID[:-1]}{i}", path=str(path), title=title, artist="vα-liv"))
+        rows.append(TrackRow(uid=f"{UID[:-1]}9", path=str(self.dir / "gone.flac"), title="Gone", artist="x"))
+        self.library = _Tracks(rows)
+        self.panel = SyncTrackPanel(self.library)
+        self.panel.set_tracks(rows)
+        for field, box in self.panel.tag_fields.items():
+            box.setChecked(field in ("title", "artist"))
+        self.shown, self.warned = [], []
+
+    def write(self, accept: bool = True):
+        def exec_(dialog):
+            self.shown.append(dialog)
+            return QtWidgets.QDialog.Accepted if accept else QtWidgets.QDialog.Rejected
+
+        with mock.patch.object(sync_tab.TagWriteDialog, "exec", exec_), \
+                mock.patch.object(QtWidgets.QMessageBox, "warning",
+                                  lambda _p, _t, text: self.warned.append(text)):
+            self.panel.write_tags()
+            # the GUI thread back at once, the files read on the batch's thread while the library is still asked
+            self.assertEqual(self.panel._tags_writing, "several")
+            self.assertEqual(self.shown, [])
+            self.assertFalse(self.panel.btn_write_tags.isEnabled())
+            self.library.gate.set()
+            wait_until(lambda: self.panel._tags_writing is None)
+        self.assertNotIn(threading.get_ident(), self.library.threads)
+
+    def test_every_file_written_after_one_confirmation(self):
+        self.write()
+        (dialog,) = self.shown
+        self.assertEqual([name for _key, name, _changes in dialog.files], ["0.flac", "1.flac"])
+        self.assertIn("Gone", dialog.note.text())
+        self.assertEqual([read_tags(f).get("title") for f in self.files], ["ヴヴヴ", "Second"])
+        self.assertEqual([read_tags(f).get("artist") for f in self.files], ["vα-liv", "vα-liv"])
+        self.assertEqual(len(list((self.app / "backups" / "tags").rglob("*.mxtags"))), 2)
+        note = self.panel.tag_note.text()
+        self.assertIn("The tags were written to 2 files.", note)
+        self.assertIn("1 file could not be written.", note)
+        (warned,) = self.warned
+        self.assertIn("Gone", warned)
+        # written again: every file holds the values now, no confirmation
+        self.shown.clear()
+        self.warned.clear()
+        self.library.gate.clear()
+        self.write()
+        self.assertEqual(self.shown, [])
+        self.assertIn("2 files already hold these values.", self.panel.tag_note.text())
+
+    def test_cancelled_nothing_written(self):
+        before = [f.read_bytes() for f in self.files]
+        self.write(accept=False)
+        self.assertEqual([f.read_bytes() for f in self.files], before)
+
+    def test_one_track_actions_off(self):
+        self.assertEqual(self.panel.lbl_title.text(), "3 tracks")
+        self.assertFalse(self.panel.btn_restore_tags.isEnabled())
+        self.assertFalse(self.panel.cb_rekordbox_xml.isEnabled())
+        self.assertTrue(self.panel.btn_write_tags.isEnabled())
 
 
 class RekordboxSyncTests(unittest.TestCase):
