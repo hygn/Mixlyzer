@@ -4,10 +4,10 @@
 |---|---|---|
 | rekordbox | Rekordbox XML | Beatgrid, key, CUE points (as memory cues), JumpCUEs (as hot cues), playlists |
 | rekordbox | Sync tab > Phrases | Phrases |
-| Serato DJ | Sync tab > File Tags | Beatgrid, hot cues |
-| Other DJ software | Sync tab > File Tags | Title, artist, album, comment, BPM, key |
-| DAW | Export tab > DAW Tempo Map | Tempo (including ramps), bars, key changes |
-| Audio file | Export tab > Render Audio | Audio with the tempo or key changed, audio that jumps at JumpCUEs |
+| Serato DJ | Sync tab > File tags | Beatgrid, hot cues |
+| Other DJ software | Sync tab > File tags | Title, artist, album, comment, BPM, key |
+| DAW | Export tab > DAW tempo map | Tempo (including ramps), bars, key changes |
+| Audio file | Export tab > Render audio | Audio with the tempo or key changed, audio that jumps at JumpCUEs |
 | Music analysis tools | Export tab > JAMS | Beats, tempo, key, phrases, CUE points, JumpCUEs |
 
 ## rekordbox
@@ -45,13 +45,13 @@ With several tracks selected, the preview lists them on the left: click a track 
 
 To undo, close rekordbox and click **Restore from Backup** in the same tab.
 
-rekordbox's phrase names depend on the mood (High / Mid / Low). Choose which mood to use, and which rekordbox name each Mixlyzer label is written as, under **Rekordbox Phrases** in **Settings > Library > Rekordbox**.
+rekordbox's phrase names depend on the mood (High / Mid / Low). Choose which mood to use, and which rekordbox name each Mixlyzer label is written as, under **Rekordbox phrases** in **Settings > Library > Rekordbox**.
 
 ## Serato DJ
 
 Serato reads the beatgrid and hot cues from the file's tags.
 
-1. In the track panel's **Sync** tab, check **Serato beatgrid and hot cues** under **File Tags**.
+1. In the track panel's **Sync** tab, check **Serato beatgrid and hot cues** under **File tags**.
 2. Click **Write Tags**, check the contents in the confirmation window, then write.
 
 Choose what fills the 8 hot cues (JumpCUEs, CUE points or both), whether to keep hot cues set in Serato, and whether to lock the beatgrid in **Settings > Library > Serato**. Serato has no memory cues, so CUE points become hot cues too.
@@ -85,16 +85,16 @@ To read a file's tags back into the library, right-click it in the track list an
 
 ![Export tab](../images/en-US/track_tab_export.png)
 
-Use the track panel's **Export** tab. The files are saved to the **Destination Folder**.
+Use the track panel's **Export** tab. The files are saved to the **Destination folder**.
 
-### Tempo Change, Key Change
+### Tempo change, Key change
 
 The tempo and key applied to audio rendering and the DAW tempo map.
 
 - **Tempo**: change it by up to ±100% from the track's tempo, or set a **Target BPM**.
-- **Key**: change it by up to ±6 semitones, or set a **Target Key** (it moves to the nearest one in the same major / minor).
+- **Key**: change it by up to ±6 semitones, or set a **Target key** (it moves to the nearest one in the same major / minor).
 
-### Render Audio
+### Render audio
 
 Writes the track to a WAV file. Changing the tempo or key requires the native audio engine.
 
@@ -103,9 +103,9 @@ Writes the track to a WAV file. Changing the tempo or key requires the native au
 
 The changed tempo and key are added to the file name (for example, `_150BPM_key+2`).
 
-Render Audio works on one track at a time: it is off while several tracks are selected.
+Render audio works on one track at a time: it is off while several tracks are selected.
 
-### DAW Tempo Map
+### DAW tempo map
 
 Writes the track's beatgrid to a MIDI file, with the tempo (including ramps), bars and key changes. In your DAW, place the audio at the very start of the project and import this MIDI file's tempo map at the same position. With **At the changed tempo** and **At the changed key** on, the tempo map matches the rendered audio.
 
@@ -120,9 +120,9 @@ Writes the beats, tempo, key, phrases, CUE points and JumpCUEs to a JAMS file fo
 
 With several tracks selected, the Export tab shows how many, and **Export MIDI** and **Export JAMS** write one file per track.
 
-- The tempo and key change by the % and semitones you set, from each track's own BPM and key. **Target BPM** and **Target Key** are off.
+- The tempo and key change by the % and semitones you set, from each track's own BPM and key. **Target BPM** and **Target key** are off.
 - Each file is named as for one track (a tempo map with each track's own target BPM). A second track with the same name gets `_2`.
-- If some of the files are already in the Destination Folder, you are asked once: **Yes** overwrites them, **No** skips them, **Cancel** writes nothing.
+- If some of the files are already in the Destination folder, you are asked once: **Overwrite** overwrites them, **Skip Existing Files** skips them, **Cancel** writes nothing.
 - When it is done, one window says how many files were written and which tracks failed and why.
 
 ## Import Analysis

@@ -18,7 +18,7 @@ Tracks that have not been analyzed yet are dimmed in the list. The status bar sh
 ## Track list
 
 - **Double-click**: loads the track onto the deck. The loaded track is shown in green.
-- **Click a column header**: sorts by that column. Title, Artist, Album and Tie-up can also be sorted by how they read (**Settings > Search > Sort Names**). The Album column keeps an album's tracks in disc and track order.
+- **Click a column header**: sorts by that column. Title, Artist, Album and Tie-up can also be sorted by how they read (**Settings > Search > Sort names**). The Album column keeps an album's tracks in disc and track order.
 - Choose which columns are shown, and their order, in **Settings > View > Library**.
 
 Right-click menu:
@@ -91,7 +91,7 @@ A track must be in the search index to be found. The index is made during analys
 | Related Tracks | Tracks by the **Same Artist**, from the **Same Album** or with the **Same Tie-up Work** as the loaded track, and other **Variants** of the same song |
 | Tracks with Variants | Songs with two or more versions in your library, grouped by song |
 | Playlists | Your playlists and folders |
-| Local Folders | The music folders set in **Settings > Library > General** (**Local Music Folders**). Files that have not been analyzed are shown too. Right-click > **Refresh Folders** reads them again |
+| Local Folders | The music folders set in **Settings > Library > General** (**Local music folders**). Files that have not been analyzed are shown too. Right-click > **Refresh Folders** reads them again |
 
 ### Mix Candidates
 
@@ -137,13 +137,13 @@ Change the path, title, artist, album, BPM, key, rating and comment, then click 
 
 You can edit the readings used for search: how the title, artist and album read in Latin letters, a column each, up to 7 readings each. Type in a cell to add a reading, and empty it to remove one. Click **Apply** when done.
 
-**Audio Fingerprints** shows whether the track is in the Variants and Search by Music indexes. **Rebuild Audio Fingerprints** rebuilds this track's fingerprint for finding Variants, and its Search by Music index.
+**Audio fingerprints** shows whether the track is in the Variants and Search by Music indexes. **Rebuild Audio Fingerprints** rebuilds this track's fingerprint for finding Variants, and its Search by Music index.
 
 ### Tie-ups
 
 The works a track appears in, such as anime or games, and its role there (opening, ending, insert song and so on). Manage them with **Add…**, **Edit…** and **Remove**.
 
-- **Add…** and **Edit…** open a window where you find a work by any of its names, or enter a new one: its category, **Start Date** (YYYY/MM/DD; the day, or the month and day, may be left out), titles by language, aliases and references. Then set the role, its number (OP2: 2) and the detail of this use.
+- **Add…** and **Edit…** open a window where you find a work by any of its names, or enter a new one: its category, **Start date** (YYYY/MM/DD; the day, or the month and day, may be left out), titles by language, aliases and references. Then set the role, its number (OP2: 2) and the detail of this use.
 - A tie-up you add is added to the track's other versions too (**Add a tie-up to the track's versions too** in **Settings > Library > General**, on by default).
 - **Find on the Web** looks the track up in the theme song list that comes with the app and on the Japanese Wikipedia and Wikidata (the track's title and artist are sent) and lists the candidates: the sure ones are checked, and the checked ones are added. While it looks, other tracks can be looked up too; if another track is selected when the candidates arrive, the sure one is added without asking (or, if there is none, the work the other tracks of its album share) and the status bar says so.
 

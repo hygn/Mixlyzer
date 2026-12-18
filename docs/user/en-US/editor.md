@@ -135,7 +135,7 @@ The structure of the track (intro, verse, chorus and so on). Phrases are shown a
 
 INTRO, INTERLUDE and OUTRO are the sections that mix well with other tracks. They become your mix points, so set the boundaries of these three labels especially carefully. If a track ends on a chorus, keep it CHORUS to the end; use OUTRO only when the ending differs from the chorus.
 
-You can change the label names and their abbreviations in the overview in **Settings > View > Phrase labels**.
+You can change the label names and their abbreviations in the overview in **Settings > View > Phrase Labels**.
 
 ## CUE
 

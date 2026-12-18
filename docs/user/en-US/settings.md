@@ -52,7 +52,7 @@ Open it from **Settings** in the menu bar. **OK** saves and closes, **Apply** sa
 
 The preview below shows your changes right away. They apply to every track without analyzing again.
 
-### Phrase labels
+### Phrase Labels
 
 Set the name shown on screen (**Alias**) and the abbreviation used in the overview for each label. Leave them empty to use the defaults.
 
@@ -79,9 +79,9 @@ Shows the path the sound takes (deck, time stretch, channel, master, output devi
 | Restart Audio Engine | Stops the engine and starts it again on the same output. Use it when playback has a problem |
 | Advanced | Shows the buffer size of the engine that is not playing |
 
-### Main output
+### Main Output
 
-![Audio > Main output](../images/en-US/settings_audio_output.png)
+![Audio > Main Output](../images/en-US/settings_audio_output.png)
 
 | Item | Description |
 |---|---|
@@ -112,25 +112,25 @@ Turn the metronome on and off with the metronome button on the editor's BEATGRID
 
 ![Search](../images/en-US/settings_search.png)
 
-### Library Readings
+### Library readings
 
 How the titles, artists and albums of your tracks are read. If you change it, the library is read again when you save.
 
 | Item | Description |
 |---|---|
-| Han Characters | The language names written in kanji without kana are read in: Japanese, Mandarin, Cantonese, Korean Hanja, Sino-Vietnamese, Taiwan Mandarin |
-| Mixed Text | Lets you find kanji mixed with other scripts by their Korean Hanja reading too. Next to kana, only runs of kanji of at least the set length are read as Korean Hanja |
-| Sort Names | How the Title, Artist, Album and Tie-up columns sort: **As written**, or by reading in one order regardless of script, **By reading: ABC**, **By reading: 가나다** or **By reading: 五十音** |
+| Han characters | The language names written in kanji without kana are read in: Japanese, Mandarin, Cantonese, Korean Hanja, Sino-Vietnamese, Taiwan Mandarin |
+| Mixed text | Lets you find kanji mixed with other scripts by their Korean Hanja reading too. Next to kana, only runs of kanji of at least the set length are read as Korean Hanja |
+| Sort names | How the Title, Artist, Album and Tie-up columns sort: **As written**, or by reading in one order regardless of script, **By reading: ABC**, **By reading: 가나다** or **By reading: 五十音** |
 | Re-read Library | Reads every track's readings again. Readings you edited in the Index tab are kept |
 | Rebuild Sort Index | Rebuilds the index used for sorting and 초성 (initial consonant) search |
 
-### Search Query
+### Search query
 
 How the text you type in the search field is read.
 
 | Item | Description |
 |---|---|
-| Han Characters | The language kanji in a query are read in |
+| Han characters | The language kanji in a query are read in |
 | Hangul: As Korean | Reads Hangul as Korean. `사랑하는 소행성` finds a tie-up work by its Korean title |
 | Hangul: As a foreign word | Reads Hangul the way Korean spells foreign words. `유메지` finds 夢路 |
 | Hangul: Typed without 한/영 | Also finds a query typed with the keyboard in the wrong input mode. `tkfkdgksms` finds `사랑하는` |
@@ -152,16 +152,16 @@ How the text you type in the search field is read.
 
 | Item | Description |
 |---|---|
-| Library Path | The folder where the library is saved |
-| Local Music Folders | The folders shown under **Local Folders** in the Sources panel. Leave it empty to use the operating system's default music folder |
+| Library path | The folder where the library is saved |
+| Local music folders | The folders shown under **Local Folders** in the Sources panel. Leave it empty to use the operating system's default music folder |
 | Add a tie-up to the track's versions too | A tie-up added in the Tie-ups tab is also added to the other versions of the same song |
 | Look up a new track's tie-ups | After a new track is analyzed, looks up its tie-up in the theme song list made from the Japanese Wikipedia that comes with the app, and adds only a certain one. Nothing is sent. On by default |
 | Also look it up on Wikipedia | Looks up a track the list has no tie-up for on the Japanese Wikipedia and Wikidata. The track's title and artist are sent. Off by default |
 | Also look up the work's titles in other languages | The list has only the work's Japanese title, so its titles in other languages are looked up on Wikidata. The work's Wikipedia page title is sent. Off by default |
 | Clear Web Lookup Cache | Deletes the lookup results kept for 30 days. Tie-ups already added stay |
-| Tie-up Titles | The language tie-up works are shown in. **The interface's language** by default. If there is no title in that language, another title is shown |
-| Exported Tie-ups | The language of the tie-ups written after the comment, in the file tags and the Rekordbox XML alike. **As the tie-up titles** by default |
-| Start Date / Role / Category / Detail | What is written with each tie-up after the work's title, in the file tags and the Rekordbox XML alike: the year the work began, its role (OP, ED and so on), its category and its detail, like `[Title (Anime, 2022) OP2, TV size]`. Only **Role** by default |
+| Tie-up titles | The language tie-up works are shown in. **The interface's language** by default. If there is no title in that language, another title is shown |
+| Exported tie-ups | The language of the tie-ups written after the comment, in the file tags and the Rekordbox XML alike. **As the tie-up titles** by default |
+| Start date / Role / Category / Detail | What is written with each tie-up after the work's title, in the file tags and the Rekordbox XML alike: the year the work began, its role (OP, ED and so on), its category and its detail, like `[Title (Anime, 2022) OP2, TV size]`. Only **Role** by default |
 
 ### Database
 
@@ -180,7 +180,7 @@ The list of backups the Sync tab made before writing file tags or rekordbox anal
 | Item | Description |
 |---|---|
 | Sync with Rekordbox XML | Keeps writing the library to a Rekordbox XML file. On by default |
-| XML Path | The XML file to write |
+| XML path | The XML file to write |
 | Tempo ramp tolerance | rekordbox has no tempo ramps, so a ramp is divided into short sections of steady tempo. Smaller divides it more finely |
 | Tie-ups after the comment | Adds the tie-ups after the comment in the XML in the form `[Work OP; Other Work ED]`. Their language and what is written of each are set on the General page. The comment in the library stays as it is |
 | Sync Now | Saves the settings and rebuilds the whole XML |
@@ -191,7 +191,7 @@ The list of backups the Sync tab made before writing file tags or rekordbox anal
 
 | Item | Description |
 |---|---|
-| Hot Cues | What fills Serato's 8 hot cues: **JumpCUEs (A-H in their slots)**, **CUE points (in time order)**, or **JumpCUEs, then CUE points in the slots left** |
+| Hot cues | What fills Serato's 8 hot cues: **JumpCUEs (A-H in their slots)**, **CUE points (in time order)**, or **JumpCUEs, then CUE points in the slots left** |
 | Keep the file's Serato hot cues in the slots left | Keeps hot cues set in Serato in the empty slots. When off, all hot cues are replaced |
 | Lock the beatgrid | Keeps the written beatgrid even if Serato analyzes the track again |
 
@@ -211,7 +211,7 @@ Lets other programs on the same computer ask for analyses. See [DJ Software and 
 | Item | Description |
 |---|---|
 | Write log to file | Keeps the app's log in a file. Takes effect the next time you start the app |
-| Log Path | Where the log file is |
+| Log path | Where the log file is |
 
 ## Analysis
 
@@ -232,14 +232,14 @@ Changes here apply to the tracks you analyze next. To apply them to tracks alrea
 | Item | Description |
 |---|---|
 | BPM min | Tempos are read from this value up to twice it (for example, 110 means 110–220 BPM). Tracks outside this range are read at half or double |
-| Dynamic Analysis | When on, finds tempo changes within the track (segments, ramps). When off, the whole track has one BPM |
-| Dynamic Downbeat | When on, finds odd bars and time signature changes within the track. When off, the whole track has one time signature |
+| Dynamic analysis | When on, finds tempo changes within the track (segments, ramps). When off, the whole track has one BPM |
+| Dynamic downbeat | When on, finds odd bars and time signature changes within the track. When off, the whole track has one time signature |
 
 ### Key
 
 | Item | Description |
 |---|---|
-| Dynamic Analysis | When on, finds key changes within the track. When off, the whole track has one key |
+| Dynamic analysis | When on, finds key changes within the track. When off, the whole track has one key |
 
 ### CUE
 
@@ -260,7 +260,7 @@ Changes here apply to the tracks you analyze next. To apply them to tracks alrea
 
 ### Model files
 
-Change the model file paths under **Advanced** on the Beat, Key and Phrase pages and **JumpCUE Advanced** on the CUE page only when you use a model you trained yourself. If left empty, or if the file is missing, the default model is used.
+Change the model file paths under **Advanced** on the Beat, Key and Phrase pages and **Advanced JumpCUE** on the CUE page only when you use a model you trained yourself. If left empty, or if the file is missing, the default model is used.
 
 ## Shortcuts
 

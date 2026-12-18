@@ -17,7 +17,7 @@ While a backup or a restore runs, Mixlyzer's other windows can't be used. Playba
 
 1. In **Settings > Library > Database**, click **Restore Library** and choose the backup file. If the editor has unsaved edits, save or undo them first.
 2. In the restore window, check what the backup holds (when it was made, the OS it was made on, the number of tracks, its size).
-3. Set the **New Library Folder**. It must be a new or empty folder. A new folder beside the current library is filled in.
+3. Set the **New library folder**. It must be a new or empty folder. A new folder beside the current library is filled in.
 4. Click **Restore**. Mixlyzer restarts with the restored library.
 
 The library you are using now is not deleted; it stays as it is. Your shortcuts, MIDI mapping and retrained models are replaced by the backup's; the ones on this computer are kept beside them.
@@ -28,7 +28,7 @@ A backup whose library version differs from this Mixlyzer's cannot be restored.
 
 ### Moving to another computer
 
-If your music files are in a different place now, connect the folders in the **Music Folders** table of the restore window.
+If your music files are in a different place now, connect the folders in the **Music folders** table of the restore window.
 
 | Column | What it shows |
 |---|---|
@@ -47,7 +47,7 @@ When Mixlyzer writes to a music file's tags or to rekordbox's analysis file, the
 
 | Written to | Backup choices | To undo |
 |---|---|---|
-| File tags | None / The tags only / The whole file | **Restore from Backup** under File Tags in the Sync tab |
+| File tags | None / The tags only / The whole file | **Restore from Backup** under File tags in the Sync tab |
 | rekordbox phrases | None / The analysis file (.EXT) / The track's analysis folder | **Restore from Backup** under Rekordbox in the Sync tab |
 
 **Restore from Backup** works on one selected track at a time.
@@ -68,7 +68,7 @@ Your library and settings are in the Mixlyzer folder (on macOS, `~/Library/Appli
 
 | Location | What it holds |
 |---|---|
-| `library/` | The library database and each track's analysis. Another folder can be set with **Library Path** in **Settings > Library > General** |
+| `library/` | The library database and each track's analysis. Another folder can be set with **Library path** in **Settings > Library > General** |
 | `config.json`, `deck.json` | Settings |
 | `backups/` | Backups made before writing tags (`backups/tags/`) or rekordbox analysis (`backups/rekordbox/`) |
 | `rekordbox.xml` | The Rekordbox XML (default location) |
