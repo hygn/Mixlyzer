@@ -4,7 +4,7 @@ words it (the analyzer has no UI language)."""
 from __future__ import annotations
 
 # the codes and their values
-DECODE_FAILED = "decode_failed"                    # path: neither FFmpeg nor SoundFile read the audio
+DECODE_FAILED = "decode_failed"                    # path: FFmpeg could not read the audio
 SEGMENT_TOO_SHORT = "segment_too_short"            # a tempo segment under 2 s to reanalyze
 SELECTION_TOO_SHORT = "selection_too_short"        # a key selection of no length
 PHRASE_TOO_FEW_BEATS = "phrase_too_few_beats"      # count: the beats the phrase model needs at least

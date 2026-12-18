@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 16:12+0900\n"
+"POT-Creation-Date: 2026-12-18 16:59+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2509,8 +2509,8 @@ msgstr ""
 
 #: ui/config/library.py:143
 msgid ""
-"<p>A tie-up added in the Edit tab is added to the track's other versions "
-"as well.</p>"
+"<p>A tie-up added in the Tie-ups tab is added to the track's other "
+"versions as well.</p>"
 msgstr ""
 
 #: ui/config/library.py:145
@@ -3960,7 +3960,9 @@ msgid "Lower waveform for quieter tracks"
 msgstr ""
 
 #: ui/config/view.py:77
-msgid "<p>RGB style only. Off: every track at the same height.</p>"
+msgid ""
+"<p>RGB and RGB Phrase styles only. Off: every track at the same "
+"height.</p>"
 msgstr ""
 
 #: ui/config/view.py:79
@@ -6571,8 +6573,8 @@ msgstr[1] ""
 msgid "Give the work a title."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:551
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Tie-ups on the Web"
 msgstr ""
 
@@ -6597,17 +6599,18 @@ msgstr ""
 msgid "Edit…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:499
 msgid "Find on the Web"
 msgstr ""
 
 #: ui/library/tabs/tieup_editor.py:438
 msgid ""
-"<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
-"artist are sent there) and pick the tie-ups to add.</p>"
+"<p>Look the track up in the theme song list that comes with the app and "
+"on Japanese Wikipedia and Wikidata (its title and artist are sent there),"
+" and pick the tie-ups to add.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:484
+#: ui/library/tabs/tieup_editor.py:485
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -6618,44 +6621,44 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:487
+#: ui/library/tabs/tieup_editor.py:488
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:499
 msgid "Looking up…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:553
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Wikipedia has no tie-up for this track."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:572
+#: ui/library/tabs/tieup_editor.py:573
 #, python-brace-format
 msgid "{title}: the tie-up lookup failed."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:579
+#: ui/library/tabs/tieup_editor.py:580
 #, python-brace-format
 msgid "{title}: the tie-up of its album's other tracks added."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:581
+#: ui/library/tabs/tieup_editor.py:582
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:590
+#: ui/library/tabs/tieup_editor.py:591
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
 msgstr ""

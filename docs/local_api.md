@@ -94,9 +94,10 @@ Tells whether the token is paired. Ask about once a second after `pair` until th
 |---|---|---|---|
 | 200 | `ok` | `paired` | Paired. The answer also has `name` and `scopes`. |
 | 202 | `pairing_pending` | `pending` | The user has not typed the code yet. |
-| 403 | `pairing_denied` | `denied` | The user refused, or typed the code wrong three times. |
+| 403 | `pairing_denied` | `denied` | The user refused, typed the code wrong three times, or closed pairing. |
 | 401 | `pairing_expired` | `expired` | The two minutes ran out. |
 | 401 | `not_paired` | `unknown` | Never paired, or unpaired. |
+| 401 | `missing_token` | | No token was sent. |
 
 ### `POST /api/v1/analyze`
 
@@ -110,7 +111,7 @@ Request:
 
 - `path`: the full path to an audio file Mixlyzer takes. The accepted extensions are `.aac`, `.aif`, `.aiff`, `.alac`,
   `.flac`, `.m4a`, `.mp3`, `.mp4`, `.ogg`, `.opus`, `.wav` and `.wma`.
-- `save`: store a new analysis in Mixlyzer's library. The default is `false`.
+- `save`: `true` or `false`, whether to store a new analysis in Mixlyzer's library. The default is `false`.
 
 The answer depends on whether the library already has the track:
 
@@ -135,13 +136,15 @@ Errors:
 
 | Status | Code | Meaning |
 |---|---|---|
-| 400 | `path_not_absolute`, `path_not_local`, `path_too_long`, `bad_request` | The path is not taken. |
+| 400 | `path_not_absolute`, `path_not_local`, `path_too_long`, `bad_request` | The path is not taken, or `save` is not `true` or `false`. |
 | 404 | `file_not_found` | No file at the path. |
 | 415 | `unsupported_file` | Not an audio file Mixlyzer takes. The answer lists `accepted`. |
 | 401 | `missing_token`, `not_paired` | No token, or a token that is not paired. |
 | 403 | `scope_denied` | The token lacks `write` for `"save": true`. |
-| 422 | `audio_unreadable` | The audio could not be read to identify it. |
-| 429 | `too_many_analyses` | Too many analyses are waiting. Retry later. |
+| 422 | `audio_unreadable` | The library's track: its audio could not be read to identify it. A new file that cannot be read fails in `progress` instead (`analysis_failed`). |
+| 429 | `too_many_analyses` | Too many analyses are kept, finished ones included. Retry later. |
+| 500 | `stored_analysis_unreadable` | The library's stored analysis of the track could not be read. Reanalyze it in Mixlyzer. |
+| 500 | `not_started` | The analysis could not be started. |
 
 ### `GET /api/v1/progress/{analysis_id}`
 
@@ -153,7 +156,7 @@ Requires `read`. Ask about once a second, or as `Retry-After` says.
 | 202 | `in_progress` | `running` | Analyzing. `progress` is between 0 and 1. |
 | 202 | `in_progress` | `saving` | Storing in the library. |
 | 202 | `in_progress` | `finishing` | Making its JAMS. |
-| 200 | `ok` | `done` | Done. `jams` holds the document; `saved` tells whether it is in the library. |
+| 200 | `ok` | `done` | Done. `jams` holds the document; `saved` tells whether it is in the library; `source` is `analysis`. |
 | 422 | `analysis_failed` | `failed` | The analysis failed. `detail` says why. |
 | 404 | `unknown_analysis` | | No such analysis, or it ended more than 10 minutes ago. |
 
@@ -179,4 +182,6 @@ A finished answer is kept for 10 minutes.
 | 405 | `method_not_allowed` | Wrong method. The `Allow` header names the right one. |
 | 411 / 413 / 415 | `length_required` / `too_large` / `unsupported_media_type` | The body was refused. |
 | 400 | `invalid_json` | The body is not a JSON object in UTF-8. |
+| 400 | `bad_request` | A body sent with a request other than `POST`, or a wrong `Content-Length`. |
+| 500 | `internal_error` | Mixlyzer could not answer the request. |
 | 503 | `busy`, `shutting_down` | Mixlyzer could not answer now. Retry later. |

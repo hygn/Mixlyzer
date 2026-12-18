@@ -435,8 +435,9 @@ class TieupBox(QGroupBox):
         self.btn_edit = QPushButton(tr("Edit…"))
         self.btn_remove = QPushButton(tr("Remove"))
         self.btn_web = QPushButton(tr("Find on the Web"))
-        self.btn_web.setToolTip(tr("<p>Look the track up on Japanese Wikipedia and Wikidata (its title and artist are "
-                                   "sent there) and pick the tie-ups to add.</p>"))
+        self.btn_web.setToolTip(tr("<p>Look the track up in the theme song list that comes with the app and on Japanese "
+                                   "Wikipedia and Wikidata (its title and artist are sent there), and pick the tie-ups "
+                                   "to add.</p>"))
         self.btn_add.clicked.connect(self._add)
         self.btn_edit.clicked.connect(self._edit)
         self.btn_remove.clicked.connect(self._remove)

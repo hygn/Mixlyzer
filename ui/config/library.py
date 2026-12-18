@@ -140,7 +140,7 @@ def build_library_tab(dialog) -> None:
     f_library.addRow(tr("Local Music Folders"), local_box)
     dialog.cb_tieup_to_versions = QCheckBox(tr("Add a tie-up to the track's versions too"))
     dialog.cb_tieup_to_versions.setToolTip(tr(
-        "<p>A tie-up added in the Edit tab is added to the track's other versions as well.</p>"))
+        "<p>A tie-up added in the Tie-ups tab is added to the track's other versions as well.</p>"))
     f_library.addRow(dialog.cb_tieup_to_versions)
     dialog.cb_tieup_lookup = QCheckBox(tr("Look up a new track's tie-ups"))
     dialog.cb_tieup_lookup.setToolTip(tr(

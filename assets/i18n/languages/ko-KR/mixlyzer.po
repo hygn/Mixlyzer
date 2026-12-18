@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 16:12+0900\n"
+"POT-Creation-Date: 2026-12-18 16:59+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -2861,11 +2861,13 @@ msgstr "트랙의 다른 버전에도 타이업 추가"
 # | (Settings > " "Library)."
 # | msgid_plural "" "A tie-up added here is added to its {n} other versions
 # too
+# | msgid "" "<p>A tie-up added in the Edit tab is added to the track's other
+# | versions " "as well.</p>"
 #: ui/config/library.py:143
 msgid ""
-"<p>A tie-up added in the Edit tab is added to the track's other versions "
-"as well.</p>"
-msgstr "<p>편집 탭에서 추가한 타이업을 이 트랙의 다른 버전에도 추가합니다.</p>"
+"<p>A tie-up added in the Tie-ups tab is added to the track's other "
+"versions as well.</p>"
+msgstr "<p>타이업 탭에서 추가한 타이업을 이 트랙의 다른 버전에도 추가합니다.</p>"
 
 #: ui/config/library.py:145
 msgid "Look up a new track's tie-ups"
@@ -4652,9 +4654,12 @@ msgstr "조용한 곡은 파형을 낮게"
 
 # | msgid "" "<p>RGB: a quieter track's waveform is drawn lower. Off: every
 # | track at " "the same height.</p>"
+# | msgid "<p>RGB style only. Off: every track at the same height.</p>"
 #: ui/config/view.py:77
-msgid "<p>RGB style only. Off: every track at the same height.</p>"
-msgstr "<p>RGB 스타일에만 적용됩니다. 끄면 모든 곡을 같은 높이로 그립니다.</p>"
+msgid ""
+"<p>RGB and RGB Phrase styles only. Off: every track at the same "
+"height.</p>"
+msgstr "<p>RGB, RGB Phrase 스타일에만 적용됩니다. 끄면 모든 곡을 같은 높이로 그립니다.</p>"
 
 # | msgid "" "RGB: the waveform colored by its low / mid / high mix.\n" "RGB
 # | Phrase: the same mix in shades of each phrase's color.\n" "3Band: the low
@@ -7669,8 +7674,8 @@ msgid "Give the work a title."
 msgstr "작품 제목을 입력하세요."
 
 # | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:551
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Tie-ups on the Web"
 msgstr "웹의 타이업"
 
@@ -7701,17 +7706,23 @@ msgstr "추가…"
 msgid "Edit…"
 msgstr "편집…"
 
-#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:499
 msgid "Find on the Web"
 msgstr "웹에서 찾기"
 
+# | msgid "" "<p>Look the track up on Japanese Wikipedia and Wikidata (its
+# title
+# | and " "artist are sent there) and pick the tie-ups to add.</p>"
 #: ui/library/tabs/tieup_editor.py:438
 msgid ""
-"<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
-"artist are sent there) and pick the tie-ups to add.</p>"
-msgstr "<p>일본어 위키백과와 Wikidata에서 이 트랙을 찾아(제목과 아티스트가 전송됨) 추가할 타이업을 고릅니다.</p>"
+"<p>Look the track up in the theme song list that comes with the app and "
+"on Japanese Wikipedia and Wikidata (its title and artist are sent there),"
+" and pick the tie-ups to add.</p>"
+msgstr ""
+"<p>앱에 들어 있는 주제가 목록과 일본어 위키백과, Wikidata에서 이 트랙을 찾아(제목과 아티스트가 전송됨) 추가할 타이업을"
+" 고릅니다.</p>"
 
-#: ui/library/tabs/tieup_editor.py:484
+#: ui/library/tabs/tieup_editor.py:485
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7723,19 +7734,19 @@ msgstr[0] "여기서 추가한 타이업은 이 트랙의 다른 버전 {n}개�
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:487
+#: ui/library/tabs/tieup_editor.py:488
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "이 트랙의 다른 버전 {n}개(Variants)."
 
-#: ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:499
 msgid "Looking up…"
 msgstr "찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:553
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7744,7 +7755,7 @@ msgstr ""
 "찾지 못했습니다:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Wikipedia has no tie-up for this track."
 msgstr "위키백과에 이 트랙의 타이업이 없습니다."
 
@@ -7752,12 +7763,12 @@ msgstr "위키백과에 이 트랙의 타이업이 없습니다."
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
 # | msgid "The lookup failed."
-#: ui/library/tabs/tieup_editor.py:572
+#: ui/library/tabs/tieup_editor.py:573
 #, python-brace-format
 msgid "{title}: the tie-up lookup failed."
 msgstr "{title}: 타이업을 조사하지 못했습니다."
 
-#: ui/library/tabs/tieup_editor.py:579
+#: ui/library/tabs/tieup_editor.py:580
 #, python-brace-format
 msgid "{title}: the tie-up of its album's other tracks added."
 msgstr "{title}: 같은 앨범의 다른 트랙의 타이업을 추가했습니다."
@@ -7765,12 +7776,12 @@ msgstr "{title}: 같은 앨범의 다른 트랙의 타이업을 추가했습니�
 # | msgid "Tie-ups after the comment"
 # | msgid "Tie-ups on the Web"
 # | msgid "Find Tie-ups on the Web"
-#: ui/library/tabs/tieup_editor.py:581
+#: ui/library/tabs/tieup_editor.py:582
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
 msgstr "{title}: 웹에서 확실한 타이업을 찾지 못했습니다."
 
-#: ui/library/tabs/tieup_editor.py:590
+#: ui/library/tabs/tieup_editor.py:591
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
 msgstr "{title}: 웹에서 찾은 타이업 {work}을(를) 추가했습니다."

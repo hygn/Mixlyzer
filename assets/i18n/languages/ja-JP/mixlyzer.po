@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 16:12+0900\n"
+"POT-Creation-Date: 2026-12-18 16:59+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -2860,11 +2860,13 @@ msgstr "タイアップを追加したら他のバージョンにも追加"
 # | (Settings > " "Library)."
 # | msgid_plural "" "A tie-up added here is added to its {n} other versions
 # too
+# | msgid "" "<p>A tie-up added in the Edit tab is added to the track's other
+# | versions " "as well.</p>"
 #: ui/config/library.py:143
 msgid ""
-"<p>A tie-up added in the Edit tab is added to the track's other versions "
-"as well.</p>"
-msgstr "<p>編集タブで追加したタイアップを、このトラックの他のバージョンにも追加します。</p>"
+"<p>A tie-up added in the Tie-ups tab is added to the track's other "
+"versions as well.</p>"
+msgstr "<p>タイアップタブで追加したタイアップを、このトラックの他のバージョンにも追加します。</p>"
 
 #: ui/config/library.py:145
 msgid "Look up a new track's tie-ups"
@@ -4651,9 +4653,12 @@ msgstr "音量の小さい曲は波形を低く"
 
 # | msgid "" "<p>RGB: a quieter track's waveform is drawn lower. Off: every
 # | track at " "the same height.</p>"
+# | msgid "<p>RGB style only. Off: every track at the same height.</p>"
 #: ui/config/view.py:77
-msgid "<p>RGB style only. Off: every track at the same height.</p>"
-msgstr "<p>RGB スタイルのみ。オフにすると、すべての曲を同じ高さで描きます。</p>"
+msgid ""
+"<p>RGB and RGB Phrase styles only. Off: every track at the same "
+"height.</p>"
+msgstr "<p>RGB と RGB Phrase スタイルのみ。オフにすると、すべての曲を同じ高さで描きます。</p>"
 
 # | msgid "" "RGB: the waveform colored by its low / mid / high mix.\n" "RGB
 # | Phrase: the same mix in shades of each phrase's color.\n" "3Band: the low
@@ -7673,8 +7678,8 @@ msgid "Give the work a title."
 msgstr "作品のタイトルを入力してください。"
 
 # | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:551
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Tie-ups on the Web"
 msgstr "Web のタイアップ"
 
@@ -7705,19 +7710,23 @@ msgstr "追加…"
 msgid "Edit…"
 msgstr "編集…"
 
-#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:499
 msgid "Find on the Web"
 msgstr "Web で探す"
 
+# | msgid "" "<p>Look the track up on Japanese Wikipedia and Wikidata (its
+# title
+# | and " "artist are sent there) and pick the tie-ups to add.</p>"
 #: ui/library/tabs/tieup_editor.py:438
 msgid ""
-"<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
-"artist are sent there) and pick the tie-ups to add.</p>"
+"<p>Look the track up in the theme song list that comes with the app and "
+"on Japanese Wikipedia and Wikidata (its title and artist are sent there),"
+" and pick the tie-ups to add.</p>"
 msgstr ""
-"<p>日本語版 Wikipedia と Wikidata でこのトラックを探し "
+"<p>アプリに入っている主題歌リストと日本語版 Wikipedia、Wikidata でこのトラックを探し "
 "(タイトルとアーティストが送信されます)、追加するタイアップを選びます。</p>"
 
-#: ui/library/tabs/tieup_editor.py:484
+#: ui/library/tabs/tieup_editor.py:485
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7729,19 +7738,19 @@ msgstr[0] "ここで追加したタイアップは、このトラックの他の
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:487
+#: ui/library/tabs/tieup_editor.py:488
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "このトラックの他の {n} バージョン (バージョン違い)。"
 
-#: ui/library/tabs/tieup_editor.py:498
+#: ui/library/tabs/tieup_editor.py:499
 msgid "Looking up…"
 msgstr "検索中…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:552
+#: ui/library/tabs/tieup_editor.py:553
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7750,7 +7759,7 @@ msgstr ""
 "検索できませんでした:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:555
+#: ui/library/tabs/tieup_editor.py:556
 msgid "Wikipedia has no tie-up for this track."
 msgstr "Wikipedia にこのトラックのタイアップはありません。"
 
@@ -7758,12 +7767,12 @@ msgstr "Wikipedia にこのトラックのタイアップはありません。"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
 # | msgid "The lookup failed."
-#: ui/library/tabs/tieup_editor.py:572
+#: ui/library/tabs/tieup_editor.py:573
 #, python-brace-format
 msgid "{title}: the tie-up lookup failed."
 msgstr "{title}: タイアップを調査できませんでした。"
 
-#: ui/library/tabs/tieup_editor.py:579
+#: ui/library/tabs/tieup_editor.py:580
 #, python-brace-format
 msgid "{title}: the tie-up of its album's other tracks added."
 msgstr "{title}: 同じアルバムの他のトラックのタイアップを追加しました。"
@@ -7771,12 +7780,12 @@ msgstr "{title}: 同じアルバムの他のトラックのタイアップを追
 # | msgid "Tie-ups after the comment"
 # | msgid "Tie-ups on the Web"
 # | msgid "Find Tie-ups on the Web"
-#: ui/library/tabs/tieup_editor.py:581
+#: ui/library/tabs/tieup_editor.py:582
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
 msgstr "{title}: Web で確かなタイアップが見つかりませんでした。"
 
-#: ui/library/tabs/tieup_editor.py:590
+#: ui/library/tabs/tieup_editor.py:591
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
 msgstr "{title}: Web で見つけたタイアップ「{work}」を追加しました。"

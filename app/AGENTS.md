@@ -23,5 +23,5 @@ The details of `app/`: the start, the splash and the window's wiring. The root `
   - ensures the library directory exists,
   - checks the library folder (`app/library_check.py`, `migration.status`): a new folder made a library of this version (VERSION, then library.db), an earlier release's migrated in a process of its own once the user agrees (`migration.process`, on the splash; what it brought over and where the replaced files are kept said after), a later version's or one no chain leads from refused,
   - runs the startup tasks (imports, JIT, FFmpeg, search readers and keys) and builds `AppWindow`, then shows it and closes the splash.
-- `AppWindow` creates the shared `EventBus`, `DataModel`, `TimelineCoordinator`, `PlayerController`, `ExternalSyncController`, `SegmentReanalysisWorkflow`, and `MainPane`.
+- `AppWindow` creates the shared `EventBus`, `DataModel`, `TimelineCoordinator`, `PlayerController`, `DeckMonitorController`, `SegmentReanalysisWorkflow`, and `MainPane`.
 - UI state is mostly signal-driven. The loaded track's signals are the model's (`DataModel.sig_loaded`, `sig_beatgrid_changed`, ...), notifications only; listeners read current values from the shared `DataModel`.

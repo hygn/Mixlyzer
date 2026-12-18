@@ -74,7 +74,7 @@ def build_view_tab(dialog) -> None:
     style_row.addStretch(1)
     dialog.rb_waveform_style["rgb"].setChecked(True)
     dialog.cb_waveform_loudness = QCheckBox(tr("Lower waveform for quieter tracks"))
-    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB style only. Off: every track at the same height.</p>"))
+    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB and RGB Phrase styles only. Off: every track at the same height.</p>"))
     dialog.waveform_style_box.setToolTip(tr(
         "RGB: the waveform colored by its low / mid / high mix.\n"
         "RGB Phrase: the same mix in shades of each phrase's color.\n"
