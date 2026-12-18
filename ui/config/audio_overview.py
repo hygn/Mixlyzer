@@ -294,8 +294,10 @@ class AudioOverview(QtWidgets.QWidget):
         m["master_text"] = _db(controls.level_knob_to_db(mix.get("master_level", controls.LEVEL_UNITY)))
         m["main"] = self._main(stats, capacity_ms, ctx)
         m["status"] = self._status_text(stats, ctx)
-        m["legend"] = [(D1, tr("D1 {rate} kHz: {device}").format(rate=m["main"].get("rate_text", "-"),
-                                                                    device=m["main"].get("device", "")))]
+        # the device's rate once the output has said it (stopped, before the first stats: the device alone)
+        rate, device = m["main"].get("rate_text"), m["main"].get("device", "")
+        m["legend"] = [(D1, tr("D1 {rate} kHz: {device}").format(rate=rate, device=device) if rate and rate != "-"
+                        else tr("D1: {device}").format(device=device))]
         self.canvas.set_model(m)
 
     def _main(self, stats, capacity_ms, ctx) -> dict:

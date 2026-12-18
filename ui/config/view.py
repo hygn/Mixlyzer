@@ -112,7 +112,7 @@ def build_view_tab(dialog) -> None:
     dialog.sp_fps.setSingleStep(5)
 
     dialog.ed_record_img_path = QLineEdit()
-    dialog.lbl_fps = QLabel(tr("Waiting for FPS..."))
+    dialog.lbl_fps = QLabel(tr("Stopped"))     # measured while the deck plays
     dialog.lbl_fps.setToolTip(tr(
         "<p>Shows the main view's measured redraw rate. A wide view moves less often, so it reads lower without "
         "losing frames.</p>"
@@ -337,8 +337,11 @@ class ViewSettingsMixin:
 
     def _initialize_view_settings(self, bus) -> None:
         self._refresh_samples = deque(maxlen=32)
+        # measured while the deck plays only: stopped, the view draws when something changes, not at its rate
+        self._fps_playing = False
         if bus is not None:
             bus.sig_ui_draw_interval.connect(self._on_ui_draw_interval)
+            bus.sig_playback_status.connect(self._on_fps_playing)
             bus.sig_time_changed.connect(self.wave_preview.set_time)
         # the waveform bands: the spectrum's and the preview's sources (set_waveform_sources), the frame the preview
         # draws with (the one edited last: the short view's at first)
@@ -438,8 +441,14 @@ class ViewSettingsMixin:
         if self._spectrum_frames is not None:
             self.band_spectrum.add_frames(self._spectrum_frames())
 
+    def _on_fps_playing(self, playing: bool) -> None:
+        """The deck started or stopped: the samples start anew; stopped, the rate is not measured."""
+        self._fps_playing = bool(playing)
+        self._refresh_samples.clear()
+        self.lbl_fps.setText(tr("Measuring...") if playing else tr("Stopped"))
+
     def _on_ui_draw_interval(self, dt_ms: float):
-        if 1.0 <= dt_ms <= 1000.0:
+        if self._fps_playing and 1.0 <= dt_ms <= 1000.0:
             self._refresh_samples.append(float(dt_ms))
             avg_ms = sum(self._refresh_samples) / len(self._refresh_samples)
             fps = 1000.0 / avg_ms if avg_ms > 0 else 0.0
