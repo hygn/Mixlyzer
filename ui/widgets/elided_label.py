@@ -14,6 +14,8 @@ class ElidedLabel(QtWidgets.QLabel):
         """``mode``: where the text is cut (ElideMiddle for a path: its file name stays)."""
         super().__init__(parent)
         self._full = ""
+        self._template = ""      # setTemplate's: the text around the part cut
+        self._part = ""
         self._mode = mode
         self.setTextFormat(QtCore.Qt.PlainText)      # a title, a path: never read as rich text
         self.setSizePolicy(QtWidgets.QSizePolicy.Ignored, QtWidgets.QSizePolicy.Preferred)
@@ -21,6 +23,14 @@ class ElidedLabel(QtWidgets.QLabel):
 
     def setText(self, text: str) -> None:
         self._full = str(text or "")
+        self._template = self._part = ""
+        self._elide()
+
+    def setTemplate(self, template: str, part: str) -> None:
+        """``template`` with ``part`` at its "{part}", only ``part`` cut (the rest always shown: "A long title… and
+        3 more")."""
+        self._template, self._part = str(template), str(part or "")
+        self._full = self._template.replace("{part}", self._part)
         self._elide()
 
     def text(self) -> str:
@@ -34,6 +44,13 @@ class ElidedLabel(QtWidgets.QLabel):
         self._elide()
 
     def _elide(self) -> None:
-        shown = self.fontMetrics().elidedText(self._full, self._mode, max(0, self.contentsRect().width()))
+        metrics, room = self.fontMetrics(), max(0, self.contentsRect().width())
+        if self._template:
+            around = self._template.replace("{part}", "")
+            part = metrics.elidedText(self._part, self._mode, max(0, room - metrics.horizontalAdvance(around)))
+            part = part or ("…" if self._part else "")      # no room left: the cut still shown
+            shown = self._template.replace("{part}", part)
+        else:
+            shown = metrics.elidedText(self._full, self._mode, room)
         super().setText(shown)
         self.setToolTip(tooltips.plain(self._full) if shown != self._full else "")

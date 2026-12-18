@@ -9,7 +9,8 @@ from ui.library.tabs.sync import SyncTrackPanel
 from ui.library.tabs.tieup_editor import TieupPanel
 from ui.library.tabs.track_search_index import SearchIndexPanel
 from ui.theme import current_theme
-from system.i18n import tr, tr_ctx
+from ui.widgets.elided_label import ElidedLabel
+from system.i18n import tr, tr_ctx, tr_n
 
 
 class TrackPanelMixin:
@@ -31,7 +32,16 @@ class TrackPanelMixin:
         for panel in (self.edit_panel, self.index_panel, self.tieup_panel, self.export_panel, self.sync_panel):
             self.panel_stack.addWidget(panel)
         self.panel_stack.setMinimumWidth(self.TRACK_PANEL_MIN_WIDTH)
-        self.panel_stack.hide()
+        # over a tab of one track's while several are selected (the tab off): the track it shows and how many more
+        self.lbl_panel_several = ElidedLabel()
+        self.lbl_panel_several.setStyleSheet("padding: 4px 8px;")
+        self.lbl_panel_several.hide()
+        self.panel_box = QtWidgets.QWidget()
+        box = QtWidgets.QVBoxLayout(self.panel_box)
+        box.setContentsMargins(0, 0, 0, 0)
+        box.addWidget(self.lbl_panel_several)
+        box.addWidget(self.panel_stack, 1)
+        self.panel_box.hide()
         self.panel_tabs = QtWidgets.QTabBar()
         self.panel_tabs.setShape(QtWidgets.QTabBar.RoundedEast)
         self.panel_tabs.setDrawBase(False)
@@ -60,7 +70,7 @@ class TrackPanelMixin:
         self._panel_width = self.TRACK_PANEL_WIDTH
         self.panel_split = QtWidgets.QSplitter(QtCore.Qt.Horizontal)
         self.panel_split.addWidget(self.table)
-        self.panel_split.addWidget(self.panel_stack)
+        self.panel_split.addWidget(self.panel_box)
         self.panel_split.setCollapsible(0, False)
         self.panel_split.setCollapsible(1, False)
         self.panel_split.setStretchFactor(0, 1)
@@ -83,7 +93,7 @@ class TrackPanelMixin:
         self._panel_width = self.panel_split.sizes()[1] or self._panel_width
         if self.track_panel_has_focus():
             self.focus_tracks()
-        self.panel_stack.hide()
+        self.panel_box.hide()
 
     def open_track_panel(self, index: int, *, focus: bool = True) -> None:
         """Unfold the panel at tab ``index`` with the selected track (the first analyzed one) and, with
@@ -91,7 +101,7 @@ class TrackPanelMixin:
         self.panel_tabs.setCurrentIndex(index)
         self.panel_stack.setCurrentIndex(index)
         if not self.panel_stack.isVisible():
-            self.panel_stack.show()
+            self.panel_box.show()
             total = sum(self.panel_split.sizes())
             width = min(self._panel_width, max(self.TRACK_PANEL_MIN_WIDTH, total // 2))
             self.panel_split.setSizes([max(1, total - width), width])
@@ -118,8 +128,7 @@ class TrackPanelMixin:
         panel = self.panel_stack.currentWidget()
         unapplied = getattr(panel, "has_changes", lambda: False)()
         several = hasattr(panel, "set_tracks")
-        if not several:     # a tab of one track's (Edit, Index, Tie-ups): off while several are selected
-            panel.setEnabled(len(self._selected_rows()) <= 1)
+        self._show_several(panel, uids)
         shown = panel.track_uids() == tuple(uids) if several else uids[:1] == [panel.track_uid()]
         if not uids or (shown and (not reload or unapplied)):
             return
@@ -140,6 +149,21 @@ class TrackPanelMixin:
         row = self.library.snapshot.track(uids[0])
         if row is not None:
             panel.set_track(row)
+
+    def _show_several(self, panel, uids: list) -> None:
+        """A tab of one track's (Edit, Index, Tie-ups) off while several are selected, the line over it naming the
+        track it shows and how many more ("Title and 3 more", only the title cut)."""
+        count = len(self._selected_rows())
+        off = count > 1 and not hasattr(panel, "set_tracks")
+        panel.setEnabled(not off)
+        self.lbl_panel_several.setVisible(off)
+        if off:
+            row = self.library.snapshot.track(uids[0]) if uids else None
+            title = (row.title if row is not None else "") or (uids[0] if uids else "")
+            more = count - 1
+            self.lbl_panel_several.setTemplate(
+                tr_n("{title} and {count} more", "{title} and {count} more", more).format(
+                    title="{part}", count=more), title)
 
     def track_panel_has_focus(self) -> bool:
         focus = QtWidgets.QApplication.focusWidget()

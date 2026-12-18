@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:18+0900\n"
+"POT-Creation-Date: 2026-12-18 15:38+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6726,39 +6726,46 @@ msgstr ""
 msgid "Indexing… {percent}%"
 msgstr ""
 
-#: ui/library/track_panel.py:46
+#: ui/library/track_panel.py:56
 msgctxt "track panel tab"
 msgid "Edit"
 msgstr ""
 
-#: ui/library/track_panel.py:47
+#: ui/library/track_panel.py:57
 msgctxt "track panel tab"
 msgid "Index"
 msgstr ""
 
-#: ui/library/track_panel.py:48
+#: ui/library/track_panel.py:58
 msgctxt "track panel tab"
 msgid "Tie-ups"
 msgstr ""
 
-#: ui/library/track_panel.py:49
+#: ui/library/track_panel.py:59
 msgctxt "track panel tab"
 msgid "Export"
 msgstr ""
 
-#: ui/library/track_panel.py:50
+#: ui/library/track_panel.py:60
 msgctxt "track panel tab"
 msgid "Sync"
 msgstr ""
 
-#: ui/library/track_panel.py:52
+#: ui/library/track_panel.py:62
 msgid "The selected track; click the open tab to fold the panel"
 msgstr ""
 
-#: ui/library/track_panel.py:131
+#: ui/library/track_panel.py:140
 #, python-brace-format
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
+
+#: ui/library/track_panel.py:165
+#, python-brace-format
+msgid "{title} and {count} more"
+msgid_plural "{title} and {count} more"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/library/widget.py:399
 msgid "The loaded track is not in the list shown."
@@ -7151,7 +7158,7 @@ msgid "Export Track"
 msgstr ""
 
 #: ui/shortcuts.py:166
-msgid "The track panel's Export tab with the selected track."
+msgid "The track panel's Export tab with the selected tracks."
 msgstr ""
 
 #: ui/shortcuts.py:167
@@ -7159,7 +7166,7 @@ msgid "Sync Track"
 msgstr ""
 
 #: ui/shortcuts.py:168
-msgid "The track panel's Sync tab with the selected track."
+msgid "The track panel's Sync tab with the selected tracks."
 msgstr ""
 
 #: ui/shortcuts.py:169
@@ -7167,7 +7174,7 @@ msgid "Write Tags to File"
 msgstr ""
 
 #: ui/shortcuts.py:170
-msgid "The selected track's stored values written into its audio file's tags."
+msgid "The selected tracks' stored values written into their audio files' tags."
 msgstr ""
 
 #: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:266
@@ -7194,7 +7201,7 @@ msgstr ""
 
 #: ui/shortcuts.py:176
 msgid ""
-"The selected track's beatgrid written as a MIDI file into the Export "
+"The selected tracks' beatgrids written as MIDI files into the Export "
 "tab's folder."
 msgstr ""
 
@@ -7204,7 +7211,7 @@ msgstr ""
 
 #: ui/shortcuts.py:178
 msgid ""
-"The selected track's marks written as a JAMS file into the Export tab's "
+"The selected tracks' marks written as JAMS files into the Export tab's "
 "folder."
 msgstr ""
 
