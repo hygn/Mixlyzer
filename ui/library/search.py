@@ -12,6 +12,34 @@ from system.i18n import tr
 from ui.library.common import READ_COLUMNS, SEARCH_DEBOUNCE_MS
 from ui.library.rows import Order
 
+# the text search's columns, each by the track's attribute it reads
+SEARCH_FIELDS = {
+    "#": "_disp_playlist_index",
+    "Title": "title",
+    "Artist": "artist",
+    "Album": "album",
+    "Tie-up": "tieup_text",
+    "Comment": "comment",
+    "Key": "_disp_key",
+    "BPM": "_disp_bpm",
+    "Duration": "_disp_duration",
+    "Loudness": "_disp_loudness",
+    "Rating": "_disp_rating",
+    "Added": "_disp_added",
+    "Path": "path",
+    "Album Artist": "album_artist",
+    "Disc": "disc_no",
+    "Track": "track_no",
+    "Date": "date",
+    "Genre": "genre",
+    "Composer": "composer",
+    "Grouping": "grouping",
+    "Label": "label",
+    "Remixer": "remixer",
+    "Description": "description",
+    "ISRC": "isrc",
+}
+
 
 class _FillRowsLayout(QtWidgets.QLayout):
     """Lays its widgets out in rows that always span the full width.
@@ -438,85 +466,90 @@ class SearchMixin:
         if self.cb_column.currentData() != chosen and chosen is not None:
             self._on_search_changed()
 
+    def _query_matches(self, raw: str, cols: list[str], read_fields: list[str], tracks: list,
+                       entries: list[tuple[str, tuple[str, str]]], *, similar: bool) -> dict[str, int]:
+        """The ``tracks`` one query (``raw``, as typed) finds in the columns ``cols``, each with how well
+        (reading.TIER: its best field, as written or by a reading of ``read_fields``, whose keys are ``entries``)."""
+        found: dict[str, int] = {}
+
+        def take(path: str, tier: int) -> None:
+            if tier > found.get(path, -1):
+                found[path] = tier
+
+        # as written: the text alone (no reading), the symbols a keyboard does not type skipped on both sides
+        fold = reading.as_written if self.cb_as_written.isChecked() else str.lower
+        text = fold(raw)
+        if not text:        # symbols alone, as written
+            return found
+        s = self.cfg.searchconfig
+        # consonant jamo alone (ㄷㅅㅁㄴ): a 초성 search (off: read as the other queries are)
+        initials = bool(s.query_initials) and reading.is_initials_query(text)
+        # typed without 한/영 (etas ㄷㅅㅁㄴ): its 초성 search's tracks besides the others
+        typed = reading.keys_to_initials(raw) if read_fields and not initials and s.query_initials_keys else None
+        whole, start, within = reading.TIER["whole"], reading.TIER["start"], reading.TIER["within"]
+        for t in tracks:
+            for name in cols:
+                attr = SEARCH_FIELDS.get(name)
+                if not attr:
+                    continue
+                val = getattr(t, attr, "")
+                if val and text in (folded := fold(str(val))):
+                    take(t.path, whole if folded == text else start if folded.startswith(text) else within)
+        if read_fields and (initials or typed):
+            # consonant jamo alone: a Korean's 초성 search, on the initials of each field
+            pattern = reading.initials_pattern(text if initials else typed)
+            for t in tracks:
+                if any(pattern.search(k) for f in read_fields for k in t.initials.get(f, ())):
+                    take(t.path, reading.TIER["normalized"])
+        if read_fields and not initials:
+            # by sound: the query read like the readings, normalized, exactly or nearly; as typed (not lower-cased):
+            # Shift picks the 2-set keyboard's double consonants
+            query = reading.query_keys(raw, s.query_languages, hangul_korean=s.query_hangul_korean,
+                                       hangul_foreign=s.query_hangul_foreign, keyboard=s.query_keyboard_layout,
+                                       han_run=s.han_run())
+            for i, tier in reading.rank(query, [k for _path, k in entries], similar=similar).items():
+                take(entries[i][0], tier)
+        return found
+
     def _apply_filter(self) -> None:
         """Hide the rows the search and the filters leave out (the rows stay made)."""
         self._search_timer.stop()
-        # as written: the text alone (no reading), the symbols a keyboard does not type skipped on both sides
-        as_written = self.cb_as_written.isChecked()
-        fold = reading.as_written if as_written else str.lower
-        text = fold(self.e_search.text().strip())
+        raw = self.e_search.text().strip()
         col = str(self.cb_column.currentData() or "All")
-        field_map = {
-            "#": "_disp_playlist_index",
-            "Title": "title",
-            "Artist": "artist",
-            "Album": "album",
-            "Tie-up": "tieup_text",
-            "Comment": "comment",
-            "Key": "_disp_key",
-            "BPM": "_disp_bpm",
-            "Duration": "_disp_duration",
-            "Loudness": "_disp_loudness",
-            "Rating": "_disp_rating",
-            "Added": "_disp_added",
-            "Path": "path",
-            "Album Artist": "album_artist",
-            "Disc": "disc_no",
-            "Track": "track_no",
-            "Date": "date",
-            "Genre": "genre",
-            "Composer": "composer",
-            "Grouping": "grouping",
-            "Label": "label",
-            "Remixer": "remixer",
-            "Description": "description",
-            "ISRC": "isrc",
-        }
         conditions: list[set[str]] = []
         relevance: Optional[dict[str, int]] = None
-        if text:
-            # each track found, with how well (reading.TIER: its best field, as written or by a reading)
-            relevance = {}
-
-            def found(path: str, tier: int) -> None:
-                if tier > relevance.get(path, -1):
-                    relevance[path] = tier
-
+        # as written, a query of symbols alone is none
+        if raw and (not self.cb_as_written.isChecked() or reading.as_written(raw)):
             cols = self._search_modes()[1:] if col == "All" else [col]
-            read_fields = [] if as_written else [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
-            s = self.cfg.searchconfig
-            # consonant jamo alone (ㄷㅅㅁㄴ): a 초성 search (off: read as the other queries are)
-            initials = bool(s.query_initials) and reading.is_initials_query(text)
-            # typed without 한/영 (etas ㄷㅅㅁㄴ): its 초성 search's tracks besides the others
-            typed = reading.keys_to_initials(self.e_search.text().strip()) \
-                if read_fields and not initials and s.query_initials_keys else None
-            # as typed (not lower-cased): Shift picks the 2-set keyboard's double consonants
-            query = reading.query_keys(self.e_search.text().strip(), s.query_languages,
-                                       hangul_korean=s.query_hangul_korean, hangul_foreign=s.query_hangul_foreign,
-                                       keyboard=s.query_keyboard_layout, han_run=s.han_run()) \
-                if read_fields and not initials else []
-            whole, start, within = reading.TIER["whole"], reading.TIER["start"], reading.TIER["within"]
-            for t in self._all_tracks:
-                for name in cols:
-                    attr = field_map.get(name)
-                    if not attr:
-                        continue
-                    val = getattr(t, attr, "")
-                    if val and text in (folded := fold(str(val))):
-                        found(t.path, whole if folded == text else start if folded.startswith(text) else within)
-            if read_fields and (initials or typed):
-                # consonant jamo alone: a Korean's 초성 search, on the initials of each field
-                pattern = reading.initials_pattern(text if initials else typed)
-                for t in self._all_tracks:
-                    if any(pattern.search(k) for f in read_fields for k in t.initials.get(f, ())):
-                        found(t.path, reading.TIER["normalized"])
-            if read_fields and not initials:
-                # by sound: the query read like the readings, normalized, exactly or nearly
-                entries = [(t.path, k) for t in self._all_tracks for f in read_fields
-                           for k in t.reading_keys.get(f, [])]
-                for i, tier in reading.rank(query, [k for _path, k in entries],
-                                            similar=self.cb_fuzzy.isChecked()).items():
-                    found(entries[i][0], tier)
+            read_fields = [] if self.cb_as_written.isChecked() else \
+                [READ_COLUMNS[name] for name in cols if name in READ_COLUMNS]
+            # every track's readings of those fields, one list for the query and each of its words
+            entries = [(t.path, k) for t in self._all_tracks for f in read_fields
+                       for k in t.reading_keys.get(f, [])]
+            similar = self.cb_fuzzy.isChecked()
+            # str.split: the ideographic space (U+3000) too; a word of symbols alone (a dash between an artist and a
+            # title) no word
+            words = [word for word in raw.split() if any(ch.isalnum() for ch in word)]
+            tracks = self._all_tracks
+            if len(words) <= 1:
+                relevance = self._query_matches(raw, cols, read_fields, tracks, entries, similar=similar)
+            else:
+                # each word found in any field (the artist's name and a word of the title), every one in the track:
+                # each word looked for among the tracks the words before it found (one pass over the library)
+                per_word = []
+                for word in words:
+                    found = self._query_matches(word, cols, read_fields, tracks, entries, similar=similar)
+                    per_word.append(found)
+                    tracks = [t for t in tracks if t.path in found]
+                    entries = [entry for entry in entries if entry[0] in found]
+                # ranked by the word found worst, under the tracks the query whole finds (a title with spaces in
+                # it), looked for among them (a field holding the query holds each word); not nearly: read run
+                # together, it nearly matched one field by one of its words (jitaku nanahira: another of the
+                # artist's tracks)
+                above = len(reading.MATCH_TIERS)
+                relevance = {t.path: min(found[t.path] for found in per_word) for t in tracks}
+                for path, tier in self._query_matches(raw, cols, read_fields, tracks, entries, similar=False).items():
+                    relevance[path] = tier + above
             conditions.append(set(relevance))
 
         structured = self._structured_conditions()

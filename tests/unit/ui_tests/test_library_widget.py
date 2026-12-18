@@ -273,6 +273,22 @@ class LibraryWidgetTests(unittest.TestCase):
         self.search("ㄷㅅㅁㄴ")
         self.assertEqual(self.column(TITLE), [])
 
+    def test_several_words_each_found_in_any_field(self):
+        # the artist's name and a word of the title's reading, in either order; every word in the track
+        self.retitle([("自宅待機", "ななひら"), ("Endless Loop", "ななひら"), ("Hello World", "Band")])
+        for query in ("nanahira jitaku", "jitaku nanahira", "ななひら - 自宅"):
+            self.search(query)
+            self.assertEqual(self.column(TITLE), ["自宅待機"], query)
+        self.search("nanahira hello")                       # a word no track of hers holds
+        self.assertEqual(self.column(TITLE), [])
+        # the whole query found first (a title with a space in it), then the tracks holding every word
+        self.retitle([("World Hello", "x"), ("Hello World", "y"), ("Other", "z")])
+        self.search("hello world")
+        self.assertEqual(self.column(TITLE), ["Hello World", "World Hello"])
+        self.w.cb_as_written.setChecked(True)               # the words as written alike
+        self.search("world hello")
+        self.assertEqual(self.column(TITLE), ["World Hello", "Hello World"])
+
     def test_as_written_finds_the_text_alone(self):
         self.retitle([("恋♡カナ", "歌手"), ("Hello World", "Band"), ("다시 만난 세계", "소녀시대")])
         self.search("koi")                                   # by its reading
