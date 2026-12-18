@@ -3,6 +3,7 @@ from __future__ import annotations
 from PySide6 import QtCore, QtGui, QtWidgets
 from system.i18n import tr
 from system.resource_paths import resource_path
+from system.version import version_text
 
 
 LGPL3_TEXT = """
@@ -198,6 +199,12 @@ class AboutDialog(QtWidgets.QDialog):
         about_label.setWordWrap(True)
         about_label.setAlignment(QtCore.Qt.AlignCenter)
         own_layout.addWidget(about_label)
+        # the version and the commit a package was built from, as the diagnostics name them (selectable: a report
+        # quotes it)
+        version = QtWidgets.QLabel(tr("Version: {version}").format(version=version_text()))
+        version.setAlignment(QtCore.Qt.AlignCenter)
+        version.setTextInteractionFlags(QtCore.Qt.TextSelectableByMouse)
+        own_layout.addWidget(version)
         text_box = QtWidgets.QPlainTextEdit()
         text_box.setReadOnly(True)
         text_box.setPlainText(LGPL3_TEXT)
@@ -224,6 +231,11 @@ class AboutDialog(QtWidgets.QDialog):
         buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Close)
         buttons.rejected.connect(self.reject)
         buttons.accepted.connect(self.accept)
+        # Close is no default button: Enter in the find field (which passes its Enter on to the dialog) finds the
+        # next match, it does not close the window
+        close = buttons.button(QtWidgets.QDialogButtonBox.Close)
+        close.setAutoDefault(False)
+        close.setDefault(False)
         layout.addWidget(buttons)
 
     def _load_notices(self, _index: int = 0) -> None:
