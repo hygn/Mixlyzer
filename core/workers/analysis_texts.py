@@ -12,11 +12,11 @@ from system.i18n import tr, tr_mark
 TRACK_STAGES = {
     stages.LOAD: (tr_mark("Loading"), tr_mark("Loading")),
     stages.HPSS: ("HPSS", tr_mark("Processing HPSS")),
-    stages.WAVEFORM: (tr_mark("Waveform"), tr_mark("Processing Waveform")),
-    stages.TEMPO: (tr_mark("Tempo"), tr_mark("Tempo Analyzing")),
-    stages.PHRASE: (tr_mark("Phrase"), tr_mark("Phrase Boundary Analyzing")),
-    stages.JUMPCUE: ("JumpCUE", tr_mark("JumpCUE Analyzing")),
-    stages.KEY: (tr_mark("Key"), tr_mark("Analyzing Keys")),
+    stages.WAVEFORM: (tr_mark("Waveform"), tr_mark("Processing waveform")),
+    stages.TEMPO: (tr_mark("Tempo"), tr_mark("Analyzing tempo")),
+    stages.PHRASE: (tr_mark("Phrase"), tr_mark("Analyzing phrase boundaries")),
+    stages.JUMPCUE: ("JumpCUE", tr_mark("Analyzing JumpCUEs")),
+    stages.KEY: (tr_mark("Key"), tr_mark("Analyzing keys")),
     stages.MUSIC_INDEX: (tr_mark("Search by Music"), tr_mark("Indexing for Search by Music")),
 }
 
@@ -27,7 +27,7 @@ REANALYSIS_STAGES = {
     stages.FRAME_FEATURES: tr_mark("Frame features"),
     stages.PHRASE_BOUNDARIES: tr_mark("Phrase boundaries"),
     stages.PHRASE: tr_mark("Analyzing phrases"),
-    stages.JUMPCUE: tr_mark("Analyzing JumpCUE"),
+    stages.JUMPCUE: tr_mark("Analyzing JumpCUEs"),
     stages.KEY: tr_mark("Analyzing key"),
     stages.BEAT_ACTIVATIONS: tr_mark("Beat activations"),
     stages.TEMPO_ESTIMATE: tr_mark("Estimating BPM"),

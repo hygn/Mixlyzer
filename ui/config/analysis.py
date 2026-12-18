@@ -74,11 +74,11 @@ def _beat_page(dialog) -> QWidget:
     dialog.sp_bpm_min.valueChanged.connect(
         lambda value: dialog.lbl_bpm_range.setText(tr("BPM range: {low}–{high}").format(low=int(value), high=2 * int(value)))
     )
-    dialog.cb_bpm_dynamic = QCheckBox(tr("Dynamic Analysis"))
+    dialog.cb_bpm_dynamic = QCheckBox(tr("Dynamic analysis"))
     dialog.cb_bpm_dynamic.setToolTip(tr(
         "Checked: finds tempo changes within a track.\nUnchecked: uses one steady BPM for the whole track."
     ))
-    dialog.cb_dynamic_downbeat = QCheckBox(tr("Dynamic Downbeat"))
+    dialog.cb_dynamic_downbeat = QCheckBox(tr("Dynamic downbeat"))
     dialog.cb_dynamic_downbeat.setToolTip(tr(
         "Checked: finds odd bars and meter changes within a track.\nUnchecked: uses one bar length and downbeat "
         "phase for the whole track."
@@ -140,7 +140,7 @@ def _key_page(dialog) -> QWidget:
     """Key: dynamic analysis; Advanced: the key model."""
     npz_hint, _json_hint = _path_hints()
     tab_key = QWidget(); f_key = QFormLayout(tab_key)
-    dialog.cb_key_dynamic = QCheckBox(tr("Dynamic Analysis"))
+    dialog.cb_key_dynamic = QCheckBox(tr("Dynamic analysis"))
     dialog.cb_key_dynamic.setToolTip(tr(
         "Finds key changes within a track. Off: uses one key for the whole track, the key of its intro, outro and "
         "interludes."
@@ -226,7 +226,7 @@ def _cue_page(dialog) -> QWidget:
                                                      "singing first starts."))
     dialog.cb_jumpcue_avoid_cue_points = QCheckBox(tr("Move a JumpCUE off CUE points"))
     dialog.cb_jumpcue_avoid_cue_points.setToolTip(tr("When both points sit on CUE points, the JumpCUE moves 8 beats earlier."))
-    grp_jumpcue_advanced = QGroupBox(tr("JumpCUE Advanced"))
+    grp_jumpcue_advanced = QGroupBox(tr("Advanced JumpCUE"))
     f_jumpcue_advanced = QFormLayout(grp_jumpcue_advanced)
     f_jumpcue_advanced.addRow(tr("Least gap (beats)"), dialog.sp_jumpcue_min_gap_beats)
     f_jumpcue_advanced.addRow(tr("Clear after the first singing (beats)"), dialog.sp_jumpcue_first_sung_beats)

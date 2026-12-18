@@ -126,7 +126,7 @@ def build_library_tab(dialog) -> None:
 
     grp_library = QGroupBox(tr("Library"))
     f_library = QFormLayout(grp_library)
-    f_library.addRow(tr("Library Path"), dialog.ed_libpath)
+    f_library.addRow(tr("Library path"), dialog.ed_libpath)
     local_box = QWidget()
     local_layout = QtWidgets.QVBoxLayout(local_box)
     local_layout.setContentsMargins(0, 0, 0, 0)
@@ -137,7 +137,7 @@ def build_library_tab(dialog) -> None:
     local_buttons.addStretch(1)
     local_layout.addLayout(local_buttons)
     local_layout.addWidget(dialog.lbl_local_music_directory_note)
-    f_library.addRow(tr("Local Music Folders"), local_box)
+    f_library.addRow(tr("Local music folders"), local_box)
     dialog.cb_tieup_to_versions = QCheckBox(tr("Add a tie-up to the track's versions too"))
     dialog.cb_tieup_to_versions.setToolTip(tr(
         "<p>Adds a tie-up added in the Tie-ups tab to the track's other versions as well.</p>"))
@@ -175,16 +175,16 @@ def build_library_tab(dialog) -> None:
     dialog.cmb_tieup_language.setToolTip(tr(
         "<p>Choose the language a tie-up's work is shown in. The work's title in that language is shown where it "
         "has one, else another of its titles.</p>"))
-    f_library.addRow(tr("Tie-up Titles"), dialog.cmb_tieup_language)
+    f_library.addRow(tr("Tie-up titles"), dialog.cmb_tieup_language)
     dialog.cmb_export_tieup_language = _tieup_language_combo(tr("As the tie-up titles"))
     dialog.cmb_export_tieup_language.setToolTip(tr(
         "<p>Choose the language of the tie-ups written after the comment, in the tags and the Rekordbox XML "
         "alike.</p>"))
-    f_library.addRow(tr("Exported Tie-ups"), dialog.cmb_export_tieup_language)
+    f_library.addRow(tr("Exported tie-ups"), dialog.cmb_export_tieup_language)
     # what else it writes of each tie-up (the work's title always): libconfig.export_tieup_parts, EXPORT_PARTS' order
     dialog.cb_export_tieup_parts = {}
     parts_row = QtWidgets.QHBoxLayout()
-    for part, label in zip(EXPORT_PARTS, (tr("Start Date"), tr("Role"), tr("Category"), tr("Detail"))):
+    for part, label in zip(EXPORT_PARTS, (tr("Start date"), tr("Role"), tr("Category"), tr("Detail"))):
         box = QCheckBox(label)
         box.setToolTip(tr("<p>Writes these after each tie-up's work title, in the tags and the Rekordbox XML alike. "
                           "Example: [Title (Anime, 2022) OP2, TV size]</p>") if part != "date" else
@@ -204,7 +204,7 @@ def build_library_tab(dialog) -> None:
         "<p>Rebuilds every track's BPM, key and search tables in the library database from its stored analysis. A "
         "BPM or key typed in the Edit Track tab is replaced too. Titles, artists, ratings and comments are not "
         "changed.</p>"))
-    grp_database = QGroupBox(tr("Library Database"))
+    grp_database = QGroupBox(tr("Library database"))
     f_database = QFormLayout(grp_database)
     f_database.addRow(dialog.cb_sync_stored_analysis)
     f_database.addRow("", dialog.btn_library_sync_now)
@@ -232,12 +232,12 @@ def build_library_tab(dialog) -> None:
     grp_rekordbox = QGroupBox(tr("Rekordbox XML"))
     f_rekordbox = QFormLayout(grp_rekordbox)
     f_rekordbox.addRow(dialog.cb_rekordbox_sync)
-    f_rekordbox.addRow(tr("XML Path"), dialog.ed_rekordbox_xml_path)
+    f_rekordbox.addRow(tr("XML path"), dialog.ed_rekordbox_xml_path)
     f_rekordbox.addRow(tr("Tempo ramp tolerance"), dialog.sp_rekordbox_ramp_tolerance_ms)
     f_rekordbox.addRow(dialog.cb_rekordbox_comment_tieups)
     f_rekordbox.addRow("", dialog.btn_rekordbox_sync_now)
 
-    grp_phrases = QGroupBox(tr("Rekordbox Phrases"))
+    grp_phrases = QGroupBox(tr("Rekordbox phrases"))
     grp_phrases.setToolTip(tr(
         "<p>Sets how the Sync tab writes the phrases into rekordbox's analysis: rekordbox's mood, and the phrase "
         "each label becomes.</p>"))
@@ -273,14 +273,14 @@ def build_library_tab(dialog) -> None:
     dialog.cb_serato_bpm_lock = QCheckBox(tr("Lock the beatgrid"))
     dialog.cb_serato_bpm_lock.setToolTip(tr(
         "<p>Sets Serato's BPM lock, so Serato's analysis leaves the written beatgrid as it is.</p>"))
-    f_serato.addRow(tr("Hot Cues"), dialog.cmb_serato_hot_cues)
+    f_serato.addRow(tr("Hot cues"), dialog.cmb_serato_hot_cues)
     f_serato.addRow(dialog.cb_serato_keep_cues)
     f_serato.addRow(dialog.cb_serato_bpm_lock)
 
     grp_advanced = QGroupBox(tr("Advanced"))
     f_advanced = QFormLayout(grp_advanced)
     f_advanced.addRow(dialog.cb_write_log)
-    f_advanced.addRow(tr("Log Path"), dialog.ed_logpath)
+    f_advanced.addRow(tr("Log path"), dialog.ed_logpath)
     f_advanced.addRow(dialog.lbl_log_note)
 
     dialog.library_tabs = QTabWidget(dialog.tab_lib)

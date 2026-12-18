@@ -852,7 +852,7 @@ class MainPane(QtWidgets.QWidget):
 
     def _on_properties(self):
         p = self.model.properties
-        title_text = p.get("title") or tr("Not Loaded") if isinstance(p, dict) else tr("Not Loaded")
+        title_text = p.get("title") or tr("Not loaded") if isinstance(p, dict) else tr("Not loaded")
         artist_text = p.get("artist") or "" if isinstance(p, dict) else ""
         self.track_info.set_title(title_text.strip())
         self.track_info.set_artist(artist_text.strip())

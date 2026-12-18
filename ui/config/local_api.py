@@ -27,7 +27,7 @@ def _time_text(iso: str) -> str:
 
 def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     """The Local Apps group (its page: ui.config.library)."""
-    group = QtWidgets.QGroupBox(tr("Local Apps"))
+    group = QtWidgets.QGroupBox(tr("Local apps"))
     form = QtWidgets.QFormLayout(group)
     dialog.cb_local_api = QtWidgets.QCheckBox(tr("Let apps on this computer ask for analyses"))
     dialog.cb_local_api.setToolTip(tr(

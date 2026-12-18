@@ -155,7 +155,7 @@ class RestoreDialog(QtWidgets.QDialog):
         f_backup.addRow(tr("Tracks"), QtWidgets.QLabel(f"{info.tracks:,}"))
         f_backup.addRow(tr("Size"), QtWidgets.QLabel(size_text(info.size)))
 
-        grp_folder = QtWidgets.QGroupBox(tr("New Library Folder"))
+        grp_folder = QtWidgets.QGroupBox(tr("New library folder"))
         v_folder = QtWidgets.QVBoxLayout(grp_folder)
         row = QtWidgets.QHBoxLayout()
         self.ed_folder = QtWidgets.QLineEdit(default_folder(libpath))
@@ -172,7 +172,7 @@ class RestoreDialog(QtWidgets.QDialog):
         note.setWordWrap(True)
         v_folder.addWidget(note)
 
-        grp_music = QtWidgets.QGroupBox(tr("Music Folders"))
+        grp_music = QtWidgets.QGroupBox(tr("Music folders"))
         v_music = QtWidgets.QVBoxLayout(grp_music)
         note = QtWidgets.QLabel(tr(
             "Where each folder of the backup's music files is on this device. A folder left empty keeps its tracks' "

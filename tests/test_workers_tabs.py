@@ -59,7 +59,7 @@ class WorkersTabTests(unittest.TestCase):
         dialog = WorkersDialog()
         dialog.set_bus(bus)
         rows = dialog.ROWS
-        made = [tasks.addtask(f"song {i}", "Loading Track", 0.0) for i in range(rows + 5)]
+        made = [tasks.addtask(f"song {i}", "Loading the track", 0.0) for i in range(rows + 5)]
         for t in made:
             tasks.updatetask(t.taskid, "Waiting for a free analysis slot", 0.0, waiting=True)
         listed = dialog.lists[ANALYSIS]

@@ -100,7 +100,7 @@ class EditTrackPanel(QWidget):
         content = QVBoxLayout(body)
 
         # Editable fields
-        grp_edit = QGroupBox(tr("Editable Fields"))
+        grp_edit = QGroupBox(tr("Editable fields"))
         form_edit = QFormLayout(grp_edit)
         self.ed_title = QLineEdit()
         self.ed_artist = QLineEdit()
@@ -131,7 +131,7 @@ class EditTrackPanel(QWidget):
         form_edit.addRow(tr("Comment"), self.ed_comment)
 
         # Read-only fields
-        grp_ro = QGroupBox(tr("Read-only Fields"))
+        grp_ro = QGroupBox(tr("Read-only fields"))
         form_ro = QFormLayout(grp_ro)
         self.ro_uid = QLineEdit(); self._make_ro(self.ro_uid)
         self.ro_duration = QLineEdit(); self._make_ro(self.ro_duration)

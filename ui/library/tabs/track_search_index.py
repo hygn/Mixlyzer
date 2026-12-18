@@ -91,7 +91,7 @@ class SearchIndexPanel(QWidget):
         readings_layout.addWidget(btn_box)
 
         # The audio fingerprints: the Variants' (from the stored analysis) and Search by Music's (from the audio)
-        grp_audio = QGroupBox(tr("Audio Fingerprints"))
+        grp_audio = QGroupBox(tr("Audio fingerprints"))
         audio_form = QFormLayout(grp_audio)
         self.lbl_variants = QLabel()
         self.lbl_music = QLabel()

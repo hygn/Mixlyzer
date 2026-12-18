@@ -1135,7 +1135,7 @@ class LibraryWidgetTests(unittest.TestCase):
             while not replaced and not deadline.hasExpired():
                 APP.processEvents()
                 self.library.wait()
-        self.assertEqual([kind for kind, _now, _after in shown], ["Keys", "Phrases", "CUE Points", "JumpCUEs"])
+        self.assertEqual([kind for kind, _now, _after in shown], ["Keys", "Phrases", "CUE points", "JumpCUEs"])
         self.assertEqual(shown[1][1:], ("I V", "I C"))
         self.assertEqual(shown[2][1:], ("0:16", "Mix in 0:08"))
         stored = StoredAnalysis.from_arrays(FeatureNPZStore(self.lib).load(self.uids[0]))
@@ -1190,7 +1190,7 @@ class LibraryWidgetTests(unittest.TestCase):
             deadline = QtCore.QDeadlineTimer(10000)
             while not asked and not deadline.hasExpired():
                 APP.processEvents()
-        self.assertEqual([kind for kind, _after in shown], ["Beatgrid", "Keys", "Phrases", "CUE Points", "JumpCUEs"])
+        self.assertEqual([kind for kind, _after in shown], ["Beatgrid", "Keys", "Phrases", "CUE points", "JumpCUEs"])
         self.assertTrue(notes[0])
         self.assertEqual(len(asked), 1)
         self.assertEqual(asked[0][0], other)

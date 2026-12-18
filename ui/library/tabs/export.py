@@ -181,10 +181,10 @@ class ExportTrackPanel(QtWidgets.QWidget):
         track_form.addRow(tr("Title"), self.lbl_title)
         track_form.addRow(tr("Artist"), self.lbl_artist)
         track_form.addRow(tr("Source"), self.lbl_source)
-        track_form.addRow(tr("Destination Folder"), dest_layout)
+        track_form.addRow(tr("Destination folder"), dest_layout)
 
         # the tempo change: the rendering's and the tempo map's (each says whether it takes it)
-        tempo = QtWidgets.QGroupBox(tr("Tempo Change"))
+        tempo = QtWidgets.QGroupBox(tr("Tempo change"))
         tempo.setToolTip(tr("<p>Set the tempo for the rendered audio and the tempo map: up to ±100% from the "
                             "track's, or a target BPM.</p>"))
         self.sld_tempo = QtWidgets.QSlider(QtCore.Qt.Horizontal)
@@ -219,7 +219,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
         # the key change, with the tempo's or alone: the rendering's and the tempo map's keys (each says whether it
         # takes it)
-        key = QtWidgets.QGroupBox(tr("Key Change"))
+        key = QtWidgets.QGroupBox(tr("Key change"))
         key.setToolTip(tr("<p>Set the key for the rendered audio and the tempo map: up to ±{max} semitones from the "
                           "track's, or a target key.</p>").format(
                               max=KEY_SHIFT_MAX))
@@ -249,10 +249,10 @@ class ExportTrackPanel(QtWidgets.QWidget):
         target_key_row.addWidget(self.lbl_source_key, 1)
         key_form = QtWidgets.QFormLayout(key)
         key_form.addRow(tr("Key"), key_row)
-        key_form.addRow(tr("Target Key"), target_key_row)
+        key_form.addRow(tr("Target key"), target_key_row)
 
         # the track's audio rendered
-        render = QtWidgets.QGroupBox(tr("Render Audio"))
+        render = QtWidgets.QGroupBox(tr("Render audio"))
         render.setToolTip(tr("<p>Writes the track as a WAV file: as it is, or with a JumpCUE's jump, the tempo or "
                              "the key changed.</p>"))
         self.btn_jump_from = JumpCuePickButton(none_text=tr("No jump"))
@@ -280,7 +280,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         render_layout.addLayout(render_form)
         render_layout.addWidget(_ChecksAndButton((self.chk_render_tempo, self.chk_render_key), self.btn_render))
 
-        tempo_map = QtWidgets.QGroupBox(tr("DAW Tempo Map"))
+        tempo_map = QtWidgets.QGroupBox(tr("DAW tempo map"))
         tempo_map.setToolTip(tr(
             "<p>Writes the track's tempo, bars and key changes as a MIDI file for a DAW. Put the audio at the "
             "project's start and import the file's tempo map there.</p>"))

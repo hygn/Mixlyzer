@@ -75,7 +75,7 @@ class SimulinkCanvas(ModelCanvas):
             x = rect.left() + (24 if k == 0 else 8)
             self._text(p, QtCore.QRectF(x, rect.top() + 17 + 11.5 * k, rect.right() - x - 4, 11.5), line, FONT_SUB,
                        align=QtCore.Qt.AlignLeft | QtCore.Qt.AlignVCenter, color=PAL.dim if live else PAL.commented)
-        self._text(p, QtCore.QRectF(rect.left(), rect.bottom() + 3, rect.width(), 12), tr("Audio Device Writer"),
+        self._text(p, QtCore.QRectF(rect.left(), rect.bottom() + 3, rect.width(), 12), tr("Audio device writer"),
                    FONT_NAME, color=PAL.dim if live else PAL.commented, elide=False)
         return rect
 
@@ -128,10 +128,10 @@ class SimulinkCanvas(ModelCanvas):
         deck = QtCore.QRectF(12, y - 27, 92, 54)
         self._block(p, deck, tr("Deck 1"), m["deck_lines"], c, ins=())
         ts = QtCore.QRectF(130, y - 27, 92, 54)
-        self._block(p, ts, tr("Time Stretch"), m["ts_lines"], c, live=m["timestretch"])
+        self._block(p, ts, tr("Time stretch"), m["ts_lines"], c, live=m["timestretch"])
         self._line(p, [(deck.right(), y), (ts.left(), y)], c)
         g = QtCore.QRectF(260, y - 21, 52, 42)
-        self._gain(p, g, tr("Trim / Volume"), m.get("trim_text", ""), c)
+        self._gain(p, g, tr("Trim / volume"), m.get("trim_text", ""), c)
         self._line(p, [(ts.right(), y), (g.left(), y)], c)
         wr = self._writer(p, y, m["main"], c)
         self._line(p, [(g.right(), y), (wr.left(), y)], c, label=m["main"].get("signal", ""))
@@ -148,14 +148,14 @@ class SimulinkCanvas(ModelCanvas):
         deck = QtCore.QRectF(12, y - 27, 88, 54)
         self._block(p, deck, tr("Deck 1"), m["deck_lines"], c1, ins=())
         ts = QtCore.QRectF(116, y - 27, 84, 54)
-        self._block(p, ts, tr("Time Stretch"), m["ts_lines"], c1)
+        self._block(p, ts, tr("Time stretch"), m["ts_lines"], c1)
         self._line(p, [(deck.right(), y), (ts.left(), y)], c1)
         strip = QtCore.QRectF(218, y - 46, 770, 100)
         path = QtGui.QPainterPath()
         path.addRoundedRect(strip, 8, 8)
         self._shadowed(p, path, c1, True)
         self._ports(p, strip, [y], [y], c1)
-        self._name(p, strip, tr("Channel Strip 1 (subsystem)"), True)
+        self._name(p, strip, tr("Channel strip 1 (subsystem)"), True)
         self._line(p, [(ts.right(), y), (strip.left(), y)], c1)
         h = 34.0
         trim = QtCore.QRectF(240, y - 17, 44, h)
@@ -203,7 +203,7 @@ class SimulinkCanvas(ModelCanvas):
     def _last_stage(self, p, rect, kind, c1, live=True):
         """The master's last stage (audioengine.controls.CLIPS) as a block with its transfer curve: flat above the
         ceiling (a hard clip), tanh (the soft clip), or the line under it with its lookahead (the limiter)."""
-        name = {"hard": tr("Hard Clip"), "limiter": tr("Limiter")}.get(kind, tr("Soft Clip"))
+        name = {"hard": tr("Hard clip"), "limiter": tr("Limiter")}.get(kind, tr("Soft clip"))
         self._block(p, rect, name, [], c1, live=live)
         p.setPen(QtGui.QPen(c1 if live else PAL.commented, 1.0))
         curve = QtGui.QPainterPath()

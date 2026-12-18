@@ -215,7 +215,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         track_form.addRow(tr("Artist"), self.lbl_artist)
         track_form.addRow(tr("Source"), self.lbl_source)
 
-        tags = QtWidgets.QGroupBox(tr("File Tags"))
+        tags = QtWidgets.QGroupBox(tr("File tags"))
         tags.setToolTip(tr(
             "<p>Write the library's values into the audio file's own tags. Only the checked fields change; the "
             "file's other tags, its artwork and its audio stay as they are.</p>"

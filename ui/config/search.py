@@ -84,13 +84,13 @@ def build_search_tab(dialog) -> None:
     form = QFormLayout(dialog.tab_search)
 
     # the library's stored readings
-    grp_db = QGroupBox(tr("Library Readings"))
+    grp_db = QGroupBox(tr("Library readings"))
     f_db = QFormLayout(grp_db)
     db_box, dialog.db_language_boxes = _language_boxes(dialog, "db")
     db_box.setToolTip(
         tr("<p>Choose the languages a title, artist or album of Han characters without kana is read in for the "
            "search. A change reads the library again when saved.</p>"))
-    f_db.addRow(tr("Han Characters"), db_box)
+    f_db.addRow(tr("Han characters"), db_box)
     _even_columns(db_box.layout())
     # Han mixed with other characters: its runs in Korean Hanja too
     mixed = QWidget()
@@ -107,7 +107,7 @@ def build_search_tab(dialog) -> None:
     row.addWidget(dialog.cb_han_runs)
     row.addWidget(dialog.sp_han_run_min)
     row.addStretch(1)
-    f_db.addRow(tr("Mixed Text"), mixed)
+    f_db.addRow(tr("Mixed text"), mixed)
 
     def sync_han_runs(_checked: bool = False) -> None:
         mixed.setEnabled(dialog.db_language_boxes["ko-hanja"].isChecked())
@@ -123,7 +123,7 @@ def build_search_tab(dialog) -> None:
         tr("<p>Choose how the library's Title, Artist and Album columns sort. By reading puts every script in one "
            "order by sound: ABC by the reading's letters, 가나다 by its Korean spelling, 五十音 by its Japanese "
            "reading.</p>"))
-    f_db.addRow(tr("Sort Names"), dialog.cmb_name_sort)
+    f_db.addRow(tr("Sort names"), dialog.cmb_name_sort)
     dialog.btn_reread_library = QPushButton(tr("Re-read Library"))
     dialog.btn_reread_library.setToolTip(
         tr("<p>Save these settings and read every track's title, artist and album again, in the "
@@ -141,13 +141,13 @@ def build_search_tab(dialog) -> None:
     f_db.addRow("", buttons)
 
     # the query
-    grp_query = QGroupBox(tr("Search Query"))
+    grp_query = QGroupBox(tr("Search query"))
     f_query = QFormLayout(grp_query)
     query_box, dialog.query_language_boxes = _language_boxes(dialog, "query")
     query_box.setToolTip(
         tr("<p>Choose the languages Han characters in a query are read in. A track is found when any of them "
            "matches any of its readings.</p>"))
-    f_query.addRow(tr("Han Characters"), query_box)
+    f_query.addRow(tr("Han characters"), query_box)
     hangul_box = QWidget()
     hangul_grid = _column_grid(hangul_box)
     dialog.cb_query_hangul_korean = QCheckBox(tr("As Korean"))

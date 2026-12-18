@@ -90,9 +90,9 @@ class SettingsDialogTests(unittest.TestCase):
         self.assertEqual([self.d.tabs.tabText(i) for i in range(self.d.tabs.count())],
                          ["View", "Audio", "Search", "Library", "Analysis", "Shortcuts", "MIDI"])   # Deck Monitor's: its window
         self.assertEqual([self.d.audio_tabs.tabText(i) for i in range(self.d.audio_tabs.count())],
-                         ["Overview", "Engine", "Main output", "Metronome"])
+                         ["Overview", "Engine", "Main Output", "Metronome"])
         self.assertEqual([self.d.view_tabs.tabText(i) for i in range(self.d.view_tabs.count())],
-                         ["General", "Display", "Waveform", "Phrase labels", "Library"])
+                         ["General", "Display", "Waveform", "Phrase Labels", "Library"])
         self.assertEqual([self.d.library_tabs.tabText(i) for i in range(self.d.library_tabs.count())],
                          ["General", "Database", "Backups", "Rekordbox", "Serato", "Local Apps", "Advanced"])
 

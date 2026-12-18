@@ -269,7 +269,7 @@ def build_playback_tab(dialog) -> None:
     dialog.audio_tabs = QTabWidget(dialog.tab_playback)
     dialog.audio_tabs.addTab(scroll_page(dialog.audio_overview), tr_ctx("settings page", "Overview"))
     dialog.audio_tabs.addTab(groups_page(grp_engine), tr("Engine"))
-    dialog.audio_tabs.addTab(groups_page(grp_main, grp_master), tr("Main output"))
+    dialog.audio_tabs.addTab(groups_page(grp_main, grp_master), tr("Main Output"))
     dialog.audio_tabs.addTab(groups_page(grp_metronome), tr("Metronome"))
     root = QVBoxLayout(dialog.tab_playback)
     root.addWidget(dialog.audio_tabs)

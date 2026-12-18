@@ -27,7 +27,7 @@ from ui.windows.changes_dialog import ChangesDialog
 from views.render.keystrip import key_segment_label
 
 KIND_NAMES = {"beatgrid": tr_mark("Beatgrid"), "keys": tr_mark("Keys"), "phrases": tr_mark("Phrases"),
-              "cue_points": tr_mark("CUE Points"), "jump_cues": tr_mark("JumpCUEs")}
+              "cue_points": tr_mark("CUE points"), "jump_cues": tr_mark("JumpCUEs")}
 
 
 # the files an analysis is imported from, by their suffix

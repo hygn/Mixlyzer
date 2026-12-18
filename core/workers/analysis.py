@@ -45,7 +45,7 @@ def analyze_for_library(path: str, cfg: config,
     result = analyze_track(path, analysis_settings(cfg),
                            progress=lambda stage, fraction: report(*track_stage(stage), fraction))
 
-    report("", tr("Processing Metadata"), 0.85)
+    report("", tr("Processing metadata"), 0.85)
     fsize, fmtime = _file_stats(path)
     # library.db's rows of the track, by the rule the editor's save and the library's sync write them by
     index = track_index(result.tempo_segments, result.key_segments, result.phrases)

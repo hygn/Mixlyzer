@@ -31,8 +31,8 @@ LANG = "lang"   # a column of ll-RR language tags (ui.widgets.language_picker: a
 
 
 def date_name() -> str:
-    """A work's date's name (the field's, the column's)."""
-    return tr("Start Date")
+    """A work's date's name as a field's label (the column's: "Start Date")."""
+    return tr("Start date")
 
 
 def date_error() -> str:

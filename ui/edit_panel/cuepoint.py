@@ -136,7 +136,7 @@ class CuePointEditMixin:
             act.setChecked(int(cue.color_idx or 0) == ci)
             act.triggered.connect(lambda _=False, ci=ci: self._update_cue_point(cue, color_idx=ci))
         menu.addSeparator()
-        menu.addAction(tr("Delete CUE point {time}").format(time=format_cue_time(float(cue.time_sec))),
+        menu.addAction(tr("Delete CUE Point {time}").format(time=format_cue_time(float(cue.time_sec))),
                        lambda: self._delete_memory_cue(slot))
         if not getattr(self, "_edit_enabled", True):
             # every edit in this menu follows editing, as the JumpCUE menu

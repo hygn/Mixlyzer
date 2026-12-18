@@ -36,17 +36,17 @@ class ReanalyzeDialog(QtWidgets.QDialog):
         self.sp_bpm_min.valueChanged.connect(
             lambda value: self.lbl_bpm_range.setText(
                 tr("BPM range: {low}–{high}").format(low=int(value), high=2 * int(value))))
-        self.cb_bpm_dynamic = QtWidgets.QCheckBox(tr("Dynamic Analysis"))
+        self.cb_bpm_dynamic = QtWidgets.QCheckBox(tr("Dynamic analysis"))
         self.cb_bpm_dynamic.setToolTip(tr(
             "Checked: finds tempo changes within a track (sections, ramps).\nUnchecked: uses one steady BPM for the "
             "whole track."
         ))
-        self.cb_dynamic_downbeat = QtWidgets.QCheckBox(tr("Dynamic Downbeat"))
+        self.cb_dynamic_downbeat = QtWidgets.QCheckBox(tr("Dynamic downbeat"))
         self.cb_dynamic_downbeat.setToolTip(tr(
             "Checked: finds odd bars and meter changes within a track.\nUnchecked: uses one bar length and downbeat "
             "phase for the whole track."
         ))
-        self.cb_key_dynamic = QtWidgets.QCheckBox(tr("Dynamic Analysis"))
+        self.cb_key_dynamic = QtWidgets.QCheckBox(tr("Dynamic analysis"))
         self.cb_key_dynamic.setToolTip(tr(
             "Finds key changes within a track. Off: uses one key for the whole track, the key of its intro, outro "
             "and interludes."

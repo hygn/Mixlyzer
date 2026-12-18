@@ -143,10 +143,10 @@ def _segment_reanalysis_entry(
         elif kind == JUMPCUE:
             pairs = reanalyze_jumpcues(path, settings, beats, tempo_segments=tempo_segments, phrases=phrases,
                                        progress=progress)
-            done(tr("JumpCUE Updated"), ReanalysisResult(jump_cues=tuple(jump_cue_groups_of_pairs(pairs))))
+            done(tr("JumpCUEs updated"), ReanalysisResult(jump_cues=tuple(jump_cue_groups_of_pairs(pairs))))
         elif kind == PHRASE:
             rows = reanalyze_phrases(path, settings, beats, tempo_segments=tempo_segments, progress=progress)
-            done(tr("Phrases Updated"), ReanalysisResult(phrases=list(rows)))
+            done(tr("Phrases updated"), ReanalysisResult(phrases=list(rows)))
         else:
             raise ValueError(f"Unknown analyze type: {kind}")
     except Exception as exc:

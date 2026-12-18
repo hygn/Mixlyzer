@@ -79,7 +79,7 @@ def _megabytes(size: int) -> str:
 def build_backups_group(dialog) -> QtWidgets.QGroupBox:
     """The Backups page's group (``dialog``: the settings dialog, given ``tree_file_backups`` and
     ``refresh_file_backups``)."""
-    group = QtWidgets.QGroupBox(tr("Backups Before Writing"))
+    group = QtWidgets.QGroupBox(tr("Backups before writing"))
     group.setToolTip(tr(
         "<p>Lists the copies made before the Sync tab writes a file's tags or rekordbox's analysis. Restore from "
         "Backup in the Sync tab puts one back. Delete the ones you no longer need here.</p>"))

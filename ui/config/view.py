@@ -207,7 +207,7 @@ def build_view_tab(dialog) -> None:
     dialog.view_tabs.addTab(groups_page(grp_language, grp_performance, grp_advanced), tr("General"))
     dialog.view_tabs.addTab(groups_page(grp_display), tr("Display"))
     dialog.view_tabs.addTab(groups_page(grp_wave_bands), tr("Waveform"))
-    dialog.view_tabs.addTab(groups_page(_build_phrase_label_names(dialog)), tr("Phrase labels"))
+    dialog.view_tabs.addTab(groups_page(_build_phrase_label_names(dialog)), tr("Phrase Labels"))
     dialog.view_tabs.addTab(groups_page(_build_library_columns(dialog)), tr("Library"))
     root = QVBoxLayout(dialog.tab_view)
     root.addWidget(dialog.view_tabs)

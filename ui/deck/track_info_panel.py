@@ -814,6 +814,6 @@ class TrackInfoPanel(QtWidgets.QWidget):
         painter.setPen(QtGui.QPen(QtGui.QColor("#666")))
         painter.drawRect(0, 0, self.HEADER_H - 5, self.HEADER_H - 5)
         painter.setPen(QtGui.QPen(QtGui.QColor("#aaa")))
-        painter.drawText(pix.rect(), QtCore.Qt.AlignCenter, tr("No Art"))
+        painter.drawText(pix.rect(), QtCore.Qt.AlignCenter, tr("No art"))
         painter.end()
         self.cover_label.setPixmap(pix)

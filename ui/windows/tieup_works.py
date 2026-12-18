@@ -20,7 +20,7 @@ from system.i18n import tr, tr_n
 from core.library import jobs
 from core.library.service import LibraryService
 from ui.library.tabs.tieup_editor import (
-    FIND_PAUSE_MS, LANG, DateEdit, _TextTable, category_row, date_error, date_name,
+    FIND_PAUSE_MS, LANG, DateEdit, _TextTable, category_row, date_error,
 )
 from ui.widgets import ask, tooltips
 
@@ -52,7 +52,7 @@ class WorksWindow(QDialog):
         for code, name in tieup.CATEGORIES:
             self.cmb_filter.addItem(tr(name), code)
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels([tr("Work"), tr("Category"), date_name(), tr("Tracks")])
+        self.table.setHorizontalHeaderLabels([tr("Work"), tr("Category"), tr("Start Date"), tr("Tracks")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         for c in (1, 2, 3):
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)

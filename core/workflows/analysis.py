@@ -348,7 +348,7 @@ class AnalysisWorkflow(QtCore.QObject):
             title = os.path.splitext(os.path.basename(path))[0]
         task_info = self.taskmanager.addtask(
             songname=title,
-            status=tr("Loading Track"),
+            status=tr("Loading the track"),
             progress=0.0,
         )
         taskid = task_info.taskid
@@ -376,7 +376,7 @@ class AnalysisWorkflow(QtCore.QObject):
 
             def unread(exc: Exception) -> None:
                 # an error the reader does not take for "none readable" (a damaged NPZ: zipfile's BadZipFile): as
-                # none, so the task is not left at "Loading Track" for good and the deck still gets its analysis
+                # none, so the task is not left at "Loading the track" for good and the deck still gets its analysis
                 print(f"[AnalysisWorker] the stored analysis could not be read ({os.path.basename(path)}): {exc}")
                 loaded(None)
 
@@ -519,7 +519,7 @@ class AnalysisWorkflow(QtCore.QObject):
             self._deliver(taskid, self._unstored(payload))
             return
         context["saving"] = True
-        self.taskmanager.updatetask(taskid, tr("Saving Result"), 0.95)
+        self.taskmanager.updatetask(taskid, tr("Saving the result"), 0.95)
         self._library.write(
             jobs.store_analysis, payload, done=lambda stored: self._deliver(taskid, stored),
             failed=lambda exc: self._on_error(taskid, tr("The analysis could not be stored: {error}").format(
