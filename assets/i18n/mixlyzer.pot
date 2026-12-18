@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:08+0900\n"
+"POT-Creation-Date: 2026-12-18 15:18+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1403,7 +1403,7 @@ msgstr ""
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr ""
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:311
+#: core/workflows/analysis.py:306 ui/library/actions.py:321
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr ""
@@ -1465,7 +1465,7 @@ msgstr ""
 msgid "Not imported: {file} could not be analyzed."
 msgstr ""
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:341
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:351
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr ""
@@ -4908,22 +4908,22 @@ msgstr ""
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr ""
 
-#: ui/library/actions.py:51
+#: ui/library/actions.py:61
 msgid "Analyze Track"
 msgstr ""
 
-#: ui/library/actions.py:58
+#: ui/library/actions.py:68
 msgid "Add to Playlist"
 msgstr ""
 
-#: ui/library/actions.py:118
+#: ui/library/actions.py:128
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
 "Its analysis and edits are deleted; the audio file stays."
 msgstr ""
 
-#: ui/library/actions.py:121
+#: ui/library/actions.py:131
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -4934,30 +4934,30 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:249
+#: ui/library/actions.py:259
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/actions.py:257
+#: ui/library/actions.py:267
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:564
+#: ui/library/actions.py:316 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
 #: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
 #: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
 msgid "The track's analysis could not be read."
 msgstr ""
 
-#: ui/library/actions.py:309
+#: ui/library/actions.py:319
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr ""
 
-#: ui/library/actions.py:340 ui/library/actions.py:360
+#: ui/library/actions.py:350 ui/library/actions.py:370
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr ""
@@ -6755,7 +6755,7 @@ msgstr ""
 msgid "The selected track; click the open tab to fold the panel"
 msgstr ""
 
-#: ui/library/track_panel.py:128
+#: ui/library/track_panel.py:131
 #, python-brace-format
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
@@ -7090,7 +7090,7 @@ msgstr ""
 msgid "Select the loaded track"
 msgstr ""
 
-#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:252
+#: ui/library/actions.py:59 ui/library/tabs/edit_song.py:252
 #: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:152
 msgid "Edit Track"
 msgstr ""
@@ -7139,7 +7139,7 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:524
+#: ui/library/actions.py:64 ui/library/tabs/export.py:524
 #: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
 #: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
@@ -7170,8 +7170,8 @@ msgstr ""
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr ""
 
-#: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
-#: ui/library/actions.py:275 ui/shortcuts.py:171
+#: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:266
+#: ui/library/actions.py:285 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr ""
@@ -7218,15 +7218,15 @@ msgid ""
 "folder."
 msgstr ""
 
-#: ui/library/actions.py:46 ui/shortcuts.py:181
+#: ui/library/actions.py:56 ui/shortcuts.py:181
 msgid "Show in Explorer"
 msgstr ""
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in Finder"
 msgstr ""
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in File Manager"
 msgstr ""
 
@@ -7247,7 +7247,7 @@ msgstr ""
 msgid "A new playlist folder in the folder shown."
 msgstr ""
 
-#: ui/library/actions.py:51 ui/shortcuts.py:187
+#: ui/library/actions.py:61 ui/shortcuts.py:187
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr ""
@@ -7258,11 +7258,11 @@ msgid ""
 "are replaced."
 msgstr ""
 
-#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:189
+#: ui/library/actions.py:58 ui/library/actions.py:136 ui/shortcuts.py:189
 msgid "Remove from Library"
 msgstr ""
 
-#: ui/library/actions.py:57 ui/shortcuts.py:190
+#: ui/library/actions.py:67 ui/shortcuts.py:190
 msgid "Remove from Playlist"
 msgstr ""
 

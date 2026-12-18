@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:08+0900\n"
+"POT-Creation-Date: 2026-12-18 15:18+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -1597,7 +1597,7 @@ msgstr "Windows에서 열기에는 경로가 너무 깁니다({count}자). Windo
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file}은(는) 온라인 전용 파일입니다. 내려받은 뒤에 읽습니다."
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:311
+#: core/workflows/analysis.py:306 ui/library/actions.py:321
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "파일을 찾을 수 없습니다: {path}"
@@ -1666,7 +1666,7 @@ msgstr "분석 결과를 저장할 수 없습니다: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "가져오지 않았습니다: {file}을(를) 분석하지 못했습니다."
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:341
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:351
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "파일을 가져올 수 없습니다: {error}"
@@ -5717,15 +5717,15 @@ msgstr "-- | 구간 -- | +0박 | 남음: 00:00.00"
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr "{label} | 구간 {index} | +{beats}박 | 남음: {left}"
 
-#: ui/library/actions.py:51
+#: ui/library/actions.py:61
 msgid "Analyze Track"
 msgstr "트랙 분석"
 
-#: ui/library/actions.py:58
+#: ui/library/actions.py:68
 msgid "Add to Playlist"
 msgstr "플레이리스트에 추가"
 
-#: ui/library/actions.py:118
+#: ui/library/actions.py:128
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
@@ -5734,7 +5734,7 @@ msgstr ""
 "\"{title}\"을(를) 라이브러리에서 제거할까요?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:121
+#: ui/library/actions.py:131
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -5746,17 +5746,17 @@ msgstr[0] ""
 "트랙 {count}개를 라이브러리에서 제거할까요?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:249
+#: ui/library/actions.py:259
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] "{count}개 파일을 읽지 못했습니다. 그 트랙은 그대로 둡니다."
 
-#: ui/library/actions.py:257
+#: ui/library/actions.py:267
 msgid "The library already holds what the files' tags hold."
 msgstr "라이브러리가 이미 파일의 태그와 같습니다."
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:564
+#: ui/library/actions.py:316 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
 #: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
 #: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
@@ -5765,12 +5765,12 @@ msgstr "트랙의 분석을 읽을 수 없습니다."
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:309
+#: ui/library/actions.py:319
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "라이브러리에 넣을 수 있는 오디오 파일이 아닙니다: {file}"
 
-#: ui/library/actions.py:340 ui/library/actions.py:360
+#: ui/library/actions.py:350 ui/library/actions.py:370
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "분석 가져오기"
@@ -7892,7 +7892,7 @@ msgstr "동기화"
 msgid "The selected track; click the open tab to fold the panel"
 msgstr "선택한 트랙. 열린 탭을 누르면 패널을 접습니다"
 
-#: ui/library/track_panel.py:128
+#: ui/library/track_panel.py:131
 #, python-brace-format
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "\"{title}\"의 변경 내용을 적용할까요? (아니요: 버립니다)"
@@ -8301,7 +8301,7 @@ msgstr "검색 칸, 소스 패널, 트랙 패널에서 트랙 목록으로 돌�
 msgid "Select the loaded track"
 msgstr "로드한 트랙 선택"
 
-#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:252
+#: ui/library/actions.py:59 ui/library/tabs/edit_song.py:252
 #: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:152
 msgid "Edit Track"
 msgstr "트랙 편집"
@@ -8361,7 +8361,7 @@ msgstr "선택한 트랙을 일본어 위키백과와 Wikidata에서 찾아, 찾
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr "작품 창: 타이업에 쓰인 모든 작품을 편집하거나 합치거나 삭제합니다."
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:524
+#: ui/library/actions.py:64 ui/library/tabs/export.py:524
 #: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
 #: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
@@ -8395,8 +8395,8 @@ msgstr "파일에 태그 쓰기"
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr "선택한 트랙의 저장된 값을 오디오 파일 태그에 씁니다."
 
-#: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
-#: ui/library/actions.py:275 ui/shortcuts.py:171
+#: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:266
+#: ui/library/actions.py:285 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "태그 다시 읽기"
@@ -8449,15 +8449,15 @@ msgid ""
 "folder."
 msgstr "선택한 트랙의 오디오를 내보내기 탭의 설정대로 그 폴더에 렌더링합니다."
 
-#: ui/library/actions.py:46 ui/shortcuts.py:181
+#: ui/library/actions.py:56 ui/shortcuts.py:181
 msgid "Show in Explorer"
 msgstr "탐색기에서 보기"
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in Finder"
 msgstr "Finder에서 보기"
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
@@ -8482,7 +8482,7 @@ msgstr "새 플레이리스트 폴더"
 msgid "A new playlist folder in the folder shown."
 msgstr "표시 중인 폴더에 새 플레이리스트 폴더를 만듭니다."
 
-#: ui/library/actions.py:51 ui/shortcuts.py:187
+#: ui/library/actions.py:61 ui/shortcuts.py:187
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr "트랙 재분석"
@@ -8493,11 +8493,11 @@ msgid ""
 "are replaced."
 msgstr "선택한 트랙의 전체 분석: 저장된 분석과 편집이 바뀝니다."
 
-#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:189
+#: ui/library/actions.py:58 ui/library/actions.py:136 ui/shortcuts.py:189
 msgid "Remove from Library"
 msgstr "라이브러리에서 제거"
 
-#: ui/library/actions.py:57 ui/shortcuts.py:190
+#: ui/library/actions.py:67 ui/shortcuts.py:190
 msgid "Remove from Playlist"
 msgstr "플레이리스트에서 제거"
 

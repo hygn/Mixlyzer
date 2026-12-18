@@ -110,13 +110,16 @@ class TrackPanelMixin:
         """The open tab shows the selected track (the first analyzed one), unless it shows it already (``reload``:
         read again, a tab just opened: another tab may have changed it, unless it holds changes not applied); a
         tab's changes not applied (Edit, Search Index) are asked about first (applied, or dropped). A tab that acts
-        on several tracks (``set_tracks``: Sync) is given every selected one."""
+        on several tracks (``set_tracks``: Export, Sync) is given every selected one; the others are off while several
+        are selected."""
         if not self.panel_stack.isVisible():
             return
         uids = self._selected_uids()
         panel = self.panel_stack.currentWidget()
         unapplied = getattr(panel, "has_changes", lambda: False)()
         several = hasattr(panel, "set_tracks")
+        if not several:     # a tab of one track's (Edit, Index, Tie-ups): off while several are selected
+            panel.setEnabled(len(self._selected_rows()) <= 1)
         shown = panel.track_uids() == tuple(uids) if several else uids[:1] == [panel.track_uid()]
         if not uids or (shown and (not reload or unapplied)):
             return

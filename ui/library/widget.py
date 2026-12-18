@@ -343,20 +343,21 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
             "library.search": self._focus_search,
             "library.music_search": self._toggle_mic,
             "library.locate_loaded": self._select_loaded_track,
-            "library.edit_track": self._edit_selected,
-            "library.search_index_track": lambda: self._open_tab_selected(self.INDEX_TAB),
-            "library.tieups_track": lambda: self._open_tab_selected(self.TIEUPS_TAB),
-            "library.rebuild_fingerprints": self._rebuild_fingerprints_selected,
-            "library.find_tieups_on_web": self._find_tieups_selected,
+            # one track's only: nothing while several are selected
+            "library.edit_track": self._for_one(self._edit_selected),
+            "library.search_index_track": self._for_one(lambda: self._open_tab_selected(self.INDEX_TAB)),
+            "library.tieups_track": self._for_one(lambda: self._open_tab_selected(self.TIEUPS_TAB)),
+            "library.rebuild_fingerprints": self._for_one(self._rebuild_fingerprints_selected),
+            "library.find_tieups_on_web": self._for_one(self._find_tieups_selected),
             "library.tieup_works": self.open_works,
             "library.export_track": self._export_selected,
             "library.sync_track": lambda: self._open_tab_selected(self.SYNC_TAB),
             "library.write_tags": self._write_tags_selected,
             "library.reload_tags": self._reload_tags_selected,
-            "library.rekordbox_sync_track": self._rekordbox_sync_selected,
+            "library.rekordbox_sync_track": self._for_one(self._rekordbox_sync_selected),
             "library.export_tempo_map": self._export_tempo_map_selected,
             "library.export_jams": self._export_jams_selected,
-            "library.render_audio": self._render_audio_selected,
+            "library.render_audio": self._for_one(self._render_audio_selected),
             "library.reveal": self._reveal_selected,
             "library.new_playlist": lambda: self._create_playlist(self._shown_folder()),
             "library.new_playlist_folder": lambda: self._create_folder(self._shown_folder()),
@@ -379,16 +380,15 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         if 0 <= row < n:
             self._select_row(row)
     def _load_selected(self) -> None:
-        """Load the current row when it is selected, else the first selected. In the sources panel, the
+        """Load the selected track (one: nothing while several are selected). In the sources panel, the
         highlighted source instead: shown in the library, the focus on its tracks."""
         if self.source_tree.hasFocus():
             self._on_source_changed(self.source_tree.currentItem())
             self.focus_tracks()
             return
         rows = self._selected_rows()
-        if rows:
-            row = self.table.currentRow() if self.table.currentRow() in rows else rows[0]
-            self._on_activate(self.table.model().index(row, 0))
+        if len(rows) == 1:          # one track: never one of several picked
+            self._on_activate(self.table.model().index(rows[0], 0))
     def focus_tracks(self) -> None:
         self.table.setFocus(QtCore.Qt.ShortcutFocusReason)
     def _select_loaded_track(self) -> str | None:

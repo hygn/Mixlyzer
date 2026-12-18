@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:08+0900\n"
+"POT-Creation-Date: 2026-12-18 15:18+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -1594,7 +1594,7 @@ msgstr "Windows で開くにはパスが長すぎます ({count} 文字)。Windo
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file} はオンラインのみのファイルです。ダウンロードしてから読み込みます。"
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:311
+#: core/workflows/analysis.py:306 ui/library/actions.py:321
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "ファイルが見つかりません: {path}"
@@ -1663,7 +1663,7 @@ msgstr "解析結果を保存できませんでした: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "インポートしませんでした: {file} を解析できませんでした。"
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:341
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:351
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "ファイルをインポートできませんでした: {error}"
@@ -5716,15 +5716,15 @@ msgstr "-- | 区間 -- | +0 拍 | 残り: 00:00.00"
 msgid "{label} | Seg {index} | +{beats} beats | Left: {left}"
 msgstr "{label} | 区間 {index} | +{beats} 拍 | 残り: {left}"
 
-#: ui/library/actions.py:51
+#: ui/library/actions.py:61
 msgid "Analyze Track"
 msgstr "トラックを解析"
 
-#: ui/library/actions.py:58
+#: ui/library/actions.py:68
 msgid "Add to Playlist"
 msgstr "プレイリストに追加"
 
-#: ui/library/actions.py:118
+#: ui/library/actions.py:128
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
@@ -5733,7 +5733,7 @@ msgstr ""
 "「{title}」をライブラリから削除しますか?\n"
 "解析と編集の内容は削除されます。オーディオファイルはそのまま残ります。"
 
-#: ui/library/actions.py:121
+#: ui/library/actions.py:131
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -5745,17 +5745,17 @@ msgstr[0] ""
 "{count} 曲をライブラリから削除しますか?\n"
 "解析と編集の内容は削除されます。オーディオファイルはそのまま残ります。"
 
-#: ui/library/actions.py:249
+#: ui/library/actions.py:259
 #, python-brace-format
 msgid "{count} file could not be read; its track is left as it was."
 msgid_plural "{count} files could not be read; their tracks are left as they were."
 msgstr[0] "{count} 個のファイルを読めませんでした。そのトラックはそのままです。"
 
-#: ui/library/actions.py:257
+#: ui/library/actions.py:267
 msgid "The library already holds what the files' tags hold."
 msgstr "ライブラリはすでにファイルのタグと同じです。"
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:564
+#: ui/library/actions.py:316 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
 #: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
 #: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
@@ -5764,12 +5764,12 @@ msgstr "トラックの解析を読み込めませんでした。"
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:309
+#: ui/library/actions.py:319
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "ライブラリに追加できるオーディオファイルではありません: {file}"
 
-#: ui/library/actions.py:340 ui/library/actions.py:360
+#: ui/library/actions.py:350 ui/library/actions.py:370
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "解析をインポート"
@@ -7896,7 +7896,7 @@ msgstr "同期"
 msgid "The selected track; click the open tab to fold the panel"
 msgstr "選択したトラック。開いているタブをクリックするとパネルを畳みます"
 
-#: ui/library/track_panel.py:128
+#: ui/library/track_panel.py:131
 #, python-brace-format
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr "「{title}」の変更を適用しますか? (いいえ: 破棄します)"
@@ -8303,7 +8303,7 @@ msgstr "検索欄、ソースパネル、トラックパネルからトラック
 msgid "Select the loaded track"
 msgstr "ロードしたトラックを選択"
 
-#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:252
+#: ui/library/actions.py:59 ui/library/tabs/edit_song.py:252
 #: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:152
 msgid "Edit Track"
 msgstr "トラックの編集"
@@ -8363,7 +8363,7 @@ msgstr "選択したトラックを日本語版 Wikipedia と Wikidata で調べ
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr "作品ウィンドウ: タイアップで使われているすべての作品を編集、統合、削除します。"
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:524
+#: ui/library/actions.py:64 ui/library/tabs/export.py:524
 #: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
 #: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
 #: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
@@ -8397,8 +8397,8 @@ msgstr "ファイルにタグを書き込む"
 msgid "The selected track's stored values written into its audio file's tags."
 msgstr "選択したトラックの保存済みの値をオーディオファイルのタグに書き込みます。"
 
-#: ui/library/actions.py:53 ui/library/actions.py:248 ui/library/actions.py:256
-#: ui/library/actions.py:275 ui/shortcuts.py:171
+#: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:266
+#: ui/library/actions.py:285 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "タグを再読み込み"
@@ -8451,15 +8451,15 @@ msgid ""
 "folder."
 msgstr "選択したトラックのオーディオを、エクスポートタブの設定でそのフォルダーにレンダリングします。"
 
-#: ui/library/actions.py:46 ui/shortcuts.py:181
+#: ui/library/actions.py:56 ui/shortcuts.py:181
 msgid "Show in Explorer"
 msgstr "エクスプローラーで表示"
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in Finder"
 msgstr "Finder で表示"
 
-#: ui/library/actions.py:47 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:182
 msgid "Show in File Manager"
 msgstr "ファイルマネージャーで表示"
 
@@ -8484,7 +8484,7 @@ msgstr "新規プレイリストフォルダー"
 msgid "A new playlist folder in the folder shown."
 msgstr "表示中のフォルダーに新規プレイリストフォルダーを作ります。"
 
-#: ui/library/actions.py:51 ui/shortcuts.py:187
+#: ui/library/actions.py:61 ui/shortcuts.py:187
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr "トラックを再解析"
@@ -8495,11 +8495,11 @@ msgid ""
 "are replaced."
 msgstr "選択したトラックの全体の解析: 保存された解析と編集が置き換わります。"
 
-#: ui/library/actions.py:48 ui/library/actions.py:126 ui/shortcuts.py:189
+#: ui/library/actions.py:58 ui/library/actions.py:136 ui/shortcuts.py:189
 msgid "Remove from Library"
 msgstr "ライブラリから削除"
 
-#: ui/library/actions.py:57 ui/shortcuts.py:190
+#: ui/library/actions.py:67 ui/shortcuts.py:190
 msgid "Remove from Playlist"
 msgstr "プレイリストから削除"
 

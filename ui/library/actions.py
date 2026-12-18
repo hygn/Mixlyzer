@@ -36,6 +36,16 @@ class ActionsMixin:
         """The analyzed tracks selected, each once."""
         return list(dict.fromkeys(uid for uid in map(self._row_uid, self._selected_rows()) if uid))
 
+    def _one_selected(self) -> bool:
+        """One track selected: what acts on one track only (Load, Edit Track, the Edit / Index / Tie-ups tabs,
+        a track's Rekordbox XML entry, Render Audio, Rebuild Audio Fingerprints, Find on the Web) is off while
+        several are."""
+        return len(self._selected_rows()) == 1
+
+    def _for_one(self, handler):
+        """``handler`` as a shortcut's: run with one track selected, nothing with several."""
+        return lambda: handler() if self._one_selected() else None
+
     def _on_context_menu(self, pos):
         menu = QtWidgets.QMenu(self)
         selected_paths = self._selected_paths()
@@ -72,7 +82,7 @@ class ActionsMixin:
         if not playlist_actions:
             add_menu.setEnabled(False)
         act_remove.setEnabled(all_analyzed)
-        act_edit.setEnabled(all_analyzed)
+        act_edit.setEnabled(all_analyzed and self._one_selected())
         act_reload_tags.setEnabled(all_analyzed)
         act_export.setEnabled(all_analyzed)
         act = menu.exec_(self.table.viewport().mapToGlobal(pos))

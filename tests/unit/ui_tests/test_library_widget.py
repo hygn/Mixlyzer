@@ -517,6 +517,26 @@ class LibraryWidgetTests(unittest.TestCase):
         self.apply_update()
         self.assertEqual(unloaded, [True])
 
+    def test_one_track_actions_off_while_several_are_selected(self):
+        handlers = self.w.shortcut_handlers()
+        self.w.table.selectAll()
+        with mock.patch.object(self.w, "_on_activate") as activate, \
+                mock.patch.object(self.w, "open_track_panel") as opened:
+            for action in ("library.load", "library.edit_track", "library.search_index_track",
+                           "library.tieups_track", "library.rebuild_fingerprints", "library.find_tieups_on_web",
+                           "library.rekordbox_sync_track", "library.render_audio"):
+                handlers[action]()
+            activate.assert_not_called()
+            opened.assert_not_called()
+            handlers["library.sync_track"]()                  # several tracks' tab: opened
+            opened.assert_called_once()
+            self.w.table.clearSelection()
+            self.w._select_row(self.row_of(self.uids[1]))
+            handlers["library.load"]()
+            handlers["library.edit_track"]()
+            activate.assert_called_once()
+            self.assertEqual(opened.call_count, 2)
+
     def test_removing_several_says_how_many(self):
         self.w.table.selectAll()
         with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No) as asked:
@@ -1206,6 +1226,16 @@ class LibraryWidgetTests(unittest.TestCase):
         self.apply_update()
         self.assertEqual(self.library.snapshot.track(self.uids[1]).title, "Hello Edited")
         self.assertIn("Hello Edited", self.column(TITLE))
+        # several selected: the one track's tab off, the Sync tab given them all; one again: on
+        self.w.table.selectAll()
+        self.w._panel_follow.stop()
+        self.w._show_selection_in_panel()
+        self.assertFalse(panel.isEnabled())
+        self.w.open_track_panel(self.w.SYNC_TAB, focus=False)
+        self.assertEqual(set(self.w.sync_panel.track_uids()), set(self.uids))
+        self.w.open_track_panel(self.w.EDIT_TAB, focus=False)
+        select(self.uids[2])
+        self.assertTrue(panel.isEnabled())
         # clicking the open tab folds the panel
         self.w._on_panel_tab_clicked(self.w.EDIT_TAB)
         self.assertFalse(self.w.panel_stack.isVisible())
