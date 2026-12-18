@@ -1,5 +1,6 @@
 from __future__ import annotations
 import os
+from datetime import datetime
 from typing import Optional
 from dataclasses import asdict
 
@@ -21,6 +22,19 @@ from ui.config.scroll import scroll_page
 from ui.theme import current_theme
 from analyzer.music.key_names import ALPHANUMERIC_LABELS, CLASSICAL_LABELS
 from system.i18n import tr, tr_n
+from ui.windows.library_backup import size_text
+
+
+def _duration_text(sec: float) -> str:
+    """A duration as the library's Duration column shows it: 03:20, 1:02:03."""
+    m, s = divmod(int(round(float(sec))), 60)
+    h, m = divmod(m, 60)
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+
+
+def _time_text(ts: float) -> str:
+    """A time stored as seconds since the epoch, as the library's Added column shows one: 2026-12-19 00:48."""
+    return datetime.fromtimestamp(float(ts)).strftime("%Y-%m-%d %H:%M")
 
 COMMENT_LINES = 6   # the comment field's height in lines
 
@@ -116,7 +130,7 @@ class EditTrackPanel(QWidget):
         self.ed_path = QLineEdit()
         self.ed_path.setToolTip(tr("The track's audio file. Set it when the file was moved or renamed.\nThe "
                                    "analysis, playlists and CUEs stay with the track."))
-        btn_browse = QPushButton(tr("Browse..."))
+        btn_browse = QPushButton(tr("Browse…"))
         btn_browse.clicked.connect(self._browse_path)
         path_row = QWidget(); path_lay = QHBoxLayout(path_row); path_lay.setContentsMargins(0, 0, 0, 0)
         path_lay.addWidget(self.ed_path, 1); path_lay.addWidget(btn_browse)
@@ -140,10 +154,10 @@ class EditTrackPanel(QWidget):
         self.ro_size = QLineEdit(); self._make_ro(self.ro_size)
 
         form_ro.addRow("UID", self.ro_uid)
-        form_ro.addRow(tr("Duration (sec)"), self.ro_duration)
-        form_ro.addRow(tr("Added (epoch)"), self.ro_added)
-        form_ro.addRow(tr("File mtime"), self.ro_mtime)
-        form_ro.addRow(tr("File size (bytes)"), self.ro_size)
+        form_ro.addRow(tr("Duration"), self.ro_duration)
+        form_ro.addRow(tr("Added"), self.ro_added)
+        form_ro.addRow(tr("File modified"), self.ro_mtime)
+        form_ro.addRow(tr("File size"), self.ro_size)
         # a field too wide for its label's line goes under the label (a narrow panel cuts nothing)
         for form in (form_edit, form_ro):
             form.setRowWrapPolicy(QFormLayout.WrapLongRows)
@@ -185,11 +199,18 @@ class EditTrackPanel(QWidget):
         self.ed_path.setText(row.path or "")
 
         # read-only
+        # as the library's columns show them, the stored value in the tooltip
         self.ro_uid.setText(row.uid or "")
-        self.ro_duration.setText("" if row.duration is None else f"{float(row.duration):.3f}")
-        self.ro_added.setText(str(int(row.added_ts or 0)))
-        self.ro_mtime.setText("" if row.file_mtime is None else str(float(row.file_mtime)))
-        self.ro_size.setText(str(int(row.file_size or 0)))
+        stored = (
+            (self.ro_duration, row.duration, _duration_text, "{} s"),
+            (self.ro_added, row.added_ts, _time_text, "{}"),
+            (self.ro_mtime, row.file_mtime, _time_text, "{}"),
+            (self.ro_size, row.file_size, size_text, "{:,} B"),
+        )
+        for field, value, shown, raw in stored:
+            known = value is not None and (field is self.ro_duration or value > 0)
+            field.setText(shown(value) if known else "")
+            field.setToolTip(raw.format(value) if known else "")
 
     def get_updated_row(self) -> Optional[TrackRow]:
         if self._row is None:
