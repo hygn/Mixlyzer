@@ -54,19 +54,24 @@ class ActionsMixin:
         all_analyzed = bool(selected_paths) and all(
             analyzed_by_path.get(path, False) for path in selected_paths
         )
-        act_reveal = menu.addAction(tr("Show in Explorer") if os_support.IS_WINDOWS else
-                                    tr("Show in Finder") if os_support.IS_MACOS else tr("Show in File Manager"))
-        act_remove = menu.addAction(tr("Remove from Library"))
+        # the track's own actions, the playlists, the file, then removing from the library alone at the end, set
+        # apart (a click a row off must not reach it)
         act_edit = menu.addAction(tr("Edit Track"))
         act_reanalyze = menu.addAction(
             tr("Reanalyze Track") if all_analyzed else tr("Analyze Track")
         )
         act_reload_tags = menu.addAction(tr("Reload Tags"))
         act_export = menu.addAction(tr("Export Track"))
+        menu.addSeparator()
+        add_menu = menu.addMenu(tr("Add to Playlist"))
         act_remove_playlist = None
         if self._playlist_shown():
             act_remove_playlist = menu.addAction(tr("Remove from Playlist"))
-        add_menu = menu.addMenu(tr("Add to Playlist"))
+        menu.addSeparator()
+        act_reveal = menu.addAction(tr("Show in Explorer") if os_support.IS_WINDOWS else
+                                    tr("Show in Finder") if os_support.IS_MACOS else tr("Show in File Manager"))
+        menu.addSeparator()
+        act_remove = menu.addAction(tr("Remove from Library"))
         playlist_actions = {}
         children = self.library.snapshot.playlist_children()
 
