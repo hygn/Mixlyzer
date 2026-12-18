@@ -21,12 +21,12 @@ from ui.config.scroll import scroll_page
 from system.i18n import tr, tr_mark
 
 _LANGUAGE_TIPS = {
-    "ja": tr_mark("Japanese, by word: 東京 toukyou."),
-    "zh": tr_mark("Mandarin pinyin, tones dropped: 東京 dong jing."),
-    "yue": tr_mark("Cantonese Jyutping, tones dropped: 東京 dung ging."),
-    "ko-hanja": tr_mark("Korean Hanja reading, spelled as a word: 東京 donggyeong."),
-    "vi": tr_mark("Sino-Vietnamese reading, diacritics dropped: 東京 dong kinh."),
-    "zh-tw": tr_mark("Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."),
+    "ja": tr_mark("Reads in Japanese, by word: 東京 toukyou."),
+    "zh": tr_mark("Reads in Mandarin pinyin without tones: 東京 dong jing."),
+    "yue": tr_mark("Reads in Cantonese Jyutping without tones: 東京 dung ging."),
+    "ko-hanja": tr_mark("Reads in the Korean Hanja reading, spelled as one word: 東京 donggyeong."),
+    "vi": tr_mark("Reads in the Sino-Vietnamese reading without diacritics: 東京 dong kinh."),
+    "zh-tw": tr_mark("Reads in Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."),
 }
 
 
@@ -88,8 +88,8 @@ def build_search_tab(dialog) -> None:
     f_db = QFormLayout(grp_db)
     db_box, dialog.db_language_boxes = _language_boxes(dialog, "db")
     db_box.setToolTip(
-        tr("<p>The languages a title, artist or album of Han characters without kana is read in for the search. A "
-           "change reads the library again when saved.</p>"))
+        tr("<p>Choose the languages a title, artist or album of Han characters without kana is read in for the "
+           "search. A change reads the library again when saved.</p>"))
     f_db.addRow(tr("Han Characters"), db_box)
     _even_columns(db_box.layout())
     # Han mixed with other characters: its runs in Korean Hanja too
@@ -120,8 +120,9 @@ def build_search_tab(dialog) -> None:
                          (tr("By reading: 가나다"), "hangul"), (tr("By reading: 五十音"), "gojuon")):
         dialog.cmb_name_sort.addItem(label, value)
     dialog.cmb_name_sort.setToolTip(
-        tr("<p>How the library's Title, Artist and Album columns sort. By reading, every script in one order by "
-           "sound: ABC by the reading's letters, 가나다 by its Korean spelling, 五十音 by its Japanese reading.</p>"))
+        tr("<p>Choose how the library's Title, Artist and Album columns sort. By reading puts every script in one "
+           "order by sound: ABC by the reading's letters, 가나다 by its Korean spelling, 五十音 by its Japanese "
+           "reading.</p>"))
     f_db.addRow(tr("Sort Names"), dialog.cmb_name_sort)
     dialog.btn_reread_library = QPushButton(tr("Re-read Library"))
     dialog.btn_reread_library.setToolTip(
@@ -129,8 +130,8 @@ def build_search_tab(dialog) -> None:
            "background. Readings set in Edit Track are kept.</p>"))
     dialog.btn_rebuild_sort_index = QPushButton(tr("Rebuild Sort Index"))
     dialog.btn_rebuild_sort_index.setToolTip(
-        tr("<p>Make the sort and 초성 keys again from the stored readings, in the background. The readings are not "
-           "read again (Re-read Library does).</p>"))
+        tr("<p>Rebuilds the sort and 초성 keys from the stored readings, in the background. The readings are not read "
+           "again; Re-read Library does that.</p>"))
     buttons = QWidget()
     row = QHBoxLayout(buttons)
     row.setContentsMargins(0, 0, 0, 0)
@@ -144,21 +145,20 @@ def build_search_tab(dialog) -> None:
     f_query = QFormLayout(grp_query)
     query_box, dialog.query_language_boxes = _language_boxes(dialog, "query")
     query_box.setToolTip(
-        tr("<p>The languages Han characters in a query are read in: a track is found when any of them "
+        tr("<p>Choose the languages Han characters in a query are read in. A track is found when any of them "
            "matches any of its readings.</p>"))
     f_query.addRow(tr("Han Characters"), query_box)
     hangul_box = QWidget()
     hangul_grid = _column_grid(hangul_box)
     dialog.cb_query_hangul_korean = QCheckBox(tr("As Korean"))
     dialog.cb_query_hangul_korean.setToolTip(
-        tr("<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by its Korean "
-           "Hanja reading.</p>"))
+        tr("<p>Reads Hangul in Revised Romanization: 사회 finds a Korean title, and 社会 by its Korean Hanja reading.</p>"))
     dialog.cb_query_hangul_foreign = QCheckBox(tr("As a foreign word"))
     dialog.cb_query_hangul_foreign.setToolTip(
-        tr("<p>Hangul read as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds あのね.</p>"))
+        tr("<p>Reads Hangul as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds あのね.</p>"))
     dialog.cb_query_keyboard_layout = QCheckBox(tr("Typed without 한/영"))
     dialog.cb_query_keyboard_layout.setToolTip(
-        tr("<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input mode is also read as meant: tkghl "
+        tr("<p>Also reads a query typed on the 2-set (Dubeolsik) keyboard in the wrong input mode as meant: tkghl "
            "as 사회, 무ㅐㅜㄷ as anone.</p>"))
     hangul_grid.addWidget(dialog.cb_query_hangul_korean, 0, 0)
     hangul_grid.addWidget(dialog.cb_query_hangul_foreign, 0, 1)
@@ -170,12 +170,12 @@ def build_search_tab(dialog) -> None:
     initials_grid = _column_grid(initials_box)
     dialog.cb_query_initials = QCheckBox(tr("초성 search"))
     dialog.cb_query_initials.setToolTip(
-        tr("<p>A query of consonants alone finds a name by each syllable's first consonant: ㄷㅅㅁㄴ finds 다시 만난 "
+        tr("<p>Finds a name by each syllable's first consonant from a query of consonants alone: ㄷㅅㅁㄴ finds 다시 만난 "
            "세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells its reading).</p>"))
     dialog.cb_query_initials_keys = QCheckBox(tr("초성 search typed without 한/영"))
     dialog.cb_query_initials_keys.setToolTip(
-        tr("<p>Three or more consonants' keys typed on the 2-set keyboard in English mode are a 초성 search too: "
-           "etas as ㄷㅅㅁㄴ. An English word may be one, so its tracks are found besides the others.</p>"))
+        tr("<p>Also makes three or more consonant keys typed on the 2-set keyboard in English mode a 초성 search: "
+           "etas as ㄷㅅㅁㄴ. An English word may look like one, so its tracks are found as well.</p>"))
     initials_grid.addWidget(dialog.cb_query_initials, 0, 0)
     initials_grid.addWidget(dialog.cb_query_initials_keys, 0, 1, 1, COLUMNS - 1)
     f_query.addRow(tr("Initials"), initials_box)
@@ -186,22 +186,22 @@ def build_search_tab(dialog) -> None:
     f_music = QFormLayout(grp_music)
     dialog.cb_music_index = QCheckBox(tr("Index tracks when analyzing"))
     dialog.cb_music_index.setToolTip(
-        tr("<p>The analysis also indexes each track for Search by Music, about 6 seconds more a track.</p>"))
+        tr("<p>Also indexes each track for Search by Music during the analysis, about 6 seconds more a track.</p>"))
     f_music.addRow(dialog.cb_music_index)
     dialog.sp_music_window = QDoubleSpinBox()
     dialog.sp_music_window.setRange(4.0, 30.0)
     dialog.sp_music_window.setDecimals(0)
     dialog.sp_music_window.setSuffix(tr(" s"))
     dialog.sp_music_window.setToolTip(
-        tr("<p>While listening, the search looks at this many seconds of what was heard last. A melody is "
-           "found best from 8 to 15 seconds of it.</p>"))
+        tr("<p>Set how many seconds of what was heard last the search looks at while listening. A melody is found "
+           "best from 8 to 15 seconds of it.</p>"))
     f_music.addRow(tr("Listen to the last"), dialog.sp_music_window)
     dialog.sp_music_interval = QDoubleSpinBox()
     dialog.sp_music_interval.setRange(1.0, 10.0)
     dialog.sp_music_interval.setDecimals(1)
     dialog.sp_music_interval.setSingleStep(0.5)
     dialog.sp_music_interval.setSuffix(tr(" s"))
-    dialog.sp_music_interval.setToolTip(tr("<p>While listening, a search is made this often.</p>"))
+    dialog.sp_music_interval.setToolTip(tr("<p>Set how often a search is made while listening.</p>"))
     f_music.addRow(tr("Search every"), dialog.sp_music_interval)
     dialog.lbl_music_index_status = QLabel()
     dialog.lbl_music_index_status.setWordWrap(True)

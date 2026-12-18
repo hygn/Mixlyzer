@@ -42,15 +42,15 @@ def _global_page(dialog) -> QWidget:
     # up to the logical cores, never below the default (a smaller computer keeps it unless the user lowers it)
     dialog.sp_max_parallel_analyses.setRange(
         1, max(os.cpu_count() or 1, default_cfg().analysisconfig.max_parallel_analyses))
-    dialog.sp_max_parallel_analyses.setToolTip(tr("How many tracks are analyzed at once."))
+    dialog.sp_max_parallel_analyses.setToolTip(tr("Set how many tracks are analyzed at once."))
     f_global_general.addRow(tr("Full analyses at once"), dialog.sp_max_parallel_analyses)
     # how much of the analysis is spent for its speed (assets/analysis/profiles.json)
     dialog.cb_analysis_profile = QComboBox()
     for value, text in (("full", tr("Full")), ("balanced", tr("Balanced")), ("fast", tr("Fast"))):
         dialog.cb_analysis_profile.addItem(text, value)
     dialog.cb_analysis_profile.setToolTip(tr(
-        "<p>How much of the analysis is spent for speed. Balanced is faster with nearly always the same results; "
-        "Fast is faster still, its phrases and JumpCUEs at times a little different.</p>"))
+        "<p>Choose how much of the analysis is traded for speed. Balanced is faster with nearly always the same "
+        "results. Fast is faster still; its phrases and JumpCUEs are at times a little different.</p>"))
     f_global_general.addRow(tr("Analysis profile"), dialog.cb_analysis_profile)
     # the analyses, their order and what each needs; a click opens the analysis's settings tab
     dialog.lbl_pipeline_title = QLabel(tr("Analysis order and dependencies"))
@@ -76,13 +76,12 @@ def _beat_page(dialog) -> QWidget:
     )
     dialog.cb_bpm_dynamic = QCheckBox(tr("Dynamic Analysis"))
     dialog.cb_bpm_dynamic.setToolTip(tr(
-        "Checked: tempo changes within a track.\n"
-        "Unchecked: one steady BPM for the whole track."
+        "Checked: finds tempo changes within a track.\nUnchecked: uses one steady BPM for the whole track."
     ))
     dialog.cb_dynamic_downbeat = QCheckBox(tr("Dynamic Downbeat"))
     dialog.cb_dynamic_downbeat.setToolTip(tr(
-        "Checked: odd bars and meter changes within a track.\n"
-        "Unchecked: one bar length and downbeat phase for the whole track."
+        "Checked: finds odd bars and meter changes within a track.\nUnchecked: uses one bar length and downbeat "
+        "phase for the whole track."
     ))
 
     def _follow_dynamic(on):
@@ -97,24 +96,24 @@ def _beat_page(dialog) -> QWidget:
     dialog.ed_refine_onset_parameter_path = QLineEdit()
     dialog.ed_refine_onset_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_refine_onset_parameter_path.setToolTip(tr(
-        "The model that places the tracker's tempo changes."
+        "Choose the model that places the tracker's tempo changes."
     ))
     dialog.ed_beat_tcn_parameter_path = QLineEdit()
     dialog.ed_beat_tcn_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_beat_tcn_parameter_path.setToolTip(tr(
-        "The model that hears the beats and downbeats."
+        "Choose the model that detects the beats and downbeats."
     ))
     dialog.ed_beat_critic_parameter_path = QLineEdit()
     dialog.ed_beat_critic_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_beat_critic_parameter_path.setToolTip(tr(
-        "The model that judges 3:2 / 4:3 readings."
+        "Choose the model that judges 3:2 / 4:3 readings."
     ))
     dialog.ed_beat_decoder_parameter_path = QLineEdit()
     dialog.ed_beat_decoder_parameter_path.setPlaceholderText(json_hint)
     dialog.ed_downbeat_ctx_parameter_path = QLineEdit()
     dialog.ed_downbeat_ctx_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_downbeat_ctx_parameter_path.setToolTip(tr(
-        "The model that places the bars' downbeats."
+        "Choose the model that places the bars' downbeats."
     ))
 
     grp_bpm = QGroupBox("BPM")
@@ -143,7 +142,8 @@ def _key_page(dialog) -> QWidget:
     tab_key = QWidget(); f_key = QFormLayout(tab_key)
     dialog.cb_key_dynamic = QCheckBox(tr("Dynamic Analysis"))
     dialog.cb_key_dynamic.setToolTip(tr(
-        "Key changes within a track. Off: one key for the whole track, the key of its intro, outro and interludes."
+        "Finds key changes within a track. Off: uses one key for the whole track, the key of its intro, outro and "
+        "interludes."
     ))
     grp_key_general = QGroupBox(tr("General"))
     f_key_general = QFormLayout(grp_key_general)
@@ -152,7 +152,7 @@ def _key_page(dialog) -> QWidget:
     dialog.ed_key_parameter_path = QLineEdit()
     dialog.ed_key_parameter_path.setPlaceholderText(npz_hint)
     dialog.ed_key_parameter_path.setToolTip(tr(
-        "Empty or missing: the shipped model."
+        "If empty or missing, the shipped model is used."
     ))
     grp_key_advanced = QGroupBox(tr("Advanced"))
     f_key_advanced = QFormLayout(grp_key_advanced)
@@ -167,7 +167,7 @@ def _phrase_page(dialog) -> QWidget:
     tab_phrase = QWidget(); f_phrase = QFormLayout(tab_phrase)
     dialog.ed_phrase_parameter_path = QLineEdit()
     dialog.ed_phrase_parameter_path.setPlaceholderText(npz_hint)
-    dialog.ed_phrase_parameter_path.setToolTip(tr("The learned phrase model."))
+    dialog.ed_phrase_parameter_path.setToolTip(tr("Choose the learned phrase model."))
     grp_phrase_advanced = QGroupBox(tr("Advanced"))
     f_phrase_advanced = QFormLayout(grp_phrase_advanced)
     f_phrase_advanced.addRow(tr("Parameters (NPZ)"), dialog.ed_phrase_parameter_path)
@@ -184,7 +184,7 @@ def _cue_page(dialog) -> QWidget:
     dialog.cmb_autocue.addItem("JumpCUE", "jumpcue")
     dialog.cmb_autocue.addItem(tr("Off"), "off")
     dialog.cmb_autocue.setToolTip(tr(
-        "The mark the analysis puts at the automatic start position."
+        "Choose the mark the analysis puts at the automatic start position."
     ))
     grp_autocue = QGroupBox("AutoCUE")
     f_autocue = QFormLayout(grp_autocue)
@@ -192,16 +192,16 @@ def _cue_page(dialog) -> QWidget:
     grp_jumpcue = QGroupBox(tr("Automatic JumpCUE"))
     f_jumpcue = QFormLayout(grp_jumpcue)
     dialog.cb_jumpcue_analysis = QCheckBox(tr("Analyze JumpCUEs"))
-    dialog.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."))
+    dialog.cb_jumpcue_analysis.setToolTip(tr("Off: the analysis finds no JumpCUE. AutoCUE's JumpCUE is still set."))
     f_jumpcue.addRow(dialog.cb_jumpcue_analysis)
     dialog.cmb_jumpcue_earlier = QComboBox()
     for text, value in ((tr("First CHORUS"), "first_chorus"), (tr("Any CHORUS"), "chorus"), (tr("Anywhere"), "any")):
         dialog.cmb_jumpcue_earlier.addItem(text, value)
-    dialog.cmb_jumpcue_earlier.setToolTip(tr("Where the earlier point of the JumpCUE may be."))
+    dialog.cmb_jumpcue_earlier.setToolTip(tr("Choose where the earlier point of the JumpCUE may be."))
     dialog.cmb_jumpcue_later = QComboBox()
     for text, value in ((tr("Last CHORUS"), "last_chorus"), (tr("Any CHORUS"), "chorus"), (tr("Anywhere"), "any")):
         dialog.cmb_jumpcue_later.addItem(text, value)
-    dialog.cmb_jumpcue_later.setToolTip(tr("Where the later point of the JumpCUE may be."))
+    dialog.cmb_jumpcue_later.setToolTip(tr("Choose where the later point of the JumpCUE may be."))
     dialog.sp_jumpcue_section_margin_beats = QSpinBox()
     dialog.sp_jumpcue_section_margin_beats.setRange(0, 32)
     dialog.sp_jumpcue_section_margin_beats.setToolTip(tr("A point this many beats before or after a section still counts as in it."))
@@ -216,13 +216,14 @@ def _cue_page(dialog) -> QWidget:
     f_jumpcue.addRow(tr("Minimum score"), dialog.sp_jumpcue_min_score)
     dialog.ed_jumpcue_pairs_parameter_path = QLineEdit()
     dialog.ed_jumpcue_pairs_parameter_path.setPlaceholderText(npz_hint)
-    dialog.ed_jumpcue_pairs_parameter_path.setToolTip(tr("The learned JumpCUE model."))
+    dialog.ed_jumpcue_pairs_parameter_path.setToolTip(tr("Choose the learned JumpCUE model."))
     dialog.sp_jumpcue_min_gap_beats = QSpinBox()
     dialog.sp_jumpcue_min_gap_beats.setRange(8, 256)
     dialog.sp_jumpcue_min_gap_beats.setToolTip(tr("The two points are at least this many beats apart."))
     dialog.sp_jumpcue_first_sung_beats = QSpinBox()
     dialog.sp_jumpcue_first_sung_beats.setRange(0, 128)
-    dialog.sp_jumpcue_first_sung_beats.setToolTip(tr("No point within this many beats of where the singing first starts."))
+    dialog.sp_jumpcue_first_sung_beats.setToolTip(tr("No point is placed within this many beats of where the "
+                                                     "singing first starts."))
     dialog.cb_jumpcue_avoid_cue_points = QCheckBox(tr("Move a JumpCUE off CUE points"))
     dialog.cb_jumpcue_avoid_cue_points.setToolTip(tr("When both points sit on CUE points, the JumpCUE moves 8 beats earlier."))
     grp_jumpcue_advanced = QGroupBox(tr("JumpCUE Advanced"))
@@ -300,12 +301,12 @@ def _build_cue_point_rules(dialog) -> QGroupBox:
         end = QCheckBox(tr("At end"))
         first, last = QSpinBox(), QSpinBox()
         label = name.upper()
-        start.setToolTip(tr("A CUE point where a {label} phrase starts").format(label=label))
-        end.setToolTip(tr("A CUE point where a {label} phrase ends").format(label=label))
-        first.setToolTip(tr("Where {label} phrases follow each other: how many of the boundaries between them, "
-                            "counted from the first, get a CUE point.").format(label=label))
-        last.setToolTip(tr("Where {label} phrases follow each other: how many of the boundaries between them, "
-                           "counted from the last, get a CUE point.").format(label=label))
+        start.setToolTip(tr("Sets a CUE point where a {label} phrase starts.").format(label=label))
+        end.setToolTip(tr("Sets a CUE point where a {label} phrase ends.").format(label=label))
+        first.setToolTip(tr("Where {label} phrases follow each other, sets how many of the boundaries between them "
+                            "get a CUE point, counted from the first.").format(label=label))
+        last.setToolTip(tr("Where {label} phrases follow each other, sets how many of the boundaries between them "
+                           "get a CUE point, counted from the last.").format(label=label))
         for spin in (first, last):
             spin.setRange(int(lo), int(hi))
 
@@ -335,7 +336,7 @@ def _build_cue_point_limits(dialog) -> QGroupBox:
     dialog.sp_cue_min_gap_bars = QSpinBox()
     dialog.sp_cue_min_gap_bars.setRange(*(int(v) for v in RANGES[("cuepointconfig", "min_gap_bars")]))
     dialog.sp_cue_min_gap_bars.setSpecialValueText(tr("Off"))
-    dialog.sp_cue_min_gap_bars.setToolTip(tr("No two CUE points closer than this many bars."))
+    dialog.sp_cue_min_gap_bars.setToolTip(tr("No two CUE points are closer than this many bars."))
     dialog.sp_cue_max_points = QSpinBox()
     dialog.sp_cue_max_points.setRange(*(int(v) for v in RANGES[("cuepointconfig", "max_points")]))
     dialog.sp_cue_max_points.setSpecialValueText(tr("No limit"))
@@ -365,7 +366,7 @@ def _build_cue_point_limits(dialog) -> QGroupBox:
     dialog.cmb_cue_drop_from = QComboBox()
     dialog.cmb_cue_drop_from.addItem(tr("Later ones"), "later")
     dialog.cmb_cue_drop_from.addItem(tr("Earlier ones"), "earlier")
-    dialog.cmb_cue_drop_from.setToolTip(tr("Of CUE points of one priority, the ones dropped first."))
+    dialog.cmb_cue_drop_from.setToolTip(tr("Of CUE points of one priority, choose which are dropped first."))
     form.addRow(tr("Dropped first"), dialog.cmb_cue_drop_from)
     return grp
 

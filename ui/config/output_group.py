@@ -107,13 +107,15 @@ class BufferMonitor:
         self.low_meter = HorizontalBufferMeter(hold_marker=False)
         self.histogram = BufferHistogram()
         self.histogram.setToolTip(tr(
-            "<p>The time the output buffer spent at each level over the last {seconds} s (log scale): the left end is "
-            "a dropout. Dashed: the buffer size; yellow: the 1% low.</p>"
+            "<p>Shows the time the output buffer spent at each level over the last {seconds} s (log scale). The "
+            "left end is a dropout. Dashed: the buffer size. Yellow: the 1% low.</p>"
         ).format(seconds=f"{self.WINDOW_SEC:.0f}"))
-        self.meter.setToolTip(tr("Average audio queued in the output buffer."))
-        self.low_meter.setToolTip(tr("Buffer level the output stayed above 99% of the time in the recent window."))
+        self.meter.setToolTip(tr("Shows the average audio queued in the output buffer."))
+        self.low_meter.setToolTip(tr("Shows the buffer level the output stayed above 99% of the time in the recent "
+                                     "window."))
         self.label = QLabel(tr("Waiting for playback..."))
-        self.label.setToolTip(tr("Audio queued in the output device buffer while playing, 0 ms = dropout."))
+        self.label.setToolTip(tr("Shows the audio queued in the output device buffer while playing. 0 ms is a "
+                                 "dropout."))
         # short lines that wrap further if need be: the readout never widens the page
         self.label.setWordWrap(True)
         self._rows: list = []
@@ -221,10 +223,10 @@ class ClipChoice(QWidget):
         row.addWidget(self.lbl_delay)
         row.addStretch(1)
         tip = tr(
-            "<p>What keeps this output at 0 dBFS at most.</p><p>Hard clip: nothing changes under 0 dBFS; an over is "
-            "cut flat (heard as distortion). Soft clip (tanh): an over is rounded off above -1.9 dBFS. Limiter: the "
-            "level is brought down smoothly just before an over; nothing changes under 0 dBFS; the output is heard "
-            "{ms:g} ms later.</p>").format(
+            "<p>Choose what keeps this output at 0 dBFS at most.</p><p>Hard clip: nothing changes under 0 dBFS; an "
+            "over is cut flat (heard as distortion). Soft clip (tanh): an over is rounded off above -1.9 dBFS. "
+            "Limiter: the level is brought down smoothly just before an over; nothing changes under 0 dBFS; the "
+            "output is heard {ms:g} ms later.</p>").format(
             ms=LIMITER_DELAY_SEC * 1000.0)
         for w in (self, *self._buttons.values()):
             w.setToolTip(tip)

@@ -22,7 +22,7 @@ class ReadingRefreshProgressDialog(QDialog):
         self.bar_progress = QProgressBar()
         self.bar_progress.setRange(0, 100)
         self.btn_close = QPushButton(tr("Close"))
-        self.btn_close.setToolTip(tr("The re-read goes on in the background."))
+        self.btn_close.setToolTip(tr("Closes this window; the re-read goes on in the background."))
         self.btn_close.clicked.connect(self.accept)
 
         layout = QVBoxLayout(self)

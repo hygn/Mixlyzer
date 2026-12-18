@@ -70,8 +70,8 @@ def build_midi_tab(dialog) -> None:
     form = QFormLayout()
     row = QHBoxLayout()
     dialog.cb_midi_input = QComboBox()
-    dialog.cb_midi_input.setToolTip(tr("The controller's MIDI input; its output of the same name lights its PLAY and "
-                                       "CUE lamps."))
+    dialog.cb_midi_input.setToolTip(tr("Choose the controller's MIDI input. Its output of the same name lights the "
+                                       "PLAY and CUE lamps."))
     dialog.btn_midi_refresh = QPushButton(tr("Refresh"))
     dialog.btn_midi_refresh.setToolTip(tr("List the MIDI inputs connected now."))
     row.addWidget(dialog.cb_midi_input, 1)
@@ -85,7 +85,7 @@ def build_midi_tab(dialog) -> None:
     dialog.sp_midi_jog_ticks = QSpinBox()
     dialog.sp_midi_jog_ticks.setRange(16, 8192)
     dialog.sp_midi_jog_ticks.setToolTip(tr(
-        "The jog wheel's messages in one turn. DDJ-400: 720."))
+        "Set the jog wheel's messages per turn. DDJ-400: 720."))
     form.addRow(tr("Jog wheel: messages per turn"), dialog.sp_midi_jog_ticks)
     lay.addLayout(form)
 
@@ -132,15 +132,15 @@ def build_midi_tab(dialog) -> None:
     dialog.btn_midi_learn.setToolTip(tr("Then move or press a control on the controller: its message is added to "
                                         "the selected action."))
     dialog.btn_midi_clear = QPushButton(tr("Clear"))
-    dialog.btn_midi_clear.setToolTip(tr("The selected action's MIDI messages removed."))
+    dialog.btn_midi_clear.setToolTip(tr("Removes the selected action's MIDI messages."))
     dialog.btn_midi_revert = QPushButton(tr("Revert"))
-    dialog.btn_midi_revert.setToolTip(tr("The selected action's shipped MIDI messages again."))
+    dialog.btn_midi_revert.setToolTip(tr("Resets the selected action to its shipped MIDI messages."))
     dialog.btn_midi_import = QPushButton(tr("Import rekordbox CSV..."))
     dialog.btn_midi_import.setToolTip(tr(
-        "A MIDI mapping exported from rekordbox (CSV): its deck 1 controls, mixer channel 1 and the browser replace "
-        "the mapping."))
+        "Imports a MIDI mapping exported from rekordbox (CSV): its deck 1 controls, mixer channel 1 and the browser "
+        "replace the mapping."))
     dialog.btn_midi_revert_all = QPushButton(tr("Revert All"))
-    dialog.btn_midi_revert_all.setToolTip(tr("Every action's shipped MIDI messages again."))
+    dialog.btn_midi_revert_all.setToolTip(tr("Resets every action to its shipped MIDI messages."))
     dialog.lbl_midi_learn = QLabel()
     buttons.addWidget(dialog.btn_midi_learn)
     buttons.addWidget(dialog.btn_midi_clear)

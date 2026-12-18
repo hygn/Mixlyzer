@@ -79,8 +79,8 @@ class PipelineMap(QtWidgets.QWidget):
     def __init__(self, parent: QtWidgets.QWidget | None = None) -> None:
         super().__init__(parent)
         self.setMouseTracking(True)
-        self.setToolTip(tr("Numbers: the order the analyses run in. A wire: the analysis at the arrow needs that "
-                           "result. Click an analysis to open its settings."))
+        self.setToolTip(tr("Numbers show the order the analyses run in. A wire means the analysis at the arrow "
+                           "needs that result. Click an analysis to open its settings."))
         self._blocks: dict[str, QtCore.QRectF] = {}
         self._texts: list[dict] = []
         self._size = QtCore.QSizeF(1.0, 1.0)     # the image's own size

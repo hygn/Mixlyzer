@@ -51,7 +51,7 @@ def build_view_tab(dialog) -> None:
     dialog.cmb_language.addItem(tr("System ({language})").format(language=LANGUAGES[system_language()]), "")
     for code, name in LANGUAGES.items():
         dialog.cmb_language.addItem(name, code)
-    dialog.cmb_language.setToolTip(tr("The language of the app's texts. Applied at the next start."))
+    dialog.cmb_language.setToolTip(tr("Choose the language of the app's texts. Applies at the next start."))
 
     dialog.cb_waveform = QCheckBox(tr("Display waveform"))
     dialog.cb_beatgrid = QCheckBox(tr("Display beatgrid"))
@@ -74,7 +74,8 @@ def build_view_tab(dialog) -> None:
     style_row.addStretch(1)
     dialog.rb_waveform_style["rgb"].setChecked(True)
     dialog.cb_waveform_loudness = QCheckBox(tr("Lower waveform for quieter tracks"))
-    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB and RGB Phrase styles only. Off: every track at the same height.</p>"))
+    dialog.cb_waveform_loudness.setToolTip(tr("<p>RGB and RGB Phrase styles only. Off: draws every track at the "
+                                              "same height.</p>"))
     dialog.waveform_style_box.setToolTip(tr(
         "RGB: the waveform colored by its low / mid / high mix.\n"
         "RGB Phrase: the same mix in shades of each phrase's color.\n"
@@ -100,7 +101,7 @@ def build_view_tab(dialog) -> None:
         spin.setToolTip(tooltip)
     dialog.sp_mainview_wave_filter_order = QSpinBox(); dialog.sp_mainview_wave_filter_order.setRange(1, 12)
     dialog.sp_mainview_wave_filter_order.setToolTip(tr(
-        "Order of the main view waveform's band filters. Higher separates the bands more sharply."
+        "Set the order of the main view waveform's band filters. Higher separates the bands more sharply."
     ))
     dialog.cb_use_output_volume_as_peak_meter_input = QCheckBox(
         tr("Use output volume as peak meter input")
@@ -113,27 +114,27 @@ def build_view_tab(dialog) -> None:
     dialog.ed_record_img_path = QLineEdit()
     dialog.lbl_fps = QLabel(tr("Waiting for FPS..."))
     dialog.lbl_fps.setToolTip(tr(
-        "<p>The main view's measured redraw rate. A wide view moves less often, so it reads lower without losing "
-        "frames.</p>"
+        "<p>Shows the main view's measured redraw rate. A wide view moves less often, so it reads lower without "
+        "losing frames.</p>"
     ))
     dialog.cb_waveform.setToolTip(tr("Show the detailed waveform view."))
     dialog.cb_keystrip.setToolTip(tr("Show the key strip (detected key over time)."))
     dialog.cb_JumpCUE.setToolTip(tr("Show the JumpCUE view (detected repeat jump points)."))
     dialog.cb_played_tempo_key.setToolTip(tr(
-        "<p>The BPM and keys shown as heard, with the tempo fader and the key shift (and the tempo with MT off). "
-        "Off: the track's own.</p>"))
-    dialog.cb_highlight_changes.setToolTip(tr("<p>Where the marks changed blinks.</p>"))
+        "<p>Shows the BPM and keys as heard, with the tempo fader and the key shift (and the tempo with MT off). "
+        "Off: shows the track's own.</p>"))
+    dialog.cb_highlight_changes.setToolTip(tr("<p>Blinks where the marks changed.</p>"))
     dialog.cb_use_output_volume_as_peak_meter_input.setToolTip(tr(
-        "Checked: the peak meter follows the volume slider (what you hear).\n"
-        "Unchecked: the peak meter shows the level after Trim only."
+        "Checked: the peak meter follows the volume slider (what is heard).\nUnchecked: the peak meter shows the "
+        "level after Trim only."
     ))
     dialog.cb_reduce_fps_when_occluded.setToolTip(tr(
         "Lower the redraw rate while the window is hidden behind other windows\n"
         "or minimized, to save CPU."
     ))
-    dialog.sp_fps.setToolTip(tr("Target redraw rate of the views."))
+    dialog.sp_fps.setToolTip(tr("Set the target redraw rate of the views."))
     dialog.ed_record_img_path.setToolTip(tr(
-        "Image drawn as the spinning record when a track has no album art."
+        "Choose the image drawn as the spinning record when a track has no album art."
     ))
 
     grp_language = QGroupBox(tr("Language"))
@@ -171,16 +172,16 @@ def build_view_tab(dialog) -> None:
     f_wave_bands.addRow(tr("Waveform style"), dialog.waveform_style_box)
     f_wave_bands.addRow(dialog.cb_waveform_loudness)
     dialog.band_spectrum = BandSpectrum()
-    dialog.band_spectrum.setToolTip(tr("<p>The master output's spectrum as it plays. Drag a band's edges to set "
-                                       "it.</p>"))
+    dialog.band_spectrum.setToolTip(tr("<p>Shows the master output's spectrum as it plays. Drag a band's edges to "
+                                       "set it.</p>"))
     f_wave_bands.addRow(dialog.band_spectrum)
     f_wave_bands.addRow(tr("Frame, close view (ms)"), _with_slider(dialog.sp_mainview_wave_frame_ms_close, 10))
     f_wave_bands.addRow(tr("Frame, short view (ms)"), _with_slider(dialog.sp_mainview_wave_frame_ms_short, 10))
     f_wave_bands.addRow(tr("Frame, long view (ms)"), _with_slider(dialog.sp_mainview_wave_frame_ms_long, 10))
     f_wave_bands.addRow(tr("Filter order"), _with_slider(dialog.sp_mainview_wave_filter_order, 1))
     dialog.wave_preview = WavePreview(dialog._preview_style)
-    dialog.wave_preview.setToolTip(tr("<p>The loaded track at the playhead, drawn with these settings. What is "
-                                      "already drawn keeps the settings it was drawn with.</p>"))
+    dialog.wave_preview.setToolTip(tr("<p>Shows the loaded track at the playhead, drawn with these settings. What "
+                                      "is already drawn keeps the settings it was drawn with.</p>"))
     f_wave_bands.addRow(dialog.wave_preview)
     dialog.sp_env_lo_lo,  dialog.sp_env_lo_hi  = make_band_row(
         f_wave_bands, tr("Low"), tr("Frequency range (Hz) drawn as the low band of the waveform."),
@@ -221,7 +222,8 @@ def _build_library_columns(dialog) -> QGroupBox:
     dialog.lst_library_columns.setDragDropMode(QAbstractItemView.InternalMove)
     dialog.lst_library_columns.setDefaultDropAction(QtCore.Qt.MoveAction)
     dialog.lst_library_columns.setMinimumHeight(360)
-    dialog.lst_library_columns.setToolTip(tr("The columns the library shows, in this order. Drag one to move it."))
+    dialog.lst_library_columns.setToolTip(tr("Choose the columns the library shows, in this order. Drag one to move "
+                                             "it."))
     lay.addWidget(dialog.lst_library_columns, 1)
     buttons = QVBoxLayout()
     for text, step in ((tr("Up"), -1), (tr("Down"), 1)):
@@ -275,13 +277,13 @@ def _build_phrase_label_names(dialog) -> QGroupBox:
         label = name.upper()
         alias = QLineEdit()
         alias.setPlaceholderText(label)
-        alias.setToolTip(tr("Shown in place of {label} (empty: {label})").format(label=label))
+        alias.setToolTip(tr("Shown in place of {label}. Empty: {label}.").format(label=label))
         abbrev = QLineEdit()
         abbrev.setMaxLength(4)
         abbrev.setPlaceholderText(label[:1])
         abbrev.setFixedWidth(64)
-        abbrev.setToolTip(tr("{label} in the overview, numbered when it occurs more than once\n"
-                             "(empty: the first letter of its name)").format(label=label))
+        abbrev.setToolTip(tr("Shown for {label} in the overview, numbered when it occurs more than once.\nEmpty: "
+                             "the first letter of its name.").format(label=label))
         grid.addWidget(QLabel(label), row, 0)
         grid.addWidget(alias, row, 1)
         grid.addWidget(abbrev, row, 2)

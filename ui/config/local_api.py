@@ -31,7 +31,7 @@ def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     form = QtWidgets.QFormLayout(group)
     dialog.cb_local_api = QtWidgets.QCheckBox(tr("Let apps on this computer ask for analyses"))
     dialog.cb_local_api.setToolTip(tr(
-        "<p>A paired app on this computer sends an audio file's path and gets its analysis as JAMS.</p>"))
+        "<p>Lets a paired app on this computer send an audio file's path and get its analysis as JAMS.</p>"))
     dialog.sp_local_api_port = QtWidgets.QSpinBox()
     dialog.sp_local_api_port.setRange(1024, 65535)
     dialog.sp_local_api_port.setToolTip(tr("<p>The port on 127.0.0.1 the apps connect to.</p>"))
@@ -40,7 +40,7 @@ def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     dialog.lbl_local_api_status.setTextFormat(QtCore.Qt.PlainText)
     dialog.btn_pair_app = QtWidgets.QPushButton(tr("Pair an App…"))
     dialog.btn_pair_app.setToolTip(tr(
-        "<p>For two minutes an app may ask to pair: type the 4-digit code it shows.</p>"))
+        "<p>For two minutes an app can ask to pair. Type the 4-digit code it shows.</p>"))
     dialog.tbl_paired_apps = QtWidgets.QTableWidget(0, 4)
     dialog.tbl_paired_apps.setHorizontalHeaderLabels([tr("App"), tr("Permissions"), tr("Paired"), tr("Last Used")])
     dialog.tbl_paired_apps.setEditTriggers(QtWidgets.QAbstractItemView.NoEditTriggers)
@@ -49,7 +49,7 @@ def build_local_apps_page(dialog) -> QtWidgets.QGroupBox:
     dialog.tbl_paired_apps.horizontalHeader().setStretchLastSection(True)
     dialog.tbl_paired_apps.setMinimumHeight(140)
     dialog.btn_unpair_apps = QtWidgets.QPushButton(tr("Unpair"))
-    dialog.btn_unpair_apps.setToolTip(tr("<p>The selected apps lose access at once.</p>"))
+    dialog.btn_unpair_apps.setToolTip(tr("<p>Unpairs the selected apps. They lose access at once.</p>"))
     dialog.lbl_local_api_note = QtWidgets.QLabel(tr("The apps reach Mixlyzer only while it runs."))
     dialog.lbl_local_api_note.setWordWrap(True)
 

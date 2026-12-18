@@ -81,8 +81,8 @@ def build_backups_group(dialog) -> QtWidgets.QGroupBox:
     ``refresh_file_backups``)."""
     group = QtWidgets.QGroupBox(tr("Backups Before Writing"))
     group.setToolTip(tr(
-        "<p>The copies made before the Sync tab writes a file's tags or rekordbox's analysis. Restore from Backup "
-        "there puts one back; delete those you no longer need here.</p>"))
+        "<p>Lists the copies made before the Sync tab writes a file's tags or rekordbox's analysis. Restore from "
+        "Backup in the Sync tab puts one back. Delete the ones you no longer need here.</p>"))
     column = QtWidgets.QVBoxLayout(group)
     tree = QtWidgets.QTreeWidget()
     tree.setRootIsDecorated(False)

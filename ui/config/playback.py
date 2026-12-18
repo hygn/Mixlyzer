@@ -55,15 +55,15 @@ def _engine_group(dialog) -> QGroupBox:
     dialog.cb_native_priority.addItem(tr_ctx("process priority", "High"), "high")
     if os_support.IS_WINDOWS:
         priority_tip = tr(
-            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is "
+            "<p>Set the native engine's priority. Higher means fewer dropouts at small buffers when the computer is "
             "busy.</p>")
     elif os_support.IS_LINUX:
         priority_tip = tr(
-            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is busy. "
-            "What the system gave is shown under the meter.</p>")
+            "<p>Set the native engine's priority. Higher means fewer dropouts at small buffers when the computer is "
+            "busy. The priority the system gave is shown under the meter.</p>")
     else:
         priority_tip = tr(
-            "<p>The native engine's priority. Higher: fewer dropouts at small buffers when the computer is "
+            "<p>Set the native engine's priority. Higher means fewer dropouts at small buffers when the computer is "
             "busy.</p>")
     dialog.cb_native_priority.setToolTip(priority_tip)
     dialog.cb_native_power = QComboBox()
@@ -71,15 +71,15 @@ def _engine_group(dialog) -> QGroupBox:
     dialog.cb_native_power.addItem(tr("The system's choice"), True)
     if os_support.IS_WINDOWS:
         power_tip = tr(
-            "<p>Whether Windows may slow the native engine to save power. Off: it runs at full speed and wakes on "
-            "time.</p>")
+            "<p>Set whether Windows may slow the native engine to save power. Off: it runs at full speed and wakes "
+            "on time.</p>")
     elif os_support.IS_LINUX:
         power_tip = tr(
-            "<p>Whether Linux may slow the native engine to save power. Off: it runs at full speed and wakes on "
+            "<p>Set whether Linux may slow the native engine to save power. Off: it runs at full speed and wakes on "
             "time.</p>")
     else:
         power_tip = tr(
-            "<p>Whether macOS may slow the native engine to save power. Off: it runs at full speed and wakes on "
+            "<p>Set whether macOS may slow the native engine to save power. Off: it runs at full speed and wakes on "
             "time.</p>")
     dialog.cb_native_power.setToolTip(power_tip)
     # the native engine's time stretch profile (stretchrs::Profile), taken in while playing
@@ -88,8 +88,8 @@ def _engine_group(dialog) -> QGroupBox:
     dialog.cb_stretch_profile.addItem(tr_ctx("time stretch profile", "LL"), "ll")
     dialog.cb_stretch_profile.addItem(tr_ctx("time stretch profile", "xLL"), "xll")
     dialog.cb_stretch_profile.setToolTip(tr(
-        "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound worse. Its delay: HQ 100 ms, "
-        "LL 74 ms, xLL 24 ms.</p>"))
+        "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound worse. Delay: HQ 100 ms, LL 74 "
+        "ms, xLL 24 ms.</p>"))
 
     grp_engine = QGroupBox(tr("Engine"))
     f_engine = QFormLayout(grp_engine)
@@ -135,7 +135,7 @@ def _main_output_groups(dialog) -> tuple[QGroupBox, QGroupBox]:
     # and exclusive rate), the master's channels, each engine's buffer (ms): the one playing with the rest, the
     # other one's under Advanced (set_audio_engine)
     dialog.cb_output_device = QComboBox()
-    dialog.cb_output_device.setToolTip(tr("<p>The device the player plays on.</p>"))
+    dialog.cb_output_device.setToolTip(tr("<p>Choose the device the player plays on.</p>"))
     dialog.cb_native_api = QComboBox()
     add_native_api_items(dialog.cb_native_api)
     dialog.cb_native_api.setToolTip(native_api_tip())
@@ -148,21 +148,21 @@ def _main_output_groups(dialog) -> tuple[QGroupBox, QGroupBox]:
     for rate in NATIVE_EXCLUSIVE_RATES:
         dialog.cb_native_rate.addItem(f"{rate / 1000:g} kHz", rate)
     dialog.cb_native_rate.setToolTip(tr(
-        "<p>The sample rate the device runs at in exclusive mode. Applied from the next track loaded.</p>"
+        "<p>Choose the sample rate the device runs at in exclusive mode. Applies from the next track loaded.</p>"
     ))
     dialog.cb_native_api.currentIndexChanged.connect(dialog._follow_native_api)
     dialog.cb_native_output_mode.currentIndexChanged.connect(dialog._follow_native_api)
     dialog.cb_output_device.currentIndexChanged.connect(dialog._follow_main_device)
     dialog.cb_output_main = QComboBox()
-    dialog.cb_output_main.setToolTip(tr("<p>The device's channels the master plays on.</p>"))
+    dialog.cb_output_main.setToolTip(tr("<p>Choose the device channels the master plays on.</p>"))
     dialog.sp_native_buffer_ms = QSpinBox()
     dialog.sp_native_buffer_ms.setRange(*NATIVE_BUFFER_MS_RANGE)
     dialog.sp_native_buffer_ms.setToolTip(tr(
-        "<p>The native engine's audio queued ahead of the output device. Smaller answers sooner.</p>"))
+        "<p>Set how much audio the native engine queues ahead of the output device. Smaller responds sooner.</p>"))
     dialog.sp_python_buffer_ms = QSpinBox()
     dialog.sp_python_buffer_ms.setRange(*PYTHON_BUFFER_MS_RANGE)
     dialog.sp_python_buffer_ms.setToolTip(tr(
-        "<p>The Python engine's audio queued ahead of the output device. Smaller answers sooner.</p>"
+        "<p>Set how much audio the Python engine queues ahead of the output device. Smaller responds sooner.</p>"
     ))
     for spin in (dialog.sp_native_buffer_ms, dialog.sp_python_buffer_ms):
         spin.setSingleStep(5)
@@ -203,7 +203,7 @@ def _metronome_group(dialog) -> QGroupBox:
     dialog.sp_metronome_offset_msec.setDecimals(1)
     dialog.sp_metronome_offset_msec.setSingleStep(1.0)
     dialog.sp_metronome_offset_msec.setToolTip(
-        tr("Shift metronome clicks relative to the beat (positive = earlier)")
+        tr("Shift the metronome clicks relative to the beat. Positive is earlier.")
     )
     dialog.sp_click_down_volume = QSpinBox()
     dialog.sp_click_down_volume.setRange(0, 100)
@@ -221,16 +221,16 @@ def _metronome_group(dialog) -> QGroupBox:
         tr("Duck music under metronome clicks")
     )
     dialog.cb_metronome_ducking.setToolTip(
-        tr("Lowers the music by up to 6 dB, following each click")
+        tr("Lowers the music by up to 6 dB after each click.")
     )
 
-    dialog.ed_metronome_wav_path.setToolTip(tr("WAV file used as the metronome click."))
-    dialog.sp_click_down_volume.setToolTip(tr("Click volume on the first beat of each bar."))
+    dialog.ed_metronome_wav_path.setToolTip(tr("Choose the WAV file used as the metronome click."))
+    dialog.sp_click_down_volume.setToolTip(tr("Set the click volume on the first beat of each bar."))
     dialog.sp_click_down_pitch.setToolTip(
-        tr("Pitch shift of the click on the first beat of each bar.")
+        tr("Set the pitch shift of the click on the first beat of each bar.")
     )
-    dialog.sp_click_beat_volume.setToolTip(tr("Click volume on the other beats."))
-    dialog.sp_click_beat_pitch.setToolTip(tr("Pitch shift of the click on the other beats."))
+    dialog.sp_click_beat_volume.setToolTip(tr("Set the click volume on the other beats."))
+    dialog.sp_click_beat_pitch.setToolTip(tr("Set the pitch shift of the click on the other beats."))
 
     grp_metronome = QGroupBox(tr("Metronome"))
     metronome_layout = QVBoxLayout(grp_metronome)
@@ -354,8 +354,8 @@ class PlaybackSettingsMixin:
                                       else tr("Buffer size, native engine"))
         playing = tr("Native") if native else tr("Python")
         tip = tr(
-            "<p>Native: fewer dropouts and smaller buffers; the Python engine where it cannot start. Python: the "
-            "Python engine only. Applied at the next start.</p><p>Playing now: {engine}.</p>"
+            "<p>Native: fewer dropouts and smaller buffers; falls back to the Python engine where it cannot start. "
+            "Python: the Python engine only. Applies at the next start.</p><p>Playing now: {engine}</p>"
         ).format(engine=playing)
         if not os_support.IS_WINDOWS:
             # developed and measured on Windows; on Linux and macOS it is built and checked, not yet measured

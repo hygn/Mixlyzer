@@ -99,26 +99,26 @@ def build_library_tab(dialog) -> None:
     ))
     dialog.cb_rekordbox_comment_tieups = QCheckBox(tr("Tie-ups after the comment"))
     dialog.cb_rekordbox_comment_tieups.setToolTip(tr(
-        "<p>Each track's comment in the XML with its song's tie-ups after it; the library's comment stays as it "
-        "is.</p>"))
+        "<p>Writes each track's comment in the XML with its song's tie-ups after it. The library's comment stays as "
+        "it is.</p>"))
     dialog.btn_rekordbox_sync_now = QPushButton(tr("Sync Now"))
     dialog.lbl_log_note = QLabel(tr("Logging settings apply on next app launch."))
     dialog.lbl_log_note.setWordWrap(True)
     dialog.ed_libpath.setToolTip(
-        tr("The folder holding the library's database and each track's stored analysis.")
+        tr("Choose the folder that holds the library's database and each track's stored analysis.")
     )
     dialog.list_local_music_directories.setToolTip(
-        tr("Root folders shown under Local Folders in the library browser.")
+        tr("Lists the root folders shown under Local Folders in the library browser.")
     )
     dialog.btn_add_local_music_directory.setToolTip(tr("Add a local music root folder."))
     dialog.btn_remove_local_music_directory.setToolTip(tr("Remove the selected root folders."))
     dialog.cb_write_log.setToolTip(tr("Write console output to a log file."))
-    dialog.ed_logpath.setToolTip(tr("Log file written when 'Write log to file' is on."))
+    dialog.ed_logpath.setToolTip(tr("Choose the log file written when 'Write log to file' is on."))
     dialog.cb_rekordbox_sync.setToolTip(
         tr("Keep a Rekordbox XML file updated with the library's beat grids, keys and cues.")
     )
     dialog.ed_rekordbox_xml_path.setToolTip(
-        tr("Rekordbox XML file to write. Import it in Rekordbox to use the analysis.")
+        tr("Choose the Rekordbox XML file to write. Import it in Rekordbox to use the analysis.")
     )
     dialog.btn_rekordbox_sync_now.setToolTip(
         tr("Save these settings and rebuild the whole XML from the library now.")
@@ -140,7 +140,7 @@ def build_library_tab(dialog) -> None:
     f_library.addRow(tr("Local Music Folders"), local_box)
     dialog.cb_tieup_to_versions = QCheckBox(tr("Add a tie-up to the track's versions too"))
     dialog.cb_tieup_to_versions.setToolTip(tr(
-        "<p>A tie-up added in the Tie-ups tab is added to the track's other versions as well.</p>"))
+        "<p>Adds a tie-up added in the Tie-ups tab to the track's other versions as well.</p>"))
     f_library.addRow(dialog.cb_tieup_to_versions)
     dialog.cb_tieup_lookup = QCheckBox(tr("Look up a new track's tie-ups"))
     dialog.cb_tieup_lookup.setToolTip(tr(
@@ -153,7 +153,7 @@ def build_library_tab(dialog) -> None:
         "are sent there.</p>"))
     dialog.cb_tieup_work_names = QCheckBox(tr("Also look up the work's titles in other languages"))
     dialog.cb_tieup_work_names.setToolTip(tr(
-        "<p>The list has a work's Japanese title alone: its titles in other languages are looked up on Wikidata. "
+        "<p>The list has only a work's Japanese title, so its titles in other languages are looked up on Wikidata. "
         "The work's Wikipedia page title is sent there.</p>"))
     for box in (dialog.cb_tieup_web_search, dialog.cb_tieup_work_names):
         row = QtWidgets.QHBoxLayout()
@@ -164,7 +164,7 @@ def build_library_tab(dialog) -> None:
         dialog.cb_tieup_lookup.toggled.connect(box.setEnabled)
     dialog.btn_clear_tieup_cache = QPushButton(tr("Clear Web Lookup Cache"))
     dialog.btn_clear_tieup_cache.setToolTip(tr(
-        "<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: each track is looked up again the "
+        "<p>Deletes the answers Wikipedia and Wikidata gave, kept for 30 days. Each track is looked up again the "
         "next time. The tie-ups already added stay.</p>"))
     dialog.lbl_tieup_cache = QLabel()
     cache_row = QtWidgets.QHBoxLayout()
@@ -173,22 +173,23 @@ def build_library_tab(dialog) -> None:
     f_library.addRow("", cache_row)
     dialog.cmb_tieup_language = _tieup_language_combo(tr("The interface's language"))
     dialog.cmb_tieup_language.setToolTip(tr(
-        "<p>The language a tie-up's work is shown in: its title in that language where the work has one, else "
-        "another of its titles.</p>"))
+        "<p>Choose the language a tie-up's work is shown in. The work's title in that language is shown where it "
+        "has one, else another of its titles.</p>"))
     f_library.addRow(tr("Tie-up Titles"), dialog.cmb_tieup_language)
     dialog.cmb_export_tieup_language = _tieup_language_combo(tr("As the tie-up titles"))
     dialog.cmb_export_tieup_language.setToolTip(tr(
-        "<p>The language of the tie-ups written after the comment, in the tags and the Rekordbox XML alike.</p>"))
+        "<p>Choose the language of the tie-ups written after the comment, in the tags and the Rekordbox XML "
+        "alike.</p>"))
     f_library.addRow(tr("Exported Tie-ups"), dialog.cmb_export_tieup_language)
     # what else it writes of each tie-up (the work's title always): libconfig.export_tieup_parts, EXPORT_PARTS' order
     dialog.cb_export_tieup_parts = {}
     parts_row = QtWidgets.QHBoxLayout()
     for part, label in zip(EXPORT_PARTS, (tr("Start Date"), tr("Role"), tr("Category"), tr("Detail"))):
         box = QCheckBox(label)
-        box.setToolTip(tr("<p>Written with each tie-up after the work's title, in the tags and the Rekordbox XML "
-                          "alike: [Title (Anime, 2022) OP2, TV size].</p>") if part != "date" else
-                       tr("<p>The year the work began, written after its title in the tags and the Rekordbox XML "
-                          "alike: [Title (2022) OP].</p>"))
+        box.setToolTip(tr("<p>Writes these after each tie-up's work title, in the tags and the Rekordbox XML alike. "
+                          "Example: [Title (Anime, 2022) OP2, TV size]</p>") if part != "date" else
+                       tr("<p>Writes the year the work began after its title, in the tags and the Rekordbox XML "
+                          "alike. Example: [Title (2022) OP]</p>"))
         dialog.cb_export_tieup_parts[part] = box
         parts_row.addWidget(box)
     parts_row.addStretch(1)
@@ -197,12 +198,12 @@ def build_library_tab(dialog) -> None:
     # library.db and the stored analyses ({uid}.npz) kept in agreement (core.library.jobs.save_edits / sync_index)
     dialog.cb_sync_stored_analysis = QCheckBox(tr("Update the library database when the editor saves"))
     dialog.cb_sync_stored_analysis.setToolTip(tr(
-        "<p>The editor's save also writes the track's BPM, key and search tables into the library database.</p>"))
+        "<p>When the editor saves, also writes the track's BPM, key and search tables into the library database.</p>"))
     dialog.btn_library_sync_now = QPushButton(tr("Sync Now"))
     dialog.btn_library_sync_now.setToolTip(tr(
-        "<p>Every track's BPM, key and search tables in the library database made again from its stored analysis. A "
+        "<p>Rebuilds every track's BPM, key and search tables in the library database from its stored analysis. A "
         "BPM or key typed in the Edit Track tab is replaced too. Titles, artists, ratings and comments are not "
-        "touched.</p>"))
+        "changed.</p>"))
     grp_database = QGroupBox(tr("Library Database"))
     f_database = QFormLayout(grp_database)
     f_database.addRow(dialog.cb_sync_stored_analysis)
@@ -211,13 +212,13 @@ def build_library_tab(dialog) -> None:
     # the library packed into one file and restored from one (core.workflows.library_backup)
     dialog.btn_backup_library = QPushButton(tr("Back Up Library…"))
     dialog.btn_backup_library.setToolTip(tr(
-        "<p>The library packed into one file: its database, every track's stored analysis, the thumbnails, the "
+        "<p>Packs the library into one file: its database, every track's stored analysis, the thumbnails, the "
         "search indexes, the settings, your shortcuts, MIDI mapping and retrained models. The music files "
-        "themselves are not packed.</p>"))
+        "themselves are not included.</p>"))
     dialog.btn_restore_library = QPushButton(tr("Restore Library…"))
     dialog.btn_restore_library.setToolTip(tr(
-        "<p>A backup unpacked into a new library folder, then Mixlyzer restarts on it. The library in use now is "
-        "kept as it is.</p>"))
+        "<p>Unpacks a backup into a new library folder and restarts Mixlyzer on it. The library in use now is kept "
+        "as it is.</p>"))
     backup_buttons = QWidget()
     backup_row = QtWidgets.QHBoxLayout(backup_buttons)
     backup_row.setContentsMargins(0, 0, 0, 0)
@@ -238,8 +239,8 @@ def build_library_tab(dialog) -> None:
 
     grp_phrases = QGroupBox(tr("Rekordbox Phrases"))
     grp_phrases.setToolTip(tr(
-        "<p>How the Sync tab writes the phrases into rekordbox's analysis: rekordbox's mood, and the phrase each "
-        "label becomes.</p>"))
+        "<p>Sets how the Sync tab writes the phrases into rekordbox's analysis: rekordbox's mood, and the phrase "
+        "each label becomes.</p>"))
     f_phrases = QFormLayout(grp_phrases)
     dialog.cmb_rekordbox_phrase_mood = QtWidgets.QComboBox()
     for value, text in (("high", tr("High (Intro, Up, Down, Chorus, Outro)")),
@@ -263,15 +264,15 @@ def build_library_tab(dialog) -> None:
                         ("both", tr("JumpCUEs, then CUE points in the slots left"))):
         dialog.cmb_serato_hot_cues.addItem(text, value)
     dialog.cmb_serato_hot_cues.setToolTip(tr(
-        "<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato has no memory cues: CUE points "
-        "written there become hot cues.</p>"))
+        "<p>Sets what the Sync tab's Write Tags puts in Serato's 8 hot cues. Serato has no memory cues, so CUE "
+        "points written there become hot cues.</p>"))
     dialog.cb_serato_keep_cues = QCheckBox(tr("Keep the file's Serato hot cues in the slots left"))
     dialog.cb_serato_keep_cues.setToolTip(tr(
-        "<p>Hot cues set in Serato stay in the slots the written ones leave, and so do those written before; off, "
+        "<p>Keeps the hot cues set in Serato, and those written before, in the slots the written ones leave. Off: "
         "every hot cue is replaced.</p>"))
     dialog.cb_serato_bpm_lock = QCheckBox(tr("Lock the beatgrid"))
     dialog.cb_serato_bpm_lock.setToolTip(tr(
-        "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it is.</p>"))
+        "<p>Sets Serato's BPM lock, so Serato's analysis leaves the written beatgrid as it is.</p>"))
     f_serato.addRow(tr("Hot Cues"), dialog.cmb_serato_hot_cues)
     f_serato.addRow(dialog.cb_serato_keep_cues)
     f_serato.addRow(dialog.cb_serato_bpm_lock)

@@ -78,52 +78,54 @@ def _deck_actions() -> list[Action]:
         Action("deck1.play_pause", DECK, tr_mark("Deck {deck}: PLAY / PAUSE"), BUTTON, engine.ACT_PLAY_PAUSE,
                lamp=engine.LAMP_PLAY, args=a),
         Action("deck1.cue", DECK, tr_mark("Deck {deck}: CUE"), BUTTON, engine.ACT_CUE, lamp=engine.LAMP_CUE, args=a,
-               tip=tr_mark("As rekordbox's CUE: stopped, sets the cue point; held on it, plays until let go; "
-                           "playing, back to it and stop.")),
+               tip=tr_mark("Works as rekordbox's CUE: when stopped, sets the cue point; when held on it, plays "
+                           "until released; when playing, returns to it and stops.")),
         Action("deck1.track_start", DECK, tr_mark("Deck {deck}: back to the track's start"), BUTTON,
                engine.ACT_TRACK_START, args=a,
-               tip=tr_mark("As rekordbox's SHIFT + CUE: the track's start, playing on if it plays.")),
+               tip=tr_mark("Works as rekordbox's SHIFT + CUE: returns to the track's start and keeps playing if it "
+                           "plays.")),
         Action("deck1.load", DECK, tr_mark("Deck {deck}: LOAD (the selected track)"), BUTTON, gui=("library.load",),
                args=a),
         Action("deck1.master_tempo", DECK, tr_mark("Deck {deck}: MASTER TEMPO"), BUTTON, gui=("playback.master_tempo",),
-               args=a, tip=tr_mark("Key lock: a tempo change keeps the pitch.")),
+               args=a, tip=tr_mark("Key lock: keeps the pitch when the tempo changes.")),
         Action("deck1.tempo_fader", TEMPO, tr_mark("Deck {deck}: TEMPO slider"), FADER, engine.ACT_TEMPO_FADER, args=a,
-               tip=tr_mark("The tempo over the tempo range; its middle is 100%.")),
+               tip=tr_mark("Sets the tempo within the tempo range. The middle is 100%.")),
         Action("deck1.tempo_range", TEMPO, tr_mark("Deck {deck}: TEMPO RANGE"), BUTTON, engine.ACT_TEMPO_RANGE, args=a,
-               tip=tr_mark("±6% / ±10% / ±16% / WIDE, the next one.")),
+               tip=tr_mark("Switches to the next tempo range: ±6% / ±10% / ±16% / WIDE.")),
         Action("deck1.tempo_reset", TEMPO, tr_mark("Deck {deck}: TEMPO RESET"), BUTTON, engine.ACT_TEMPO_RESET, args=a),
         Action("deck1.bend_down", TEMPO, tr_mark("Deck {deck}: PITCH BEND −"), BUTTON, engine.ACT_BEND_DOWN, args=a,
-               tip=tr_mark("Held: the tempo bent down 4%.")),
+               tip=tr_mark("Lowers the tempo by 4% while held.")),
         Action("deck1.bend_up", TEMPO, tr_mark("Deck {deck}: PITCH BEND +"), BUTTON, engine.ACT_BEND_UP, args=a,
-               tip=tr_mark("Held: the tempo bent up 4%.")),
+               tip=tr_mark("Raises the tempo by 4% while held.")),
         Action("deck1.jog_mode", JOG, tr_mark("Deck {deck}: JOG MODE (VINYL / CDJ)"), BUTTON, engine.ACT_JOG_MODE,
                lamp=engine.LAMP_VINYL, args=a,
-               tip=tr_mark("A press switches the jog wheel's mode: VINYL or CDJ. Lit in VINYL mode.")),
+               tip=tr_mark("Switches the jog wheel's mode between VINYL and CDJ. Lights in VINYL mode.")),
         Action("deck1.jog_touch", JOG, tr_mark("Deck {deck}: jog wheel touch"), TOUCH, engine.ACT_JOG_TOUCH, args=a,
-               tip=tr_mark("The top touched: the record held (vinyl mode); let go, it plays on.")),
+               tip=tr_mark("Touching the top holds the record (VINYL mode); releasing it resumes playback.")),
         Action("deck1.jog_scratch", JOG, tr_mark("Deck {deck}: jog wheel top"), KNOB, engine.ACT_JOG_SCRATCH, args=a,
-               tip=tr_mark("Turned: touched, the record moves with it; else a pitch bend.")),
+               tip=tr_mark("When touched, moves the record with the wheel; otherwise bends the pitch.")),
         Action("deck1.jog_bend", JOG, tr_mark("Deck {deck}: jog wheel side (pitch bend)"), KNOB, engine.ACT_JOG_BEND,
-               args=a, tip=tr_mark("Turned: the tempo bent while it turns.")),
+               args=a, tip=tr_mark("Bends the tempo while turned.")),
         Action("deck1.jog_search", JOG, tr_mark("Deck {deck}: jog wheel search (SHIFT)"), KNOB, engine.ACT_JOG_SEARCH,
-               args=a, tip=tr_mark("Turned: a bar on or back for each eighth of a turn.")),
+               args=a, tip=tr_mark("Moves one bar forward or back for each eighth of a turn.")),
         Action("deck1.memory_previous", CUE_POINTS, tr_mark("Deck {deck}: CUE CALL ◁"), BUTTON,
-               engine.ACT_CALL_PREVIOUS, args=a, tip=tr_mark("The CUE point before (stopped); the cue point moves there.")),
+               engine.ACT_CALL_PREVIOUS, args=a, tip=tr_mark("When stopped, moves to the previous CUE point; the "
+                                                             "cue point moves there too.")),
         Action("deck1.memory_next", CUE_POINTS, tr_mark("Deck {deck}: CUE CALL ▷"), BUTTON, engine.ACT_CALL_NEXT,
-               args=a, tip=tr_mark("The CUE point after (stopped); the cue point moves there.")),
+               args=a, tip=tr_mark("When stopped, moves to the next CUE point; the cue point moves there too.")),
         Action("deck1.memory_set", CUE_POINTS, tr_mark("Deck {deck}: MEMORY"), BUTTON, gui=("cue.memory",), args=a,
-               tip=tr_mark("A CUE point at the nearest beat.")),
+               tip=tr_mark("Sets a CUE point at the nearest beat.")),
         Action("deck1.memory_delete", CUE_POINTS, tr_mark("Deck {deck}: CUE point DELETE"), BUTTON,
-               gui=("cue.memory_delete",), args=a, tip=tr_mark("The CUE point the playhead is on.")),
+               gui=("cue.memory_delete",), args=a, tip=tr_mark("Deletes the CUE point at the playhead.")),
     ]
     for i, letter in enumerate(JUMPCUE_PADS):
         pad = {"deck": 1, "letter": letter}
         out.append(Action(f"deck1.jumpcue.{letter}", JUMPCUE, tr_mark("Deck {deck}: JumpCUE {letter}"), BUTTON,
                           engine.ACT_JUMP_A + i, lamp=i + 1, args=pad,
-                          tip=tr_mark("JUMP on the next beat; an empty slot: SET. Lit while set.")))
+                          tip=tr_mark("Jumps on the next beat; on an empty slot, sets a JumpCUE. Lights while set.")))
         out.append(Action(f"deck1.jumpcue_delete.{letter}", JUMPCUE, tr_mark("Deck {deck}: JumpCUE {letter} delete"),
                           BUTTON, gui=(f"cue.delete.{letter}",), lamp=i + 1, args=pad,
-                          tip=tr_mark("As SHIFT + a pad.")))
+                          tip=tr_mark("Works as SHIFT + a pad.")))
     for k, beats in enumerate(engine.BEAT_JUMP_SIZES):
         b = {"deck": 1, "beats": beats}
         out.append(Action(f"deck1.beatjump_back.{beats}", BEAT_JUMP, tr_mark("Deck {deck}: BEAT JUMP ◁ {beats}"), BUTTON,
@@ -133,17 +135,17 @@ def _deck_actions() -> list[Action]:
     # the key shift (the native engine's): a semitone down / up, back to 0, continuous, or straight to a shift
     out += [
         Action("deck1.key_down", KEY_SHIFT, tr_mark("Deck {deck}: KEY −"), BUTTON, engine.ACT_KEY_DOWN, args=a,
-               tip=tr_mark("The key a semitone down (the tempo kept).")),
+               tip=tr_mark("Lowers the key by a semitone; the tempo stays.")),
         Action("deck1.key_up", KEY_SHIFT, tr_mark("Deck {deck}: KEY +"), BUTTON, engine.ACT_KEY_UP, args=a,
-               tip=tr_mark("The key a semitone up (the tempo kept).")),
+               tip=tr_mark("Raises the key by a semitone; the tempo stays.")),
         Action("deck1.key_reset", KEY_SHIFT, tr_mark("Deck {deck}: KEY RESET"), BUTTON, engine.ACT_KEY_RESET, args=a,
-               tip=tr_mark("The track's own key.")),
+               tip=tr_mark("Resets the key to the track's own key.")),
         Action("deck1.key_fader", KEY_SHIFT, tr_mark("Deck {deck}: KEY knob"), FADER, engine.ACT_KEY_FADER, args=a,
-               tip=tr_mark("The key shift, continuous: the middle the track's own key, the ends ±6 semitones.")),
+               tip=tr_mark("Shifts the key continuously: the middle is the track's own key, the ends ±6 semitones.")),
         Action("deck1.key_fine_down", KEY_SHIFT, tr_mark("Deck {deck}: KEY −5 cents"), BUTTON, engine.ACT_KEY_FINE_DOWN,
-               args=a, tip=tr_mark("The key 5 cents down (the tempo kept).")),
+               args=a, tip=tr_mark("Lowers the key by 5 cents; the tempo stays.")),
         Action("deck1.key_fine_up", KEY_SHIFT, tr_mark("Deck {deck}: KEY +5 cents"), BUTTON, engine.ACT_KEY_FINE_UP,
-               args=a, tip=tr_mark("The key 5 cents up (the tempo kept).")),
+               args=a, tip=tr_mark("Raises the key by 5 cents; the tempo stays.")),
     ]
     for shift in (s for s in range(-engine.KEY_SHIFT_MAX, engine.KEY_SHIFT_MAX + 1) if s):
         out.append(Action(f"deck1.key_set.{shift:+d}", KEY_SHIFT, tr_mark("Deck {deck}: KEY {shift}"), BUTTON,
@@ -157,19 +159,19 @@ def _mixer_actions() -> list[Action]:
     a = {"channel": 1}
     return [
         Action("mixer.ch1.volume", MIXER, tr_mark("Channel {channel}: channel fader"), FADER, engine.ACT_VOLUME_FADER,
-               args=a, tip=tr_mark("The deck's volume.")),
+               args=a, tip=tr_mark("Sets the deck's volume.")),
         Action("mixer.ch1.trim", MIXER, tr_mark("Channel {channel}: TRIM"), FADER, engine.ACT_TRIM, args=a,
-               tip=tr_mark("The channel's level before its EQ and fader: -24 to +9 dB.")),
+               tip=tr_mark("Sets the channel's level before its EQ and fader: -24 to +9 dB.")),
         Action("mixer.ch1.eq_high", MIXER, tr_mark("Channel {channel}: EQ HI"), FADER, engine.ACT_EQ_HIGH, args=a,
-               tip=tr_mark("An isolator band: the bottom kills it, the middle 0 dB, the top +6 dB.")),
+               tip=tr_mark("Sets an isolator band: the bottom cuts it, the middle is 0 dB, the top +6 dB.")),
         Action("mixer.ch1.eq_mid", MIXER, tr_mark("Channel {channel}: EQ MID"), FADER, engine.ACT_EQ_MID, args=a,
-               tip=tr_mark("An isolator band: the bottom kills it, the middle 0 dB, the top +6 dB.")),
+               tip=tr_mark("Sets an isolator band: the bottom cuts it, the middle is 0 dB, the top +6 dB.")),
         Action("mixer.ch1.eq_low", MIXER, tr_mark("Channel {channel}: EQ LOW"), FADER, engine.ACT_EQ_LOW, args=a,
-               tip=tr_mark("An isolator band: the bottom kills it, the middle 0 dB, the top +6 dB.")),
+               tip=tr_mark("Sets an isolator band: the bottom cuts it, the middle is 0 dB, the top +6 dB.")),
         Action("mixer.ch1.color", EFFECTS, tr_mark("Channel {channel}: COLOR (Sound Color FX)"), FADER,
                engine.ACT_COLOR_KNOB, args=a,
-               tip=tr_mark("The Sound Color FX picked, on the channel: its middle off, its two flavours left and "
-                           "right.")),
+               tip=tr_mark("Applies the selected Sound Color FX to the channel: off in the middle, a different "
+                           "effect on each side.")),
         Action("mixer.ch1.level_meter", MIXER, tr_mark("Channel {channel}: level meter (output)"), METER,
                engine.ACT_LEVEL_METER, args=a,
                tip=tr_mark("The controller's level meter shows the deck's peak meter; taken from a rekordbox "
@@ -182,23 +184,23 @@ def _effect_actions() -> list[Action]:
     return [
         *(Action(f"fx.color_select.{k}", EFFECTS, tr_mark("Sound Color FX: {effect}"), BUTTON,
                  engine.ACT_COLOR_SELECT + k, lamp=engine.LAMP_COLOR + k, args={"effect": name},
-                 tip=tr_mark("A press picks it; pressed again, none. Lit while picked."))
+                 tip=tr_mark("Selects the effect; pressed again, deselects it. Lights while selected."))
           for k, name in enumerate(engine.COLOR_TYPES)),
         Action("fx.color_param", EFFECTS, tr_mark("Sound Color FX: PARAMETER"), FADER, engine.ACT_COLOR_PARAM,
-               tip=tr_mark("The effect's quantity.")),
+               tip=tr_mark("Sets the effect's amount.")),
     ]
 
 
 ACTIONS: tuple[Action, ...] = (
     *_deck_actions(),
     Action("browser.rotate", BROWSER, tr_mark("Browser: BROWSE knob"), KNOB,
-           gui=("library.next", "library.previous"), tip=tr_mark("Turned: the next / previous track.")),
+           gui=("library.next", "library.previous"), tip=tr_mark("Moves to the next or previous track.")),
     Action("browser.press", BROWSER, tr_mark("Browser: BROWSE pressed"), BUTTON, gui=("library.browse_sources",),
-           tip=tr_mark("To the sources panel and back.")),
+           tip=tr_mark("Moves to the sources panel and back.")),
     Action("browser.back", BROWSER, tr_mark("Browser: BACK"), BUTTON, gui=("library.leave_search",),
-           tip=tr_mark("Back to the tracks.")),
+           tip=tr_mark("Returns to the track list.")),
     Action("browser.zoom", BROWSER, tr_mark("Browser: waveform zoom (SHIFT + BROWSE)"), KNOB,
-           gui=("playback.zoom_in", "playback.zoom_out"), tip=tr_mark("Turned: the waveform zoomed in / out.")),
+           gui=("playback.zoom_in", "playback.zoom_out"), tip=tr_mark("Zooms the waveform in or out.")),
     *_mixer_actions(),
     Action("mixer.master_level", MIXER, tr_mark("Master: level"), FADER, engine.ACT_MASTER_LEVEL),
     *_effect_actions(),
