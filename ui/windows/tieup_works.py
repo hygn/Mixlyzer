@@ -113,15 +113,18 @@ class WorksWindow(QDialog):
         buttons.addWidget(self.btn_delete)
         form.addRow(buttons)
 
+        # the list as wide as the editor: its Work column holds a title after Category, Start Date and Tracks, and
+        # the find field its placeholder beside the category filter (at 2 : 3 of 1000 px both were cut)
         split = QSplitter(Qt.Horizontal)
         split.addWidget(left)
         split.addWidget(right)
-        split.setStretchFactor(0, 2)
-        split.setStretchFactor(1, 3)
+        split.setStretchFactor(0, 1)
+        split.setStretchFactor(1, 1)
         split.setChildrenCollapsible(False)
         root = QVBoxLayout(self)
         root.addWidget(split, 1)
-        self.resize(1000, 640)
+        self.resize(1240, 700)      # within the smallest screen (1536 x 864 logical)
+        split.setSizes([620, 620])
 
         # the list narrowed: the work being edited kept in the editor (picked again when still listed)
         self._find_timer = QTimer(self)         # the list narrowed once typing pauses

@@ -47,7 +47,10 @@ class DateEdit(QLineEdit):
         self.setPlaceholderText("YYYY/MM/DD")
         self.setValidator(QRegularExpressionValidator(QRegularExpression(r"\d{0,4}(/\d{0,2}(/\d{0,2})?)?"), self))
         self.setToolTip(tr("When the work first aired or came out. Its tie-ups share it."))
-        self.setMaximumWidth(self.fontMetrics().horizontalAdvance("0000/00/00") + 24)
+        # as wide as its placeholder or a date, whichever is wider (letters are wider than digits), with the style
+        # sheet's padding and frame: the placeholder was cut
+        metrics = self.fontMetrics()
+        self.setFixedWidth(max(metrics.horizontalAdvance("YYYY/MM/DD"), metrics.horizontalAdvance("0000/00/00")) + 32)
 
     def date(self) -> Optional[tieup.WorkDate]:
         """The date written (None: nothing); ValueError when it is no date."""
