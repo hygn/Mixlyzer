@@ -1,6 +1,7 @@
 """What the library's parts share: a track as the table shows it, the roles and timings."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Optional
@@ -16,12 +17,12 @@ from system.i18n import tr, tr_ctx, tr_mark
 # The track table's columns by their keys (English: the code's and the settings' names), in the table's own order;
 # shown as COLUMN_NAMES (BPM, Key, ISRC as they are), in the order and choice of Settings > View > Library
 # (viewconfig.library_columns: LibraryWidget.set_columns). "Art" is the album art (no header text).
-COLUMNS = ("Art", "#", "Title", "Artist", "Album", "Tie-up", "BPM", "Key", "Duration", "Rating", "Added", "Path",
-           "Comment", "Album Artist", "Disc", "Track", "Date", "Genre", "Composer", "Grouping", "Label", "Remixer",
+COLUMNS = ("Art", "#", "Title", "Artist", "Album", "Tie-up", "BPM", "Key", "Duration", "Loudness", "Rating", "Added",
+           "Path", "Comment", "Album Artist", "Disc", "Track", "Date", "Genre", "Composer", "Grouping", "Label", "Remixer",
            "Description", "ISRC")
 COLUMN_NAMES = {"All": tr_mark("All"), "Art": tr_mark("Artwork"), "Title": tr_mark("Title"),
                 "Artist": tr_mark("Artist"), "Album": tr_mark("Album"), "Tie-up": tr_mark("Tie-up"),
-                "Duration": tr_mark("Duration"), "Rating": tr_mark("Rating"), "Added": tr_mark("Added"),
+                "Duration": tr_mark("Duration"), "Loudness": tr_mark("Loudness"), "Rating": tr_mark("Rating"), "Added": tr_mark("Added"),
                 "Path": tr_mark("Path"), "Comment": tr_mark("Comment"), "Album Artist": tr_mark("Album Artist"),
                 "Disc": tr_mark("Disc"), "Track": tr_mark("Track"), "Date": tr_mark("Date"),
                 "Genre": tr_mark("Genre"), "Composer": tr_mark("Composer"), "Grouping": tr_mark("Grouping"),
@@ -147,6 +148,7 @@ class Track:
     description: str = ""
     isrc: str = ""
     playlist_index: Optional[int] = None
+    loudness: Optional[float] = None     # LUFS (-inf silent; None not known yet: TrackRow.loudness)
     analyzed: bool = True
     # search keys of the title / artist / album readings (core.search.reading): field -> one per reading
     reading_keys: dict = field(default_factory=dict)
@@ -159,6 +161,7 @@ class Track:
     _disp_bpm: str = field(init=False, default="--")
     _disp_key: str = field(init=False, default="--")      # Alphanumeric / classical, as the app shows a key
     _disp_duration: str = field(init=False, default="00:00")
+    _disp_loudness: str = field(init=False, default="")
     _disp_rating: str = field(init=False, default="☆☆☆☆☆")
     _disp_added: str = field(init=False, default="")
 
@@ -177,6 +180,9 @@ class Track:
             m, s = divmod(s, 60)
             h, m = divmod(m, 60)
             self._disp_duration = f"{h:02d}:{m:02d}:{s:02d}" if h else f"{m:02d}:{s:02d}"
+        # Loudness (LUFS)
+        if self.loudness is not None:
+            self._disp_loudness = f"{self.loudness:.1f}" if math.isfinite(self.loudness) else "-\u221e"
         # Rating
         r = max(0, min(5, int(self.rating or 0)))
         self._disp_rating = "★"*r + "☆"*(5-r)
@@ -212,5 +218,5 @@ def row_to_track(row: TrackRow, readings: Optional[dict] = None,
         uid=row.uid or "", album_artist=row.album_artist or "", disc_no=row.disc_no, track_no=row.track_no,
         date=row.date or "", genre=row.genre or "", composer=row.composer or "", grouping=row.grouping or "",
         label=row.label or "", remixer=row.remixer or "", description=row.description or "", isrc=row.isrc or "",
-        reading_keys=keys, initials=initials or {}, sort_keys=sort_keys or {},
+        loudness=row.loudness, reading_keys=keys, initials=initials or {}, sort_keys=sort_keys or {},
     )

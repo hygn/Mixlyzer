@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Optional
 
 from core.analysis_library.stored import ANNOTATION_BLOCKS, ANNOTATION_KEYS, FINGERPRINT_KEYS, INDEX_BLOCKS, \
-    INDEX_KEYS, Annotation, StoredAnalysis, annotation_of, index_marks
+    INDEX_KEYS, LOUDNESS, Annotation, StoredAnalysis, annotation_of, index_marks, stored_loudness
 
 
 def analysis(lib, uid: str) -> Optional[StoredAnalysis]:
@@ -41,6 +41,22 @@ def stored_marks(lib, uid: str):
     phrases; the rest is not decompressed). None when the track has none stored; raises what the read raised."""
     arrays = lib.features.load_keys(uid, INDEX_KEYS, INDEX_BLOCKS)
     return index_marks(arrays) if arrays is not None else None
+
+
+def loudness_of(lib, uids: list[str]) -> dict[str, float]:
+    """uid -> the loudness each track's stored analysis holds (stored.stored_loudness: LUFS, -inf silent); a track
+    with none stored, or none read, left out. Only the loudness is decompressed."""
+    out = {}
+    for uid in uids:
+        try:
+            arrays = lib.features.load_keys(uid, (LOUDNESS,))
+        except (OSError, ValueError) as exc:
+            print(f"[Library] loudness not read: {exc}")
+            continue
+        value = stored_loudness(arrays) if arrays is not None else None
+        if value is not None:
+            out[uid] = value
+    return out
 
 
 def features_stamp(lib, uid: str) -> Optional[tuple[int, int]]:

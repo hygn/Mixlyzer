@@ -9,6 +9,7 @@ track's versions too when Settings > Library says so.
 """
 from __future__ import annotations
 
+import calendar
 from dataclasses import dataclass, field
 import re
 from typing import Iterable, Optional
@@ -97,6 +98,52 @@ def guess_lang(text: str) -> str:
     return "en-US"
 
 
+_DATE_TEXT = re.compile(r"(\d{4})(?:/(\d{1,2})(?:/(\d{1,2}))?)?")
+
+
+@dataclass(frozen=True)
+class WorkDate:
+    """When a work began airing or came out: the year, and the month and day where known (a day only with its
+    month); written YYYY/MM/DD, YYYY/MM or YYYY. Raises ValueError for a date the calendar has not."""
+    year: int
+    month: Optional[int] = None
+    day: Optional[int] = None
+
+    def __post_init__(self):
+        if not 1 <= self.year <= 9999:
+            raise ValueError(f"no year {self.year}")
+        if self.month is None:
+            if self.day is not None:
+                raise ValueError("a day without its month")
+        elif not 1 <= self.month <= 12:
+            raise ValueError(f"no month {self.month}")
+        elif self.day is not None and not 1 <= self.day <= calendar.monthrange(self.year, self.month)[1]:
+            raise ValueError(f"no day {self.year}/{self.month}/{self.day}")
+
+    @staticmethod
+    def parse(text: str) -> Optional["WorkDate"]:
+        """A date as written (YYYY/MM/DD, YYYY/MM, YYYY); None for nothing written; ValueError for anything else."""
+        text = str(text or "").strip()
+        if not text:
+            return None
+        m = _DATE_TEXT.fullmatch(text)
+        if m is None:
+            raise ValueError(f"not a date: {text}")
+        return WorkDate(*(int(g) if g else None for g in m.groups()))
+
+    def text(self) -> str:
+        return "/".join([f"{self.year:04d}"] + [f"{v:02d}" for v in (self.month, self.day) if v is not None])
+
+    def order(self) -> tuple[int, int, int]:
+        """Earlier first; within its year (its month), a date known to the day before one known less precisely."""
+        return self.year, self.month or 13, self.day or 32
+
+    def refines(self, other: "WorkDate") -> bool:
+        """This date is ``other`` known more precisely (2019/04/05 refines 2019/04 and 2019)."""
+        return self != other and self.year == other.year and other.month in (None, self.month) \
+            and other.day in (None, self.day)
+
+
 @dataclass
 class Work:
     id: str = ""
@@ -104,6 +151,7 @@ class Work:
     titles: list[tuple[str, str]] = field(default_factory=list)          # (lang, title): a language's first its primary
     aliases: list[tuple[str, str, str]] = field(default_factory=list)    # (type, lang, name): searched, never shown
     urls: list[tuple[str, str]] = field(default_factory=list)            # (label, url)
+    date: Optional[WorkDate] = None     # its first broadcast or release (a series': its first season's); None: not known
 
     def title(self, lang: Optional[str] = None) -> str:
         """The title shown in ``lang`` (default: display_language()): that language and region's first title, else
@@ -175,6 +223,7 @@ def describe(entries: Iterable[tuple]) -> TrackTieups:
         # the text search finds the role and the category by their names too, translated and in English
         role_name, category = _ROLE_NAME.get(role, "Other"), _CATEGORY_NAME.get(w.category, "Other")
         text += w.names() + [short, tr(role_name), role_name, tr(category), category, detail]
+        text += [w.date.text()] if w.date else []
         keys += [r for r in readings if r not in keys]
     return TrackTieups("; ".join(shown), " ".join(text), tuple(keys), tuple(works))
 

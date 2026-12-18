@@ -35,7 +35,7 @@ from core.library import tieups, variants, version
 from core.library.db import LibraryDB, file_key
 from core.analysis_library.store import FeatureNPZStore
 from core.library.records import PlaylistFolderRow, PlaylistRow, TrackRow, playlist_children
-from core.search import reading, related
+from core.search import reading
 
 READ, WRITE = "read", "write"
 
@@ -71,19 +71,6 @@ def _with_tieups(stored: dict, track_tieups: dict, key, none) -> dict:
     return out
 
 
-def _artist_keys(tracks, old: "LibrarySnapshot") -> dict:
-    """uid -> its artist keys (related.artist_keys), a track whose title and artist did not change keeping
-    ``old``'s."""
-    out = {}
-    for t in tracks:
-        before = old.by_uid.get(t.uid)
-        keys = old.artist_keys.get(t.uid)
-        if keys is None or before is None or before.title != t.title or before.artist != t.artist:
-            keys = related.artist_keys(t.title or "", t.artist or "")
-        out[t.uid] = keys
-    return out
-
-
 @dataclass
 class Library:
     """A job's library, on the owner's thread: its connection, its folder, its feature store."""
@@ -110,8 +97,9 @@ class LibrarySnapshot:
     folders: tuple[PlaylistFolderRow, ...] = ()            # the playlists' folders
     entries: dict = field(default_factory=dict)            # playlist uid -> ((position, track uid), ...)
     variant_pairs: tuple = ()                              # core.search.variants.Pair
-    # uid -> the artists the track credits, as two are compared (core.search.related.artist_keys): the Same Artist
-    # source matches them without reading every track's names on the GUI thread
+    # uid -> the artists the track credits, as two are compared (core.search.related.artist_keys, as stored:
+    # library.db track_artist_keys): the Same Artist source matches them without reading every track's names on the
+    # GUI thread
     artist_keys: dict = field(default_factory=dict)
     by_uid: dict = field(default_factory=dict)
     by_path: dict = field(default_factory=dict)
@@ -141,7 +129,7 @@ class LibrarySnapshot:
         if TRACKS in parts:
             found = LibrarySnapshot.of_tracks(db.list_all())
             kept.update(tracks=found.tracks, by_uid=found.by_uid, by_path=found.by_path, by_key=found.by_key,
-                        by_size=found.by_size, artist_keys=_artist_keys(found.tracks, old))
+                        by_size=found.by_size, artist_keys=db.artist_keys())
         if READINGS in parts:
             kept.update(readings=db.all_readings())
         if TIEUPS in parts:
@@ -362,9 +350,12 @@ class LibraryService(QtCore.QObject):
                     db.connect()
                     made = db.refresh_name_keys()     # the search and sort keys missing or of other rules
                     made += tieups.refresh_name_keys(db.conn)
+                    artists = db.refresh_artist_keys()     # the artist keys likewise
                     db.conn.commit()
                     if made:
                         print(f"[Library] search and sort keys made for {made} fields")
+                    if artists:
+                        print(f"[Library] artist keys made for {artists} tracks")
                     lib = Library(db, libpath, FeatureNPZStore(base_dir=libpath, compressed=True))
                     last, dirty = None, True
                     changed.update(PARTS)

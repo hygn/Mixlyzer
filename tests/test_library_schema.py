@@ -67,5 +67,63 @@ class LibrarySchemaTests(unittest.TestCase):
         db.close()
 
 
+class ArtistKeysTests(unittest.TestCase):
+    """Each track's artist keys (core.search.related.artist_keys) stored with its readings, made again when its
+    artist changes and when the rules that made them are not the current ones (the library opened)."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.db = LibraryDB(os.path.join(self.dir.name, "library.db"))
+        self.db.connect()
+        self.addCleanup(self.db.close)
+
+    def test_stored_with_the_track_and_made_again(self):
+        from core.search import related
+        self.db.upsert(TrackRow(uid=UID, path="a.flac", title="Song", artist="Singer A feat. Singer B", added_ts=1))
+        self.assertEqual(self.db.artist_keys()[UID], related.artist_keys("Song", "Singer A feat. Singer B"))
+        self.assertEqual(len(self.db.artist_keys()[UID]), 2)
+        self.db.set_tags(UID, {"artist": "Singer C"})
+        self.assertEqual(self.db.artist_keys()[UID], related.artist_keys("Song", "Singer C"))
+        self.assertEqual(self.db.refresh_artist_keys(), 0)                  # all current
+        self.db.conn.execute("UPDATE track_artist_keys SET rules = 'old', keys = '';")
+        self.assertEqual(self.db.refresh_artist_keys(), 1)                  # made by other rules: made again
+        self.assertEqual(self.db.artist_keys()[UID], related.artist_keys("Song", "Singer C"))
+        self.db.delete_tracks([UID])
+        self.assertEqual(self.db.artist_keys(), {})
+
+
+class LoudnessTests(unittest.TestCase):
+    """Each track's loudness in library.db (the library's Loudness column): unknown until written, kept by a row's
+    update, -inf a silent track's; the stored analysis's value read as library.db holds it."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.db = LibraryDB(os.path.join(self.dir.name, "library.db"))
+        self.db.connect()
+        self.addCleanup(self.db.close)
+
+    def test_unknown_until_written_and_kept(self):
+        other = "1b4e28ba-2fa1-41d2-883f-0016d3cca427"
+        self.db.upsert(TrackRow(uid=UID, path="a.flac", title="Song", added_ts=1))
+        self.db.upsert(TrackRow(uid=other, path="b.flac", title="Quiet", added_ts=1))
+        self.assertIsNone(self.db.get_by_uid(UID).loudness)
+        self.assertEqual(self.db.tracks_without_loudness(), sorted([UID, other]))
+        self.db.set_loudness({UID: -8.25, other: float("-inf")})
+        self.assertEqual(self.db.tracks_without_loudness(), [])
+        self.assertEqual(self.db.get_by_uid(UID).loudness, -8.25)
+        self.assertEqual(self.db.get_by_uid(other).loudness, float("-inf"))
+        self.db.upsert(TrackRow(uid=UID, path="a.flac", title="Song (TV size)", added_ts=1))     # the row updated
+        self.assertEqual(self.db.get_by_uid(UID).loudness, -8.25)
+
+    def test_the_stored_value(self):
+        import numpy as np
+        from core.analysis_library.stored import LOUDNESS, stored_loudness
+        self.assertEqual(stored_loudness({LOUDNESS: np.array(-8.5)}), -8.5)
+        self.assertEqual(stored_loudness({LOUDNESS: np.array(np.nan)}), float("-inf"))     # silent
+        self.assertIsNone(stored_loudness({}))
+
+
 if __name__ == "__main__":
     unittest.main()

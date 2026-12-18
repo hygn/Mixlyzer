@@ -33,6 +33,7 @@ from core.workflows.taskmanager import TIEUP_LOOKUP, taskmanager
 from core.deck_monitor.controller import DeckMonitorController
 from core.workflows.rekordbox_sync import RekordboxXmlSync
 from core.workflows.reading_refresh import LibraryReadingRefresh
+from core.workflows.loudness_fill import LoudnessFill
 from core.workflows.library_sync import LibraryIndexSync
 from core.workflows.library_backup import LibraryBackup, package_suffix
 from ui.windows.library_backup import BackupDialog, RestoreDialog, reason_text
@@ -270,6 +271,10 @@ class AppWindow(QtWidgets.QMainWindow):
         self.reading_refresh.finished.connect(self.bus.sig_reading_refresh_finished)
         self.reading_refresh.failed.connect(self.bus.sig_reading_refresh_failed)
         self.music_index = LibraryMusicIndex(library=self.library, parent=self)
+        # the Loudness column of the tracks analyzed before library.db held it: read from their stored analyses once
+        # the window is up
+        self.loudness_fill = LoudnessFill(self.library, parent=self)
+        QtCore.QTimer.singleShot(2000, self.loudness_fill.start)
         self.tieup_web = TieupWebLookup(library=self.library,
                                         enabled=lambda: bool(self.cfg.libconfig.tieup_lookup),
                                         web=lambda: bool(self.cfg.libconfig.tieup_lookup

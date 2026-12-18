@@ -9,7 +9,7 @@ from dataclasses import asdict
 from typing import Iterable, List, Optional, Dict, Any, Tuple
 from uuid import uuid4
 
-from core.search import reading
+from core.search import reading, related
 from core.library import tieups
 from core.library.records import (
     FOLDER_NODE, PLAYLIST_NODE, READING_FIELDS, STANDARD_COLUMNS, USER_SOURCE, BpmSegmentRow, KeySegmentRow,
@@ -120,7 +120,9 @@ class LibraryDB:
             label       TEXT,
             remixer     TEXT,
             description TEXT,
-            isrc        TEXT
+            isrc        TEXT,
+            -- the integrated loudness (LUFS; -inf: silent), as the stored analysis holds it; NULL: not known yet
+            loudness    REAL
         );
         """)
         # a playlist's name is one in its folder, not in the library (_check_playlist_name)
@@ -187,6 +189,17 @@ class LibraryDB:
         # (core.search.reading.name_keys): its 초성 keys (one a line) and its sort keys in each order of
         # Settings > Search's Sort Names; written with its readings, again when ``rules``
         # (reading.NAME_KEYS_RULES) is not the current one (refresh_name_keys, the library opened).
+        # Each track's artist keys (core.search.related.artist_keys: the artists it credits, as two are compared;
+        # one a line): written with its readings, again when ``rules`` (related.ARTIST_KEYS_RULES) is not the
+        # current one (refresh_artist_keys, the library opened), so the snapshot never parses every track's names
+        self._create_table("""
+        CREATE TABLE IF NOT EXISTS track_artist_keys (
+            track_uid TEXT PRIMARY KEY,
+            rules     TEXT NOT NULL,
+            keys      TEXT NOT NULL,
+            FOREIGN KEY (track_uid) REFERENCES tracks(uid) ON DELETE CASCADE
+        );
+        """)
         self._create_table("""
         CREATE TABLE IF NOT EXISTS track_name_keys (
             track_uid TEXT NOT NULL,
@@ -280,7 +293,8 @@ class LibraryDB:
                            "ON playlist_folder_items(folder_uid);")
         self._conn.commit()
         # the songs' tie-ups (core.tieups.domain): works, their names, tie-ups, references, a track's song
-        tieups.create_schema(self._conn)
+        tieups.create_schema(self._conn, self._create_table)
+        self._conn.commit()
 
     def _create_table(self, create_sql: str) -> None:
         """A table as ``create_sql`` (CREATE TABLE IF NOT EXISTS) declares it: made if missing, else the columns it
@@ -411,6 +425,30 @@ class LibraryDB:
             automatic = read[text] if read is not None and text in read else \
                 reading.readings(text, self.reading_languages, han_run=self.han_run)
             self._write_readings(uid, field, field_readings(user, automatic, removed[field]))
+        self._write_artist_keys(uid, row["title"], row["artist"])
+
+    def _write_artist_keys(self, uid: str, title: Optional[str], artist: Optional[str]) -> None:
+        keys = related.artist_keys(title or "", artist or "")
+        self.conn.execute("INSERT OR REPLACE INTO track_artist_keys(track_uid, rules, keys) VALUES(?, ?, ?);",
+                          (uid, related.ARTIST_KEYS_RULES, "\n".join(sorted(keys))))
+
+    def refresh_artist_keys(self) -> int:
+        """The tracks whose artist keys are missing or were made by other rules (related.ARTIST_KEYS_RULES) given
+        them again (the library opened: a library of an earlier commit, the rules changed). Returns the tracks
+        made."""
+        stale = self.conn.execute(
+            "SELECT t.uid, t.title, t.artist FROM tracks t LEFT JOIN track_artist_keys k ON k.track_uid = t.uid "
+            "WHERE k.rules IS NULL OR k.rules != ?;", (related.ARTIST_KEYS_RULES,)).fetchall()
+        if stale:
+            with self.tx():
+                for uid, title, artist in stale:
+                    self._write_artist_keys(uid, title, artist)
+        return len(stale)
+
+    def artist_keys(self) -> Dict[str, frozenset]:
+        """uid -> the artists the track credits, as stored (related.artist_keys)."""
+        return {uid: frozenset(keys.split("\n")) if keys else frozenset()
+                for uid, keys in self.conn.execute("SELECT track_uid, keys FROM track_artist_keys;")}
 
     def _write_readings(self, uid: str, field: str, readings: list) -> None:
         readings = readings[:reading.READING_SLOTS]
@@ -507,6 +545,16 @@ class LibraryDB:
                 "INSERT OR IGNORE INTO track_reading_removals(track_uid, field, reading) VALUES(?, ?, ?);",
                 ((uid, field, t.strip()) for t in removed if t and t.strip() and t.strip() not in texts))
             self.refresh_readings(uid)
+
+    def set_loudness(self, values: Dict[str, float]) -> None:
+        """Each track's loudness (uid -> LUFS, -inf silent), as its stored analysis holds it."""
+        with self.tx():
+            self.conn.executemany("UPDATE tracks SET loudness = ? WHERE uid = ?;",
+                                  ((float(v), _canonical_uuid4(uid)) for uid, v in values.items()))
+
+    def tracks_without_loudness(self) -> List[str]:
+        """The tracks whose loudness is not known yet (a track of an earlier commit)."""
+        return [uid for (uid,) in self.conn.execute("SELECT uid FROM tracks WHERE loudness IS NULL ORDER BY uid;")]
 
     def upsert_meta(self, meta: Dict[str, Any]):
         row = TrackRow.from_meta(meta)

@@ -232,6 +232,75 @@ class TieupTests(unittest.TestCase):
         self.assertEqual(tieups.catalog(self.db.conn).works, {})
         self.assertEqual(tieups.track_texts(self.db.conn), {})
 
+    def test_a_works_date(self):
+        """When a work began: YYYY/MM/DD, the day or the month and day not known, or none at all; a day only with its
+        month, a month only with its year; a date the calendar has not refused."""
+        D = tieup.WorkDate
+        self.assertEqual(D.parse("2019/4/5"), D(2019, 4, 5))
+        self.assertEqual(D.parse("2019/04"), D(2019, 4))
+        self.assertEqual(D.parse(" 2019 "), D(2019))
+        self.assertIsNone(D.parse(""))
+        self.assertEqual(D(2019, 4, 5).text(), "2019/04/05")
+        self.assertEqual(D(2019, 4).text(), "2019/04")
+        for bad in ("2019/", "2019/13", "2019/02/30", "19/04/05", "2019-04-05", "/04/05"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                D.parse(bad)
+        self.assertEqual(D.parse("2020/02/29"), D(2020, 2, 29))       # a leap year's
+        with self.assertRaises(ValueError):
+            D(2019, None, 5)                                            # a day without its month
+        self.assertTrue(D(2019, 4, 5).refines(D(2019)))
+        self.assertTrue(D(2019, 4, 5).refines(D(2019, 4)))
+        self.assertFalse(D(2019, 4, 5).refines(D(2019, 5)))
+        self.assertFalse(D(2019).refines(D(2019, 4)))
+
+    def test_a_works_date_stored(self):
+        """Kept with the work, shared by its tie-ups; one found never overwrites one known, only makes it more
+        precise; a merge likewise."""
+        D = tieup.WorkDate
+        w = bocchi()
+        w.date = D(2022)
+        self._add(self.uids[0], w)
+        work_id = w.id
+        self.assertEqual(tieups.work(self.db.conn, work_id).date, D(2022))
+        self.assertEqual(tieups.track_tieups(self.db.conn, self.uids[0])[0].work.date, D(2022))
+        self.assertIn("2022", tieups.track_texts(self.db.conn)[self.uids[0]].text)     # the text search finds it
+
+        def find(date, uid):
+            with self.db.conn:
+                tieups.add_found(self.db.conn, uid, tieup.TieUp(
+                    tieup.Work("", "anime", [("ja-JP", "ぼっち・ざ・ろっく！")], date=date), "ending"))
+        find(D(2018, 1, 1), self.uids[1])
+        self.assertEqual(tieups.work(self.db.conn, work_id).date, D(2022))             # another kept
+        find(D(2022, 10, 9), self.uids[1])
+        self.assertEqual(tieups.work(self.db.conn, work_id).date, D(2022, 10, 9))      # the same, more precise
+        w.date = None
+        with self.db.conn:
+            tieups.save_work(self.db.conn, w)                                           # cleared by hand
+        self.assertIsNone(tieups.work(self.db.conn, work_id).date)
+        other = tieup.Work("", "anime", [("ja-JP", "けいおん！")])
+        self._add(self.uids[2], other)
+        w.date = D(2022, 10)
+        with self.db.conn:
+            tieups.save_work(self.db.conn, w)
+            tieups.merge_works(self.db.conn, other.id, work_id)
+        self.assertEqual(tieups.work(self.db.conn, other.id).date, D(2022, 10))        # none: the merged one's
+
+    def test_an_earlier_library_takes_the_date(self):
+        path = str(Path(self._tmp.name) / "old.db")
+        con = sqlite3.connect(path)
+        con.execute("CREATE TABLE tieup_work (id TEXT PRIMARY KEY, category TEXT NOT NULL DEFAULT 'other');")
+        con.execute("INSERT INTO tieup_work(id, category) VALUES('w', 'anime');")
+        con.commit()
+        con.close()
+        db = LibraryDB(path)
+        db.connect()
+        try:
+            self.assertIsNone(tieups.work(db.conn, "w").date)
+            db.conn.execute("UPDATE tieup_work SET year=2019, month=2, day=30 WHERE id='w';")   # no date: none
+            self.assertIsNone(tieups.work(db.conn, "w").date)
+        finally:
+            db.close()
+
     def test_gone_with_the_track(self):
         self._add(self.uids[0])
         self.db.delete_tracks([self.uids[0]])

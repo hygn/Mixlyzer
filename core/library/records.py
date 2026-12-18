@@ -57,6 +57,9 @@ class TrackRow:
     remixer: Optional[str] = None
     description: Optional[str] = None
     isrc: Optional[str] = None
+    # the track's integrated loudness (LUFS, BS.1770: the stored analysis's, core.analysis_library.stored; -inf a
+    # silent track; None not known yet: written by its analysis, a track of an earlier commit filled from its NPZ)
+    loudness: Optional[float] = None
 
     @staticmethod
     def from_db(columns: Dict[str, Any]) -> "TrackRow":

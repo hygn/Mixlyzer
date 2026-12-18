@@ -2,7 +2,9 @@
 (core.library.jobs on its thread); what a tie-up and a work are, their roles and categories, is core.tieups.domain's.
 
 Tables (made by LibraryDB.connect):
-  tieup_work  (id, category)                         a work: an anime, a game, a drama ...
+  tieup_work  (id, category, year, month, day)       a work: an anime, a game, a drama ...; the date it began airing
+                                                     or came out, its tie-ups' time (domain.WorkDate: the month and
+                                                     the day NULL where not known; all NULL: none)
   tieup_name  (work_id, name, lang, type, is_primary, rank, readings)
                                                      its names (after AniDB's title types and MusicBrainz's aliases):
                                                      titles (type official; a language's first its primary: the one
@@ -31,7 +33,7 @@ import uuid
 from core.search import reading
 from system.i18n import tr
 from core.tieups.domain import (
-    IDENTITY_URLS, OFFICIAL, UNSPECIFIED, Catalog, TieUp, TrackTieups, Work, comment_suffix, describe,
+    IDENTITY_URLS, OFFICIAL, UNSPECIFIED, Catalog, TieUp, TrackTieups, Work, WorkDate, comment_suffix, describe,
     is_identity_url, is_lang, name_key, name_readings, versions_of,
 )
 
@@ -39,7 +41,10 @@ _FK = "ON UPDATE CASCADE ON DELETE CASCADE"
 SCHEMA = f"""
 CREATE TABLE IF NOT EXISTS tieup_work (
     id       TEXT PRIMARY KEY,
-    category TEXT NOT NULL DEFAULT 'other'
+    category TEXT NOT NULL DEFAULT 'other',
+    year     INTEGER,
+    month    INTEGER,
+    day      INTEGER
 );
 CREATE TABLE IF NOT EXISTS tieup_name (
     work_id    TEXT NOT NULL REFERENCES tieup_work(id) {_FK},
@@ -87,8 +92,14 @@ CREATE TABLE IF NOT EXISTS tieup_name_keys (
 SORT_TITLE_LANGS = {"gojuon": "ja-JP", "hangul": "ko-KR", "abc": "en-US"}
 
 
-def create_schema(con: sqlite3.Connection) -> None:
-    con.executescript(SCHEMA)
+def create_schema(con: sqlite3.Connection, create_table) -> None:
+    """The tables made, or given the columns declared since (``create_table``: LibraryDB._create_table, the schema
+    only grows), and their indexes."""
+    for statement in (s.strip() for s in SCHEMA.split(";")):
+        if statement.startswith("CREATE TABLE"):
+            create_table(statement + ";")
+        elif statement:
+            con.execute(statement + ";")
 
 
 # ---- reading ----
@@ -102,18 +113,32 @@ def _names(con: sqlite3.Connection, where: str = "", args: tuple = ()) -> dict[s
     return out
 
 
-def _work(work_id: str, category: str, names: list[tuple], urls: list[tuple[str, str]]) -> Work:
+def _date(year, month, day) -> Optional[WorkDate]:
+    """A work's stored date; none where there is none or it is no date (written by hand outside the app)."""
+    try:
+        return WorkDate(int(year), int(month) if month else None, int(day) if day else None) if year else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _work(work_id: str, category: str, date: Optional[WorkDate], names: list[tuple],
+          urls: list[tuple[str, str]]) -> Work:
     return Work(work_id, category, [(lang, n) for n, lang, kind, _r in names if kind == OFFICIAL],
-                [(kind, lang, n) for n, lang, kind, _r in names if kind != OFFICIAL], urls)
+                [(kind, lang, n) for n, lang, kind, _r in names if kind != OFFICIAL], urls, date)
+
+
+def _works(con: sqlite3.Connection, names: dict, urls: Optional[dict] = None) -> dict[str, Work]:
+    return {i: _work(i, c, _date(*ymd), names.get(i, []), (urls or {}).get(i, []))
+            for i, c, *ymd in con.execute("SELECT id, category, year, month, day FROM tieup_work;")}
 
 
 def work(con: sqlite3.Connection, work_id: str) -> Optional[Work]:
-    row = con.execute("SELECT category FROM tieup_work WHERE id=?;", (work_id,)).fetchone()
+    row = con.execute("SELECT category, year, month, day FROM tieup_work WHERE id=?;", (work_id,)).fetchone()
     if row is None:
         return None
     urls = [(label, url) for label, url in con.execute(
         "SELECT label, url FROM tieup_url WHERE work_id=? ORDER BY rank;", (work_id,))]
-    return _work(work_id, row[0], _names(con, "WHERE work_id=?", (work_id,)).get(work_id, []), urls)
+    return _work(work_id, row[0], _date(*row[1:]), _names(con, "WHERE work_id=?", (work_id,)).get(work_id, []), urls)
 
 
 def work_keys(con: sqlite3.Connection) -> list[tuple[str, tuple[str, str]]]:
@@ -128,8 +153,7 @@ def catalog(con: sqlite3.Connection) -> Catalog:
     urls: dict[str, list[tuple[str, str]]] = {}
     for work_id, label, url in con.execute("SELECT work_id, label, url FROM tieup_url ORDER BY work_id, rank;"):
         urls.setdefault(work_id, []).append((label, url))
-    works = {i: _work(i, c, names.get(i, []), urls.get(i, []))
-             for i, c in con.execute("SELECT id, category FROM tieup_work;")}
+    works = _works(con, names, urls)
     uses = {w: int(n) for w, n in con.execute("SELECT work_id, COUNT(DISTINCT track_uid) FROM tieup GROUP BY work_id;")}
     return Catalog(works, work_keys(con), uses)
 
@@ -170,7 +194,7 @@ def track_texts(con: sqlite3.Connection) -> dict[str, TrackTieups]:
     """Every tagged track's tie-ups as the library shows and searches them (core.tieups.domain.describe), with their
     names' stored keys: every name's 초성 keys, the sort keys of the title shown first."""
     names = _names(con)
-    works = {i: _work(i, c, names.get(i, []), []) for i, c in con.execute("SELECT id, category FROM tieup_work;")}
+    works = _works(con, names)
     keys = {(w, n): (tuple(k.split("\n")) if k else (), {"abc": a, "hangul": h, "gojuon": g})
             for w, n, k, a, h, g in con.execute(
                 "SELECT work_id, name, initials, abc, hangul, gojuon FROM tieup_name_keys;")}
@@ -193,7 +217,7 @@ def track_texts(con: sqlite3.Connection) -> dict[str, TrackTieups]:
 def comment_suffixes(con: sqlite3.Connection, lang: str = "") -> dict[str, str]:
     """Every tagged track's comment suffix: "[Title OP; Other ED]", the titles in ``lang`` (domain.comment_suffix)."""
     names = _names(con)
-    works = {i: _work(i, c, names.get(i, []), []) for i, c in con.execute("SELECT id, category FROM tieup_work;")}
+    works = _works(con, names)
     by_track: dict[str, list[TieUp]] = {}
     for uid, work_id, role, seq, detail in con.execute(
             "SELECT track_uid, work_id, role, seq, detail FROM tieup ORDER BY track_uid, rank;"):
@@ -262,8 +286,11 @@ def save_work(con: sqlite3.Connection, w: Work, languages: Optional[list[str]] =
               han_run: int = reading.HAN_RUN_MIN) -> str:
     """A work written as edited (a new one when it has no id), its names read. Returns its id."""
     w.id = w.id or str(uuid.uuid4())
-    con.execute("INSERT INTO tieup_work(id, category) VALUES(?, ?) ON CONFLICT(id) DO UPDATE SET category=excluded.category;",
-                (w.id, w.category))
+    d = w.date
+    con.execute("INSERT INTO tieup_work(id, category, year, month, day) VALUES(?, ?, ?, ?, ?) "
+                "ON CONFLICT(id) DO UPDATE SET category=excluded.category, year=excluded.year, month=excluded.month, "
+                "day=excluded.day;",
+                (w.id, w.category, d.year if d else None, d.month if d else None, d.day if d else None))
     con.execute("DELETE FROM tieup_name WHERE work_id=?;", (w.id,))
     con.execute("DELETE FROM tieup_url WHERE work_id=?;", (w.id,))
     add_names(con, w.id, w.titles, w.aliases, w.urls, languages, han_run)
@@ -315,9 +342,10 @@ def add_found(con: sqlite3.Connection, uid: str, found: TieUp, languages: Option
     w = found.work
     work_id = find_work(con, w)
     if work_id is None:
-        work_id = save_work(con, Work("", w.category, w.titles, w.aliases, w.urls), languages, han_run)
+        work_id = save_work(con, Work("", w.category, w.titles, w.aliases, w.urls, w.date), languages, han_run)
     else:
         add_names(con, work_id, w.titles, w.aliases, w.urls, languages, han_run)
+        _known_date(con, work_id, w.date)
     roles = {(r, int(s)) for r, s in con.execute("SELECT role, seq FROM tieup WHERE track_uid=? AND work_id=?;",
                                                  (uid, work_id))}
     if (found.role, found.seq) in roles or (found.role == UNSPECIFIED and roles):
@@ -329,6 +357,18 @@ def add_found(con: sqlite3.Connection, uid: str, found: TieUp, languages: Option
     con.execute("INSERT INTO tieup(track_uid, work_id, role, seq, detail, rank) VALUES(?, ?, ?, ?, ?, "
                 "(SELECT COALESCE(MAX(rank) + 1, 0) FROM tieup WHERE track_uid=?));",
                 (uid, work_id, found.role, found.seq, found.detail, uid))
+
+
+def _known_date(con: sqlite3.Connection, work_id: str, date: Optional[WorkDate]) -> None:
+    """The work's date where it has none, or where ``date`` is it known more precisely (2019 -> 2019/04/05); one
+    known is never overwritten by another."""
+    if date is None:
+        return
+    row = con.execute("SELECT year, month, day FROM tieup_work WHERE id=?;", (work_id,)).fetchone()
+    known = _date(*row) if row is not None else None
+    if row is not None and (known is None or date.refines(known)):
+        con.execute("UPDATE tieup_work SET year=?, month=?, day=? WHERE id=?;",
+                    (date.year, date.month, date.day, work_id))
 
 
 def delete_tieup(con: sqlite3.Connection, uid: str, key: tuple[str, str, int]) -> None:
@@ -353,6 +393,7 @@ def merge_works(con: sqlite3.Connection, keep: str, drop: str, languages: Option
         return []
     tracks = work_tracks(con, drop)
     add_names(con, keep, other.titles, other.aliases, other.urls, languages, han_run)
+    _known_date(con, keep, other.date)
     con.execute("UPDATE OR IGNORE tieup SET work_id=? WHERE work_id=?;", (keep, drop))
     delete_work(con, drop)
     return tracks

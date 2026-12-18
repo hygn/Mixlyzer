@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 04:11+0900\n"
+"POT-Creation-Date: 2026-12-18 13:00+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -204,27 +204,27 @@ msgstr ""
 msgid "Building the window"
 msgstr ""
 
-#: app/window.py:97
+#: app/window.py:98
 msgid "Core objects and playback"
 msgstr ""
 
-#: app/window.py:125
+#: app/window.py:126
 msgid "Main view, editor and library"
 msgstr ""
 
-#: app/window.py:131 app/window.py:303 ui/config/window.py:63
+#: app/window.py:132 app/window.py:308 ui/config/window.py:63
 msgid "Settings"
 msgstr ""
 
-#: app/window.py:133
+#: app/window.py:134
 msgid "Dialogs, workflows and metronome"
 msgstr ""
 
-#: app/window.py:180
+#: app/window.py:181
 msgid "Library in a Synced Folder"
 msgstr ""
 
-#: app/window.py:181
+#: app/window.py:182
 #, python-brace-format
 msgid ""
 "The library is in a folder {service} syncs:\n"
@@ -237,111 +237,111 @@ msgid ""
 "runs."
 msgstr ""
 
-#: app/window.py:189
+#: app/window.py:190
 msgid "Don't show this again for this folder"
 msgstr ""
 
-#: app/window.py:304 ui/windows/workers.py:31
+#: app/window.py:309 ui/windows/workers.py:31
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:305 ui/shortcuts.py:163 ui/windows/tieup_works.py:34
-#: ui/windows/tieup_works.py:205 ui/windows/tieup_works.py:260
-#: ui/windows/tieup_works.py:265 ui/windows/tieup_works.py:274
-#: ui/windows/tieup_works.py:337
+#: app/window.py:310 ui/shortcuts.py:163 ui/windows/tieup_works.py:36
+#: ui/windows/tieup_works.py:209 ui/windows/tieup_works.py:266
+#: ui/windows/tieup_works.py:270 ui/windows/tieup_works.py:275
+#: ui/windows/tieup_works.py:284 ui/windows/tieup_works.py:347
 msgid "Tie-up Works"
 msgstr ""
 
-#: app/window.py:306
+#: app/window.py:311
 msgid "Open Source"
 msgstr ""
 
-#: app/window.py:307 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:312 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr ""
 
-#: app/window.py:308
+#: app/window.py:313
 msgid "About"
 msgstr ""
 
-#: app/window.py:325 core/controls/midi.py:56
+#: app/window.py:330 core/controls/midi.py:56
 msgid "Mixer"
 msgstr ""
 
-#: app/window.py:365
+#: app/window.py:370
 msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
 msgstr ""
 
-#: app/window.py:505
+#: app/window.py:510
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr ""
 
-#: app/window.py:507
+#: app/window.py:512
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr ""
 
-#: app/window.py:538 ui/pane.py:142
+#: app/window.py:543 ui/pane.py:142
 msgid "Load to Deck"
 msgstr ""
 
-#: app/window.py:553
+#: app/window.py:558
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr ""
 
-#: app/window.py:560
+#: app/window.py:565
 msgid "MIDI input on."
 msgstr ""
 
-#: app/window.py:560
+#: app/window.py:565
 msgid "MIDI input off."
 msgstr ""
 
-#: app/window.py:612
+#: app/window.py:617
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr ""
 
-#: app/window.py:614
+#: app/window.py:619
 msgid "Restarting the audio engine..."
 msgstr ""
 
-#: app/window.py:618
+#: app/window.py:623
 msgid "Audio engine restarted."
 msgstr ""
 
-#: app/window.py:619
+#: app/window.py:624
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr ""
 
-#: app/window.py:679
+#: app/window.py:684
 msgid "Unsaved Edits"
 msgstr ""
 
-#: app/window.py:680
+#: app/window.py:685
 msgid "The loaded track has edits not saved."
 msgstr ""
 
-#: app/window.py:681
+#: app/window.py:686
 msgid "Save them, discard them, or cancel?"
 msgstr ""
 
-#: app/window.py:694
+#: app/window.py:699
 msgid "The edits could not be saved now: nothing was done."
 msgstr ""
 
-#: app/window.py:713 app/window.py:775
+#: app/window.py:718 app/window.py:780
 msgid "Segment reanalysis canceled (track changed)"
 msgstr ""
 
-#: app/window.py:756
+#: app/window.py:761
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr ""
 
-#: app/window.py:760
+#: app/window.py:765
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -352,15 +352,15 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:778
+#: app/window.py:783
 msgid "Track unloaded."
 msgstr ""
 
-#: app/window.py:821 app/window.py:846 app/window.py:868
+#: app/window.py:826 app/window.py:851 app/window.py:873
 msgid "Track File Not Found"
 msgstr ""
 
-#: app/window.py:822
+#: app/window.py:827
 #, python-brace-format
 msgid ""
 "Cannot load \"{name}\": its file is missing.\n"
@@ -369,85 +369,85 @@ msgid ""
 "Set the file's new location?"
 msgstr ""
 
-#: app/window.py:826
+#: app/window.py:831
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:836
+#: app/window.py:841
 #, python-brace-format
 msgid "Locate {name}"
 msgstr ""
 
-#: app/window.py:878 app/window.py:896
+#: app/window.py:883 app/window.py:901
 msgid "Analysis saved to library."
 msgstr ""
 
-#: app/window.py:881
+#: app/window.py:886
 msgid "Finished"
 msgstr ""
 
-#: app/window.py:892
+#: app/window.py:897
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr ""
 
-#: app/window.py:904
+#: app/window.py:909
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr ""
 
-#: app/window.py:910
+#: app/window.py:915
 msgid "Analysis imported to library."
 msgstr ""
 
-#: app/window.py:926
+#: app/window.py:931
 msgid "Waiting to be looked up on Wikipedia"
 msgstr ""
 
-#: app/window.py:932
+#: app/window.py:937
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr ""
 
-#: app/window.py:937
+#: app/window.py:942
 msgid "The lookup failed."
 msgstr ""
 
-#: app/window.py:979
+#: app/window.py:984
 msgid "Rebuilding the sort index..."
 msgstr ""
 
-#: app/window.py:981
+#: app/window.py:986
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr ""
 
-#: app/window.py:989 ui/windows/library_backup.py:57
+#: app/window.py:994 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr ""
 
-#: app/window.py:990 app/window.py:1006
+#: app/window.py:995 app/window.py:1011
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr ""
 
-#: app/window.py:1000
+#: app/window.py:1005
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr ""
 
-#: app/window.py:1002 app/window.py:1005 app/window.py:1012 app/window.py:1019
-#: app/window.py:1061 ui/windows/library_backup.py:137
+#: app/window.py:1007 app/window.py:1010 app/window.py:1017 app/window.py:1024
+#: app/window.py:1066 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr ""
 
-#: app/window.py:1042
+#: app/window.py:1047
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -458,32 +458,32 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1045
+#: app/window.py:1050
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1049
+#: app/window.py:1054
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1053
+#: app/window.py:1058
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/window.py:1057
+#: app/window.py:1062
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr ""
 
-#: app/window.py:1059
+#: app/window.py:1064
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr ""
 
@@ -514,7 +514,7 @@ msgid "Beat jump"
 msgstr ""
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:136
+#: ui/library/tabs/export.py:188
 msgid "Tempo"
 msgstr ""
 
@@ -897,30 +897,30 @@ msgstr ""
 msgid "Master: level"
 msgstr ""
 
-#: core/library/db.py:648
+#: core/library/db.py:696
 msgid "The path cannot be empty."
 msgstr ""
 
-#: core/library/db.py:651
+#: core/library/db.py:699
 #, python-brace-format
 msgid "This file is already in the library as \"{track}\"."
 msgstr ""
 
-#: core/library/db.py:672 core/library/db.py:848
+#: core/library/db.py:720 core/library/db.py:896
 msgid "Playlist name cannot be empty"
 msgstr ""
 
-#: core/library/db.py:707 core/library/db.py:719
+#: core/library/db.py:755 core/library/db.py:767
 msgid "Folder name cannot be empty"
 msgstr ""
 
-#: core/library/db.py:795
+#: core/library/db.py:843
 #, python-brace-format
 msgid "A playlist named \"{name}\" is already in this folder."
 msgstr ""
 
-#: core/library/tieups.py:225 ui/library/tabs/tieup_editor.py:289
-#: ui/windows/tieup_works.py:266
+#: core/library/tieups.py:249 ui/library/tabs/tieup_editor.py:344
+#: ui/windows/tieup_works.py:276
 #, python-brace-format
 msgid "A language is written as ko-KR (language-REGION): {code}"
 msgstr ""
@@ -969,23 +969,23 @@ msgstr ""
 msgid "English as Korean spells it"
 msgstr ""
 
-#: core/search/reading.py:781
+#: core/search/reading.py:784
 msgid "Japanese (SudachiDict)"
 msgstr ""
 
-#: core/search/reading.py:782
+#: core/search/reading.py:785
 msgid "Mandarin (pypinyin)"
 msgstr ""
 
-#: core/search/reading.py:783
+#: core/search/reading.py:786
 msgid "Cantonese (rime-cantonese, HKCanCor)"
 msgstr ""
 
-#: core/search/reading.py:784
+#: core/search/reading.py:787
 msgid "Korean Hanja (Unihan)"
 msgstr ""
 
-#: core/search/reading.py:785
+#: core/search/reading.py:788
 msgid "Sino-Vietnamese (Unihan)"
 msgstr ""
 
@@ -1032,135 +1032,135 @@ msgstr ""
 msgid "MP4 files with QuickTime keys metadata are not written."
 msgstr ""
 
-#: core/tieups/domain.py:41
+#: core/tieups/domain.py:42
 msgid "Anime"
 msgstr ""
 
-#: core/tieups/domain.py:42
+#: core/tieups/domain.py:43
 msgid "Game"
 msgstr ""
 
-#: core/tieups/domain.py:43
+#: core/tieups/domain.py:44
 msgid "Drama"
 msgstr ""
 
-#: core/tieups/domain.py:44
+#: core/tieups/domain.py:45
 msgid "Movie"
 msgstr ""
 
-#: core/tieups/domain.py:45
+#: core/tieups/domain.py:46
 msgid "Media mix"
 msgstr ""
 
-#: core/tieups/domain.py:46
+#: core/tieups/domain.py:47
 msgid "2D idol"
 msgstr ""
 
-#: core/tieups/domain.py:47
+#: core/tieups/domain.py:48
 msgid "Commercial"
 msgstr ""
 
-#: core/tieups/domain.py:48 core/tieups/domain.py:65
+#: core/tieups/domain.py:49 core/tieups/domain.py:66
 msgid "Other"
 msgstr ""
 
-#: core/tieups/domain.py:53
+#: core/tieups/domain.py:54
 msgid "Not specified"
 msgstr ""
 
-#: core/tieups/domain.py:54
+#: core/tieups/domain.py:55
 msgid "Opening"
 msgstr ""
 
-#: core/tieups/domain.py:54
+#: core/tieups/domain.py:55
 msgid "OP"
 msgstr ""
 
-#: core/tieups/domain.py:55
+#: core/tieups/domain.py:56
 msgid "Ending"
 msgstr ""
 
-#: core/tieups/domain.py:55
+#: core/tieups/domain.py:56
 msgid "ED"
 msgstr ""
 
-#: core/tieups/domain.py:56
+#: core/tieups/domain.py:57
 msgid "Insert song"
 msgstr ""
 
-#: core/tieups/domain.py:56
+#: core/tieups/domain.py:57
 msgid "Insert"
 msgstr ""
 
-#: core/tieups/domain.py:57
+#: core/tieups/domain.py:58
 msgid "Theme song"
 msgstr ""
 
-#: core/tieups/domain.py:57
+#: core/tieups/domain.py:58
 msgid "Theme"
 msgstr ""
 
-#: core/tieups/domain.py:58
+#: core/tieups/domain.py:59
 msgid "Character song"
 msgstr ""
 
-#: core/tieups/domain.py:58
+#: core/tieups/domain.py:59
 msgid "Chara"
 msgstr ""
 
-#: core/tieups/domain.py:59
+#: core/tieups/domain.py:60
 msgid "Unit song"
 msgstr ""
 
-#: core/tieups/domain.py:59
+#: core/tieups/domain.py:60
 msgid "Unit"
 msgstr ""
 
-#: core/tieups/domain.py:60
+#: core/tieups/domain.py:61
 msgid "Image song"
 msgstr ""
 
-#: core/tieups/domain.py:60
+#: core/tieups/domain.py:61
 msgid "Image"
 msgstr ""
 
-#: core/tieups/domain.py:61
+#: core/tieups/domain.py:62
 msgid "Title / login screen"
 msgstr ""
 
-#: core/tieups/domain.py:61
+#: core/tieups/domain.py:62
 msgid "Title screen"
 msgstr ""
 
-#: core/tieups/domain.py:62
+#: core/tieups/domain.py:63
 msgid "Main screen"
 msgstr ""
 
-#: core/tieups/domain.py:62
+#: core/tieups/domain.py:63
 msgid "Menu"
 msgstr ""
 
-#: core/tieups/domain.py:63
+#: core/tieups/domain.py:64
 msgid "Event song"
 msgstr ""
 
-#: core/tieups/domain.py:63
+#: core/tieups/domain.py:64
 msgid "Event"
 msgstr ""
 
-#: core/tieups/domain.py:64
+#: core/tieups/domain.py:65
 msgid "BGM"
 msgstr ""
 
-#: core/tieups/domain.py:70
+#: core/tieups/domain.py:71
 msgid "Synonym"
 msgstr ""
 
-#: core/tieups/domain.py:71
+#: core/tieups/domain.py:72
 msgid "Short"
 msgstr ""
 
-#: core/tieups/domain.py:72
+#: core/tieups/domain.py:73
 msgid "Search hint"
 msgstr ""
 
@@ -1215,7 +1215,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:168
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:221
 msgid "Key"
 msgstr ""
 
@@ -2416,7 +2416,7 @@ msgstr ""
 msgid "Add Folder…"
 msgstr ""
 
-#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:377
+#: ui/config/library.py:82 ui/library/tabs/tieup_editor.py:436
 msgid "Remove"
 msgstr ""
 
@@ -4042,8 +4042,8 @@ msgid "Image drawn as the spinning record when a track has no album art."
 msgstr ""
 
 #: ui/config/view.py:139 ui/config/view.py:141
-#: ui/library/tabs/tieup_editor.py:141 ui/library/tabs/tieup_editor.py:144
-#: ui/windows/tieup_works.py:78 ui/windows/tieup_works.py:81
+#: ui/library/tabs/tieup_editor.py:193 ui/library/tabs/tieup_editor.py:196
+#: ui/windows/tieup_works.py:81 ui/windows/tieup_works.py:84
 msgid "Language"
 msgstr ""
 
@@ -4163,8 +4163,8 @@ msgstr ""
 msgid "The columns the library shows, in this order. Drag one to move it."
 msgstr ""
 
-#: ui/config/view.py:271 ui/library/tabs/tieup_editor.py:144
-#: ui/windows/tieup_works.py:81
+#: ui/config/view.py:271 ui/library/tabs/tieup_editor.py:196
+#: ui/windows/tieup_works.py:84
 msgid "Alias"
 msgstr ""
 
@@ -4567,7 +4567,7 @@ msgstr ""
 msgid "Invalid JumpCUE Label"
 msgstr ""
 
-#: ui/edit_panel/jumpcue_editor.py:48 ui/library/common.py:25
+#: ui/edit_panel/jumpcue_editor.py:48 ui/library/common.py:26
 #: ui/library/tabs/edit_song.py:131 ui/library/tabs/sync.py:98
 msgid "Comment"
 msgstr ""
@@ -4784,7 +4784,7 @@ msgid ""
 "{error}"
 msgstr ""
 
-#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:89
+#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:92
 msgid "Save"
 msgstr ""
 
@@ -4926,8 +4926,8 @@ msgstr[1] ""
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:468
-#: ui/library/tabs/export.py:654 ui/library/tabs/sync.py:343
+#: ui/library/actions.py:306 ui/library/tabs/export.py:512
+#: ui/library/tabs/export.py:698 ui/library/tabs/sync.py:343
 #: ui/library/tabs/sync.py:542
 msgid "The track's analysis could not be read."
 msgstr ""
@@ -4942,90 +4942,95 @@ msgstr ""
 msgid "Import Analysis"
 msgstr ""
 
-#: ui/library/common.py:22
+#: ui/library/common.py:23
 msgid "All"
 msgstr ""
 
-#: ui/library/common.py:22
+#: ui/library/common.py:23
 msgid "Artwork"
 msgstr ""
 
-#: ui/library/common.py:22 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:101 ui/library/tabs/sync.py:82
-#: ui/library/tabs/sync.py:95 ui/library/tabs/tieup_editor.py:141
-#: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:78
+#: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
+#: ui/library/tabs/export.py:152 ui/library/tabs/sync.py:82
+#: ui/library/tabs/sync.py:95 ui/library/tabs/tieup_editor.py:193
+#: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr ""
 
-#: ui/library/common.py:23 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:102 ui/library/tabs/sync.py:83
+#: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
+#: ui/library/tabs/export.py:153 ui/library/tabs/sync.py:83
 #: ui/library/tabs/sync.py:96 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr ""
 
-#: ui/library/common.py:23 ui/library/tabs/edit_song.py:127
+#: ui/library/common.py:24 ui/library/tabs/edit_song.py:127
 #: ui/library/tabs/sync.py:97 ui/library/tabs/track_search_index.py:70
 msgid "Album"
 msgstr ""
 
-#: ui/library/common.py:23 ui/library/tabs/tieup_editor.py:124
-#: ui/library/tabs/tieup_editor.py:282 ui/library/tabs/tieup_editor.py:288
+#: ui/library/common.py:24 ui/library/tabs/tieup_editor.py:175
+#: ui/library/tabs/tieup_editor.py:337 ui/library/tabs/tieup_editor.py:343
+#: ui/library/tabs/tieup_editor.py:347
 msgid "Tie-up"
 msgstr ""
 
-#: ui/library/common.py:24
+#: ui/library/common.py:25
 msgid "Duration"
 msgstr ""
 
-#: ui/library/common.py:24
-msgid "Added"
-msgstr ""
-
-#: ui/library/common.py:24 ui/library/tabs/edit_song.py:130
-msgid "Rating"
+#: ui/library/common.py:25
+msgid "Loudness"
 msgstr ""
 
 #: ui/library/common.py:25
+msgid "Added"
+msgstr ""
+
+#: ui/library/common.py:25 ui/library/tabs/edit_song.py:130
+msgid "Rating"
+msgstr ""
+
+#: ui/library/common.py:26
 msgid "Album Artist"
 msgstr ""
 
-#: ui/library/common.py:25 ui/library/tabs/edit_song.py:124
+#: ui/library/common.py:26 ui/library/tabs/edit_song.py:124
 msgid "Path"
 msgstr ""
 
-#: ui/library/common.py:26
+#: ui/library/common.py:27
 msgid "Disc"
 msgstr ""
 
-#: ui/library/common.py:26
+#: ui/library/common.py:27
 msgid "Track"
 msgstr ""
 
-#: ui/library/common.py:26
+#: ui/library/common.py:27
 msgid "Date"
 msgstr ""
 
-#: ui/library/common.py:27
+#: ui/library/common.py:28
 msgid "Genre"
 msgstr ""
 
-#: ui/library/common.py:27
+#: ui/library/common.py:28
 msgid "Composer"
 msgstr ""
 
-#: ui/library/common.py:27
+#: ui/library/common.py:28
 msgid "Grouping"
 msgstr ""
 
-#: ui/library/common.py:28
+#: ui/library/common.py:29
 msgid "Remixer"
 msgstr ""
 
-#: ui/library/common.py:28
+#: ui/library/common.py:29
 msgid "Description"
 msgstr ""
 
-#: ui/library/common.py:34
+#: ui/library/common.py:35
 msgctxt "record label"
 msgid "Label"
 msgstr ""
@@ -5556,7 +5561,7 @@ msgid ""
 "the analysis, playlists and CUEs stay with the track."
 msgstr ""
 
-#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:89
+#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:140
 msgid "Browse..."
 msgstr ""
 
@@ -5580,222 +5585,222 @@ msgstr ""
 msgid "File size (bytes)"
 msgstr ""
 
-#: ui/library/tabs/edit_song.py:241
+#: ui/library/tabs/edit_song.py:244
 msgid "Track File"
 msgstr ""
 
-#: ui/library/tabs/edit_song.py:249
+#: ui/library/tabs/edit_song.py:252
 #, python-brace-format
 msgid ""
 "The file does not exist:\n"
 "{path}"
 msgstr ""
 
-#: ui/library/tabs/export.py:103 ui/library/tabs/sync.py:84
+#: ui/library/tabs/export.py:154 ui/library/tabs/sync.py:84
 msgid "Source"
 msgstr ""
 
-#: ui/library/tabs/export.py:104
+#: ui/library/tabs/export.py:155
 msgid "Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:107
+#: ui/library/tabs/export.py:158
 msgid "Tempo Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:108
+#: ui/library/tabs/export.py:159
 #, python-format
 msgid ""
 "<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
 "the track's, or a target BPM.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:137
+#: ui/library/tabs/export.py:189
 msgid "Target BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:141
+#: ui/library/tabs/export.py:193
 msgid "Key Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:142
+#: ui/library/tabs/export.py:194
 #, python-brace-format
 msgid ""
 "<p>The key for the rendered audio and the tempo map: up to ±{max} "
 "semitones from the track's, or a target key.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:153
+#: ui/library/tabs/export.py:206
 msgid " semitones"
 msgstr ""
 
-#: ui/library/tabs/export.py:156
+#: ui/library/tabs/export.py:209
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr ""
 
-#: ui/library/tabs/export.py:169
+#: ui/library/tabs/export.py:222
 msgid "Target Key"
 msgstr ""
 
-#: ui/library/tabs/export.py:172
+#: ui/library/tabs/export.py:225
 msgid "Render Audio"
 msgstr ""
 
-#: ui/library/tabs/export.py:173
+#: ui/library/tabs/export.py:226
 msgid ""
 "<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:175
+#: ui/library/tabs/export.py:228
 msgid "No jump"
 msgstr ""
 
-#: ui/library/tabs/export.py:177
+#: ui/library/tabs/export.py:230
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr ""
 
-#: ui/library/tabs/export.py:178
+#: ui/library/tabs/export.py:231
 msgid "The JumpCUE the audio jumps to."
 msgstr ""
 
-#: ui/library/tabs/export.py:180 ui/library/tabs/export.py:205
+#: ui/library/tabs/export.py:233 ui/library/tabs/export.py:257
 msgid "At the changed tempo"
 msgstr ""
 
-#: ui/library/tabs/export.py:182 ui/library/tabs/export.py:209
+#: ui/library/tabs/export.py:235 ui/library/tabs/export.py:261
 msgid "At the changed key"
 msgstr ""
 
-#: ui/library/tabs/export.py:188
+#: ui/library/tabs/export.py:241
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:190
+#: ui/library/tabs/export.py:243
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:191
+#: ui/library/tabs/export.py:244
 msgid "Render"
 msgstr ""
 
-#: ui/library/tabs/export.py:194
+#: ui/library/tabs/export.py:247
 msgid "Jump from"
 msgstr ""
 
-#: ui/library/tabs/export.py:195
+#: ui/library/tabs/export.py:248
 msgid "Jump to"
 msgstr ""
 
-#: ui/library/tabs/export.py:201
+#: ui/library/tabs/export.py:253
 msgid "DAW Tempo Map"
 msgstr ""
 
-#: ui/library/tabs/export.py:203
+#: ui/library/tabs/export.py:255
 msgid ""
 "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
 "the audio at the project's start and import the file's tempo map "
 "there.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:207
+#: ui/library/tabs/export.py:259
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:211
+#: ui/library/tabs/export.py:263
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:213
+#: ui/library/tabs/export.py:265
 msgid "Export MIDI"
 msgstr ""
 
-#: ui/library/tabs/export.py:219
+#: ui/library/tabs/export.py:271
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
 "music analysis tools.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:223
+#: ui/library/tabs/export.py:275
 msgid "Include file path"
 msgstr ""
 
-#: ui/library/tabs/export.py:225
+#: ui/library/tabs/export.py:277
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:227
+#: ui/library/tabs/export.py:279
 msgid "Include track UID"
 msgstr ""
 
-#: ui/library/tabs/export.py:229
+#: ui/library/tabs/export.py:281
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:316
+#: ui/library/tabs/export.py:360
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:317
+#: ui/library/tabs/export.py:361
 msgid "The track has no BPM."
 msgstr ""
 
-#: ui/library/tabs/export.py:377
+#: ui/library/tabs/export.py:421
 #, python-brace-format
 msgid "from {key}"
 msgstr ""
 
-#: ui/library/tabs/export.py:378
+#: ui/library/tabs/export.py:422
 msgid "The track has no key."
 msgstr ""
 
-#: ui/library/tabs/export.py:408 ui/library/tabs/export.py:521
-#: ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:452 ui/library/tabs/export.py:565
+#: ui/library/tabs/export.py:608
 msgid "Source file not found at the specified path."
 msgstr ""
 
-#: ui/library/tabs/export.py:411
+#: ui/library/tabs/export.py:455
 msgid "Source path is invalid."
 msgstr ""
 
-#: ui/library/tabs/export.py:419
+#: ui/library/tabs/export.py:463
 msgid "Select Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:428
+#: ui/library/tabs/export.py:472
 msgid "No track is selected."
 msgstr ""
 
-#: ui/library/tabs/export.py:432
+#: ui/library/tabs/export.py:476
 msgid "Please select a destination folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:438
+#: ui/library/tabs/export.py:482
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:449
+#: ui/library/tabs/export.py:493
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
 "Overwrite?"
 msgstr ""
 
-#: ui/library/tabs/export.py:505
+#: ui/library/tabs/export.py:549
 msgid "The track has no beatgrid to write."
 msgstr ""
 
-#: ui/library/tabs/export.py:507 ui/library/tabs/export.py:548
+#: ui/library/tabs/export.py:551 ui/library/tabs/export.py:592
 #: ui/library/tabs/sync.py:736 ui/library/tabs/sync.py:739
 #: ui/library/tabs/sync.py:802 ui/library/tabs/sync.py:805
 #: ui/windows/diagnostics_dialog.py:59
@@ -5803,48 +5808,48 @@ msgstr ""
 msgid "The file could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:541
+#: ui/library/tabs/export.py:585
 msgid "The audio file could not be read."
 msgstr ""
 
-#: ui/library/tabs/export.py:550
+#: ui/library/tabs/export.py:594
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:571
+#: ui/library/tabs/export.py:615
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr ""
 
-#: ui/library/tabs/export.py:579
+#: ui/library/tabs/export.py:623
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
 "rendered."
 msgstr ""
 
-#: ui/library/tabs/export.py:588
+#: ui/library/tabs/export.py:632
 msgid "The track's own file is not written over."
 msgstr ""
 
-#: ui/library/tabs/export.py:601
+#: ui/library/tabs/export.py:645
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:614
+#: ui/library/tabs/export.py:658
 msgid "Rendering the audio..."
 msgstr ""
 
-#: ui/library/tabs/export.py:614
+#: ui/library/tabs/export.py:658
 msgid "Writing the tempo map..."
 msgstr ""
 
-#: ui/library/tabs/export.py:615
+#: ui/library/tabs/export.py:659
 msgid "Writing the JAMS file..."
 msgstr ""
 
-#: ui/library/tabs/export.py:625
+#: ui/library/tabs/export.py:669
 #, python-brace-format
 msgid ""
 "Export completed:\n"
@@ -6283,151 +6288,165 @@ msgstr ""
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:133
+#: ui/library/tabs/tieup_editor.py:35
+msgid "Start Date"
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:39
+msgid ""
+"Write the date as YYYY/MM/DD: the day, or the month and the day, may be "
+"left out."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:49
+msgid "When the work first aired or came out. Its tie-ups share it."
+msgstr ""
+
+#: ui/library/tabs/tieup_editor.py:184
 msgid "Type a title in any language or script"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:134
+#: ui/library/tabs/tieup_editor.py:185
 msgid ""
 "<p>Finds the works already entered by any of their titles. Pick one to "
 "use it, or New work.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:142 ui/windows/tieup_works.py:79
+#: ui/library/tabs/tieup_editor.py:194 ui/windows/tieup_works.py:82
 msgid ""
 "<p>The work's official titles, each with its language. The library and "
 "the comment show the title in the interface's language.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:144 ui/windows/tieup_works.py:81
+#: ui/library/tabs/tieup_editor.py:196 ui/windows/tieup_works.py:84
 msgid "Type"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:146 ui/windows/tieup_works.py:83
+#: ui/library/tabs/tieup_editor.py:198 ui/windows/tieup_works.py:86
 msgid ""
 "<p>Other names the work is found by, never shown: a common name, an "
 "abbreviation or a search hint.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:148 ui/windows/tieup_works.py:85
+#: ui/library/tabs/tieup_editor.py:200 ui/windows/tieup_works.py:88
 msgid "Label"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:148 ui/windows/tieup_works.py:85
+#: ui/library/tabs/tieup_editor.py:200 ui/windows/tieup_works.py:88
 msgid "URL"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:156
+#: ui/library/tabs/tieup_editor.py:208
 msgid "Which one, when the work has several (OP2: 2)."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:158
+#: ui/library/tabs/tieup_editor.py:210
 msgid "Season 2, episodes 1-12; TV size"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:159
+#: ui/library/tabs/tieup_editor.py:211
 msgid "Where and how it is used: the episodes, the version of the song."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:161 ui/library/tabs/tieup_editor.py:365
-#: ui/windows/tieup_works.py:53
+#: ui/library/tabs/tieup_editor.py:213 ui/library/tabs/tieup_editor.py:424
+#: ui/windows/tieup_works.py:55
 msgid "Work"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:163
+#: ui/library/tabs/tieup_editor.py:215
 msgid "Find"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:165 ui/windows/tieup_works.py:53
-#: ui/windows/tieup_works.py:99
+#: ui/library/tabs/tieup_editor.py:217 ui/windows/tieup_works.py:55
+#: ui/windows/tieup_works.py:102
 msgid "Category"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:166 ui/windows/tieup_works.py:100
+#: ui/library/tabs/tieup_editor.py:218 ui/windows/tieup_works.py:103
 msgid "Titles"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:167 ui/windows/tieup_works.py:101
+#: ui/library/tabs/tieup_editor.py:219 ui/windows/tieup_works.py:104
 msgid "Aliases"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:168 ui/windows/tieup_works.py:102
+#: ui/library/tabs/tieup_editor.py:220 ui/windows/tieup_works.py:105
 msgid "References"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:173
+#: ui/library/tabs/tieup_editor.py:225
 msgid "Use"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:179
+#: ui/library/tabs/tieup_editor.py:231
 msgid "No."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:181 ui/library/tabs/tieup_editor.py:365
+#: ui/library/tabs/tieup_editor.py:233 ui/library/tabs/tieup_editor.py:424
 msgid "Role"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:182 ui/library/tabs/tieup_editor.py:365
+#: ui/library/tabs/tieup_editor.py:234 ui/library/tabs/tieup_editor.py:424
 msgid "Detail"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:232
+#: ui/library/tabs/tieup_editor.py:284
 #, python-brace-format
 msgid "New work: “{title}”"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:232
+#: ui/library/tabs/tieup_editor.py:284
 msgid "New work"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:269
+#: ui/library/tabs/tieup_editor.py:323
 #, python-brace-format
 msgid "Changes to the work apply to the {n} track using it."
 msgid_plural "Changes to the work apply to the {n} tracks using it."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:282 ui/windows/tieup_works.py:260
+#: ui/library/tabs/tieup_editor.py:337 ui/windows/tieup_works.py:270
 msgid "Give the work a title."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:309 ui/library/tabs/tieup_editor.py:492
-#: ui/library/tabs/tieup_editor.py:496
+#: ui/library/tabs/tieup_editor.py:368 ui/library/tabs/tieup_editor.py:551
+#: ui/library/tabs/tieup_editor.py:555
 msgid "Tie-ups on the Web"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:319
+#: ui/library/tabs/tieup_editor.py:378
 #, python-brace-format
 msgid "Read on {page}"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:321
+#: ui/library/tabs/tieup_editor.py:380
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:351
+#: ui/library/tabs/tieup_editor.py:410
 msgid "<p>The works this track is used in.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:375
+#: ui/library/tabs/tieup_editor.py:434
 msgid "Add…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:376
+#: ui/library/tabs/tieup_editor.py:435
 msgid "Edit…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:378 ui/library/tabs/tieup_editor.py:439
+#: ui/library/tabs/tieup_editor.py:437 ui/library/tabs/tieup_editor.py:498
 msgid "Find on the Web"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:379
+#: ui/library/tabs/tieup_editor.py:438
 msgid ""
 "<p>Look the track up on Japanese Wikipedia and Wikidata (its title and "
 "artist are sent there) and pick the tie-ups to add.</p>"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:425
+#: ui/library/tabs/tieup_editor.py:484
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -6438,44 +6457,44 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:428
+#: ui/library/tabs/tieup_editor.py:487
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/tieup_editor.py:439
+#: ui/library/tabs/tieup_editor.py:498
 msgid "Looking up…"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:493
+#: ui/library/tabs/tieup_editor.py:552
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:496
+#: ui/library/tabs/tieup_editor.py:555
 msgid "Wikipedia has no tie-up for this track."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:513
+#: ui/library/tabs/tieup_editor.py:572
 #, python-brace-format
 msgid "{title}: the tie-up lookup failed."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:520
+#: ui/library/tabs/tieup_editor.py:579
 #, python-brace-format
 msgid "{title}: the tie-up of its album's other tracks added."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:522
+#: ui/library/tabs/tieup_editor.py:581
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:531
+#: ui/library/tabs/tieup_editor.py:590
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
 msgstr ""
@@ -6909,8 +6928,8 @@ msgstr ""
 msgid "Select the loaded track"
 msgstr ""
 
-#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:249
-#: ui/library/tabs/edit_song.py:267 ui/shortcuts.py:152
+#: ui/library/actions.py:49 ui/library/tabs/edit_song.py:252
+#: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:152
 msgid "Edit Track"
 msgstr ""
 
@@ -6936,7 +6955,7 @@ msgid ""
 "again."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:350 ui/shortcuts.py:158
+#: ui/library/tabs/tieup_editor.py:409 ui/shortcuts.py:158
 msgid "Tie-ups"
 msgstr ""
 
@@ -6958,13 +6977,13 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:428
-#: ui/library/tabs/export.py:432 ui/library/tabs/export.py:438
-#: ui/library/tabs/export.py:448 ui/library/tabs/export.py:468
-#: ui/library/tabs/export.py:521 ui/library/tabs/export.py:564
-#: ui/library/tabs/export.py:570 ui/library/tabs/export.py:578
-#: ui/library/tabs/export.py:588 ui/library/tabs/export.py:622
-#: ui/library/tabs/export.py:624 ui/shortcuts.py:165
+#: ui/library/actions.py:54 ui/library/tabs/export.py:472
+#: ui/library/tabs/export.py:476 ui/library/tabs/export.py:482
+#: ui/library/tabs/export.py:492 ui/library/tabs/export.py:512
+#: ui/library/tabs/export.py:565 ui/library/tabs/export.py:608
+#: ui/library/tabs/export.py:614 ui/library/tabs/export.py:622
+#: ui/library/tabs/export.py:632 ui/library/tabs/export.py:666
+#: ui/library/tabs/export.py:668 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr ""
 
@@ -7016,7 +7035,7 @@ msgid ""
 "tab's folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:232 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:284 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr ""
 
@@ -7850,7 +7869,7 @@ msgid "On"
 msgstr ""
 
 #: ui/windows/library_backup.py:155 ui/windows/library_backup.py:183
-#: ui/windows/tieup_works.py:53 ui/windows/tieup_works.py:103
+#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:106
 msgid "Tracks"
 msgstr ""
 
@@ -7986,60 +8005,60 @@ msgstr ""
 msgid "In the library"
 msgstr ""
 
-#: ui/windows/tieup_works.py:46
+#: ui/windows/tieup_works.py:48
 msgid "Find a work by any of its names"
 msgstr ""
 
-#: ui/windows/tieup_works.py:49
+#: ui/windows/tieup_works.py:51
 msgid "All categories"
 msgstr ""
 
-#: ui/windows/tieup_works.py:88
+#: ui/windows/tieup_works.py:91
 msgid "The tracks with a tie-up to this work: a change to the work is theirs."
 msgstr ""
 
-#: ui/windows/tieup_works.py:90
+#: ui/windows/tieup_works.py:93
 msgid "Discard Changes"
 msgstr ""
 
-#: ui/windows/tieup_works.py:91 ui/windows/tieup_works.py:286
-#: ui/windows/tieup_works.py:304
+#: ui/windows/tieup_works.py:94 ui/windows/tieup_works.py:296
+#: ui/windows/tieup_works.py:314
 msgid "Merge Into…"
 msgstr ""
 
-#: ui/windows/tieup_works.py:92
+#: ui/windows/tieup_works.py:95
 msgid ""
 "<p>The same work entered twice: this one's names and references are added"
 " to the one picked, its tracks' tie-ups moved there, and this one "
 "deleted.</p>"
 msgstr ""
 
-#: ui/windows/tieup_works.py:94 ui/windows/tieup_works.py:320
+#: ui/windows/tieup_works.py:97 ui/windows/tieup_works.py:330
 msgid "Delete Work"
 msgstr ""
 
-#: ui/windows/tieup_works.py:95
+#: ui/windows/tieup_works.py:98
 msgid "The work deleted with every track's tie-up to it."
 msgstr ""
 
-#: ui/windows/tieup_works.py:186
+#: ui/windows/tieup_works.py:190
 #, python-brace-format
 msgid "{n} work"
 msgid_plural "{n} works"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/windows/tieup_works.py:206 ui/windows/tieup_works.py:338
+#: ui/windows/tieup_works.py:210 ui/windows/tieup_works.py:348
 #, python-brace-format
 msgid "Save the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
 
-#: ui/windows/tieup_works.py:296
+#: ui/windows/tieup_works.py:306
 #, python-brace-format
 msgid "Merge \"{title}\" into:"
 msgstr ""
 
-#: ui/windows/tieup_works.py:305
+#: ui/windows/tieup_works.py:315
 #, python-brace-format
 msgid ""
 "Merge \"{title}\" into \"{into}\"? Its {n} track's tie-up moves there and"
@@ -8050,7 +8069,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/windows/tieup_works.py:321
+#: ui/windows/tieup_works.py:331
 #, python-brace-format
 msgid "Delete \"{title}\"? Its tie-up on {n} track is deleted too."
 msgid_plural "Delete \"{title}\"? Its tie-ups on {n} tracks are deleted too."

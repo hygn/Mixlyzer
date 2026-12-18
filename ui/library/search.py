@@ -456,6 +456,7 @@ class SearchMixin:
             "Key": "_disp_key",
             "BPM": "_disp_bpm",
             "Duration": "_disp_duration",
+            "Loudness": "_disp_loudness",
             "Rating": "_disp_rating",
             "Added": "_disp_added",
             "Path": "path",

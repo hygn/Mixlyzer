@@ -852,5 +852,19 @@ class TieupWebTests(unittest.TestCase):
             db.close()
 
 
+    def test_a_works_date_from_its_item(self):
+        """The earliest of its start time and publication date, each as precise as Wikidata gives it."""
+        D = tieup.WorkDate
+
+        def claim(time, precision=11):
+            return {"mainsnak": {"datavalue": {"value": {"time": time, "precision": precision}}}}
+        entity = {"claims": {"P580": [claim("+2019-04-05T00:00:00Z"), claim("+2021-10-01T00:00:00Z")],
+                             "P577": [claim("+2018-12-00T00:00:00Z", 10), claim("+1500-00-00T00:00:00Z", 7)]}}
+        self.assertEqual(tw._work_date(entity), D(2018, 12))
+        year_only = {"claims": {"P577": [claim("+2019-00-00T00:00:00Z", 9), claim("+2019-04-05T00:00:00Z")]}}
+        self.assertEqual(tw._work_date(year_only), D(2019, 4, 5))       # the same year known to the day
+        self.assertIsNone(tw._work_date({"claims": {}}))
+        self.assertIsNone(tw._work_date({}))
+
 if __name__ == "__main__":
     unittest.main()

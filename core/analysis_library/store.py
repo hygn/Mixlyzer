@@ -12,17 +12,19 @@ from system.atomic_io import atomic_output_path
 MAX_STORED_BYTES = 512 * 1024 * 1024     # a track's stored arrays at most, unpacked (one holds a few megabytes)
 
 
-def _checked(path: str) -> str:
+def _checked(path: str, read=None) -> str:
     """``path`` once its arrays' sizes are known to be what the file holds (ValueError otherwise): NumPy makes each
     array at the size its header says before it reads it, and a compressed member unpacks to any size, so a file
-    from elsewhere (a restored backup) is measured before it is loaded."""
+    from elsewhere (a restored backup) is measured before it is loaded. ``read``: whether an array (its name) is
+    read (None: all of them); only those are measured, the others never unpacked (the members' total is the
+    directory's, unpacked by none)."""
     total = 0
     with zipfile.ZipFile(path) as zf:
         for info in zf.infolist():
             total += info.file_size
             if total > MAX_STORED_BYTES:
                 raise ValueError(f"stored analysis over {MAX_STORED_BYTES} bytes: {os.path.basename(path)}")
-            if not info.filename.endswith(".npy"):
+            if not info.filename.endswith(".npy") or (read is not None and not read(info.filename[:-4])):
                 continue
             with zf.open(info) as member:
                 version = np.lib.format.read_magic(member)
@@ -178,8 +180,9 @@ class FeatureNPZStore:
         p = self.path(uid)
         if not os.path.exists(p):
             return None
-        with np.load(_checked(p), allow_pickle=False) as npz:
-            return {k: npz[k] for k in npz.files if k in keys or k.startswith(prefixes)}
+        wanted = lambda k: k in keys or k.startswith(prefixes)
+        with np.load(_checked(p, wanted), allow_pickle=False) as npz:
+            return {k: npz[k] for k in npz.files if wanted(k)}
 
     def exists(self, uid: str) -> bool:
         try:

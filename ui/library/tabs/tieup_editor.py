@@ -5,7 +5,8 @@ from __future__ import annotations
 from typing import Callable, Optional
 import urllib.parse
 
-from PySide6.QtCore import QTimer, Qt, Signal
+from PySide6.QtCore import QRegularExpression, QTimer, Qt, Signal
+from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTableWidget,
@@ -27,6 +28,56 @@ from ui.widgets.language_picker import LanguageCombo
 MATCHES_SHOWN = 30
 FIND_PAUSE_MS = 120     # the works looked for once typing pauses this long
 LANG = "lang"   # a column of ll-RR language tags (ui.widgets.language_picker: any locale, found by typing)
+
+
+def date_name() -> str:
+    """A work's date's name (the field's, the column's)."""
+    return tr("Start Date")
+
+
+def date_error() -> str:
+    return tr("Write the date as YYYY/MM/DD: the day, or the month and the day, may be left out.")
+
+
+class DateEdit(QLineEdit):
+    """A work's date (Work.date) as written: YYYY/MM/DD, YYYY/MM, YYYY or nothing (tieup.WorkDate)."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setPlaceholderText("YYYY/MM/DD")
+        self.setValidator(QRegularExpressionValidator(QRegularExpression(r"\d{0,4}(/\d{0,2}(/\d{0,2})?)?"), self))
+        self.setToolTip(tr("When the work first aired or came out. Its tie-ups share it."))
+        self.setMaximumWidth(self.fontMetrics().horizontalAdvance("0000/00/00") + 24)
+
+    def date(self) -> Optional[tieup.WorkDate]:
+        """The date written (None: nothing); ValueError when it is no date."""
+        return tieup.WorkDate.parse(self.text())
+
+    def valid(self) -> bool:
+        try:
+            self.date()
+        except ValueError:
+            return False
+        return True
+
+    def set_date(self, date: Optional[tieup.WorkDate]) -> None:
+        self.setText(date.text() if date else "")
+
+
+def category_row(category: QComboBox, date: DateEdit) -> QWidget:
+    """The category and the date on one row."""
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.addWidget(category, 1)
+    layout.addWidget(QLabel(date_name()))
+    layout.addWidget(date)
+    return row
+
+
+def work_label(w: tieup.Work) -> str:
+    """The work's title as a track's tie-ups list it: with its year, when known."""
+    return f"{w.title()} ({w.date.year})" if w.date else w.title()
 
 
 class _TextTable(QTableWidget):
@@ -138,6 +189,7 @@ class TieupDialog(QDialog):
         self.cmb_category = QComboBox()
         for code, name in tieup.CATEGORIES:
             self.cmb_category.addItem(tr(name), code)
+        self.ed_date = DateEdit()
         self.tbl_titles = _TextTable(tr("Language"), tr("Title"), picks={0: LANG})
         self.tbl_titles.setToolTip(tr("<p>The work's official titles, each with its language. The library and the "
                                       "comment show the title in the interface's language.</p>"))
@@ -162,7 +214,7 @@ class TieupDialog(QDialog):
         wf = QFormLayout(work_box)
         wf.addRow(tr("Find"), self.ed_find)
         wf.addRow("", self.list_works)
-        wf.addRow(tr("Category"), self.cmb_category)
+        wf.addRow(tr("Category"), category_row(self.cmb_category, self.ed_date))
         wf.addRow(tr("Titles"), self.tbl_titles)
         wf.addRow(tr("Aliases"), self.tbl_aliases)
         wf.addRow(tr("References"), self.tbl_urls)
@@ -234,7 +286,8 @@ class TieupDialog(QDialog):
         self.list_works.addItem(new)
         for w in shown[:MATCHES_SHOWN]:
             others = " / ".join(n for n in w.names() if n != w.title())[:80]
-            item = QListWidgetItem(f"{w.title()}  ({tr(categories.get(w.category, 'Other'))})"
+            kind = tr(categories.get(w.category, 'Other')) + (f", {w.date.text()}" if w.date else "")
+            item = QListWidgetItem(f"{w.title()}  ({kind})"
                                    + (f" — {others}" if others else ""))
             item.setData(Qt.UserRole, w.id)
             self.list_works.addItem(item)
@@ -262,6 +315,7 @@ class TieupDialog(QDialog):
         if work_id:
             w = self._works[work_id]
             self.cmb_category.setCurrentIndex(max(0, self.cmb_category.findData(w.category)))
+            self.ed_date.set_date(w.date)
             self.tbl_titles.set_values(w.titles)
             self.tbl_aliases.set_values(w.aliases)
             self.tbl_urls.set_values(w.urls)
@@ -272,6 +326,7 @@ class TieupDialog(QDialog):
         else:
             text = self.ed_find.text().strip()
             self.tbl_titles.set_values([(tieup.guess_lang(text), text)] if text else [])
+            self.ed_date.set_date(None)
             self.tbl_aliases.set_values([])
             self.tbl_urls.set_values([])
             self.lbl_shared.setText("")
@@ -288,10 +343,14 @@ class TieupDialog(QDialog):
             QMessageBox.warning(self, tr("Tie-up"),
                                 tr("A language is written as ko-KR (language-REGION): {code}").format(code=bad[0]))
             return
+        if not self.ed_date.valid():
+            QMessageBox.warning(self, tr("Tie-up"), date_error())
+            return
         current = self.list_works.currentItem()
         work_id = str(current.data(Qt.UserRole) or "") if current is not None else ""
         t = self._tieup
-        t.work = tieup.Work(work_id, str(self.cmb_category.currentData()), titles, aliases, self.tbl_urls.values())
+        t.work = tieup.Work(work_id, str(self.cmb_category.currentData()), titles, aliases, self.tbl_urls.values(),
+                            self.ed_date.date())
         t.role = str(self.cmb_role.currentData())
         t.seq = int(self.sp_seq.value())
         t.detail = self.ed_detail.text().strip()
@@ -415,7 +474,7 @@ class TieupBox(QGroupBox):
         roles = {code: name for code, name, _short in tieup.ROLES}
         for r, t in enumerate(self._tieups):
             role = tr(roles.get(t.role, "Other")) + (f" {t.seq}" if t.seq else "")
-            for c, text in enumerate((t.work.title(), role, t.detail)):
+            for c, text in enumerate((work_label(t.work), role, t.detail)):
                 item = QTableWidgetItem(text)
                 item.setToolTip(tooltips.plain(text))
                 self.table.setItem(r, c, item)

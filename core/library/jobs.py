@@ -32,7 +32,7 @@ from core.search.variants import groups as variant_groups
 from core.tieups.domain import Catalog, TieUp, Work
 from analyzer.search import variants as variant_fp
 from core.analysis_library import jobs as analysis_jobs
-from core.analysis_library.stored import StoredAnalysis, TrackEdits, apply_edits, index_marks
+from core.analysis_library.stored import StoredAnalysis, TrackEdits, apply_edits, index_marks, stored_loudness
 
 
 # ---- tracks ----
@@ -181,6 +181,17 @@ def sync_index(lib, uids: list[str]) -> IndexSync:
             continue
         changed += lib.db.update_track_index(uid, index)
     return IndexSync(changed, unread)
+
+
+def tracks_without_loudness(lib) -> list[str]:
+    """The tracks whose loudness library.db does not hold yet (core.workflows.loudness_fill)."""
+    return lib.db.tracks_without_loudness()
+
+
+@changes(TRACKS)
+def set_loudness(lib, values: dict) -> None:
+    """Each track's loudness (uid -> LUFS, -inf silent) written into library.db: the library's column."""
+    lib.db.set_loudness(values)
 
 
 @changes(TRACKS)
@@ -688,6 +699,9 @@ def store_analysis(lib, payload: dict) -> dict:
         if properties.get("tag_sources"):
             db.set_tag_sources(uid, properties["tag_sources"])
         db.write_track_index(uid, stored["index"])
+        loudness = stored_loudness(arrays)
+        if loudness is not None:
+            db.set_loudness({uid: loudness})
         lib.features.save(uid, dict(arrays))
     # the analysis as a library track's is read (StoredAnalysis), from the arrays just stored: no second read of the
     # file; one that does not read leaves the deck without it, never the rest of the store undone

@@ -20,6 +20,7 @@ _TEXT: dict[str, Callable[[Track], str]] = {
     "BPM": lambda t: t._disp_bpm,
     "Key": lambda t: t._disp_key,
     "Duration": lambda t: t._disp_duration,
+    "Loudness": lambda t: t._disp_loudness,
     "Rating": lambda t: t._disp_rating,
     "Added": lambda t: t._disp_added,
     "Path": lambda t: t.path,
@@ -46,10 +47,12 @@ def _in_album(t: Track) -> list:
 
 
 def sort_key(column: str) -> Callable[[Track], object]:
-    """What a column sorts its tracks by: BPM and # as numbers, Key in the Alphanumeric order (as text, 10A came before
+    """What a column sorts its tracks by: BPM, Loudness and # as numbers, Key in the Alphanumeric order (as text, 10A came before
     2A), the names by their readings, an album by its name then disc and track; the rest by its text, case folded."""
     if column == "BPM":
         return lambda t: float(t.bpm or -1)
+    if column == "Loudness":       # none known first, then the quietest
+        return lambda t: (t.loudness is not None, t.loudness if t.loudness is not None else 0.0)
     if column == "#":
         return lambda t: int(t.playlist_index or 0)
     if column == "Key":

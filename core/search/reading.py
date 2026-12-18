@@ -694,6 +694,9 @@ def english_japanese(phones: list[str]) -> str:
             i += 2 if colored else 1
             continue
         glide, v = _onset(phones, i)
+        if v >= 0 and p == "NG":                                  # ng before a vowel: ン and the g row (singer
+            out.append("n")                                       # シンガー)
+            p = "G"
         if v >= 0:
             vowel = _JA_R_VOWEL[phones[v]] if _r_colored(phones, v) and phones[v] in _JA_R_VOWEL else _JA_VOWEL[phones[v]]
             onset = _JA_CONSONANT[p] + {"Y": "y", "W": "u"}.get(glide, "")
@@ -741,7 +744,7 @@ def english_hangul(phones: list[str]) -> str:
             i = vowel("", "", i)
             continue
         glide, v = _onset(phones, i)
-        if v >= 0:
+        if v >= 0 and p != "NG":                                   # ng never begins a syllable: singer 싱어
             if p == "L" and syl and not syl[-1][2]:
                 syl[-1][2] = "ㄹ"                                                # l closes the syllable before it
             i = vowel(p, glide if p not in ("W", "Y") else p, v)

@@ -48,6 +48,13 @@ class StoreTests(unittest.TestCase):
         for read in (lambda: self.store.load(UID), lambda: self.store.load_keys(UID, ("beats",))):
             with self.assertRaises(ValueError):
                 read()
+        with zipfile.ZipFile(self.store.path(UID), "a", zipfile.ZIP_DEFLATED) as z:
+            buffer = io.BytesIO()
+            np.save(buffer, np.float64(-8.5))
+            z.writestr("loudness_lufs.npy", buffer.getvalue())
+        self.assertEqual(float(self.store.load_keys(UID, ("loudness_lufs",))["loudness_lufs"]), -8.5)   # only it read
+        with self.assertRaises(ValueError):
+            self.store.load(UID)
         self.store.save(UID, {"beats": np.zeros(4096, np.uint8), "keys": np.zeros(4096, np.uint8)})
         with unittest.mock.patch.object(module, "MAX_STORED_BYTES", 6000):       # unpacked: over the most a track holds
             with self.assertRaises(ValueError):

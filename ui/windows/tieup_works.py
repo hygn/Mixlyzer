@@ -1,6 +1,6 @@
 """The tie-ups' works window (the menu bar's Tie-up Works): every work the library's tie-ups name, found by any of its
-names or their readings, edited as a whole (its category, titles, aliases, references: every track using it follows),
-merged into another (two entries of one work), or deleted with its tie-ups. Written at once; the library and the
+names or their readings, edited as a whole (its category, date, titles, aliases, references: every track using it
+follows), merged into another (two entries of one work), or deleted with its tie-ups. Written at once; the library and the
 Rekordbox XML's comments follow."""
 from __future__ import annotations
 
@@ -19,7 +19,9 @@ from core.workflows.event_bus import EventBus
 from system.i18n import tr, tr_n
 from core.library import jobs
 from core.library.service import LibraryService
-from ui.library.tabs.tieup_editor import FIND_PAUSE_MS, LANG, _TextTable
+from ui.library.tabs.tieup_editor import (
+    FIND_PAUSE_MS, LANG, DateEdit, _TextTable, category_row, date_error, date_name,
+)
 from ui.widgets import tooltips
 
 ALL = ""    # the category filter's "all"
@@ -49,10 +51,10 @@ class WorksWindow(QDialog):
         self.cmb_filter.addItem(tr("All categories"), ALL)
         for code, name in tieup.CATEGORIES:
             self.cmb_filter.addItem(tr(name), code)
-        self.table = QTableWidget(0, 3)
-        self.table.setHorizontalHeaderLabels([tr("Work"), tr("Category"), tr("Tracks")])
+        self.table = QTableWidget(0, 4)
+        self.table.setHorizontalHeaderLabels([tr("Work"), tr("Category"), date_name(), tr("Tracks")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for c in (1, 2):
+        for c in (1, 2, 3):
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -75,6 +77,7 @@ class WorksWindow(QDialog):
         self.cmb_category = QComboBox()
         for code, name in tieup.CATEGORIES:
             self.cmb_category.addItem(tr(name), code)
+        self.ed_date = DateEdit()
         self.tbl_titles = _TextTable(tr("Language"), tr("Title"), rows_shown=4, picks={0: LANG})
         self.tbl_titles.setToolTip(tr("<p>The work's official titles, each with its language. The library and the "
                                       "comment show the title in the interface's language.</p>"))
@@ -96,7 +99,7 @@ class WorksWindow(QDialog):
         right = QWidget()
         form = QFormLayout(right)
         form.setContentsMargins(0, 0, 0, 0)
-        form.addRow(tr("Category"), self.cmb_category)
+        form.addRow(tr("Category"), category_row(self.cmb_category, self.ed_date))
         form.addRow(tr("Titles"), self.tbl_titles)
         form.addRow(tr("Aliases"), self.tbl_aliases)
         form.addRow(tr("References"), self.tbl_urls)
@@ -179,7 +182,8 @@ class WorksWindow(QDialog):
             title.setToolTip(tooltips.plain(" / ".join(w.names())))
             uses = QTableWidgetItem()
             uses.setData(Qt.DisplayRole, self._uses.get(w.id, 0))
-            for c, item in enumerate((title, QTableWidgetItem(tr(names.get(w.category, "Other"))), uses)):
+            date = QTableWidgetItem(w.date.text() if w.date else "")    # YYYY/MM/DD: sorted as text, in time
+            for c, item in enumerate((title, QTableWidgetItem(tr(names.get(w.category, "Other"))), date, uses)):
                 self.table.setItem(r, c, item)
         self.table.setSortingEnabled(True)
         self.table.blockSignals(False)
@@ -213,11 +217,12 @@ class WorksWindow(QDialog):
         """The work in the editor, as stored (the catalog's); its tracks read on the library thread."""
         self._current = w
         self.cmb_category.setCurrentIndex(max(0, self.cmb_category.findData(w.category if w else "other")))
+        self.ed_date.set_date(w.date if w else None)
         self.tbl_titles.set_values(w.titles if w else [])
         self.tbl_aliases.set_values(w.aliases if w else [])
         self.tbl_urls.set_values(w.urls if w else [])
         self.list_tracks.clear()
-        for widget in (self.cmb_category, self.tbl_titles, self.tbl_aliases, self.tbl_urls, self.btn_save,
+        for widget in (self.cmb_category, self.ed_date, self.tbl_titles, self.tbl_aliases, self.tbl_urls, self.btn_save,
                        self.btn_revert, self.btn_merge, self.btn_delete):
             widget.setEnabled(w is not None)
         if w is not None:
@@ -234,13 +239,15 @@ class WorksWindow(QDialog):
 
     def _edited(self) -> tieup.Work:
         return tieup.Work(self._current.id, str(self.cmb_category.currentData()), self.tbl_titles.values(),
-                          self.tbl_aliases.values(), self.tbl_urls.values())
+                          self.tbl_aliases.values(), self.tbl_urls.values(),
+                          self.ed_date.date() if self.ed_date.valid() else self._current.date)
 
     def _changed(self) -> bool:
         if self._current is None:
             return False
         e, w = self._edited(), self._current
-        return (e.category, e.titles, e.aliases, e.urls) != (w.category, list(w.titles), list(w.aliases), list(w.urls))
+        return not self.ed_date.valid() or (e.category, e.date, e.titles, e.aliases, e.urls) != \
+            (w.category, w.date, list(w.titles), list(w.aliases), list(w.urls))
 
     def _written(self, tracks: list[str], select: Optional[str]) -> None:
         """After a write (the library's owner showed it): the works read again, the Rekordbox XML's comments of the
@@ -255,6 +262,9 @@ class WorksWindow(QDialog):
         """The work as edited, written on the library thread (checked here first: a title, ll-RR languages)."""
         if self._current is None:
             return True
+        if not self.ed_date.valid():
+            QMessageBox.warning(self, tr("Tie-up Works"), date_error())
+            return False
         w = self._edited()
         if not w.titles:
             QMessageBox.warning(self, tr("Tie-up Works"), tr("Give the work a title."))

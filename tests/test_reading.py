@@ -161,6 +161,7 @@ class EnglishReadingTests(unittest.TestCase):
             ("heart", "haato", "하트"), ("love", "rabu", "러브"), ("girl", "gaaru", "걸"), ("star", "sutaa", "스타"),
             ("music", "myuuziku", "뮤직"), ("queen", "kuiin", "퀸"), ("street", "sutoriito", "스트리트"),
             ("cat", "kyato", "캣"), ("fly", "furai", "플라이"), ("world", "waarudo", "월드"), ("song", "soongu", "송"),
+            ("singer", "singaa", "싱어"), ("hanger", "hangaa", "행어"),        # ng before a vowel: ン + g, 받침 ㅇ
         ]:
             with self.subTest(word=word):
                 phones = table[word].split()

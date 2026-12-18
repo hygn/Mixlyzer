@@ -65,7 +65,7 @@ MAXLAG_TRIES = 3        # a refused request asked again after the wait it names,
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
 CACHE_DAYS = 30
 CACHE_NAME = os.path.join("cache", "tieup_web.db")
-RULES = 26         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
+RULES = 27         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
 # Wikidata's language codes -> ll-RR tags (others are not taken)
 WIKIDATA_LANGS = {"ja": "ja-JP", "ko": "ko-KR", "en": "en-US", "zh-cn": "zh-CN", "zh-hans": "zh-CN", "zh": "zh-CN",
                   "zh-tw": "zh-TW", "zh-hant": "zh-TW", "zh-hk": "zh-HK"}
@@ -1046,6 +1046,31 @@ def _work_class(entity: dict) -> Optional[str]:
     return next((WIKIDATA_CLASSES[q] for q in classes if q in WIKIDATA_CLASSES), None)
 
 
+# a work's Wikidata dates: start time (P580: a series' first broadcast), publication date (P577: a film's, a game's
+# release); the earliest of the two, each as precise as Wikidata gives it (precision 9 a year, 10 its month, 11 its
+# day; less precise ones left out)
+WORK_DATES = ("P580", "P577")
+
+
+def _work_date(entity: dict) -> Optional[tieup.WorkDate]:
+    """The date a work's item says it began (WORK_DATES), or None: the earliest (WorkDate.order)."""
+    dates = []
+    for prop in WORK_DATES:
+        for claim in entity.get("claims", {}).get(prop, []):
+            value = claim.get("mainsnak", {}).get("datavalue", {}).get("value", {})
+            m = re.match(r"\+(\d{4})-(\d{2})-(\d{2})T", str(value.get("time", ""))) if isinstance(value, dict) else None
+            precision = int(value.get("precision", 0)) if m else 0
+            if precision < 9:
+                continue
+            year, month, day = (int(g) for g in m.groups())
+            try:
+                dates.append(tieup.WorkDate(year, month if precision >= 10 else None,
+                                            day if precision >= 11 else None))
+            except ValueError:
+                continue
+    return min(dates, key=tieup.WorkDate.order) if dates else None
+
+
 def _work_names(api, page: str, category: str, wiki: str = WIKIPEDIA, lang: str = "ja-JP") -> tieup.Work:
     """The work of a Wikipedia page (Japanese, or ``wiki``'s in ``lang``): its Wikidata item's labels and aliases as
     titles and other names (the page's title first, in its language), the page as its reference."""
@@ -1057,6 +1082,7 @@ def _work_names(api, page: str, category: str, wiki: str = WIKIPEDIA, lang: str 
         return w
     if w.category == "other":
         w.category = _work_class(entity) or "other"
+    w.date = _work_date(entity)
     seen = {reading.fine_key(t) for _l, t in w.titles}
     for code, label in entity.get("labels", {}).items():
         lang = WIKIDATA_LANGS.get(code)
@@ -1633,7 +1659,8 @@ def _from_json(text: str) -> list[Candidate]:
     for d in json.loads(text):
         w = d.pop("work")
         out.append(Candidate(tieup.Work(w["id"], w["category"], [tuple(t) for t in w["titles"]],
-                                        [tuple(a) for a in w["aliases"]], [tuple(u) for u in w["urls"]]), **d))
+                                        [tuple(a) for a in w["aliases"]], [tuple(u) for u in w["urls"]],
+                                        tieup.WorkDate(**w["date"]) if w.get("date") else None), **d))
     return out
 
 

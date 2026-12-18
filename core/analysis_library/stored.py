@@ -242,6 +242,16 @@ def arrays_of(result) -> dict[str, Any]:
     }
 
 
+def stored_loudness(arrays) -> Optional[float]:
+    """The loudness ``arrays`` hold (LUFS; -inf a silent track's NaN; None: not stored)."""
+    if LOUDNESS not in arrays:
+        return None
+    value = _scalar(arrays[LOUDNESS], None)
+    if value is None:
+        return None
+    return float(value) if np.isfinite(value) else float("-inf")
+
+
 def loudness_arrays(loudness) -> dict[str, Any]:
     """The loudness and peak as stored (analyzer.audio.loudness.Loudness; None: not measured, nothing stored); a
     silent track's loudness NaN."""

@@ -4,7 +4,12 @@ others."""
 from __future__ import annotations
 
 from core.tieups.domain import name_key
-from core.tieups.web import artist_names, song_title
+from core.tieups.web import RULES, artist_names, song_title
+
+# the artist keys stored (library.db track_artist_keys) made again when this changes: the tie-up reader's rules
+# (core.tieups.web.RULES: artist_names, song_title) and the keys' own (raise the second when name_key or
+# artist_keys change)
+ARTIST_KEYS_RULES = f"{RULES}.1"
 
 
 def artist_keys(title: str, artist: str) -> frozenset[str]:
