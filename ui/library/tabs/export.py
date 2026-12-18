@@ -166,7 +166,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.lbl_source = ElidedLabel("-", mode=QtCore.Qt.ElideMiddle)
 
         self.dest_edit = QtWidgets.QLineEdit()
-        self.dest_browse = QtWidgets.QPushButton(tr("Browse..."))
+        self.dest_browse = QtWidgets.QPushButton(tr("Browse…"))
         self.dest_browse.clicked.connect(self._on_browse)
 
         self.status_label = QtWidgets.QLabel("")

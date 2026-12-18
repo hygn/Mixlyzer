@@ -36,6 +36,7 @@ from ui.config.output_group import (
     output_mode_tip,
 )
 from ui.config.audio_overview import AudioOverview
+from ui.config.path_field import PathKind, path_row
 from ui.config.scroll import groups_page, scroll_page
 from system import os_support
 from system.i18n import tr, tr_ctx
@@ -240,7 +241,8 @@ def _metronome_group(dialog) -> QGroupBox:
     dialog.metronome_details = QWidget()
     f_metronome_details = QFormLayout(dialog.metronome_details)
     f_metronome_details.setContentsMargins(0, 0, 0, 0)
-    f_metronome_details.addRow(tr("WAV path"), dialog.ed_metronome_wav_path)
+    f_metronome_details.addRow(tr("WAV path"), path_row(dialog.ed_metronome_wav_path, PathKind.OPEN, tr("WAV path"),
+                                                        tr("WAV files (*.wav)")))
     f_metronome_details.addRow(tr("Offset (ms)"), dialog.sp_metronome_offset_msec)
     f_metronome_details.addRow(
         tr("Downbeat volume (%)"), dialog.sp_click_down_volume

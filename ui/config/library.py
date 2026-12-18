@@ -23,6 +23,7 @@ from third_party import rekordbox_phrases
 from ui.config.backups import build_backups_group
 from ui.config.dialogs import LibrarySyncProgressDialog, RekordboxSyncProgressDialog
 from ui.config.local_api import build_local_apps_page
+from ui.config.path_field import PathKind, path_row
 from ui.config.scroll import groups_page
 from ui.widgets import ask, tooltips
 from system.i18n import tr, tr_n
@@ -126,7 +127,7 @@ def build_library_tab(dialog) -> None:
 
     grp_library = QGroupBox(tr("Library"))
     f_library = QFormLayout(grp_library)
-    f_library.addRow(tr("Library path"), dialog.ed_libpath)
+    f_library.addRow(tr("Library path"), path_row(dialog.ed_libpath, PathKind.FOLDER, tr("Library path")))
     local_box = QWidget()
     local_layout = QtWidgets.QVBoxLayout(local_box)
     local_layout.setContentsMargins(0, 0, 0, 0)
@@ -232,7 +233,8 @@ def build_library_tab(dialog) -> None:
     grp_rekordbox = QGroupBox(tr("Rekordbox XML"))
     f_rekordbox = QFormLayout(grp_rekordbox)
     f_rekordbox.addRow(dialog.cb_rekordbox_sync)
-    f_rekordbox.addRow(tr("XML path"), dialog.ed_rekordbox_xml_path)
+    f_rekordbox.addRow(tr("XML path"), path_row(dialog.ed_rekordbox_xml_path, PathKind.SAVE, tr("XML path"),
+                                                tr("Rekordbox XML (*.xml)")))
     f_rekordbox.addRow(tr("Tempo ramp tolerance"), dialog.sp_rekordbox_ramp_tolerance_ms)
     f_rekordbox.addRow(dialog.cb_rekordbox_comment_tieups)
     f_rekordbox.addRow("", dialog.btn_rekordbox_sync_now)
@@ -280,7 +282,8 @@ def build_library_tab(dialog) -> None:
     grp_advanced = QGroupBox(tr("Advanced"))
     f_advanced = QFormLayout(grp_advanced)
     f_advanced.addRow(dialog.cb_write_log)
-    f_advanced.addRow(tr("Log path"), dialog.ed_logpath)
+    f_advanced.addRow(tr("Log path"), path_row(dialog.ed_logpath, PathKind.SAVE, tr("Log path"),
+                                               tr("Log files (*.log *.txt)")))
     f_advanced.addRow(dialog.lbl_log_note)
 
     dialog.library_tabs = QTabWidget(dialog.tab_lib)

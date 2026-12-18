@@ -32,6 +32,7 @@ from system.i18n import LANGUAGES, system_language, tr
 from views.timeline import CLOSE_WINDOW_MAX_SEC, SHORT_WINDOW_MAX_SEC
 from views.render.wave import detail_band_ref
 from views.waveform import _WaveStyle
+from ui.config.path_field import PathKind, path_row
 from ui.config.scroll import groups_page
 from ui.library.common import COLUMNS, column_name, shown_columns
 from ui.config.wave_bands import F_MAX, F_MIN, BandSpectrum, WavePreview
@@ -201,7 +202,9 @@ def build_view_tab(dialog) -> None:
 
     grp_advanced = QGroupBox(tr("Advanced"))
     f_advanced = QFormLayout(grp_advanced)
-    f_advanced.addRow(tr("Record image path"), dialog.ed_record_img_path)
+    f_advanced.addRow(tr("Record image path"), path_row(dialog.ed_record_img_path, PathKind.OPEN,
+                                                        tr("Record image path"),
+                                                        tr("Images (*.png *.jpg *.jpeg *.bmp *.webp)")))
 
     dialog.view_tabs = QTabWidget(dialog.tab_view)
     dialog.view_tabs.addTab(groups_page(grp_language, grp_performance, grp_advanced), tr("General"))

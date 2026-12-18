@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from core.settings.config import RANGES, cuepointconfig, cuepointrule, default_cfg
 from system.i18n import tr
+from ui.config.path_field import PathKind, path_row
 from ui.config.pipeline_map import PipelineMap
 from ui.config.scroll import scroll_page
 
@@ -31,6 +32,12 @@ from ui.config.scroll import scroll_page
 def _path_hints() -> tuple[str, str]:
     """The path fields' hints: a .npz model, a .json model."""
     return tr("relative or absolute .npz path"), tr("relative or absolute .json path")
+
+
+def _model_row(form: QFormLayout, label: str, edit: QLineEdit, *, json: bool = False) -> None:
+    """A model's path field with Browse… in ``form``: an NPZ file (``json``: a JSON file)."""
+    file_filter = tr("JSON files (*.json)") if json else tr("NPZ files (*.npz)")
+    form.addRow(label, path_row(edit, PathKind.OPEN, label, file_filter))
 
 
 def _global_page(dialog) -> QWidget:
@@ -125,11 +132,11 @@ def _beat_page(dialog) -> QWidget:
 
     grp_beat_advanced = QGroupBox(tr("Advanced"))
     f_beat_advanced = QFormLayout(grp_beat_advanced)
-    f_beat_advanced.addRow(tr("Tempo-change onset (NPZ)"), dialog.ed_refine_onset_parameter_path)
-    f_beat_advanced.addRow(tr("Beat TCN (NPZ)"), dialog.ed_beat_tcn_parameter_path)
-    f_beat_advanced.addRow(tr("Metronome critic (NPZ)"), dialog.ed_beat_critic_parameter_path)
-    f_beat_advanced.addRow(tr("Downbeat model (NPZ)"), dialog.ed_downbeat_ctx_parameter_path)
-    f_beat_advanced.addRow(tr("Decoder costs (JSON)"), dialog.ed_beat_decoder_parameter_path)
+    _model_row(f_beat_advanced, tr("Tempo-change onset (NPZ)"), dialog.ed_refine_onset_parameter_path)
+    _model_row(f_beat_advanced, tr("Beat TCN (NPZ)"), dialog.ed_beat_tcn_parameter_path)
+    _model_row(f_beat_advanced, tr("Metronome critic (NPZ)"), dialog.ed_beat_critic_parameter_path)
+    _model_row(f_beat_advanced, tr("Downbeat model (NPZ)"), dialog.ed_downbeat_ctx_parameter_path)
+    _model_row(f_beat_advanced, tr("Decoder costs (JSON)"), dialog.ed_beat_decoder_parameter_path, json=True)
 
     f_beat.addRow(grp_bpm)
     f_beat.addRow(grp_beat_advanced)
@@ -156,7 +163,7 @@ def _key_page(dialog) -> QWidget:
     ))
     grp_key_advanced = QGroupBox(tr("Advanced"))
     f_key_advanced = QFormLayout(grp_key_advanced)
-    f_key_advanced.addRow(tr("Key model (NPZ)"), dialog.ed_key_parameter_path)
+    _model_row(f_key_advanced, tr("Key model (NPZ)"), dialog.ed_key_parameter_path)
     f_key.addRow(grp_key_advanced)
     return tab_key
 
@@ -170,7 +177,7 @@ def _phrase_page(dialog) -> QWidget:
     dialog.ed_phrase_parameter_path.setToolTip(tr("Choose the learned phrase model."))
     grp_phrase_advanced = QGroupBox(tr("Advanced"))
     f_phrase_advanced = QFormLayout(grp_phrase_advanced)
-    f_phrase_advanced.addRow(tr("Parameters (NPZ)"), dialog.ed_phrase_parameter_path)
+    _model_row(f_phrase_advanced, tr("Parameters (NPZ)"), dialog.ed_phrase_parameter_path)
     f_phrase.addRow(grp_phrase_advanced)
     return tab_phrase
 
@@ -231,7 +238,7 @@ def _cue_page(dialog) -> QWidget:
     f_jumpcue_advanced.addRow(tr("Least gap (beats)"), dialog.sp_jumpcue_min_gap_beats)
     f_jumpcue_advanced.addRow(tr("Clear after the first singing (beats)"), dialog.sp_jumpcue_first_sung_beats)
     f_jumpcue_advanced.addRow(dialog.cb_jumpcue_avoid_cue_points)
-    f_jumpcue_advanced.addRow(tr("Parameters (NPZ)"), dialog.ed_jumpcue_pairs_parameter_path)
+    _model_row(f_jumpcue_advanced, tr("Parameters (NPZ)"), dialog.ed_jumpcue_pairs_parameter_path)
     note = QLabel(tr("Applies to tracks analyzed (or reanalyzed) from now on."))
     note.setEnabled(False)
     f_jumpcue.addRow(note)
