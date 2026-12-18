@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 22:18+0900\n"
+"POT-Creation-Date: 2026-12-18 22:30+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -298,10 +298,10 @@ msgid "Workers"
 msgstr "タスク"
 
 # | msgid "Tie-ups"
-#: app/window.py:310 ui/shortcuts.py:163 ui/windows/tieup_works.py:36
-#: ui/windows/tieup_works.py:209 ui/windows/tieup_works.py:266
-#: ui/windows/tieup_works.py:270 ui/windows/tieup_works.py:275
-#: ui/windows/tieup_works.py:284 ui/windows/tieup_works.py:347
+#: app/window.py:310 ui/shortcuts.py:162 ui/windows/tieup_works.py:36
+#: ui/windows/tieup_works.py:210 ui/windows/tieup_works.py:267
+#: ui/windows/tieup_works.py:271 ui/windows/tieup_works.py:276
+#: ui/windows/tieup_works.py:285 ui/windows/tieup_works.py:348
 msgid "Tie-up Works"
 msgstr "タイアップ作品"
 
@@ -322,23 +322,23 @@ msgid "Mixer"
 msgstr "ミキサー"
 
 #: app/window.py:370
-msgid "Deck Monitor: another DJ program's decks beside Mixlyzer's analysis"
-msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示"
+msgid "Deck Monitor: show another DJ program's decks beside Mixlyzer's analysis."
+msgstr "デッキモニター: 別の DJ ソフトのデッキを Mixlyzer の解析と並べて表示します。"
 
-#: app/window.py:510
+#: app/window.py:511
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "デッキには一度に 1 曲ずつロードします。複数のファイルを追加するには、下のライブラリにドロップしてください。"
 
-#: app/window.py:512
+#: app/window.py:513
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "デッキにロードできるオーディオファイルではありません。解析ファイルをインポートするには、下のライブラリのトラックにドロップしてください。"
 
 # | msgid "Unload track"
-#: app/window.py:543 ui/pane.py:142
+#: app/window.py:544 ui/pane.py:142
 msgid "Load to Deck"
 msgstr "デッキにロード"
 
@@ -346,70 +346,70 @@ msgstr "デッキにロード"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:558
+#: app/window.py:559
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI は Native オーディオエンジンでのみ動作します (環境設定 > オーディオ > エンジン)。"
 
 # | msgid "MIDI input"
-#: app/window.py:565
+#: app/window.py:566
 msgid "MIDI input on."
 msgstr "MIDI 入力オン。"
 
 # | msgid "MIDI input"
-#: app/window.py:565
+#: app/window.py:566
 msgid "MIDI input off."
 msgstr "MIDI 入力オフ。"
 
-#: app/window.py:617
+#: app/window.py:618
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python オーディオエンジンで再生中です。再起動する Native エンジンがありません。"
 
 # | msgid "Starting the reading worker"
-#: app/window.py:619
+#: app/window.py:620
 msgid "Restarting the audio engine..."
 msgstr "オーディオエンジンを再起動中..."
 
 # | msgid "Audio engine"
-#: app/window.py:623
+#: app/window.py:624
 msgid "Audio engine restarted."
 msgstr "オーディオエンジンを再起動しました。"
 
-#: app/window.py:624
+#: app/window.py:625
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "オーディオエンジンが起動しませんでした。2 秒ごとに再試行します。"
 
 # | msgid "Save Edits"
-#: app/window.py:684
+#: app/window.py:685
 msgid "Unsaved Edits"
 msgstr "未保存の編集"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:685
+#: app/window.py:686
 msgid "The loaded track has edits not saved."
 msgstr "ロード中のトラックに未保存の編集があります。"
 
 # | msgid "Save Edits"
-#: app/window.py:686
+#: app/window.py:687
 msgid "Save them?"
 msgstr "保存しますか?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:699
+#: app/window.py:700
 msgid "The edits could not be saved now: nothing was done."
 msgstr "現在は編集を保存できないため、何も行いませんでした。"
 
-#: app/window.py:718 app/window.py:780
+#: app/window.py:719 app/window.py:781
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "区間の再解析をキャンセルしました (トラックが変わりました)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:761
+#: app/window.py:762
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "トラックの解析を読み込めませんでした: {file}"
 
-#: app/window.py:765
+#: app/window.py:766
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -419,16 +419,16 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "スロット Z を超える JumpCUE {n} 個は表示されません ({file})。JumpCUE を編集するまでは保存されたまま残ります。"
 
-#: app/window.py:783
+#: app/window.py:784
 msgid "Track unloaded."
 msgstr "トラックをアンロードしました。"
 
-#: app/window.py:826 app/window.py:851 app/window.py:873
+#: app/window.py:827 app/window.py:852 app/window.py:874
 msgid "Track File Not Found"
 msgstr "トラックファイルが見つかりません"
 
 # | msgid "File not found: {path}"
-#: app/window.py:827
+#: app/window.py:828
 #, python-brace-format
 msgid ""
 "File not found: \"{name}\"\n"
@@ -441,87 +441,87 @@ msgstr ""
 "\n"
 "ファイルの場所を指定しますか?"
 
-#: app/window.py:831
+#: app/window.py:832
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "ファイルが見つからないトラックがあと {n} 曲あります。"
 
-#: app/window.py:841
+#: app/window.py:842
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} の場所を指定"
 
-#: app/window.py:883 app/window.py:901
+#: app/window.py:884 app/window.py:902
 msgid "Analysis saved to library."
 msgstr "解析をライブラリに保存しました。"
 
-#: app/window.py:886
+#: app/window.py:887
 msgid "Finished"
 msgstr "完了"
 
-#: app/window.py:897
+#: app/window.py:898
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "解析をライブラリに保存しました。エディターには未保存の編集が残っています。新しい解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:909
+#: app/window.py:910
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "解析をライブラリにインポートしました。エディターには未保存の編集が残っています。インポートした解析を表示するには、トラックをもう一度ロードしてください。"
 
-#: app/window.py:915
+#: app/window.py:916
 msgid "Analysis imported to library."
 msgstr "解析をライブラリにインポートしました。"
 
-#: app/window.py:931
+#: app/window.py:932
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "Wikipedia での調査待ち"
 
-#: app/window.py:937
+#: app/window.py:938
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "Wikipedia と Wikidata で調べています…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:942
+#: app/window.py:943
 msgid "The lookup failed."
 msgstr "調査できませんでした。"
 
-#: app/window.py:984
+#: app/window.py:985
 msgid "Rebuilding the sort index..."
 msgstr "並び替えインデックスを作り直しています..."
 
-#: app/window.py:986
+#: app/window.py:987
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "並び替えインデックスを作り直しました: 名前 {count} 件。"
 
-#: app/window.py:994 ui/windows/library_backup.py:57
+#: app/window.py:995 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "ライブラリのバックアップ"
 
-#: app/window.py:995 app/window.py:1011
+#: app/window.py:996 app/window.py:1012
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer ライブラリのバックアップ (*{suffix})"
 
-#: app/window.py:1005
+#: app/window.py:1006
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "エディターに保存していない編集があります。先に保存するか元に戻してください。復元すると Mixlyzer は再起動します。"
 
-#: app/window.py:1007 app/window.py:1010 app/window.py:1017 app/window.py:1024
-#: app/window.py:1066 ui/windows/library_backup.py:137
+#: app/window.py:1008 app/window.py:1011 app/window.py:1018 app/window.py:1025
+#: app/window.py:1067 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "ライブラリの復元"
 
-#: app/window.py:1047
+#: app/window.py:1048
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -533,29 +533,29 @@ msgstr[0] ""
 "{n} トラックを次のフォルダーに復元しました:\n"
 "{folder}"
 
-#: app/window.py:1050
+#: app/window.py:1051
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "{n} トラックのファイルのパスをこのデバイスのフォルダーにつなぎました。"
 
-#: app/window.py:1054
+#: app/window.py:1055
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "{n} 件のパスはそのままにしました: 新しいパスはすでに別のトラックのものです。"
 
-#: app/window.py:1058
+#: app/window.py:1059
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "{n} トラックはバックアップに保存された解析がありませんでした。"
 
-#: app/window.py:1062
+#: app/window.py:1063
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "バックアップのファイルに置き換えたファイルは、隣に残してあります:"
 
-#: app/window.py:1064
+#: app/window.py:1065
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "復元したライブラリを開くため、Mixlyzer を再起動します。"
 
@@ -578,7 +578,7 @@ msgid "JumpCUE pads"
 msgstr "JumpCUE パッド"
 
 #: core/controls/midi.py:50 ui/config/pipeline_map.py:34
-#: ui/edit_panel/cue_slots.py:339 ui/windows/deck_monitor.py:680
+#: ui/edit_panel/cue_slots.py:339 ui/windows/deck_monitor.py:681
 msgid "CUE points"
 msgstr "CUEポイント"
 
@@ -628,9 +628,11 @@ msgstr "デッキ {deck}: CUE"
 # | beat); " "held on it, plays until let go; playing, back to it and stop."
 #: core/controls/midi.py:81
 msgid ""
-"As rekordbox's CUE: stopped, sets the cue point; held on it, plays until "
-"let go; playing, back to it and stop."
-msgstr "rekordbox の CUE と同じ: 停止中はキューポイントを設定、キューポイントで押している間は再生、再生中はキューポイントに戻って停止。"
+"Works as rekordbox's CUE: when stopped, sets the cue point; when held on "
+"it, plays until released; when playing, returns to it and stops."
+msgstr ""
+"rekordbox の CUE "
+"と同じです。停止中はキューポイントを設定し、キューポイントで押している間は再生し、再生中はキューポイントに戻って停止します。"
 
 # | msgid "Unload track"
 # | msgid "Unload the track"
@@ -641,27 +643,29 @@ msgid "Deck {deck}: back to the track's start"
 msgstr "デッキ {deck}: 曲の先頭へ"
 
 #: core/controls/midi.py:85
-msgid "As rekordbox's SHIFT + CUE: the track's start, playing on if it plays."
+msgid ""
+"Works as rekordbox's SHIFT + CUE: returns to the track's start and keeps "
+"playing if it plays."
 msgstr "rekordbox の SHIFT + CUE と同じ: 曲の先頭へ移動し、再生中なら再生を続けます。"
 
 # | msgid "Load the selected track"
-#: core/controls/midi.py:86
+#: core/controls/midi.py:87
 #, python-brace-format
 msgid "Deck {deck}: LOAD (the selected track)"
 msgstr "デッキ {deck}: LOAD (選択した曲)"
 
-#: core/controls/midi.py:88
+#: core/controls/midi.py:89
 #, python-brace-format
 msgid "Deck {deck}: MASTER TEMPO"
 msgstr "デッキ {deck}: MASTER TEMPO"
 
 # | msgid "Master tempo: time stretch keeps the pitch"
 # | msgid "Key lock: the time stretch keeps the pitch."
-#: core/controls/midi.py:89
-msgid "Key lock: a tempo change keeps the pitch."
+#: core/controls/midi.py:90
+msgid "Key lock: keeps the pitch when the tempo changes."
 msgstr "キーロック: テンポを変えても音程を保ちます。"
 
-#: core/controls/midi.py:90
+#: core/controls/midi.py:91
 #, python-brace-format
 msgid "Deck {deck}: TEMPO slider"
 msgstr "デッキ {deck}: TEMPO スライダー"
@@ -669,13 +673,13 @@ msgstr "デッキ {deck}: TEMPO スライダー"
 # | msgid "The tempo over the tempo range (Tempo range); its middle is 100%."
 # | msgid "" "The tempo over the tempo range; its middle is 100%. A pitch bend
 # | message " "or a CC."
-#: core/controls/midi.py:91
-msgid "The tempo over the tempo range; its middle is 100%."
-msgstr "テンポ範囲内のテンポ。中央が 100% です。"
+#: core/controls/midi.py:92
+msgid "Sets the tempo within the tempo range. The middle is 100%."
+msgstr "テンポ範囲内でテンポを設定します。中央が 100% です。"
 
 # | msgid "Tempo Analyzing"
 # | msgid "Tempo range"
-#: core/controls/midi.py:92
+#: core/controls/midi.py:93
 #, python-brace-format
 msgid "Deck {deck}: TEMPO RANGE"
 msgstr "デッキ {deck}: TEMPO RANGE"
@@ -683,50 +687,50 @@ msgstr "デッキ {deck}: TEMPO RANGE"
 # | msgid "The tempo fader's range: ±6% / ±10% / ±16% / WIDE (0%-200%), the
 # next
 # | one."
-#: core/controls/midi.py:93
-msgid "±6% / ±10% / ±16% / WIDE, the next one."
-msgstr "±6% / ±10% / ±16% / WIDE を順に切り替えます。"
-
 #: core/controls/midi.py:94
+msgid "Switches to the next tempo range: ±6% / ±10% / ±16% / WIDE."
+msgstr "次のテンポ範囲に切り替えます: ±6% / ±10% / ±16% / WIDE。"
+
+#: core/controls/midi.py:95
 #, python-brace-format
 msgid "Deck {deck}: TEMPO RESET"
 msgstr "デッキ {deck}: TEMPO RESET"
 
 # | msgid "Jog wheel: pitch bend"
-#: core/controls/midi.py:95
+#: core/controls/midi.py:96
 #, python-brace-format
 msgid "Deck {deck}: PITCH BEND −"
 msgstr "デッキ {deck}: PITCH BEND −"
 
-#: core/controls/midi.py:96
-msgid "Held: the tempo bent down 4%."
+#: core/controls/midi.py:97
+msgid "Lowers the tempo by 4% while held."
 msgstr "押している間、テンポを 4% 下げます。"
 
 # | msgid "Jog wheel: pitch bend"
-#: core/controls/midi.py:97
+#: core/controls/midi.py:98
 #, python-brace-format
 msgid "Deck {deck}: PITCH BEND +"
 msgstr "デッキ {deck}: PITCH BEND +"
 
-#: core/controls/midi.py:98
-msgid "Held: the tempo bent up 4%."
+#: core/controls/midi.py:99
+msgid "Raises the tempo by 4% while held."
 msgstr "押している間、テンポを 4% 上げます。"
 
 # | msgid "Jog wheel: touch"
 # | msgid "Deck {deck}: jog wheel touch"
-#: core/controls/midi.py:99
+#: core/controls/midi.py:100
 #, python-brace-format
 msgid "Deck {deck}: JOG MODE (VINYL / CDJ)"
 msgstr "デッキ {deck}: JOG MODE (VINYL / CDJ)"
 
 # | msgid "" "A press switches the jog wheel's mode: VINYL (its top's touch
 # | holds the " "record) or CDJ (a bend only). Lit in VINYL mode."
-#: core/controls/midi.py:101
-msgid "A press switches the jog wheel's mode: VINYL or CDJ. Lit in VINYL mode."
-msgstr "押すたびにジョグダイヤルのモードが VINYL と CDJ で切り替わります。VINYL モードで点灯。"
+#: core/controls/midi.py:102
+msgid "Switches the jog wheel's mode between VINYL and CDJ. Lights in VINYL mode."
+msgstr "ジョグダイヤルのモードを VINYL と CDJ で切り替えます。VINYL モードで点灯します。"
 
 # | msgid "Jog wheel: touch"
-#: core/controls/midi.py:102
+#: core/controls/midi.py:103
 #, python-brace-format
 msgid "Deck {deck}: jog wheel touch"
 msgstr "デッキ {deck}: ジョグダイヤル タッチ"
@@ -737,11 +741,13 @@ msgstr "デッキ {deck}: ジョグダイヤル タッチ"
 # | msgid "" "The top touched: the record held (vinyl mode); let go, it plays
 # on
 # | (a " "spin: when it stops)."
-#: core/controls/midi.py:103
-msgid "The top touched: the record held (vinyl mode); let go, it plays on."
+#: core/controls/midi.py:104
+msgid ""
+"Touching the top holds the record (VINYL mode); releasing it resumes "
+"playback."
 msgstr "天面に触れるとレコードを押さえます (VINYL モード)。離すと再生を続けます。"
 
-#: core/controls/midi.py:104
+#: core/controls/midi.py:105
 #, python-brace-format
 msgid "Deck {deck}: jog wheel top"
 msgstr "デッキ {deck}: ジョグダイヤル 天面"
@@ -752,12 +758,12 @@ msgstr "デッキ {deck}: ジョグダイヤル 天面"
 # | msgid "Turned: touched, the record moves with it (33 1/3 rpm); else a
 # pitch
 # | bend."
-#: core/controls/midi.py:105
-msgid "Turned: touched, the record moves with it; else a pitch bend."
-msgstr "回すと: 触れている間はレコードが一緒に動き、それ以外はピッチベンド。"
+#: core/controls/midi.py:106
+msgid "When touched, moves the record with the wheel; otherwise bends the pitch."
+msgstr "触れている間はレコードを動かし、それ以外はピッチをベンドします。"
 
 # | msgid "Jog wheel: pitch bend"
-#: core/controls/midi.py:106
+#: core/controls/midi.py:107
 #, python-brace-format
 msgid "Deck {deck}: jog wheel side (pitch bend)"
 msgstr "デッキ {deck}: ジョグダイヤル 側面 (ピッチベンド)"
@@ -765,52 +771,54 @@ msgstr "デッキ {deck}: ジョグダイヤル 側面 (ピッチベンド)"
 # | msgid "" "The jog wheel turned: the tempo bent while it turns (a turn a
 # | second: " "+10%)."
 # | msgid "Turned: the tempo bent while it turns (a turn a second: +10%)."
-#: core/controls/midi.py:107
-msgid "Turned: the tempo bent while it turns."
+#: core/controls/midi.py:108
+msgid "Bends the tempo while turned."
 msgstr "回している間、テンポをベンドします。"
 
-#: core/controls/midi.py:108
+#: core/controls/midi.py:109
 #, python-brace-format
 msgid "Deck {deck}: jog wheel search (SHIFT)"
 msgstr "デッキ {deck}: ジョグダイヤル サーチ (SHIFT)"
 
 # | msgid "" "Turned: a bar on or back for each eighth of a turn, as One bar
 # | forward / " "back."
-#: core/controls/midi.py:109
-msgid "Turned: a bar on or back for each eighth of a turn."
+#: core/controls/midi.py:110
+msgid "Moves one bar forward or back for each eighth of a turn."
 msgstr "回すと 1/8 回転ごとに 1 小節進む / 戻ります。"
 
-#: core/controls/midi.py:110
+#: core/controls/midi.py:111
 #, python-brace-format
 msgid "Deck {deck}: CUE CALL ◁"
 msgstr "デッキ {deck}: CUE CALL ◁"
 
-#: core/controls/midi.py:111
-msgid "The CUE point before (stopped); the cue point moves there."
-msgstr "前の CUEポイントへ (停止中)。キューポイントもそこへ移ります。"
-
 #: core/controls/midi.py:112
+msgid ""
+"When stopped, moves to the previous CUE point; the cue point moves there "
+"too."
+msgstr "停止中に前の CUEポイントへ移動します。キューポイントもそこへ移ります。"
+
+#: core/controls/midi.py:114
 #, python-brace-format
 msgid "Deck {deck}: CUE CALL ▷"
 msgstr "デッキ {deck}: CUE CALL ▷"
 
-#: core/controls/midi.py:113
-msgid "The CUE point after (stopped); the cue point moves there."
-msgstr "次の CUEポイントへ (停止中)。キューポイントもそこへ移ります。"
+#: core/controls/midi.py:115
+msgid "When stopped, moves to the next CUE point; the cue point moves there too."
+msgstr "停止中に次の CUEポイントへ移動します。キューポイントもそこへ移ります。"
 
-#: core/controls/midi.py:114
+#: core/controls/midi.py:116
 #, python-brace-format
 msgid "Deck {deck}: MEMORY"
 msgstr "デッキ {deck}: MEMORY"
 
 # | msgid "MEMORY: set a CUE point at the nearest beat or track edge"
 # | msgid "A CUE point at the nearest beat (an edit)."
-#: core/controls/midi.py:115
-msgid "A CUE point at the nearest beat."
-msgstr "最も近い拍に CUEポイントを設定。"
+#: core/controls/midi.py:117
+msgid "Sets a CUE point at the nearest beat."
+msgstr "最も近い拍に CUEポイントを設定します。"
 
 # | msgid "Delete CUE point {time}"
-#: core/controls/midi.py:116
+#: core/controls/midi.py:118
 #, python-brace-format
 msgid "Deck {deck}: CUE point DELETE"
 msgstr "デッキ {deck}: CUEポイント DELETE"
@@ -819,12 +827,12 @@ msgstr "デッキ {deck}: CUEポイント DELETE"
 # | msgid "No CUE point at the playhead."
 # | msgid "The CUE point the playhead is on, as after CALL."
 # | msgid "The CUE point the playhead is on (an edit)."
-#: core/controls/midi.py:117
-msgid "The CUE point the playhead is on."
-msgstr "再生位置にある CUEポイント。"
+#: core/controls/midi.py:119
+msgid "Deletes the CUE point at the playhead."
+msgstr "再生位置にある CUEポイントを削除します。"
 
 # | msgid "Delete JumpCUE {letter}"
-#: core/controls/midi.py:121
+#: core/controls/midi.py:123
 #, python-brace-format
 msgid "Deck {deck}: JumpCUE {letter}"
 msgstr "デッキ {deck}: JumpCUE {letter}"
@@ -832,104 +840,106 @@ msgstr "デッキ {deck}: JumpCUE {letter}"
 # | msgid "Jump here on the next beat (when stopped: move the playhead here)"
 # | msgid "" "JUMP on the next beat (stopped: the playhead there); an empty
 # | slot: SET " "(an edit). Lit while set."
-#: core/controls/midi.py:123
-msgid "JUMP on the next beat; an empty slot: SET. Lit while set."
-msgstr "次のビートで JUMP。空きスロットなら SET。設定済みのとき点灯します。"
+#: core/controls/midi.py:125
+msgid ""
+"Jumps on the next beat; on an empty slot, sets a JumpCUE. Lights while "
+"set."
+msgstr "次の拍でジャンプします。空きスロットでは JumpCUE を設定します。設定済みのとき点灯します。"
 
 # | msgid "Delete JumpCUE {letter}"
-#: core/controls/midi.py:124
+#: core/controls/midi.py:126
 #, python-brace-format
 msgid "Deck {deck}: JumpCUE {letter} delete"
 msgstr "デッキ {deck}: JumpCUE {letter} 削除"
 
 # | msgid "As SHIFT + a pad (an edit)."
-#: core/controls/midi.py:126
-msgid "As SHIFT + a pad."
-msgstr "SHIFT + パッドと同じ。"
+#: core/controls/midi.py:128
+msgid "Works as SHIFT + a pad."
+msgstr "SHIFT + パッドと同じです。"
 
-#: core/controls/midi.py:129
+#: core/controls/midi.py:131
 #, python-brace-format
 msgid "Deck {deck}: BEAT JUMP ◁ {beats}"
 msgstr "デッキ {deck}: BEAT JUMP ◁ {beats}"
 
-#: core/controls/midi.py:131
+#: core/controls/midi.py:133
 #, python-brace-format
 msgid "Deck {deck}: BEAT JUMP ▷ {beats}"
 msgstr "デッキ {deck}: BEAT JUMP ▷ {beats}"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:135
+#: core/controls/midi.py:137
 #, python-brace-format
 msgid "Deck {deck}: KEY −"
 msgstr "デッキ {deck}: KEY −"
 
 # | msgid "A semitone down: the current segment's key"
-#: core/controls/midi.py:136
-msgid "The key a semitone down (the tempo kept)."
+#: core/controls/midi.py:138
+msgid "Lowers the key by a semitone; the tempo stays."
 msgstr "キーを半音下げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:137
+#: core/controls/midi.py:139
 #, python-brace-format
 msgid "Deck {deck}: KEY +"
 msgstr "デッキ {deck}: KEY +"
 
-#: core/controls/midi.py:138
-msgid "The key a semitone up (the tempo kept)."
+#: core/controls/midi.py:140
+msgid "Raises the key by a semitone; the tempo stays."
 msgstr "キーを半音上げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: TEMPO RESET"
-#: core/controls/midi.py:139
+#: core/controls/midi.py:141
 #, python-brace-format
 msgid "Deck {deck}: KEY RESET"
 msgstr "デッキ {deck}: KEY RESET"
 
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
-#: core/controls/midi.py:140 ui/shortcuts.py:93
-msgid "The track's own key."
+#: core/controls/midi.py:142 ui/shortcuts.py:93
+msgid "Resets the key to the track's own key."
 msgstr "トラックの元のキーに戻します。"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:141
+#: core/controls/midi.py:143
 #, python-brace-format
 msgid "Deck {deck}: KEY knob"
 msgstr "デッキ {deck}: KEY つまみ"
 
-#: core/controls/midi.py:142
+#: core/controls/midi.py:144
 msgid ""
-"The key shift, continuous: the middle the track's own key, the ends ±6 "
-"semitones."
+"Shifts the key continuously: the middle is the track's own key, the ends "
+"±6 semitones."
 msgstr "キーシフトを連続で調整します。中央がトラックの元のキー、両端が ±6 半音です。"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:143
+#: core/controls/midi.py:145
 #, python-brace-format
 msgid "Deck {deck}: KEY −5 cents"
 msgstr "デッキ {deck}: KEY −5 セント"
 
 # | msgid "A semitone down: the current segment's key"
-#: core/controls/midi.py:144
-msgid "The key 5 cents down (the tempo kept)."
+#: core/controls/midi.py:146
+msgid "Lowers the key by 5 cents; the tempo stays."
 msgstr "キーを 5 セント下げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:145
+#: core/controls/midi.py:147
 #, python-brace-format
 msgid "Deck {deck}: KEY +5 cents"
 msgstr "デッキ {deck}: KEY +5 セント"
 
-#: core/controls/midi.py:146
-msgid "The key 5 cents up (the tempo kept)."
+#: core/controls/midi.py:148
+msgid "Raises the key by 5 cents; the tempo stays."
 msgstr "キーを 5 セント上げます (テンポはそのまま)。"
 
 # | msgid "Deck {deck}: CUE"
-#: core/controls/midi.py:149
+#: core/controls/midi.py:151
 #, python-brace-format
 msgid "Deck {deck}: KEY {shift}"
 msgstr "デッキ {deck}: KEY {shift}"
 
-#: core/controls/midi.py:159
+#: core/controls/midi.py:161
 #, python-brace-format
 msgid "Channel {channel}: channel fader"
 msgstr "チャンネル {channel}: チャンネルフェーダー"
@@ -937,43 +947,45 @@ msgstr "チャンネル {channel}: チャンネルフェーダー"
 # | msgid "Output buffer"
 # | msgid "Output device"
 # | msgid "The device's"
-#: core/controls/midi.py:160
-msgid "The deck's volume."
-msgstr "デッキの音量。"
+#: core/controls/midi.py:162
+msgid "Sets the deck's volume."
+msgstr "デッキの音量を調整します。"
 
-#: core/controls/midi.py:161
+#: core/controls/midi.py:163
 #, python-brace-format
 msgid "Channel {channel}: TRIM"
 msgstr "チャンネル {channel}: TRIM"
 
 # | msgid "" "The channel's level before its EQ and fader: -24 to +9 dB, the
 # | middle 0 " "dB."
-#: core/controls/midi.py:162
-msgid "The channel's level before its EQ and fader: -24 to +9 dB."
-msgstr "チャンネルの EQ とフェーダーの前のレベル: -24 ～ +9 dB。"
+#: core/controls/midi.py:164
+msgid "Sets the channel's level before its EQ and fader: -24 to +9 dB."
+msgstr "EQ とフェーダーの前のチャンネルレベルを調整します: -24 ～ +9 dB。"
 
-#: core/controls/midi.py:163
+#: core/controls/midi.py:165
 #, python-brace-format
 msgid "Channel {channel}: EQ HI"
 msgstr "チャンネル {channel}: EQ HI"
 
-#: core/controls/midi.py:164 core/controls/midi.py:166
-#: core/controls/midi.py:168
-msgid "An isolator band: the bottom kills it, the middle 0 dB, the top +6 dB."
-msgstr "アイソレーターのバンド: 一番下でカット、中央 0 dB、一番上 +6 dB。"
+#: core/controls/midi.py:166 core/controls/midi.py:168
+#: core/controls/midi.py:170
+msgid ""
+"Sets an isolator band: the bottom cuts it, the middle is 0 dB, the top +6"
+" dB."
+msgstr "アイソレーターのバンドを調整します。一番下でカット、中央が 0 dB、一番上が +6 dB です。"
 
-#: core/controls/midi.py:165
+#: core/controls/midi.py:167
 #, python-brace-format
 msgid "Channel {channel}: EQ MID"
 msgstr "チャンネル {channel}: EQ MID"
 
-#: core/controls/midi.py:167
+#: core/controls/midi.py:169
 #, python-brace-format
 msgid "Channel {channel}: EQ LOW"
 msgstr "チャンネル {channel}: EQ LOW"
 
 # | msgid "Channel {channel}: channel fader"
-#: core/controls/midi.py:169
+#: core/controls/midi.py:171
 #, python-brace-format
 msgid "Channel {channel}: COLOR (Sound Color FX)"
 msgstr "チャンネル {channel}: COLOR (Sound Color FX)"
@@ -981,14 +993,14 @@ msgstr "チャンネル {channel}: COLOR (Sound Color FX)"
 # | msgid "" "The Sound Color FX picked, on the channel: its middle off, its
 # two
 # | " "flavours left and right (a DDJ's CFX knob)."
-#: core/controls/midi.py:171
+#: core/controls/midi.py:173
 msgid ""
-"The Sound Color FX picked, on the channel: its middle off, its two "
-"flavours left and right."
-msgstr "選んだ Sound Color FX をチャンネルにかけます: 中央でオフ、左右で効果が変わります。"
+"Applies the selected Sound Color FX to the channel: off in the middle, a "
+"different effect on each side."
+msgstr "選んだ Sound Color FX をチャンネルにかけます。中央でオフ、左右で効果が変わります。"
 
 # | msgid "Level meter (output)"
-#: core/controls/midi.py:173
+#: core/controls/midi.py:175
 #, python-brace-format
 msgid "Channel {channel}: level meter (output)"
 msgstr "チャンネル {channel}: レベルメーター (出力)"
@@ -996,40 +1008,40 @@ msgstr "チャンネル {channel}: レベルメーター (出力)"
 # | msgid "" "The controller's level meter shows the deck's peak meter (a CC
 # | sent: its " "segments lit, -30 to +12 dB, as 0 - 127); taken from a
 # | rekordbox mapping " "(its ChannelLevel), not learned."
-#: core/controls/midi.py:175
+#: core/controls/midi.py:177
 msgid ""
 "The controller's level meter shows the deck's peak meter; taken from a "
 "rekordbox mapping, not learned."
 msgstr "コントローラーのレベルメーターにデッキのピークメーターを表示します。Learn ではなく rekordbox のマッピングから読み込みます。"
 
 # | msgid "Sound Color FX: the next effect"
-#: core/controls/midi.py:183
+#: core/controls/midi.py:185
 #, python-brace-format
 msgid "Sound Color FX: {effect}"
 msgstr "Sound Color FX: {effect}"
 
-#: core/controls/midi.py:185
-msgid "A press picks it; pressed again, none. Lit while picked."
-msgstr "押すと選択、もう一度押すと解除。選択中は点灯。"
+#: core/controls/midi.py:187
+msgid "Selects the effect; pressed again, deselects it. Lights while selected."
+msgstr "エフェクトを選択します。もう一度押すと解除します。選択中は点灯します。"
 
 # | msgid "Sound Color FX: the next effect"
-#: core/controls/midi.py:187
+#: core/controls/midi.py:189
 msgid "Sound Color FX: PARAMETER"
 msgstr "Sound Color FX: PARAMETER"
 
-#: core/controls/midi.py:188
-msgid "The effect's quantity."
-msgstr "エフェクトの量。"
+#: core/controls/midi.py:190
+msgid "Sets the effect's amount."
+msgstr "エフェクトの量を調整します。"
 
-#: core/controls/midi.py:194
+#: core/controls/midi.py:196
 msgid "Browser: BROWSE knob"
 msgstr "ブラウザー: BROWSE つまみ"
 
-#: core/controls/midi.py:195
-msgid "Turned: the next / previous track."
-msgstr "回すと次 / 前の曲。"
+#: core/controls/midi.py:197
+msgid "Moves to the next or previous track."
+msgstr "次 / 前の曲に移動します。"
 
-#: core/controls/midi.py:196
+#: core/controls/midi.py:198
 msgid "Browser: BROWSE pressed"
 msgstr "ブラウザー: BROWSE つまみを押す"
 
@@ -1037,32 +1049,32 @@ msgstr "ブラウザー: BROWSE つまみを押す"
 # in
 # | the " "library."
 # | msgid "To the sources panel (playlists, folders) and back."
-#: core/controls/midi.py:197
-msgid "To the sources panel and back."
+#: core/controls/midi.py:199
+msgid "Moves to the sources panel and back."
 msgstr "ソースパネルへ移動し、また戻ります。"
 
 # | msgid "Playhead one bar back"
 # | msgid "One bar back"
-#: core/controls/midi.py:198
+#: core/controls/midi.py:200
 msgid "Browser: BACK"
 msgstr "ブラウザー: BACK"
 
 # | msgid "Unload track"
 # | msgid "Unload the track"
 # | msgid "Back to the tracks"
-#: core/controls/midi.py:199
-msgid "Back to the tracks."
+#: core/controls/midi.py:201
+msgid "Returns to the track list."
 msgstr "曲リストに戻ります。"
 
-#: core/controls/midi.py:200
+#: core/controls/midi.py:202
 msgid "Browser: waveform zoom (SHIFT + BROWSE)"
 msgstr "ブラウザー: 波形ズーム (SHIFT + BROWSE)"
 
-#: core/controls/midi.py:201
-msgid "Turned: the waveform zoomed in / out."
+#: core/controls/midi.py:203
+msgid "Zooms the waveform in or out."
 msgstr "回すと波形を拡大 / 縮小します。"
 
-#: core/controls/midi.py:203
+#: core/controls/midi.py:205
 msgid "Master: level"
 msgstr "マスター: レベル"
 
@@ -1089,7 +1101,7 @@ msgid "A playlist named \"{name}\" is already in this folder."
 msgstr "このフォルダーには「{name}」というプレイリストがすでにあります。"
 
 #: core/library/tieups.py:250 ui/library/tabs/tieup_editor.py:344
-#: ui/windows/tieup_works.py:276
+#: ui/windows/tieup_works.py:277
 #, python-brace-format
 msgid "A language is written as ko-KR (language-REGION): {code}"
 msgstr "言語は ko-KR (言語-地域) の形で書きます: {code}"
@@ -1386,7 +1398,7 @@ msgid "Processing Waveform"
 msgstr "波形を処理中"
 
 #: core/workers/analysis_texts.py:15 ui/config/pipeline_map.py:32
-#: ui/config/view.py:169 ui/config/view.py:208
+#: ui/config/view.py:170 ui/config/view.py:209
 msgid "Waveform"
 msgstr "波形"
 
@@ -1398,7 +1410,7 @@ msgstr "テンポを解析中"
 msgid "Phrase Boundary Analyzing"
 msgstr "フレーズ境界を解析中"
 
-#: core/workers/analysis_texts.py:17 ui/config/analysis.py:269
+#: core/workers/analysis_texts.py:17 ui/config/analysis.py:270
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
 #: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
 #: ui/shortcuts.py:38
@@ -1413,9 +1425,9 @@ msgstr "JumpCUE を解析中"
 msgid "Analyzing Keys"
 msgstr "キーを解析中"
 
-#: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
+#: core/workers/analysis_texts.py:19 ui/config/analysis.py:269
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:249
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:250
 msgid "Key"
 msgstr "キー"
 
@@ -1872,14 +1884,14 @@ msgstr "相対または絶対の .npz パス"
 msgid "relative or absolute .json path"
 msgstr "相対または絶対の .json パス"
 
-#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:286
-#: ui/config/view.py:206
+#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:287
+#: ui/config/view.py:207
 msgid "General"
 msgstr "一般"
 
 #: ui/config/analysis.py:45
-msgid "How many tracks are analyzed at once."
-msgstr "同時に解析するトラックの数です。"
+msgid "Set how many tracks are analyzed at once."
+msgstr "同時に解析するトラックの数を設定します。"
 
 # | msgid "Analysis canceled"
 #: ui/config/analysis.py:46
@@ -1900,9 +1912,9 @@ msgstr "高速"
 
 #: ui/config/analysis.py:52
 msgid ""
-"<p>How much of the analysis is spent for speed. Balanced is faster with "
-"nearly always the same results; Fast is faster still, its phrases and "
-"JumpCUEs at times a little different.</p>"
+"<p>Choose how much of the analysis is traded for speed. Balanced is "
+"faster with nearly always the same results. Fast is faster still; its "
+"phrases and JumpCUEs are at times a little different.</p>"
 msgstr ""
 "<p>速度のために解析をどこまで省くかを選びます。バランスはより速く、結果はほぼ常に同じです。高速はさらに速く、フレーズと JumpCUE "
 "がときどき少し異なります。</p>"
@@ -1932,7 +1944,7 @@ msgstr ""
 msgid "Reads {low} - {high} BPM"
 msgstr "{low} - {high} BPM で読み取り"
 
-#: ui/config/analysis.py:77 ui/config/analysis.py:144
+#: ui/config/analysis.py:77 ui/config/analysis.py:143
 #: ui/windows/reanalyze_dialog.py:39 ui/windows/reanalyze_dialog.py:49
 msgid "Dynamic Analysis"
 msgstr "ダイナミック解析"
@@ -1941,13 +1953,13 @@ msgstr "ダイナミック解析"
 # | "Unchecked: one steady BPM for the whole track."
 #: ui/config/analysis.py:79
 msgid ""
-"Checked: tempo changes within a track.\n"
-"Unchecked: one steady BPM for the whole track."
+"Checked: finds tempo changes within a track.\n"
+"Unchecked: uses one steady BPM for the whole track."
 msgstr ""
 "オン: トラック内のテンポ変化を検出します。\n"
 "オフ: トラック全体を一定の BPM 1 つとして扱います。"
 
-#: ui/config/analysis.py:82 ui/windows/reanalyze_dialog.py:44
+#: ui/config/analysis.py:81 ui/windows/reanalyze_dialog.py:44
 msgid "Dynamic Downbeat"
 msgstr "ダイナミックダウンビート"
 
@@ -1955,10 +1967,10 @@ msgstr "ダイナミックダウンビート"
 # "Unchecked:
 # | one bar length and downbeat phase for the whole track.\n" "Always on with
 # | Dynamic Analysis."
-#: ui/config/analysis.py:84 ui/windows/reanalyze_dialog.py:46
+#: ui/config/analysis.py:83 ui/windows/reanalyze_dialog.py:46
 msgid ""
-"Checked: odd bars and meter changes within a track.\n"
-"Unchecked: one bar length and downbeat phase for the whole track."
+"Checked: finds odd bars and meter changes within a track.\n"
+"Unchecked: uses one bar length and downbeat phase for the whole track."
 msgstr ""
 "オン: トラック内の端数小節や拍子の変化を検出します。\n"
 "オフ: トラック全体で小節の長さとダウンビートの位相を 1 つに固定します。"
@@ -1966,72 +1978,72 @@ msgstr ""
 # | msgid "" "Gradient-boosted onset model (.npz) that places the tracker's
 # | tempo " "changes."
 # | msgid "The model (.npz) that places the tracker's tempo changes."
-#: ui/config/analysis.py:100
-msgid "The model that places the tracker's tempo changes."
-msgstr "トラッカーのテンポ変化の位置を決めるモデル。"
+#: ui/config/analysis.py:99
+msgid "Choose the model that places the tracker's tempo changes."
+msgstr "トラッカーのテンポ変化の位置を決めるモデルを選びます。"
 
 # | msgid "The frame TCN (.npz, its trainings) that hears the beats and
 # | downbeats."
 # | msgid "The model (.npz) that hears the beats and downbeats."
-#: ui/config/analysis.py:105
-msgid "The model that hears the beats and downbeats."
-msgstr "拍とダウンビートを聞き取るモデル。"
+#: ui/config/analysis.py:104
+msgid "Choose the model that detects the beats and downbeats."
+msgstr "拍とダウンビートを検出するモデルを選びます。"
 
 # | msgid "" "The metronome critic (.npz, its fold models) that judges 3:2 /
 # 4:3
 # | " "readings."
 # | msgid "The model (.npz) that judges 3:2 / 4:3 readings."
-#: ui/config/analysis.py:110
-msgid "The model that judges 3:2 / 4:3 readings."
-msgstr "3:2 / 4:3 の読み取りを判定するモデル。"
+#: ui/config/analysis.py:109
+msgid "Choose the model that judges 3:2 / 4:3 readings."
+msgstr "3:2 / 4:3 の読み取りを判定するモデルを選びます。"
 
 # | msgid "The frame TCN (.npz, its trainings) that hears the beats and
 # | downbeats."
 # | msgid "The model (.npz) that hears the beats and downbeats."
-#: ui/config/analysis.py:117
-msgid "The model that places the bars' downbeats."
-msgstr "小節のダウンビートの位置を決めるモデル。"
+#: ui/config/analysis.py:116
+msgid "Choose the model that places the bars' downbeats."
+msgstr "小節のダウンビートの位置を決めるモデルを選びます。"
 
-#: ui/config/analysis.py:122 ui/windows/reanalyze_dialog.py:89
+#: ui/config/analysis.py:121 ui/windows/reanalyze_dialog.py:89
 msgid "BPM min"
 msgstr "最小 BPM"
 
-#: ui/config/analysis.py:127 ui/config/analysis.py:157
-#: ui/config/analysis.py:171 ui/config/library.py:279 ui/config/library.py:296
-#: ui/config/playback.py:112 ui/config/view.py:201
+#: ui/config/analysis.py:126 ui/config/analysis.py:157
+#: ui/config/analysis.py:171 ui/config/library.py:280 ui/config/library.py:297
+#: ui/config/playback.py:112 ui/config/view.py:202
 msgid "Advanced"
 msgstr "詳細設定"
 
-#: ui/config/analysis.py:129
+#: ui/config/analysis.py:128
 msgid "Tempo-change onset (NPZ)"
 msgstr "テンポ変化オンセット (NPZ)"
 
-#: ui/config/analysis.py:130
+#: ui/config/analysis.py:129
 msgid "Beat TCN (NPZ)"
 msgstr "ビート TCN (NPZ)"
 
-#: ui/config/analysis.py:131
+#: ui/config/analysis.py:130
 msgid "Metronome critic (NPZ)"
 msgstr "メトロノームクリティック (NPZ)"
 
-#: ui/config/analysis.py:132
+#: ui/config/analysis.py:131
 msgid "Downbeat model (NPZ)"
 msgstr "ダウンビートモデル (NPZ)"
 
-#: ui/config/analysis.py:133
+#: ui/config/analysis.py:132
 msgid "Decoder costs (JSON)"
 msgstr "デコーダーコスト (JSON)"
 
-#: ui/config/analysis.py:146 ui/windows/reanalyze_dialog.py:51
+#: ui/config/analysis.py:145 ui/windows/reanalyze_dialog.py:51
 msgid ""
-"Key changes within a track. Off: one key for the whole track, the key of "
-"its intro, outro and interludes."
+"Finds key changes within a track. Off: uses one key for the whole track, "
+"the key of its intro, outro and interludes."
 msgstr "トラック内のキーの変化を検出します。オフ: トラック全体でキーを 1 つにします (イントロ、アウトロ、インタールードのキー)。"
 
 # | msgid "The key model (.npz). A missing file means the shipped model."
 #: ui/config/analysis.py:155
-msgid "Empty or missing: the shipped model."
-msgstr "空欄またはファイルがない場合は同梱モデル。"
+msgid "If empty or missing, the shipped model is used."
+msgstr "空欄またはファイルがない場合は、同梱のモデルを使います。"
 
 #: ui/config/analysis.py:159
 msgid "Key model (NPZ)"
@@ -2039,10 +2051,10 @@ msgstr "キーモデル (NPZ)"
 
 # | msgid "Learned phrase model (.npz)."
 #: ui/config/analysis.py:170
-msgid "The learned phrase model."
-msgstr "学習済みのフレーズモデル。"
+msgid "Choose the learned phrase model."
+msgstr "学習済みのフレーズモデルを選びます。"
 
-#: ui/config/analysis.py:173 ui/config/analysis.py:233
+#: ui/config/analysis.py:173 ui/config/analysis.py:234
 msgid "Parameters (NPZ)"
 msgstr "パラメーター (NPZ)"
 
@@ -2050,7 +2062,7 @@ msgstr "パラメーター (NPZ)"
 msgid "CUE point"
 msgstr "CUEポイント"
 
-#: ui/config/analysis.py:185 ui/config/analysis.py:337 ui/config/playback.py:70
+#: ui/config/analysis.py:185 ui/config/analysis.py:338 ui/config/playback.py:70
 #: ui/windows/reanalyze_dialog.py:57
 msgid "Off"
 msgstr "オフ"
@@ -2062,8 +2074,8 @@ msgstr "オフ"
 # | msgid "" "The mark the analysis puts at the automatic start position (the
 # | lead-in " "end, the first downbeat or 0:00)."
 #: ui/config/analysis.py:187
-msgid "The mark the analysis puts at the automatic start position."
-msgstr "解析が自動開始位置に置くマーク。"
+msgid "Choose the mark the analysis puts at the automatic start position."
+msgstr "解析が自動開始位置に置くマークを選びます。"
 
 #: ui/config/analysis.py:191 ui/windows/reanalyze_dialog.py:97
 msgid "Automatic start"
@@ -2079,8 +2091,8 @@ msgid "Analyze JumpCUEs"
 msgstr "JumpCUE を解析"
 
 #: ui/config/analysis.py:195 ui/windows/reanalyze_dialog.py:63
-msgid "Off: the analysis finds no JumpCUE (AutoCUE's JumpCUE is still set)."
-msgstr "オフにすると JumpCUE を解析しません (AutoCUE の JumpCUE は設定されます)。"
+msgid "Off: the analysis finds no JumpCUE. AutoCUE's JumpCUE is still set."
+msgstr "オフにすると JumpCUE を解析しません。AutoCUE の JumpCUE は設定されます。"
 
 #: ui/config/analysis.py:198
 msgid "First CHORUS"
@@ -2100,8 +2112,8 @@ msgid "Anywhere"
 msgstr "制限なし"
 
 #: ui/config/analysis.py:200
-msgid "Where the earlier point of the JumpCUE may be."
-msgstr "JumpCUE の前側の地点を置ける場所です。"
+msgid "Choose where the earlier point of the JumpCUE may be."
+msgstr "JumpCUE の前側の地点を置ける場所を選びます。"
 
 # | msgid "Shortcuts"
 #: ui/config/analysis.py:202
@@ -2111,8 +2123,8 @@ msgstr "最後の CHORUS"
 # | msgid "Split the current segment at the playhead"
 # | msgid "Delete the CUE point at the playhead"
 #: ui/config/analysis.py:204
-msgid "Where the later point of the JumpCUE may be."
-msgstr "JumpCUE の後側の地点を置ける場所です。"
+msgid "Choose where the later point of the JumpCUE may be."
+msgstr "JumpCUE の後側の地点を置ける場所を選びます。"
 
 #: ui/config/analysis.py:207
 msgid "A point this many beats before or after a section still counts as in it."
@@ -2146,69 +2158,71 @@ msgstr "最小スコア"
 
 # | msgid "Learned JumpCUE model (.npz)."
 #: ui/config/analysis.py:219
-msgid "The learned JumpCUE model."
-msgstr "学習済みの JumpCUE モデル。"
+msgid "Choose the learned JumpCUE model."
+msgstr "学習済みの JumpCUE モデルを選びます。"
 
 #: ui/config/analysis.py:222
 msgid "The two points are at least this many beats apart."
 msgstr "2 つの地点を少なくともこのビート数だけ離します。"
 
 #: ui/config/analysis.py:225
-msgid "No point within this many beats of where the singing first starts."
+msgid ""
+"No point is placed within this many beats of where the singing first "
+"starts."
 msgstr "歌が最初に始まってからこのビート数のあいだは地点を置きません。"
 
 # | msgid "Edit the JumpCUEs and CUE points"
-#: ui/config/analysis.py:226
+#: ui/config/analysis.py:227
 msgid "Move a JumpCUE off CUE points"
 msgstr "CUEポイント上の JumpCUE を移動"
 
-#: ui/config/analysis.py:227
+#: ui/config/analysis.py:228
 msgid "When both points sit on CUE points, the JumpCUE moves 8 beats earlier."
 msgstr "両方の地点が CUEポイント上にあるとき、JumpCUE を 8 ビート前に移します。"
 
-#: ui/config/analysis.py:228
+#: ui/config/analysis.py:229
 msgid "JumpCUE Advanced"
 msgstr "JumpCUE 詳細設定"
 
-#: ui/config/analysis.py:230
+#: ui/config/analysis.py:231
 msgid "Least gap (beats)"
 msgstr "最小間隔 (ビート)"
 
-#: ui/config/analysis.py:231
+#: ui/config/analysis.py:232
 msgid "Clear after the first singing (beats)"
 msgstr "歌い出し後の空き (ビート)"
 
-#: ui/config/analysis.py:234 ui/config/analysis.py:325
+#: ui/config/analysis.py:235 ui/config/analysis.py:326
 msgid "Applies to tracks analyzed (or reanalyzed) from now on."
 msgstr "今後解析 (または再解析) するトラックに適用されます。"
 
-#: ui/config/analysis.py:266
+#: ui/config/analysis.py:267
 msgid "Global"
 msgstr "全体"
 
-#: ui/config/analysis.py:267 ui/config/pipeline_map.py:23
+#: ui/config/analysis.py:268 ui/config/pipeline_map.py:23
 #: ui/windows/reanalyze_dialog.py:87
 msgid "Beat"
 msgstr "ビート"
 
-#: ui/config/analysis.py:270 ui/config/pipeline_map.py:25
+#: ui/config/analysis.py:271 ui/config/pipeline_map.py:25
 #: ui/config/pipeline_map.py:26
 msgid "CUE"
 msgstr "CUE"
 
-#: ui/config/analysis.py:283 ui/windows/workers.py:25
+#: ui/config/analysis.py:284 ui/windows/workers.py:25
 msgid "Analysis"
 msgstr "解析"
 
 # | msgid "Phrase labels"
 # | msgid "by phrase label"
-#: ui/config/analysis.py:290
+#: ui/config/analysis.py:291
 msgid "CUE points by phrase label"
 msgstr "フレーズラベルごとの CUEポイント"
 
 # | msgid "Also between two of them"
 # | msgid "Between two of them: from the first"
-#: ui/config/analysis.py:293
+#: ui/config/analysis.py:294
 msgid "Between two of them"
 msgstr "同じラベルの間"
 
@@ -2216,115 +2230,115 @@ msgstr "同じラベルの間"
 # | msgid "Split at the playhead"
 # | msgid "Listen to the last"
 # | msgid "from the last"
-#: ui/config/analysis.py:294
+#: ui/config/analysis.py:295
 msgid "from the first"
 msgstr "先頭から"
 
 # | msgid "Split the current segment at the playhead"
 # | msgid "Split at the playhead"
 # | msgid "Listen to the last"
-#: ui/config/analysis.py:295
+#: ui/config/analysis.py:296
 msgid "from the last"
 msgstr "末尾から"
 
-#: ui/config/analysis.py:299
+#: ui/config/analysis.py:300
 msgid "At start"
 msgstr "開始位置"
 
-#: ui/config/analysis.py:300
+#: ui/config/analysis.py:301
 msgid "At end"
 msgstr "終了位置"
 
-#: ui/config/analysis.py:303
-#, python-brace-format
-msgid "A CUE point where a {label} phrase starts"
-msgstr "{label} フレーズが始まる位置に CUEポイント"
-
 #: ui/config/analysis.py:304
 #, python-brace-format
-msgid "A CUE point where a {label} phrase ends"
-msgstr "{label} フレーズが終わる位置に CUEポイント"
+msgid "Sets a CUE point where a {label} phrase starts."
+msgstr "{label} フレーズが始まる位置に CUEポイントを設定します。"
 
 #: ui/config/analysis.py:305
 #, python-brace-format
-msgid ""
-"Where {label} phrases follow each other: how many of the boundaries "
-"between them, counted from the first, get a CUE point."
-msgstr "{label} フレーズが続くとき、その間の境界のうち先頭から何個に CUEポイントを打つかです。"
+msgid "Sets a CUE point where a {label} phrase ends."
+msgstr "{label} フレーズが終わる位置に CUEポイントを設定します。"
 
-#: ui/config/analysis.py:307
+#: ui/config/analysis.py:306
 #, python-brace-format
 msgid ""
-"Where {label} phrases follow each other: how many of the boundaries "
-"between them, counted from the last, get a CUE point."
-msgstr "{label} フレーズが続くとき、その間の境界のうち末尾から何個に CUEポイントを打つかです。"
+"Where {label} phrases follow each other, sets how many of the boundaries "
+"between them get a CUE point, counted from the first."
+msgstr "{label} フレーズが続くとき、その間の境界のうち先頭から何個に CUEポイントを設定するかを決めます。"
+
+#: ui/config/analysis.py:308
+#, python-brace-format
+msgid ""
+"Where {label} phrases follow each other, sets how many of the boundaries "
+"between them get a CUE point, counted from the last."
+msgstr "{label} フレーズが続くとき、その間の境界のうち末尾から何個に CUEポイントを設定するかを決めます。"
 
 # | msgid "CUE Points"
-#: ui/config/analysis.py:333
+#: ui/config/analysis.py:334
 msgid "CUE point limits"
 msgstr "CUEポイントの制限"
 
-#: ui/config/analysis.py:338
-msgid "No two CUE points closer than this many bars."
+#: ui/config/analysis.py:339
+msgid "No two CUE points are closer than this many bars."
 msgstr "CUEポイント同士をこの小節数より近づけません。"
 
 # | msgid "Limiter"
-#: ui/config/analysis.py:341
+#: ui/config/analysis.py:342
 msgid "No limit"
 msgstr "制限なし"
 
-#: ui/config/analysis.py:342
+#: ui/config/analysis.py:343
 msgid "AutoCUE's CUE point counts toward it and is always kept."
 msgstr "AutoCUE の CUEポイントも数に含まれ、常に残ります。"
 
 # | msgid "Least gap (beats)"
-#: ui/config/analysis.py:343
+#: ui/config/analysis.py:344
 msgid "Least gap (bars)"
 msgstr "最小間隔 (小節)"
 
 # | msgid "CUE Points"
-#: ui/config/analysis.py:344
+#: ui/config/analysis.py:345
 msgid "Most CUE points"
 msgstr "CUEポイントの最大数"
 
-#: ui/config/analysis.py:349
+#: ui/config/analysis.py:350
 msgid ""
 "CUE points of the labels higher in the list are kept first. Drag one to "
 "move it."
 msgstr "リストで上にあるラベルの CUEポイントから残ります。ドラッグで並べ替えます。"
 
-#: ui/config/analysis.py:357 ui/config/view.py:227
+#: ui/config/analysis.py:358 ui/config/view.py:229
 msgid "Up"
 msgstr "上へ"
 
-#: ui/config/analysis.py:357 ui/config/view.py:227
+#: ui/config/analysis.py:358 ui/config/view.py:229
 msgid "Down"
 msgstr "下へ"
 
 # | msgid "Process"
 # | msgid "Process priority"
 # | msgid "Thread priority"
-#: ui/config/analysis.py:363
+#: ui/config/analysis.py:364
 msgid "Priority"
 msgstr "優先順位"
 
 # | msgid "CUE point"
 # | msgid "Later point"
-#: ui/config/analysis.py:366
+#: ui/config/analysis.py:367
 msgid "Later ones"
 msgstr "後ろから"
 
 # | msgid "CUE point"
 # | msgid "Earlier point"
-#: ui/config/analysis.py:367
+#: ui/config/analysis.py:368
 msgid "Earlier ones"
 msgstr "前から"
 
-#: ui/config/analysis.py:368
-msgid "Of CUE points of one priority, the ones dropped first."
-msgstr "優先順位が同じ CUEポイントのうち、先に外す側です。"
-
 #: ui/config/analysis.py:369
+msgid "Of CUE points of one priority, choose which are dropped first."
+msgstr "優先順位が同じ CUEポイントのうち、先に外す側を選びます。"
+
+#: ui/config/analysis.py:370
 msgid "Dropped first"
 msgstr "先に外す側"
 
@@ -2394,7 +2408,7 @@ msgstr "ハードクリップ"
 msgid "Soft Clip"
 msgstr "ソフトクリップ"
 
-#: ui/config/audio_overview.py:206 ui/config/output_group.py:213
+#: ui/config/audio_overview.py:206 ui/config/output_group.py:215
 msgid "Limiter"
 msgstr "リミッター"
 
@@ -2559,9 +2573,9 @@ msgstr "書き込み前のバックアップ"
 # | "there puts one back; delete those you no longer need here.</p>"
 #: ui/config/backups.py:84
 msgid ""
-"<p>The copies made before the Sync tab writes a file's tags or "
-"rekordbox's analysis. Restore from Backup there puts one back; delete "
-"those you no longer need here.</p>"
+"<p>Lists the copies made before the Sync tab writes a file's tags or "
+"rekordbox's analysis. Restore from Backup in the Sync tab puts one back. "
+"Delete the ones you no longer need here.</p>"
 msgstr ""
 "<p>同期タブがファイルのタグや rekordbox "
 "の解析を書き込む前に作ったコピーです。同期タブの「バックアップから復元」で元に戻せます。不要なものはここで削除してください。</p>"
@@ -2570,7 +2584,7 @@ msgstr ""
 msgid "Kind"
 msgstr "種類"
 
-#: ui/config/backups.py:90 ui/config/library.py:227
+#: ui/config/backups.py:90 ui/config/library.py:228
 #: ui/windows/library_backup.py:150
 msgid "Backup"
 msgstr "バックアップ"
@@ -2705,8 +2719,8 @@ msgstr "再読み込みを開始中…"
 
 # | msgid "Close this window; the re-read goes on in the background."
 #: ui/config/dialogs/readings.py:25
-msgid "The re-read goes on in the background."
-msgstr "再読み込みはバックグラウンドで続きます。"
+msgid "Closes this window; the re-read goes on in the background."
+msgstr "このウィンドウを閉じます。再読み込みはバックグラウンドで続きます。"
 
 #: ui/config/dialogs/readings.py:40
 msgid "Reading the library"
@@ -2798,11 +2812,11 @@ msgstr "コメントにタイアップを付ける"
 # | it, as " "[Title OP; Other ED]; the library's comment stays as it is.</p>"
 #: ui/config/library.py:102
 msgid ""
-"<p>Each track's comment in the XML with its song's tie-ups after it; the "
-"library's comment stays as it is.</p>"
+"<p>Writes each track's comment in the XML with its song's tie-ups after "
+"it. The library's comment stays as it is.</p>"
 msgstr "<p>XML の各トラックのコメントの後に、曲のタイアップを付けます。ライブラリのコメントはそのままです。</p>"
 
-#: ui/config/library.py:104 ui/config/library.py:201
+#: ui/config/library.py:104 ui/config/library.py:202
 msgid "Sync Now"
 msgstr "今すぐ同期"
 
@@ -2815,13 +2829,13 @@ msgstr "ログの設定は次回のアプリ起動時に適用されます。"
 # | msgid "Folder holding library.db and the per-track feature files (.npz)."
 #: ui/config/library.py:108
 msgid ""
-"The folder holding the library's database and each track's stored "
-"analysis."
-msgstr "ライブラリのデータベースとトラックごとの保存された解析を置くフォルダー。"
+"Choose the folder that holds the library's database and each track's "
+"stored analysis."
+msgstr "ライブラリのデータベースとトラックごとの保存された解析を置くフォルダーを選びます。"
 
 #: ui/config/library.py:111
-msgid "Root folders shown under Local Folders in the library browser."
-msgstr "ライブラリブラウザーの「ローカルフォルダー」の下に表示されるルートフォルダー。"
+msgid "Lists the root folders shown under Local Folders in the library browser."
+msgstr "ライブラリブラウザーの「ローカルフォルダー」の下に表示するルートフォルダーです。"
 
 #: ui/config/library.py:113
 msgid "Add a local music root folder."
@@ -2836,8 +2850,8 @@ msgid "Write console output to a log file."
 msgstr "コンソールの出力をログファイルに書き込みます。"
 
 #: ui/config/library.py:116
-msgid "Log file written when 'Write log to file' is on."
-msgstr "「ログをファイルに書き込む」がオンのときに書き込むログファイル。"
+msgid "Choose the log file written when 'Write log to file' is on."
+msgstr "「ログをファイルに書き込む」がオンのときに書き込むログファイルを選びます。"
 
 #: ui/config/library.py:118
 msgid ""
@@ -2846,8 +2860,10 @@ msgid ""
 msgstr "ライブラリのビートグリッド、キー、キューを Rekordbox XML ファイルに反映し続けます。"
 
 #: ui/config/library.py:121
-msgid "Rekordbox XML file to write. Import it in Rekordbox to use the analysis."
-msgstr "書き込む Rekordbox XML ファイル。Rekordbox でインポートすると解析を利用できます。"
+msgid ""
+"Choose the Rekordbox XML file to write. Import it in Rekordbox to use the"
+" analysis."
+msgstr "書き込む Rekordbox XML ファイルを選びます。Rekordbox でインポートすると解析を利用できます。"
 
 #: ui/config/library.py:124
 msgid "Save these settings and rebuild the whole XML from the library now."
@@ -2873,8 +2889,8 @@ msgstr "タイアップを追加したら他のバージョンにも追加"
 # | versions " "as well.</p>"
 #: ui/config/library.py:143
 msgid ""
-"<p>A tie-up added in the Tie-ups tab is added to the track's other "
-"versions as well.</p>"
+"<p>Adds a tie-up added in the Tie-ups tab to the track's other versions "
+"as well.</p>"
 msgstr "<p>タイアップタブで追加したタイアップを、このトラックの他のバージョンにも追加します。</p>"
 
 #: ui/config/library.py:145
@@ -2908,7 +2924,7 @@ msgstr "作品の他言語のタイトルも探す"
 
 #: ui/config/library.py:156
 msgid ""
-"<p>The list has a work's Japanese title alone: its titles in other "
+"<p>The list has only a work's Japanese title, so its titles in other "
 "languages are looked up on Wikidata. The work's Wikipedia page title is "
 "sent there.</p>"
 msgstr ""
@@ -2921,8 +2937,8 @@ msgstr "Web 検索のキャッシュを削除"
 
 #: ui/config/library.py:167
 msgid ""
-"<p>The answers Wikipedia and Wikidata gave, kept for 30 days, deleted: "
-"each track is looked up again the next time. The tie-ups already added "
+"<p>Deletes the answers Wikipedia and Wikidata gave, kept for 30 days. "
+"Each track is looked up again the next time. The tie-ups already added "
 "stay.</p>"
 msgstr ""
 "<p>30 日間保存している Wikipedia と Wikidata "
@@ -2934,8 +2950,8 @@ msgstr "インターフェースの言語"
 
 #: ui/config/library.py:176
 msgid ""
-"<p>The language a tie-up's work is shown in: its title in that language "
-"where the work has one, else another of its titles.</p>"
+"<p>Choose the language a tie-up's work is shown in. The work's title in "
+"that language is shown where it has one, else another of its titles.</p>"
 msgstr "<p>タイアップの作品を表示する言語です。作品にその言語のタイトルがあればそれを、なければほかのタイトルを表示します。</p>"
 
 #: ui/config/library.py:178
@@ -2951,57 +2967,57 @@ msgstr "タイアップのタイトルの言語と同じ"
 # | in the " "XML.</p>"
 #: ui/config/library.py:181
 msgid ""
-"<p>The language of the tie-ups written after the comment, in the tags and"
-" the Rekordbox XML alike.</p>"
-msgstr "<p>タグと Rekordbox XML のどちらでも、コメントの後に書くタイアップの言語です。</p>"
+"<p>Choose the language of the tie-ups written after the comment, in the "
+"tags and the Rekordbox XML alike.</p>"
+msgstr "<p>タグと Rekordbox XML のどちらでも、コメントの後に書くタイアップの言語を選びます。</p>"
 
-#: ui/config/library.py:182
+#: ui/config/library.py:183
 msgid "Exported Tie-ups"
 msgstr "書き出すタイアップの言語"
 
 # | msgid "One beat later"
-#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:35
+#: ui/config/library.py:187 ui/library/tabs/tieup_editor.py:35
 msgid "Start Date"
 msgstr "放送/発売日"
 
-#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:217
-#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:102
+#: ui/config/library.py:187 ui/library/tabs/tieup_editor.py:217
+#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:103
 msgid "Category"
 msgstr "カテゴリー"
 
-#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:233
+#: ui/config/library.py:187 ui/library/tabs/tieup_editor.py:233
 #: ui/library/tabs/tieup_editor.py:424
 msgid "Role"
 msgstr "役割"
 
 # | msgid "Default"
-#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:234
+#: ui/config/library.py:187 ui/library/tabs/tieup_editor.py:234
 #: ui/library/tabs/tieup_editor.py:424
 msgid "Detail"
 msgstr "詳細"
 
-#: ui/config/library.py:188
+#: ui/config/library.py:189
 msgid ""
-"<p>Written with each tie-up after the work's title, in the tags and the "
-"Rekordbox XML alike: [Title (Anime, 2022) OP2, TV size].</p>"
+"<p>Writes these after each tie-up's work title, in the tags and the "
+"Rekordbox XML alike. Example: [Title (Anime, 2022) OP2, TV size]</p>"
 msgstr ""
-"<p>タグと Rekordbox XML のどちらでも、各タイアップの作品タイトルの後に書きます: [タイトル (アニメ, 2022) OP2, "
-"TV size]。</p>"
+"<p>タグと Rekordbox XML のどちらでも、各タイアップの作品タイトルの後にこれらを書きます。例: [タイトル (アニメ, 2022)"
+" OP2, TV size]</p>"
 
-#: ui/config/library.py:190
+#: ui/config/library.py:191
 msgid ""
-"<p>The year the work began, written after its title in the tags and the "
-"Rekordbox XML alike: [Title (2022) OP].</p>"
-msgstr "<p>作品が始まった年を、タグと Rekordbox XML のどちらでもタイトルの後に書きます: [タイトル (2022) OP]。</p>"
+"<p>Writes the year the work began after its title, in the tags and the "
+"Rekordbox XML alike. Example: [Title (2022) OP]</p>"
+msgstr "<p>タグと Rekordbox XML のどちらでも、作品が始まった年をタイトルの後に書きます。例: [タイトル (2022) OP]</p>"
 
-#: ui/config/library.py:198
+#: ui/config/library.py:199
 msgid "Update the library database when the editor saves"
 msgstr "エディターでの保存時にライブラリデータベースも更新"
 
-#: ui/config/library.py:200
+#: ui/config/library.py:201
 msgid ""
-"<p>The editor's save also writes the track's BPM, key and search tables "
-"into the library database.</p>"
+"<p>When the editor saves, also writes the track's BPM, key and search "
+"tables into the library database.</p>"
 msgstr "<p>エディターで保存するとき、トラックの BPM、キー、検索用の表をライブラリデータベースにも書き込みます。</p>"
 
 # | msgid "" "<p>Every track's BPM, key and search tables in the library
@@ -3010,22 +3026,22 @@ msgstr "<p>エディターで保存するとき、トラックの BPM、キー�
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
 # | them), a BPM " "or key typed in the Edit Track tab replaced too. Titles,
 # | artists, ratings" " and comments are not touched.</p>"
-#: ui/config/library.py:203
+#: ui/config/library.py:204
 msgid ""
-"<p>Every track's BPM, key and search tables in the library database made "
-"again from its stored analysis. A BPM or key typed in the Edit Track tab "
-"is replaced too. Titles, artists, ratings and comments are not "
-"touched.</p>"
+"<p>Rebuilds every track's BPM, key and search tables in the library "
+"database from its stored analysis. A BPM or key typed in the Edit Track "
+"tab is replaced too. Titles, artists, ratings and comments are not "
+"changed.</p>"
 msgstr ""
 "<p>ライブラリデータベースのすべてのトラックの BPM、キー、検索用の表を、保存された解析から作り直します。「トラックの編集」タブで入力した "
 "BPM とキーも置き換わります。タイトル、アーティスト、レーティング、コメントは変更しません。</p>"
 
 # | msgid "Library Path"
-#: ui/config/library.py:206
+#: ui/config/library.py:207
 msgid "Library Database"
 msgstr "ライブラリデータベース"
 
-#: ui/config/library.py:212
+#: ui/config/library.py:213
 msgid "Back Up Library…"
 msgstr "ライブラリのバックアップ…"
 
@@ -3034,18 +3050,18 @@ msgstr "ライブラリのバックアップ…"
 # | indexes, the " "settings, your shortcuts, MIDI mapping and retrained
 # models.
 # | The music " "files themselves are not packed.</p>"
-#: ui/config/library.py:214
+#: ui/config/library.py:215
 msgid ""
-"<p>The library packed into one file: its database, every track's stored "
+"<p>Packs the library into one file: its database, every track's stored "
 "analysis, the thumbnails, the search indexes, the settings, your "
 "shortcuts, MIDI mapping and retrained models. The music files themselves "
-"are not packed.</p>"
+"are not included.</p>"
 msgstr ""
 "<p>ライブラリを 1 "
 "つのファイルにまとめます。データベース、全トラックの保存された解析、サムネイル、検索インデックス、設定、ショートカット、MIDI "
 "マッピング、再学習したモデルが入ります。音楽ファイルそのものは含めません。</p>"
 
-#: ui/config/library.py:217
+#: ui/config/library.py:218
 msgid "Restore Library…"
 msgstr "ライブラリの復元…"
 
@@ -3053,27 +3069,27 @@ msgstr "ライブラリの復元…"
 # or
 # | " "another; its music folders joined to this device's, then Mixlyzer "
 # | "restarts on it. The library in use now is kept as it is.</p>"
-#: ui/config/library.py:219
+#: ui/config/library.py:220
 msgid ""
-"<p>A backup unpacked into a new library folder, then Mixlyzer restarts on"
-" it. The library in use now is kept as it is.</p>"
+"<p>Unpacks a backup into a new library folder and restarts Mixlyzer on "
+"it. The library in use now is kept as it is.</p>"
 msgstr ""
 "<p>バックアップを新しいライブラリフォルダーに展開し、Mixlyzer "
 "はそのライブラリで再起動します。今使っているライブラリはそのまま残ります。</p>"
 
-#: ui/config/library.py:231
+#: ui/config/library.py:232
 msgid "Rekordbox XML"
 msgstr "Rekordbox XML"
 
-#: ui/config/library.py:234
+#: ui/config/library.py:235
 msgid "XML Path"
 msgstr "XML のパス"
 
-#: ui/config/library.py:235
+#: ui/config/library.py:236
 msgid "Tempo ramp tolerance"
 msgstr "テンポのランプの許容誤差"
 
-#: ui/config/library.py:239
+#: ui/config/library.py:240
 msgid "Rekordbox Phrases"
 msgstr "Rekordbox のフレーズ"
 
@@ -3082,121 +3098,124 @@ msgstr "Rekordbox のフレーズ"
 # | " "rekordbox's mood, and the phrase each label becomes. rekordbox's
 # phrases
 # | " "have fixed names per mood.</p>"
-#: ui/config/library.py:241
+#: ui/config/library.py:242
 msgid ""
-"<p>How the Sync tab writes the phrases into rekordbox's analysis: "
+"<p>Sets how the Sync tab writes the phrases into rekordbox's analysis: "
 "rekordbox's mood, and the phrase each label becomes.</p>"
-msgstr "<p>同期タブが rekordbox の解析にフレーズを書き込む方法: rekordbox のムードと、各ラベルをどのフレーズにするか。</p>"
+msgstr ""
+"<p>同期タブが rekordbox の解析にフレーズを書き込む方法を設定します: rekordbox "
+"のムードと、各ラベルをどのフレーズにするか。</p>"
 
-#: ui/config/library.py:245
+#: ui/config/library.py:246
 msgid "High (Intro, Up, Down, Chorus, Outro)"
 msgstr "High (Intro, Up, Down, Chorus, Outro)"
 
-#: ui/config/library.py:246
+#: ui/config/library.py:247
 msgid "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 msgstr "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:247
+#: ui/config/library.py:248
 msgid "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 msgstr "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:249
+#: ui/config/library.py:250
 msgid "Mood"
 msgstr "ムード"
 
 # | msgid "Min seg"
-#: ui/config/library.py:258 ui/config/library.py:294
+#: ui/config/library.py:259 ui/config/library.py:295
 msgid "Serato"
 msgstr "Serato"
 
-#: ui/config/library.py:261
+#: ui/config/library.py:262
 msgid "JumpCUEs (A-H in their slots)"
 msgstr "JumpCUE (A-H をそのスロットに)"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/config/library.py:262
+#: ui/config/library.py:263
 msgid "CUE points (in time order)"
 msgstr "CUEポイント (時間順)"
 
-#: ui/config/library.py:263
+#: ui/config/library.py:264
 msgid "JumpCUEs, then CUE points in the slots left"
 msgstr "JumpCUE、残りのスロットに CUEポイント"
 
-#: ui/config/library.py:266
+#: ui/config/library.py:267
 msgid ""
-"<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato "
-"has no memory cues: CUE points written there become hot cues.</p>"
+"<p>Sets what the Sync tab's Write Tags puts in Serato's 8 hot cues. "
+"Serato has no memory cues, so CUE points written there become hot "
+"cues.</p>"
 msgstr ""
 "<p>同期タブのタグ書き込みが、Serato の 8 つのホットキューを何で埋めるかを決めます。Serato "
 "にはメモリーキューがないため、ここに書く CUEポイントはホットキューになります。</p>"
 
-#: ui/config/library.py:268
+#: ui/config/library.py:269
 msgid "Keep the file's Serato hot cues in the slots left"
 msgstr "ファイルの Serato ホットキューを残りのスロットに残す"
 
 # | msgid "" "<p>Hot cues set in Serato stay in the slots the written ones
 # | leave, and " "so do those written before (a JumpCUE removed since stays in
 # | Serato); " "off, every hot cue is replaced.</p>"
-#: ui/config/library.py:270
+#: ui/config/library.py:271
 msgid ""
-"<p>Hot cues set in Serato stay in the slots the written ones leave, and "
-"so do those written before; off, every hot cue is replaced.</p>"
+"<p>Keeps the hot cues set in Serato, and those written before, in the "
+"slots the written ones leave. Off: every hot cue is replaced.</p>"
 msgstr ""
 "<p>Serato "
 "で設定したホットキューは、書き込むホットキューが空けたスロットに残り、以前に書き込んだホットキューも残ります。オフにすると、すべてのホットキューを置き換えます。</p>"
 
-#: ui/config/library.py:272
+#: ui/config/library.py:273
 msgid "Lock the beatgrid"
 msgstr "ビートグリッドをロック"
 
-#: ui/config/library.py:274
-msgid ""
-"<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it"
-" is.</p>"
-msgstr "<p>Serato の BPM ロック: Serato の解析は書き込んだビートグリッドをそのままにします。</p>"
-
 #: ui/config/library.py:275
+msgid ""
+"<p>Sets Serato's BPM lock, so Serato's analysis leaves the written "
+"beatgrid as it is.</p>"
+msgstr "<p>Serato の BPM ロックを設定します。Serato の解析は書き込んだビートグリッドをそのままにします。</p>"
+
+#: ui/config/library.py:276
 msgid "Hot Cues"
 msgstr "ホットキュー"
 
-#: ui/config/library.py:282
+#: ui/config/library.py:283
 msgid "Log Path"
 msgstr "ログのパス"
 
 # | msgid "Library Path"
 # | msgid "Library Database"
-#: ui/config/library.py:287
+#: ui/config/library.py:288
 msgid "Database"
 msgstr "データベース"
 
-#: ui/config/library.py:289
+#: ui/config/library.py:290
 msgid "Backups"
 msgstr "バックアップ"
 
 # | msgid "Local Folders"
-#: ui/config/library.py:295 ui/config/local_api.py:30
+#: ui/config/library.py:296 ui/config/local_api.py:30
 msgid "Local Apps"
 msgstr "ローカルアプリ"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/library.py:338
+#: ui/config/library.py:339
 #, python-brace-format
 msgid "The cache could not be cleared: {error}"
 msgstr "キャッシュを削除できませんでした: {error}"
 
-#: ui/config/library.py:339
+#: ui/config/library.py:340
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
 msgstr[0] "応答を {count} 件削除しました。"
 
-#: ui/config/library.py:350
+#: ui/config/library.py:351
 msgid "Add Local Music Folder"
 msgstr "ローカルの音楽フォルダーを追加"
 
 # | msgid "Library Path"
-#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:413
+#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:414
 msgid "Sync Library Database"
 msgstr "ライブラリデータベースの同期"
 
@@ -3209,7 +3228,7 @@ msgstr "ライブラリデータベースの同期"
 # | Edit Track" " tab is replaced too, and this cannot be undone.\n" "\n"
 # "Sync
 # | now?"
-#: ui/config/library.py:414
+#: ui/config/library.py:415
 msgid ""
 "Every track's BPM, key and search tables are rebuilt from its stored "
 "analysis, those typed in the Edit Track tab included. This cannot be "
@@ -3222,21 +3241,21 @@ msgstr ""
 "\n"
 "今すぐ同期しますか?"
 
-#: ui/config/library.py:458
+#: ui/config/library.py:459
 msgid "Enable Sync with Rekordbox XML first."
 msgstr "先に「Rekordbox XML と同期」を有効にしてください。"
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:458
-#: ui/config/library.py:463
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:459
+#: ui/config/library.py:464
 msgid "Sync Rekordbox XML"
 msgstr "Rekordbox XML の同期"
 
-#: ui/config/library.py:463
+#: ui/config/library.py:464
 msgid "Rekordbox XML Path is empty."
 msgstr "Rekordbox XML のパスが空です。"
 
 # | msgid "Writing Rekordbox XML"
-#: ui/config/library.py:497
+#: ui/config/library.py:498
 msgid "Writing the Rekordbox XML…"
 msgstr "Rekordbox XML を書き込み中…"
 
@@ -3268,9 +3287,9 @@ msgstr "このコンピューターのアプリからの解析依頼を受け付
 # | " "(127.0.0.1) and gets its analysis as JAMS.</p>"
 #: ui/config/local_api.py:34
 msgid ""
-"<p>A paired app on this computer sends an audio file's path and gets its "
-"analysis as JAMS.</p>"
-msgstr "<p>このコンピューターでペアリングしたアプリがオーディオファイルのパスを送り、解析結果を JAMS で受け取ります。</p>"
+"<p>Lets a paired app on this computer send an audio file's path and get "
+"its analysis as JAMS.</p>"
+msgstr "<p>このコンピューターでペアリングしたアプリが、オーディオファイルのパスを送って解析結果を JAMS で受け取れるようにします。</p>"
 
 #: ui/config/local_api.py:37
 msgid "<p>The port on 127.0.0.1 the apps connect to.</p>"
@@ -3282,7 +3301,7 @@ msgstr "アプリをペアリング…"
 
 #: ui/config/local_api.py:43
 msgid ""
-"<p>For two minutes an app may ask to pair: type the 4-digit code it "
+"<p>For two minutes an app can ask to pair. Type the 4-digit code it "
 "shows.</p>"
 msgstr "<p>2 分間、アプリからペアリングを依頼できます。アプリに表示される 4 桁のコードを入力してください。</p>"
 
@@ -3315,15 +3334,15 @@ msgstr "ペアリング解除"
 
 # | msgid "<p>The selected apps' tokens stop working at once.</p>"
 #: ui/config/local_api.py:52
-msgid "<p>The selected apps lose access at once.</p>"
-msgstr "<p>選択したアプリはすぐにアクセスできなくなります。</p>"
+msgid "<p>Unpairs the selected apps. They lose access at once.</p>"
+msgstr "<p>選択したアプリのペアリングを解除します。すぐにアクセスできなくなります。</p>"
 
 #: ui/config/local_api.py:53
 msgid "The apps reach Mixlyzer only while it runs."
 msgstr "アプリは Mixlyzer の実行中にだけアクセスできます。"
 
 # | msgid "Export"
-#: ui/config/local_api.py:57 ui/windows/deck_monitor.py:669
+#: ui/config/local_api.py:57 ui/windows/deck_monitor.py:670
 msgid "Port"
 msgstr "ポート"
 
@@ -3427,9 +3446,9 @@ msgstr "{names} のペアリングを解除しますか?"
 
 #: ui/config/midi.py:73
 msgid ""
-"The controller's MIDI input; its output of the same name lights its PLAY "
-"and CUE lamps."
-msgstr "コントローラーの MIDI 入力。同じ名前の出力で PLAY と CUE のランプを点灯します。"
+"Choose the controller's MIDI input. Its output of the same name lights "
+"the PLAY and CUE lamps."
+msgstr "コントローラーの MIDI 入力を選びます。同じ名前の出力で PLAY と CUE のランプを点灯します。"
 
 #: ui/config/midi.py:75 ui/windows/diagnostics_dialog.py:33
 msgid "Refresh"
@@ -3446,8 +3465,8 @@ msgstr "MIDI 入力"
 # | msgid "" "The jog wheel's messages in one turn (a record at 33 1/3 rpm: a
 # | turn is " "1.8 s of the track). DDJ-400: 720."
 #: ui/config/midi.py:88
-msgid "The jog wheel's messages in one turn. DDJ-400: 720."
-msgstr "ジョグダイヤル 1 回転のメッセージ数。DDJ-400: 720。"
+msgid "Set the jog wheel's messages per turn. DDJ-400: 720."
+msgstr "ジョグダイヤル 1 回転のメッセージ数を設定します。DDJ-400: 720。"
 
 #: ui/config/midi.py:89
 msgid "Jog wheel: messages per turn"
@@ -3489,7 +3508,7 @@ msgid "Clear"
 msgstr "クリア"
 
 #: ui/config/midi.py:135
-msgid "The selected action's MIDI messages removed."
+msgid "Removes the selected action's MIDI messages."
 msgstr "選択した操作の MIDI メッセージを削除します。"
 
 # | msgid "Remove"
@@ -3499,7 +3518,7 @@ msgstr "デフォルトに戻す"
 
 # | msgid "The selected action's shipped shortcut again."
 #: ui/config/midi.py:137
-msgid "The selected action's shipped MIDI messages again."
+msgid "Resets the selected action to its shipped MIDI messages."
 msgstr "選択した操作をデフォルトの MIDI メッセージに戻します。"
 
 #: ui/config/midi.py:138 ui/config/midi.py:309
@@ -3514,10 +3533,10 @@ msgstr "rekordbox CSV をインポート..."
 # | the " "mapping (kept with OK / Apply)."
 #: ui/config/midi.py:140
 msgid ""
-"A MIDI mapping exported from rekordbox (CSV): its deck 1 controls, mixer "
-"channel 1 and the browser replace the mapping."
+"Imports a MIDI mapping exported from rekordbox (CSV): its deck 1 "
+"controls, mixer channel 1 and the browser replace the mapping."
 msgstr ""
-"rekordbox から書き出した MIDI マッピング (CSV): デッキ 1 の操作、ミキサー "
+"rekordbox から書き出した MIDI マッピング (CSV) を読み込みます。デッキ 1 の操作、ミキサー "
 "1ch、ブラウザーで現在のマッピングを置き換えます。"
 
 #: ui/config/midi.py:142 ui/config/shortcuts.py:94
@@ -3527,7 +3546,7 @@ msgstr "すべてデフォルトに戻す"
 # | msgid "The selected action's shipped shortcut again."
 # | msgid "The selected action's shipped MIDI messages again."
 #: ui/config/midi.py:143
-msgid "Every action's shipped MIDI messages again."
+msgid "Resets every action to its shipped MIDI messages."
 msgstr "すべての操作をデフォルトの MIDI メッセージに戻します。"
 
 #: ui/config/midi.py:192
@@ -3702,41 +3721,45 @@ msgstr "チャンネル {pair} (このデバイスにはありません)"
 #: ui/config/output_group.py:110
 #, python-brace-format, python-format
 msgid ""
-"<p>The time the output buffer spent at each level over the last {seconds}"
-" s (log scale): the left end is a dropout. Dashed: the buffer size; "
-"yellow: the 1% low.</p>"
+"<p>Shows the time the output buffer spent at each level over the last "
+"{seconds} s (log scale). The left end is a dropout. Dashed: the buffer "
+"size. Yellow: the 1% low.</p>"
 msgstr ""
-"<p>直近 {seconds} 秒間に出力バッファーが各レベルにとどまった時間です (対数目盛)。左端がドロップアウトです。点線: "
-"バッファーサイズ、黄色の線: 下位 1%。</p>"
+"<p>直近 {seconds} 秒間に出力バッファーが各レベルにとどまった時間を表示します "
+"(対数目盛)。左端がドロップアウトです。点線はバッファーサイズ、黄色の線は下位 1% です。</p>"
 
 # | msgid "Average audio queued in the output buffer (smoothed)."
 #: ui/config/output_group.py:113
-msgid "Average audio queued in the output buffer."
-msgstr "出力バッファーに溜まっているオーディオの平均。"
+msgid "Shows the average audio queued in the output buffer."
+msgstr "出力バッファーに溜まっているオーディオの平均を表示します。"
 
 #: ui/config/output_group.py:114
 #, python-format
-msgid "Buffer level the output stayed above 99% of the time in the recent window."
-msgstr "直近の期間で出力が 99% の時間保っていたバッファーのレベル。"
+msgid ""
+"Shows the buffer level the output stayed above 99% of the time in the "
+"recent window."
+msgstr "直近の期間で出力が 99% の時間保っていたバッファーのレベルを表示します。"
 
-#: ui/config/output_group.py:115
+#: ui/config/output_group.py:116
 msgid "Waiting for playback..."
 msgstr "再生を待機中..."
 
-#: ui/config/output_group.py:116
-msgid "Audio queued in the output device buffer while playing, 0 ms = dropout."
-msgstr "再生中に出力デバイスのバッファーに溜まっているオーディオ。0 ms = ドロップアウト。"
+#: ui/config/output_group.py:117
+msgid ""
+"Shows the audio queued in the output device buffer while playing. 0 ms is"
+" a dropout."
+msgstr "再生中に出力デバイスのバッファーに溜まっているオーディオを表示します。0 ms はドロップアウトです。"
 
-#: ui/config/output_group.py:123
+#: ui/config/output_group.py:125
 msgid "Output buffer"
 msgstr "出力バッファー"
 
-#: ui/config/output_group.py:124
+#: ui/config/output_group.py:126
 #, python-brace-format, python-format
 msgid "1% low ({seconds} s)"
 msgstr "下位 1% ({seconds} 秒)"
 
-#: ui/config/output_group.py:125
+#: ui/config/output_group.py:127
 msgid "Histogram"
 msgstr "ヒストグラム"
 
@@ -3746,7 +3769,7 @@ msgstr "ヒストグラム"
 # | "({seconds} s)\n" "Dropout since opened {dropout} ms   Device latency
 # | {device} ms (fixed)"
 # | {device} ms"
-#: ui/config/output_group.py:198
+#: ui/config/output_group.py:200
 #, python-brace-format, python-format
 msgid ""
 "EMA {ema} / {capacity} µs   1% low {low} µs   lowest {lowest} µs "
@@ -3757,20 +3780,20 @@ msgstr ""
 "\n"
 "開いてからのドロップアウト {dropout} ms   デバイスのレイテンシー {device} ms"
 
-#: ui/config/output_group.py:213
+#: ui/config/output_group.py:215
 msgid "Hard clip"
 msgstr "ハードクリップ"
 
-#: ui/config/output_group.py:213
+#: ui/config/output_group.py:215
 msgid "Soft clip (tanh)"
 msgstr "ソフトクリップ (tanh)"
 
-#: ui/config/output_group.py:218
+#: ui/config/output_group.py:220
 #, python-brace-format
 msgid "+{ms:g} ms latency"
 msgstr "遅延 +{ms:g} ms"
 
-#: ui/config/output_group.py:219
+#: ui/config/output_group.py:221
 msgid ""
 "<p>The limiter looks this far ahead: this output is heard that much "
 "later. On the master the playhead counts it.</p>"
@@ -3788,20 +3811,21 @@ msgstr "<p>リミッターはこれだけ先を見ます。その分この出力
 # | " output is heard {ms:g} ms later (its look ahead).</p><p>The Python "
 # | "engine plays the master alone, and the soft clip in place of the "
 # | "limiter.</p>"
-#: ui/config/output_group.py:224
+#: ui/config/output_group.py:226
 #, python-brace-format
 msgid ""
-"<p>What keeps this output at 0 dBFS at most.</p><p>Hard clip: nothing "
-"changes under 0 dBFS; an over is cut flat (heard as distortion). Soft "
-"clip (tanh): an over is rounded off above -1.9 dBFS. Limiter: the level "
-"is brought down smoothly just before an over; nothing changes under 0 "
-"dBFS; the output is heard {ms:g} ms later.</p>"
+"<p>Choose what keeps this output at 0 dBFS at most.</p><p>Hard clip: "
+"nothing changes under 0 dBFS; an over is cut flat (heard as distortion). "
+"Soft clip (tanh): an over is rounded off above -1.9 dBFS. Limiter: the "
+"level is brought down smoothly just before an over; nothing changes under"
+" 0 dBFS; the output is heard {ms:g} ms later.</p>"
 msgstr ""
-"<p>この出力を 0 dBFS 以下に保つ方法です。</p><p>ハードクリップ: 0 dBFS 未満はそのまま、超えた部分は平らに切られます "
-"(歪みとして聞こえます)。ソフトクリップ (tanh): -1.9 dBFS より上を丸めます。リミッター: 超える直前にレベルを滑らかに下げ、0"
-" dBFS 未満はそのままです。出力は {ms:g} ms 遅れて聞こえます。</p>"
+"<p>この出力を 0 dBFS 以下に保つ方法を選びます。</p><p>ハードクリップ: 0 dBFS "
+"未満はそのまま、超えた部分は平らに切られます (歪みとして聞こえます)。ソフトクリップ (tanh): -1.9 dBFS "
+"より上を丸めます。リミッター: 超える直前にレベルを滑らかに下げ、0 dBFS 未満はそのままです。出力は {ms:g} ms "
+"遅れて聞こえます。</p>"
 
-#: ui/config/pipeline_map.py:22 ui/config/view.py:213
+#: ui/config/pipeline_map.py:22 ui/config/view.py:214
 msgid "View"
 msgstr "表示"
 
@@ -3868,7 +3892,7 @@ msgstr "ジャンプポイント"
 
 # | msgid "JumpCUE Updated"
 # | msgid "JumpCUE pads"
-#: ui/config/pipeline_map.py:34 ui/windows/deck_monitor.py:680
+#: ui/config/pipeline_map.py:34 ui/windows/deck_monitor.py:681
 msgid "JumpCUE"
 msgstr "JumpCUE"
 
@@ -3888,9 +3912,9 @@ msgstr "キー区間"
 # | builds " "on. Click an analysis to open its settings."
 #: ui/config/pipeline_map.py:82
 msgid ""
-"Numbers: the order the analyses run in. A wire: the analysis at the arrow"
-" needs that result. Click an analysis to open its settings."
-msgstr "数字: 解析の実行順。線: 矢印の先の解析がその結果を必要とします。解析をクリックするとその設定が開きます。"
+"Numbers show the order the analyses run in. A wire means the analysis at "
+"the arrow needs that result. Click an analysis to open its settings."
+msgstr "数字は解析の実行順です。線は、矢印の先の解析がその結果を必要とすることを示します。解析をクリックするとその設定が開きます。"
 
 # | msgid "{name}: open the {tab} settings"
 # | msgid "Open the {tab} settings"
@@ -3930,18 +3954,18 @@ msgstr "高"
 
 #: ui/config/playback.py:58 ui/config/playback.py:66
 msgid ""
-"<p>The native engine's priority. Higher: fewer dropouts at small buffers "
-"when the computer is busy.</p>"
-msgstr "<p>Native エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。</p>"
+"<p>Set the native engine's priority. Higher means fewer dropouts at small"
+" buffers when the computer is busy.</p>"
+msgstr "<p>Native エンジンの優先度を設定します。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。</p>"
 
 #: ui/config/playback.py:62
 msgid ""
-"<p>The native engine's priority. Higher: fewer dropouts at small buffers "
-"when the computer is busy. What the system gave is shown under the "
-"meter.</p>"
+"<p>Set the native engine's priority. Higher means fewer dropouts at small"
+" buffers when the computer is busy. The priority the system gave is shown"
+" under the meter.</p>"
 msgstr ""
 "<p>Native "
-"エンジンの優先度です。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。システムが与えた優先度はメーターの下に表示されます。</p>"
+"エンジンの優先度を設定します。高いほど、コンピューターの負荷が高いときも小さなバッファーで途切れにくくなります。システムが与えた優先度はメーターの下に表示されます。</p>"
 
 #: ui/config/playback.py:71
 msgid "The system's choice"
@@ -3955,21 +3979,23 @@ msgstr "システムに任せる"
 # | "Applied at once.</p>"
 #: ui/config/playback.py:74
 msgid ""
-"<p>Whether Windows may slow the native engine to save power. Off: it runs"
-" at full speed and wakes on time.</p>"
-msgstr "<p>Windows が電力を節約するために Native エンジンを遅くできるかを決めます。オフ: 最大速度で実行され、遅れずに起きます。</p>"
+"<p>Set whether Windows may slow the native engine to save power. Off: it "
+"runs at full speed and wakes on time.</p>"
+msgstr ""
+"<p>Windows が電力を節約するために Native エンジンを遅くできるかを設定します。オフ: "
+"最大速度で実行され、遅れずに起きます。</p>"
 
 #: ui/config/playback.py:78
 msgid ""
-"<p>Whether Linux may slow the native engine to save power. Off: it runs "
-"at full speed and wakes on time.</p>"
-msgstr "<p>Linux が電力を節約するために Native エンジンを遅くできるかを決めます。オフ: 最大速度で実行され、遅れずに起きます。</p>"
+"<p>Set whether Linux may slow the native engine to save power. Off: it "
+"runs at full speed and wakes on time.</p>"
+msgstr "<p>Linux が電力を節約するために Native エンジンを遅くできるかを設定します。オフ: 最大速度で実行され、遅れずに起きます。</p>"
 
 #: ui/config/playback.py:82
 msgid ""
-"<p>Whether macOS may slow the native engine to save power. Off: it runs "
-"at full speed and wakes on time.</p>"
-msgstr "<p>macOS が電力を節約するために Native エンジンを遅くできるかを決めます。オフ: 最大速度で実行され、遅れずに起きます。</p>"
+"<p>Set whether macOS may slow the native engine to save power. Off: it "
+"runs at full speed and wakes on time.</p>"
+msgstr "<p>macOS が電力を節約するために Native エンジンを遅くできるかを設定します。オフ: 最大速度で実行され、遅れずに起きます。</p>"
 
 #: ui/config/playback.py:87
 msgctxt "time stretch profile"
@@ -3989,10 +4015,10 @@ msgstr "xLL"
 #: ui/config/playback.py:91
 msgid ""
 "<p>Toward xLL a tempo or key change is heard sooner, and drums may sound "
-"worse. Its delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
+"worse. Delay: HQ 100 ms, LL 74 ms, xLL 24 ms.</p>"
 msgstr ""
-"<p>xLL に近いほどテンポとキーの変化が早く聞こえますが、ドラムの音質が落ちることがあります。遅延: HQ 100 ms、LL 74 "
-"ms、xLL 24 ms。</p>"
+"<p>xLL に近いほどテンポとキーの変化が早く聞こえますが、ドラムの音質が落ちることがあります。遅延は HQ 100 ms、LL 74 "
+"ms、xLL 24 ms です。</p>"
 
 # | msgid "Audio engine"
 #: ui/config/playback.py:94 ui/config/playback.py:271
@@ -4039,8 +4065,8 @@ msgstr "再生に使っていないオーディオエンジンの設定を表示
 
 # | msgid "<p>The device's channels the master plays on.</p>"
 #: ui/config/playback.py:138
-msgid "<p>The device the player plays on.</p>"
-msgstr "<p>プレーヤーが音を出すデバイスです。</p>"
+msgid "<p>Choose the device the player plays on.</p>"
+msgstr "<p>プレーヤーが音を出すデバイスを選びます。</p>"
 
 # | msgid "Output buffer"
 # | msgid "Output device"
@@ -4053,27 +4079,27 @@ msgstr "デバイスの既定"
 # | the device " "does not take falls back to the usual shared stream.</p>"
 #: ui/config/playback.py:151
 msgid ""
-"<p>The sample rate the device runs at in exclusive mode. Applied from the"
-" next track loaded.</p>"
-msgstr "<p>排他モードでデバイスが動作するサンプリングレートです。次に読み込む曲から適用されます。</p>"
+"<p>Choose the sample rate the device runs at in exclusive mode. Applies "
+"from the next track loaded.</p>"
+msgstr "<p>排他モードでデバイスが動作するサンプリングレートを選びます。次に読み込む曲から適用されます。</p>"
 
 #: ui/config/playback.py:157
-msgid "<p>The device's channels the master plays on.</p>"
-msgstr "<p>マスターを出力するデバイスのチャンネル。</p>"
+msgid "<p>Choose the device channels the master plays on.</p>"
+msgstr "<p>マスターを出力するデバイスのチャンネルを選びます。</p>"
 
 #: ui/config/playback.py:161
 msgid ""
-"<p>The native engine's audio queued ahead of the output device. Smaller "
-"answers sooner.</p>"
-msgstr "<p>Native エンジンが出力デバイスの手前に溜めておくオーディオです。小さいほど早く反応します。</p>"
+"<p>Set how much audio the native engine queues ahead of the output "
+"device. Smaller responds sooner.</p>"
+msgstr "<p>Native エンジンが出力デバイスの手前に溜めておくオーディオの量を設定します。小さいほど早く反応します。</p>"
 
 # | msgid "" "<p>The native engine's audio queued ahead of the output device.
 # | Smaller " "answers sooner.</p>"
 #: ui/config/playback.py:165
 msgid ""
-"<p>The Python engine's audio queued ahead of the output device. Smaller "
-"answers sooner.</p>"
-msgstr "<p>Python エンジンが出力デバイスの手前に溜めておくオーディオです。小さいほど早く反応します。</p>"
+"<p>Set how much audio the Python engine queues ahead of the output "
+"device. Smaller responds sooner.</p>"
+msgstr "<p>Python エンジンが出力デバイスの手前に溜めておくオーディオの量を設定します。小さいほど早く反応します。</p>"
 
 #: ui/config/playback.py:178 ui/config/playback.py:272
 msgid "Main output"
@@ -4113,36 +4139,36 @@ msgid "Output limiting"
 msgstr "出力レベル制御"
 
 #: ui/config/playback.py:206
-msgid "Shift metronome clicks relative to the beat (positive = earlier)"
-msgstr "メトロノームのクリックを拍に対してずらします (正 = 早く)"
+msgid "Shift the metronome clicks relative to the beat. Positive is earlier."
+msgstr "メトロノームのクリックを拍に対してずらします。正の値で早くなります。"
 
 #: ui/config/playback.py:221
 msgid "Duck music under metronome clicks"
 msgstr "メトロノームのクリック中は音楽を下げる"
 
 #: ui/config/playback.py:224
-msgid "Lowers the music by up to 6 dB, following each click"
-msgstr "クリックのたびに音楽を最大 6 dB 下げます"
+msgid "Lowers the music by up to 6 dB after each click."
+msgstr "クリックのたびに音楽を最大 6 dB 下げます。"
 
 #: ui/config/playback.py:227
-msgid "WAV file used as the metronome click."
-msgstr "メトロノームのクリックに使う WAV ファイル。"
+msgid "Choose the WAV file used as the metronome click."
+msgstr "メトロノームのクリックに使う WAV ファイルを選びます。"
 
 #: ui/config/playback.py:228
-msgid "Click volume on the first beat of each bar."
-msgstr "各小節の 1 拍目のクリックの音量。"
+msgid "Set the click volume on the first beat of each bar."
+msgstr "各小節の 1 拍目のクリックの音量を設定します。"
 
 #: ui/config/playback.py:230
-msgid "Pitch shift of the click on the first beat of each bar."
-msgstr "各小節の 1 拍目のクリックのピッチシフト。"
+msgid "Set the pitch shift of the click on the first beat of each bar."
+msgstr "各小節の 1 拍目のクリックのピッチシフトを設定します。"
 
 #: ui/config/playback.py:232
-msgid "Click volume on the other beats."
-msgstr "その他の拍のクリックの音量。"
+msgid "Set the click volume on the other beats."
+msgstr "その他の拍のクリックの音量を設定します。"
 
 #: ui/config/playback.py:233
-msgid "Pitch shift of the click on the other beats."
-msgstr "その他の拍のクリックのピッチシフト。"
+msgid "Set the pitch shift of the click on the other beats."
+msgstr "その他の拍のクリックのピッチシフトを設定します。"
 
 #: ui/config/playback.py:235 ui/config/playback.py:273
 msgid "Metronome"
@@ -4217,12 +4243,12 @@ msgstr "Native"
 #: ui/config/playback.py:357
 #, python-brace-format
 msgid ""
-"<p>Native: fewer dropouts and smaller buffers; the Python engine where it"
-" cannot start. Python: the Python engine only. Applied at the next "
-"start.</p><p>Playing now: {engine}.</p>"
+"<p>Native: fewer dropouts and smaller buffers; falls back to the Python "
+"engine where it cannot start. Python: the Python engine only. Applies at "
+"the next start.</p><p>Playing now: {engine}</p>"
 msgstr ""
 "<p>Native: 途切れにくく、バッファーを小さくできます。起動できないときは Python エンジンを使います。Python: Python"
-" エンジンだけを使います。次回の起動から適用されます。</p><p>現在の再生: {engine}。</p>"
+" エンジンだけを使います。次回の起動から適用されます。</p><p>現在の再生: {engine}</p>"
 
 #: ui/config/playback.py:362
 msgid "<p>The native engine on Linux and macOS is experimental.</p>"
@@ -4270,31 +4296,33 @@ msgstr ""
 
 # | msgid "Japanese, by word (SudachiDict): 東京 toukyou."
 #: ui/config/search.py:24
-msgid "Japanese, by word: 東京 toukyou."
-msgstr "日本語、単語単位: 東京 toukyou。"
+msgid "Reads in Japanese, by word: 東京 toukyou."
+msgstr "日本語で単語ごとに読みます: 東京 toukyou。"
 
 #: ui/config/search.py:25
-msgid "Mandarin pinyin, tones dropped: 東京 dong jing."
-msgstr "標準中国語のピンイン、声調なし: 東京 dong jing。"
+msgid "Reads in Mandarin pinyin without tones: 東京 dong jing."
+msgstr "標準中国語のピンインで声調なしに読みます: 東京 dong jing。"
 
 #: ui/config/search.py:26
-msgid "Cantonese Jyutping, tones dropped: 東京 dung ging."
-msgstr "広東語の粤拼 (Jyutping)、声調なし: 東京 dung ging。"
+msgid "Reads in Cantonese Jyutping without tones: 東京 dung ging."
+msgstr "広東語の粤拼 (Jyutping) で声調なしに読みます: 東京 dung ging。"
 
 # | msgid "Korean Hanja reading (Unihan), spelled as a word: 東京 donggyeong."
 #: ui/config/search.py:27
-msgid "Korean Hanja reading, spelled as a word: 東京 donggyeong."
-msgstr "韓国漢字音、1 語として表記: 東京 donggyeong。"
+msgid "Reads in the Korean Hanja reading, spelled as one word: 東京 donggyeong."
+msgstr "韓国漢字音で読み、1 語として表記します: 東京 donggyeong。"
 
 # | msgid "Sino-Vietnamese reading (Unihan), diacritics dropped: 東京 dong
 # kinh."
 #: ui/config/search.py:28
-msgid "Sino-Vietnamese reading, diacritics dropped: 東京 dong kinh."
-msgstr "ベトナム漢字音、声調記号なし: 東京 dong kinh。"
+msgid "Reads in the Sino-Vietnamese reading without diacritics: 東京 dong kinh."
+msgstr "ベトナム漢字音で声調記号なしに読みます: 東京 dong kinh。"
 
 #: ui/config/search.py:29
-msgid "Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 gan bei."
-msgstr "台湾華語。標準中国語と異なる場合のみ保存: 乾杯 gan bei。"
+msgid ""
+"Reads in Taiwan's Mandarin, kept only where it differs from Mandarin: 乾杯 "
+"gan bei."
+msgstr "台湾華語で読みます。標準中国語と異なる場合のみ保存します: 乾杯 gan bei。"
 
 #: ui/config/search.py:87
 msgid "Library Readings"
@@ -4305,12 +4333,12 @@ msgstr "ライブラリの読み"
 # | change reads " "the library again when saved.</p>"
 #: ui/config/search.py:91
 msgid ""
-"<p>The languages a title, artist or album of Han characters without kana "
-"is read in for the search. A change reads the library again when "
-"saved.</p>"
-msgstr "<p>かなを含まない漢字のタイトル、アーティスト、アルバムを検索用に読み取る言語です。変更すると保存時にライブラリを読み込み直します。</p>"
+"<p>Choose the languages a title, artist or album of Han characters "
+"without kana is read in for the search. A change reads the library again "
+"when saved.</p>"
+msgstr "<p>かなを含まない漢字のタイトル、アーティスト、アルバムを検索用に読み取る言語を選びます。変更すると保存時にライブラリを読み込み直します。</p>"
 
-#: ui/config/search.py:93 ui/config/search.py:149
+#: ui/config/search.py:93 ui/config/search.py:150
 msgid "Han Characters"
 msgstr "漢字"
 
@@ -4371,29 +4399,29 @@ msgstr "読み順: 五十音"
 # | (ClariS " "among the く), digits come first.</p>"
 #: ui/config/search.py:123
 msgid ""
-"<p>How the library's Title, Artist and Album columns sort. By reading, "
-"every script in one order by sound: ABC by the reading's letters, 가나다 by "
-"its Korean spelling, 五十音 by its Japanese reading.</p>"
+"<p>Choose how the library's Title, Artist and Album columns sort. By "
+"reading puts every script in one order by sound: ABC by the reading's "
+"letters, 가나다 by its Korean spelling, 五十音 by its Japanese reading.</p>"
 msgstr ""
-"<p>ライブラリのタイトル・アーティスト・アルバム列の並び順です。読み順では文字の種類にかかわらず、読みに基づく 1 つの順序で並べます。ABC "
-"は読みのアルファベット順、가나다 は韓国語表記の順、五十音 は日本語の読みの順です。</p>"
+"<p>ライブラリのタイトル・アーティスト・アルバム列の並び順を選びます。読み順では文字の種類にかかわらず、読みに基づく 1 "
+"つの順序で並べます。ABC は読みのアルファベット順、가나다 は韓国語表記の順、五十音 は日本語の読みの順です。</p>"
 
 # | msgid "Sino-Vietnamese"
-#: ui/config/search.py:125
+#: ui/config/search.py:126
 msgid "Sort Names"
 msgstr "名前の並び順"
 
-#: ui/config/dialogs/readings.py:17 ui/config/search.py:126
+#: ui/config/dialogs/readings.py:17 ui/config/search.py:127
 msgid "Re-read Library"
 msgstr "ライブラリを再読み込み"
 
-#: ui/config/search.py:128
+#: ui/config/search.py:129
 msgid ""
 "<p>Save these settings and read every track's title, artist and album "
 "again, in the background. Readings set in Edit Track are kept.</p>"
 msgstr "<p>この設定を保存し、すべてのトラックのタイトル、アーティスト、アルバムをバックグラウンドで読み込み直します。「トラックの編集」で設定した読みは保持されます。</p>"
 
-#: ui/config/search.py:130
+#: ui/config/search.py:131
 msgid "Rebuild Sort Index"
 msgstr "並び替えインデックスを作り直す"
 
@@ -4401,32 +4429,33 @@ msgstr "並び替えインデックスを作り直す"
 # 초성
 # | keys " "again from its text and its readings as stored, in the background.
 # | The " "readings are not read again (Re-read Library does).</p>"
-#: ui/config/search.py:132
+#: ui/config/search.py:133
 msgid ""
-"<p>Make the sort and 초성 keys again from the stored readings, in the "
-"background. The readings are not read again (Re-read Library does).</p>"
+"<p>Rebuilds the sort and 초성 keys from the stored readings, in the "
+"background. The readings are not read again; Re-read Library does "
+"that.</p>"
 msgstr ""
-"<p>並び替えキーと初声 (초성) キーを、保存されている読みからバックグラウンドで作り直します。読みは読み直しません "
-"(「ライブラリを再読み込み」で行います)。</p>"
+"<p>並び替えキーと初声 (초성) "
+"キーを、保存されている読みからバックグラウンドで作り直します。読みは読み直しません。読み直すには「ライブラリを再読み込み」を使います。</p>"
 
-#: ui/config/search.py:143
+#: ui/config/search.py:144
 msgid "Search Query"
 msgstr "検索語"
 
-#: ui/config/search.py:147
+#: ui/config/search.py:148
 msgid ""
-"<p>The languages Han characters in a query are read in: a track is found "
-"when any of them matches any of its readings.</p>"
-msgstr "<p>検索語の漢字を読む言語です。いずれかがトラックの読みのいずれかに一致するとトラックが見つかります。</p>"
+"<p>Choose the languages Han characters in a query are read in. A track is"
+" found when any of them matches any of its readings.</p>"
+msgstr "<p>検索語の漢字を読む言語を選びます。いずれかがトラックの読みのいずれかに一致するとトラックが見つかります。</p>"
 
-#: ui/config/search.py:152
+#: ui/config/search.py:153
 msgid "As Korean"
 msgstr "韓国語として"
 
-#: ui/config/search.py:154
+#: ui/config/search.py:155
 msgid ""
-"<p>Hangul read in Revised Romanization: 사회 finds a Korean title and 社会 by"
-" its Korean Hanja reading.</p>"
+"<p>Reads Hangul in Revised Romanization: 사회 finds a Korean title, and 社会 "
+"by its Korean Hanja reading.</p>"
 msgstr "<p>ハングルを韓国の国語ローマ字表記法で読みます: 사회 で韓国語のタイトルを、韓国漢字音で 社会 を見つけます。</p>"
 
 #: ui/config/search.py:156
@@ -4438,7 +4467,7 @@ msgstr "外来語の表記として"
 # | finds " "東京, 아노네 finds あのね.</p>"
 #: ui/config/search.py:158
 msgid ""
-"<p>Hangul read as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds "
+"<p>Reads Hangul as Korean spells a foreign word: 도쿄 finds 東京, 아노네 finds "
 "あのね.</p>"
 msgstr "<p>ハングルを、韓国語が外来語を書き表すときの表記として読みます: 도쿄 で 東京 を、아노네 で あのね を見つけます。</p>"
 
@@ -4451,11 +4480,11 @@ msgstr "한/영 切り替えなしの入力"
 # | more), " "무ㅐㅜㄷ as anone.</p>"
 #: ui/config/search.py:161
 msgid ""
-"<p>A query typed on the 2-set (Dubeolsik) keyboard in the wrong input "
-"mode is also read as meant: tkghl as 사회, 무ㅐㅜㄷ as anone.</p>"
+"<p>Also reads a query typed on the 2-set (Dubeolsik) keyboard in the "
+"wrong input mode as meant: tkghl as 사회, 무ㅐㅜㄷ as anone.</p>"
 msgstr ""
-"<p>2 ボル式 (Dubeolsik) キーボードで入力モードを誤ったまま入力した検索語も、意図したとおりに読みます: tkghl を 사회 "
-"として、무ㅐㅜㄷ を anone として。</p>"
+"<p>2 ボル式 (Dubeolsik) キーボードで入力モードを誤ったまま入力した検索語も、意図したとおりに読みます。例: tkghl は "
+"사회、무ㅐㅜㄷ は anone。</p>"
 
 #: ui/config/search.py:167
 msgid "Hangul"
@@ -4467,9 +4496,9 @@ msgstr "初声 (초성) 検索"
 
 #: ui/config/search.py:173
 msgid ""
-"<p>A query of consonants alone finds a name by each syllable's first "
-"consonant: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean spells "
-"its reading).</p>"
+"<p>Finds a name by each syllable's first consonant from a query of "
+"consonants alone: ㄷㅅㅁㄴ finds 다시 만난 세계, ㅅㅂㅅㅋㄹ finds 千本桜 (센본사쿠라 as Korean "
+"spells its reading).</p>"
 msgstr ""
 "<p>子音だけの検索語で、各音節の最初の子音から名前を見つけます: ㄷㅅㅁㄴ で 다시 만난 세계 を、ㅅㅂㅅㅋㄹ で 千本桜 (読みの韓国語表記"
 " 센본사쿠라) を見つけます。</p>"
@@ -4480,12 +4509,12 @@ msgstr "初声 (초성) 検索 (한/영 の切り替えなしで入力)"
 
 #: ui/config/search.py:177
 msgid ""
-"<p>Three or more consonants' keys typed on the 2-set keyboard in English "
-"mode are a 초성 search too: etas as ㄷㅅㅁㄴ. An English word may be one, so "
-"its tracks are found besides the others.</p>"
+"<p>Also makes three or more consonant keys typed on the 2-set keyboard in"
+" English mode a 초성 search: etas as ㄷㅅㅁㄴ. An English word may look like "
+"one, so its tracks are found as well.</p>"
 msgstr ""
-"<p>2 ボル式キーボードの英字モードで子音のキーを 3 つ以上入力しても初声検索になります: etas は "
-"ㄷㅅㅁㄴ。英単語もこうなりうるため、その結果はほかの結果に加えられます。</p>"
+"<p>2 ボル式キーボードの英字モードで子音のキーを 3 つ以上入力した場合も初声検索にします。例: etas は "
+"ㄷㅅㅁㄴ。英単語もこうなりうるため、その結果もあわせて表示します。</p>"
 
 #: ui/config/search.py:181
 msgid "Initials"
@@ -4501,8 +4530,8 @@ msgstr "解析時にトラックのインデックスを作成"
 # | " "seconds more a track.</p>"
 #: ui/config/search.py:189
 msgid ""
-"<p>The analysis also indexes each track for Search by Music, about 6 "
-"seconds more a track.</p>"
+"<p>Also indexes each track for Search by Music during the analysis, about"
+" 6 seconds more a track.</p>"
 msgstr "<p>解析時に各トラックを音楽で検索用にもインデックスします。1 トラックあたり約 6 秒長くかかります。</p>"
 
 #: ui/config/search.py:194 ui/config/search.py:203
@@ -4511,9 +4540,9 @@ msgstr " 秒"
 
 #: ui/config/search.py:196
 msgid ""
-"<p>While listening, the search looks at this many seconds of what was "
-"heard last. A melody is found best from 8 to 15 seconds of it.</p>"
-msgstr "<p>聴いている間、直近に聞こえた音をこの長さだけ検索します。メロディーは 8～15 秒あると最もよく見つかります。</p>"
+"<p>Set how many seconds of what was heard last the search looks at while "
+"listening. A melody is found best from 8 to 15 seconds of it.</p>"
+msgstr "<p>聴いている間に検索する、直近に聞こえた音の長さを設定します。メロディーは 8～15 秒あると最もよく見つかります。</p>"
 
 # | msgid "Split the current segment at the playhead"
 # | msgid "Split at the playhead"
@@ -4522,8 +4551,8 @@ msgid "Listen to the last"
 msgstr "検索する長さ"
 
 #: ui/config/search.py:204
-msgid "<p>While listening, a search is made this often.</p>"
-msgstr "<p>聴いている間、この間隔で検索します。</p>"
+msgid "<p>Set how often a search is made while listening.</p>"
+msgstr "<p>聴いている間に検索する間隔を設定します。</p>"
 
 # | msgid "Search Query"
 #: ui/config/search.py:205
@@ -4583,12 +4612,12 @@ msgid "A second combination doing the same."
 msgstr "同じ操作をする 2 つ目の組み合わせです。"
 
 #: ui/config/shortcuts.py:93
-msgid "The selected action's shipped shortcut again."
+msgid "Resets the selected action to its shipped shortcut."
 msgstr "選択した操作をデフォルトのショートカットに戻します。"
 
 # | msgid "The selected action's shipped shortcut again."
 #: ui/config/shortcuts.py:95
-msgid "Every action's shipped shortcut again."
+msgid "Resets every action to its shipped shortcut."
 msgstr "すべての操作をデフォルトのショートカットに戻します。"
 
 #: ui/config/shortcuts.py:98
@@ -4633,8 +4662,8 @@ msgid "System ({language})"
 msgstr "システム ({language})"
 
 #: ui/config/view.py:54
-msgid "The language of the app's texts. Applied at the next start."
-msgstr "アプリのテキストの言語。次回の起動時から適用されます。"
+msgid "Choose the language of the app's texts. Applies at the next start."
+msgstr "アプリのテキストの言語を選びます。次回の起動時から適用されます。"
 
 #: ui/config/view.py:56
 msgid "Display waveform"
@@ -4675,14 +4704,14 @@ msgstr "音量の小さい曲は波形を低く"
 # | msgid "<p>RGB style only. Off: every track at the same height.</p>"
 #: ui/config/view.py:77
 msgid ""
-"<p>RGB and RGB Phrase styles only. Off: every track at the same "
+"<p>RGB and RGB Phrase styles only. Off: draws every track at the same "
 "height.</p>"
 msgstr "<p>RGB と RGB Phrase スタイルのみ。オフにすると、すべての曲を同じ高さで描きます。</p>"
 
 # | msgid "" "RGB: the waveform colored by its low / mid / high mix.\n" "RGB
 # | Phrase: the same mix in shades of each phrase's color.\n" "3Band: the low
 # | (blue), mid (amber) and high (white) bands drawn as layers."
-#: ui/config/view.py:79
+#: ui/config/view.py:80
 msgid ""
 "RGB: the waveform colored by its low / mid / high mix.\n"
 "RGB Phrase: the same mix in shades of each phrase's color.\n"
@@ -4692,7 +4721,7 @@ msgstr ""
 "RGB Phrase: 同じ比率を各フレーズの色の色調で描きます。\n"
 "3Band: 低域、中域、高域の帯域を重ねて描きます。"
 
-#: ui/config/view.py:89
+#: ui/config/view.py:90
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is up to "
@@ -4704,7 +4733,7 @@ msgstr ""
 
 # | msgid "" "Time resolution of the main view waveform bars when the view is
 # | wider " "than {seconds} s.\n" "Smaller is more detailed."
-#: ui/config/view.py:92
+#: ui/config/view.py:93
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4714,7 +4743,7 @@ msgstr ""
 "表示幅が {close} 秒を超え {seconds} 秒以下のときのメインビュー波形のバーの時間分解能。\n"
 "小さいほど細かくなります。"
 
-#: ui/config/view.py:95
+#: ui/config/view.py:96
 #, python-brace-format
 msgid ""
 "Time resolution of the main view waveform bars when the view is wider "
@@ -4724,66 +4753,66 @@ msgstr ""
 "表示幅が {seconds} 秒を超えるときのメインビュー波形のバーの時間分解能。\n"
 "小さいほど細かくなります。"
 
-#: ui/config/view.py:103
+#: ui/config/view.py:104
 msgid ""
-"Order of the main view waveform's band filters. Higher separates the "
-"bands more sharply."
-msgstr "メインビュー波形の帯域フィルターの次数。高いほど帯域をはっきり分けます。"
+"Set the order of the main view waveform's band filters. Higher separates "
+"the bands more sharply."
+msgstr "メインビュー波形の帯域フィルターの次数を設定します。高いほど帯域をはっきり分けます。"
 
-#: ui/config/view.py:106
+#: ui/config/view.py:107
 msgid "Use output volume as peak meter input"
 msgstr "出力音量をピークメーターの入力に使う"
 
-#: ui/config/view.py:108
+#: ui/config/view.py:109
 msgid "Reduce FPS when occluded"
 msgstr "隠れているときは FPS を下げる"
 
-#: ui/config/view.py:114
+#: ui/config/view.py:115
 msgid "Waiting for FPS..."
 msgstr "FPS を待機中..."
 
-#: ui/config/view.py:116
+#: ui/config/view.py:117
 msgid ""
-"<p>The main view's measured redraw rate. A wide view moves less often, so"
-" it reads lower without losing frames.</p>"
-msgstr "<p>メインビューの計測された再描画レートです。広いビューは動く頻度が低いため、フレームを落とさなくても低く表示されます。</p>"
+"<p>Shows the main view's measured redraw rate. A wide view moves less "
+"often, so it reads lower without losing frames.</p>"
+msgstr "<p>メインビューの計測された再描画レートを表示します。広いビューは動く頻度が低いため、フレームを落とさなくても低く表示されます。</p>"
 
-#: ui/config/view.py:119
+#: ui/config/view.py:120
 msgid "Show the detailed waveform view."
 msgstr "詳細な波形ビューを表示します。"
 
-#: ui/config/view.py:120
+#: ui/config/view.py:121
 msgid "Show the key strip (detected key over time)."
 msgstr "キーストリップ (時間ごとに検出されたキー) を表示します。"
 
-#: ui/config/view.py:121
+#: ui/config/view.py:122
 msgid "Show the JumpCUE view (detected repeat jump points)."
 msgstr "JumpCUE のビュー (検出された反復のジャンプポイント) を表示します。"
 
 # | msgid "" "<p>The overview's and the main view's BPM and keys as heard: the
 # | tempo " "changed by the fader, the key moved by the key shift (and by the
 # | tempo " "with MT off). Off: the track's own.</p>"
-#: ui/config/view.py:123
+#: ui/config/view.py:124
 msgid ""
-"<p>The BPM and keys shown as heard, with the tempo fader and the key "
-"shift (and the tempo with MT off). Off: the track's own.</p>"
+"<p>Shows the BPM and keys as heard, with the tempo fader and the key "
+"shift (and the tempo with MT off). Off: shows the track's own.</p>"
 msgstr ""
 "<p>BPM とキーを、テンポフェーダーとキーシフト (MT がオフならテンポ) "
 "を反映して聞こえるとおりに表示します。オフにするとトラック本来の値を表示します。</p>"
 
-#: ui/config/view.py:125
-msgid "<p>Where the marks changed blinks.</p>"
+#: ui/config/view.py:126
+msgid "<p>Blinks where the marks changed.</p>"
 msgstr "<p>マークが変わった箇所が点滅します。</p>"
 
-#: ui/config/view.py:127
+#: ui/config/view.py:128
 msgid ""
-"Checked: the peak meter follows the volume slider (what you hear).\n"
+"Checked: the peak meter follows the volume slider (what is heard).\n"
 "Unchecked: the peak meter shows the level after Trim only."
 msgstr ""
 "オン: ピークメーターは音量スライダーに従います (聞こえる音)。\n"
 "オフ: ピークメーターはトリムだけを通したレベルを表示します。"
 
-#: ui/config/view.py:131
+#: ui/config/view.py:132
 msgid ""
 "Lower the redraw rate while the window is hidden behind other windows\n"
 "or minimized, to save CPU."
@@ -4791,162 +4820,165 @@ msgstr ""
 "ウィンドウが他のウィンドウに隠れているか最小化されている間は、\n"
 "再描画の頻度を下げて CPU を節約します。"
 
-#: ui/config/view.py:134
-msgid "Target redraw rate of the views."
-msgstr "ビューの再描画の目標頻度。"
+#: ui/config/view.py:135
+msgid "Set the target redraw rate of the views."
+msgstr "ビューの再描画の目標頻度を設定します。"
 
-#: ui/config/view.py:136
-msgid "Image drawn as the spinning record when a track has no album art."
-msgstr "トラックにアートワークがないときに回転するレコードとして描く画像。"
+#: ui/config/view.py:137
+msgid ""
+"Choose the image drawn as the spinning record when a track has no album "
+"art."
+msgstr "トラックにアートワークがないときに回転するレコードとして描く画像を選びます。"
 
-#: ui/config/view.py:139 ui/config/view.py:141
+#: ui/config/view.py:140 ui/config/view.py:142
 #: ui/library/tabs/tieup_editor.py:193 ui/library/tabs/tieup_editor.py:196
 #: ui/windows/tieup_works.py:81 ui/windows/tieup_works.py:84
 msgid "Language"
 msgstr "言語"
 
-#: ui/config/view.py:143 ui/config/view.py:207
+#: ui/config/view.py:144 ui/config/view.py:208
 msgid "Display"
 msgstr "表示"
 
-#: ui/config/view.py:163
+#: ui/config/view.py:164
 msgid "lo"
 msgstr "下限"
 
-#: ui/config/view.py:164
+#: ui/config/view.py:165
 msgid "hi"
 msgstr "上限"
 
-#: ui/config/view.py:171
+#: ui/config/view.py:172
 msgid "Waveform style"
 msgstr "波形のスタイル"
 
-#: ui/config/view.py:174
+#: ui/config/view.py:175
 msgid ""
-"<p>The master output's spectrum as it plays. Drag a band's edges to set "
-"it.</p>"
-msgstr "<p>再生中のマスター出力のスペクトラムです。帯域の両端をドラッグして設定します。</p>"
+"<p>Shows the master output's spectrum as it plays. Drag a band's edges to"
+" set it.</p>"
+msgstr "<p>再生中のマスター出力のスペクトラムを表示します。帯域の両端をドラッグして設定します。</p>"
 
 # | msgid "Frame, long view (ms)"
-#: ui/config/view.py:177
+#: ui/config/view.py:178
 msgid "Frame, close view (ms)"
 msgstr "フレーム、拡大表示 (ms)"
 
-#: ui/config/view.py:178
+#: ui/config/view.py:179
 msgid "Frame, short view (ms)"
 msgstr "フレーム、短い表示 (ms)"
 
-#: ui/config/view.py:179
+#: ui/config/view.py:180
 msgid "Frame, long view (ms)"
 msgstr "フレーム、長い表示 (ms)"
 
-#: ui/config/view.py:180
+#: ui/config/view.py:181
 msgid "Filter order"
 msgstr "フィルターの次数"
 
-#: ui/config/view.py:182
+#: ui/config/view.py:183
 msgid ""
-"<p>The loaded track at the playhead, drawn with these settings. What is "
-"already drawn keeps the settings it was drawn with.</p>"
-msgstr "<p>ロードした曲の再生位置をこの設定で描きます。描画済みの部分は描いたときの設定のままです。</p>"
+"<p>Shows the loaded track at the playhead, drawn with these settings. "
+"What is already drawn keeps the settings it was drawn with.</p>"
+msgstr "<p>ロードした曲の再生位置をこの設定で描いて表示します。描画済みの部分は描いたときの設定のままです。</p>"
 
-#: ui/config/view.py:186
+#: ui/config/view.py:187
 msgid "Low"
 msgstr "低域"
 
-#: ui/config/view.py:186
+#: ui/config/view.py:187
 msgid "Frequency range (Hz) drawn as the low band of the waveform."
 msgstr "波形の低域として描く周波数範囲 (Hz)。"
 
-#: ui/config/view.py:187
+#: ui/config/view.py:188
 msgid "Lower edge of the low band (Hz)."
 msgstr "低域の下限 (Hz)。"
 
-#: ui/config/view.py:187
+#: ui/config/view.py:188
 msgid "Upper edge of the low band (Hz)."
 msgstr "低域の上限 (Hz)。"
 
-#: ui/config/view.py:189
+#: ui/config/view.py:190
 msgid "Mid"
 msgstr "中域"
 
-#: ui/config/view.py:189
+#: ui/config/view.py:190
 msgid "Frequency range (Hz) drawn as the mid band of the waveform."
 msgstr "波形の中域として描く周波数範囲 (Hz)。"
 
-#: ui/config/view.py:190
+#: ui/config/view.py:191
 msgid "Lower edge of the mid band (Hz)."
 msgstr "中域の下限 (Hz)。"
 
-#: ui/config/view.py:190
+#: ui/config/view.py:191
 msgid "Upper edge of the mid band (Hz)."
 msgstr "中域の上限 (Hz)。"
 
-#: ui/config/view.py:192
+#: ui/config/view.py:193
 msgid "High"
 msgstr "高域"
 
-#: ui/config/view.py:192
+#: ui/config/view.py:193
 msgid "Frequency range (Hz) drawn as the high band of the waveform."
 msgstr "波形の高域として描く周波数範囲 (Hz)。"
 
-#: ui/config/view.py:193
+#: ui/config/view.py:194
 msgid "Lower edge of the high band (Hz)."
 msgstr "高域の下限 (Hz)。"
 
-#: ui/config/view.py:193
+#: ui/config/view.py:194
 msgid "Upper edge of the high band (Hz)."
 msgstr "高域の上限 (Hz)。"
 
-#: ui/config/view.py:195
+#: ui/config/view.py:196
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: ui/config/view.py:199
+#: ui/config/view.py:200
 msgid "Actual FPS"
 msgstr "実際の FPS"
 
-#: ui/config/view.py:203
+#: ui/config/view.py:204
 msgid "Record image path"
 msgstr "レコード画像のパス"
 
-#: ui/config/view.py:209 ui/config/view.py:268
+#: ui/config/view.py:210 ui/config/view.py:270
 msgid "Phrase labels"
 msgstr "フレーズラベル"
 
-#: ui/config/view.py:218
+#: ui/config/view.py:219
 msgid "Library columns"
 msgstr "ライブラリの列"
 
-#: ui/config/view.py:224
-msgid "The columns the library shows, in this order. Drag one to move it."
-msgstr "ライブラリに表示する列とその順序です。ドラッグで移動します。"
+#: ui/config/view.py:225
+msgid "Choose the columns the library shows, in this order. Drag one to move it."
+msgstr "ライブラリに表示する列とその順序を選びます。ドラッグで移動します。"
 
-#: ui/config/view.py:271 ui/library/tabs/tieup_editor.py:196
+#: ui/config/view.py:273 ui/library/tabs/tieup_editor.py:196
 #: ui/windows/tieup_works.py:84
 msgid "Alias"
 msgstr "別名"
 
-#: ui/config/view.py:272
+#: ui/config/view.py:274
 msgid "Overview"
 msgstr "全体波形"
 
-#: ui/config/view.py:278
+#: ui/config/view.py:280
 #, python-brace-format
-msgid "Shown in place of {label} (empty: {label})"
-msgstr "{label} の代わりに表示 (空欄: {label})"
+msgid "Shown in place of {label}. Empty: {label}."
+msgstr "{label} の代わりに表示します。空欄の場合: {label}。"
 
-#: ui/config/view.py:283
+#: ui/config/view.py:285
 #, python-brace-format
 msgid ""
-"{label} in the overview, numbered when it occurs more than once\n"
-"(empty: the first letter of its name)"
+"Shown for {label} in the overview, numbered when it occurs more than "
+"once.\n"
+"Empty: the first letter of its name."
 msgstr ""
-"全体波形での {label}。複数回出てくる場合は番号を付けます\n"
-"(空欄: 名前の最初の文字)"
+"全体波形で {label} に表示します。複数回出てくる場合は番号を付けます。\n"
+"空欄の場合: 名前の最初の文字。"
 
 # | msgid "Available with the native audio engine only."
-#: ui/config/view.py:370
+#: ui/config/view.py:372
 msgid "The spectrum needs the native audio engine."
 msgstr "スペクトラムは Native オーディオエンジンでのみ表示されます。"
 
@@ -4971,63 +5003,65 @@ msgid "JOG MODE VINYL: touching the jog wheel's top holds the record (scratch)."
 msgstr "JOG MODE VINYL: ジョグダイヤルの天面に触れるとレコードを押さえます (スクラッチ)。"
 
 #: ui/deck/deck_switches.py:103
-msgid "JOG MODE CDJ: the jog wheel bends the tempo only, its top's touch ignored."
-msgstr "JOG MODE CDJ: ジョグダイヤルはピッチベンドのみで、天面のタッチは無視します。"
+msgid ""
+"JOG MODE CDJ: the jog wheel only bends the tempo; touching its top does "
+"nothing."
+msgstr "JOG MODE CDJ: ジョグダイヤルはピッチベンドのみです。天面のタッチは無視されます。"
 
 #: ui/deck/deck_switches.py:108
-msgid "EQ CURVE ISO: an isolator, each band from a kill to +6 dB."
-msgstr "EQ CURVE ISO: アイソレーター。各帯域をカットから +6 dB まで。"
+msgid "EQ CURVE ISO: an isolator; each band goes from a cut to +6 dB."
+msgstr "EQ CURVE ISO: アイソレーターです。各帯域はカットから +6 dB までです。"
 
 #: ui/deck/deck_switches.py:109
-msgid "EQ CURVE EQ: an equalizer, each band from -26 dB to +6 dB."
-msgstr "EQ CURVE EQ: イコライザー。各帯域を -26 dB から +6 dB まで。"
+msgid "EQ CURVE EQ: an equalizer; each band goes from -26 dB to +6 dB."
+msgstr "EQ CURVE EQ: イコライザーです。各帯域は -26 dB から +6 dB までです。"
 
 #: ui/deck/deck_switches.py:114
-msgid "CH FADER curve: the app's (slow at first, full at the top)."
-msgstr "CH FADER カーブ: アプリ標準 (最初はゆっくり、上端で最大)。"
+msgid "CH FADER curve: the app's default; slow at first, full at the top."
+msgstr "CH FADER カーブ: アプリ標準です。最初はゆっくり上がり、上端で最大になります。"
 
 #: ui/deck/deck_switches.py:115
-msgid "CH FADER curve: steep (up fast)."
-msgstr "CH FADER カーブ: 急 (すぐに上がる)。"
+msgid "CH FADER curve: steep; rises fast."
+msgstr "CH FADER カーブ: 急です。すぐに上がります。"
 
 #: ui/deck/deck_switches.py:116
-msgid "CH FADER curve: slow (most of the rise at the top)."
-msgstr "CH FADER カーブ: 緩やか (ほとんど上端付近で上がる)。"
+msgid "CH FADER curve: slow; most of the rise is at the top."
+msgstr "CH FADER カーブ: 緩やかです。ほとんど上端付近で上がります。"
 
 #: ui/deck/deck_switches.py:132
-msgid "Sound Color FX: the effect the COLOR knob turns on (OFF: none)."
-msgstr "Sound Color FX: COLOR つまみでかけるエフェクト (OFF: なし)。"
+msgid "Sound Color FX: choose the effect the COLOR knob applies. OFF: none."
+msgstr "Sound Color FX: COLOR つまみでかけるエフェクトを選びます。OFF: なし。"
 
 #: ui/deck/deck_switches.py:135
 msgid ""
-"COLOR: the effect on the deck's channel, its two flavours left and right "
-"of the middle (off). Double-click: off."
-msgstr "COLOR: デッキのチャンネルにかけるエフェクト。中央 (オフ) の左右で効果が変わります。ダブルクリック: オフ。"
+"COLOR: applies the effect to the deck's channel; off in the middle, a "
+"different effect on each side. Double-click: off."
+msgstr "COLOR: デッキのチャンネルにエフェクトをかけます。中央でオフ、左右で効果が変わります。ダブルクリックでオフになります。"
 
 #: ui/deck/deck_switches.py:139
-msgid "PARAMETER: the effect's quantity."
-msgstr "PARAMETER: エフェクトの量。"
+msgid "PARAMETER: sets the effect's amount."
+msgstr "PARAMETER: エフェクトの量を調整します。"
 
 #: ui/deck/deck_switches.py:145
 msgid ""
-"Key shift, continuous (the tempo kept). The wheel moves it a cent; a "
-"double-click: the track's own key."
+"Shifts the key continuously; the tempo stays. The mouse wheel moves it by"
+" a cent. Double-click: the track's own key."
 msgstr "キーシフトを連続で調整します (テンポはそのまま)。ホイールで 1 セントずつ動き、ダブルクリックでトラックの元のキーに戻ります。"
 
 # | msgid "A semitone down: the current segment's key"
 #: ui/deck/deck_switches.py:150
-msgid "Key a semitone down (the tempo kept)"
-msgstr "キーを半音下げる (テンポはそのまま)"
+msgid "Lower the key by a semitone; the tempo stays."
+msgstr "キーを半音下げます。テンポはそのままです。"
 
 #: ui/deck/deck_switches.py:151
 #, python-brace-format
-msgid "Key shift in semitones (±{max}); click: the track's own key"
+msgid "Key shift in semitones (±{max}). Click: the track's own key."
 msgstr "半音単位のキーシフト (±{max})。クリックでトラックの元のキーに戻します。"
 
 # | msgid "A semitone up: the current segment's key"
 #: ui/deck/deck_switches.py:153
-msgid "Key a semitone up (the tempo kept)"
-msgstr "キーを半音上げる (テンポはそのまま)"
+msgid "Raise the key by a semitone; the tempo stays."
+msgstr "キーを半音上げます。テンポはそのままです。"
 
 #: ui/deck/deck_switches.py:214
 msgid "Available with the native audio engine only."
@@ -5047,85 +5081,91 @@ msgid "{name}: {level} (double-click: 0 dB)"
 msgstr "{name}: {level} (ダブルクリック: 0 dB)"
 
 #: ui/deck/midi_toggle.py:51
-msgid "MIDI input off: the controller is not read. Click: on."
-msgstr "MIDI 入力オフ: コントローラーを読み取りません。クリック: オン。"
+msgid "MIDI input off: the controller is not read. Click to turn it on."
+msgstr "MIDI 入力オフ: コントローラーを読み取りません。クリックでオンにします。"
 
 #: ui/deck/midi_toggle.py:54
-msgid "MIDI input on, no port picked (Settings > MIDI)."
-msgstr "MIDI 入力オン、ポートが選択されていません (環境設定 > MIDI)。"
+msgid "MIDI input on: no port is selected (Settings > MIDI)."
+msgstr "MIDI 入力オン: ポートが選択されていません (環境設定 > MIDI)。"
 
 #: ui/deck/midi_toggle.py:57
 #, python-brace-format
-msgid "MIDI input on: {port}. Click: off."
-msgstr "MIDI 入力オン: {port}。クリック: オフ。"
+msgid "MIDI input on: {port}. Click to turn it off."
+msgstr "MIDI 入力オン: {port}。クリックでオフにします。"
 
 # | msgid "Could not be opened (in use by another program, or disconnected)."
 #: ui/deck/midi_toggle.py:60
 #, python-brace-format
 msgid ""
-"MIDI input on, {port} could not be opened (in use by another program, or "
-"disconnected). Click: off."
-msgstr "MIDI 入力オン、{port} を開けません (ほかのプログラムが使用中か、接続が切れています)。クリック: オフ。"
+"MIDI input on: {port} could not be opened. Another program uses it, or it"
+" is disconnected. Click to turn it off."
+msgstr "MIDI 入力オン: {port} を開けません。ほかのプログラムが使用中か、接続が切れています。クリックでオフにします。"
 
 # | msgid "MIDI input on: {port}. Click: off."
 #: ui/deck/midi_toggle.py:64
 #, python-brace-format
-msgid "MIDI input on, {port} not open yet. Click: off."
-msgstr "MIDI 入力オン、{port} はまだ開いていません。クリック: オフ。"
+msgid "MIDI input on: {port} is not open yet. Click to turn it off."
+msgstr "MIDI 入力オン: {port} はまだ開いていません。クリックでオフにします。"
 
 # | msgid "" "The channel's level before its EQ and fader: -24 to +9 dB, the
 # | middle 0 " "dB."
 #: ui/deck/track_info_panel.py:184
-msgid "Channel level (before the fader): -30 to +12 dB."
-msgstr "チャンネルレベル (フェーダー前): -30 ～ +12 dB。"
+msgid "Sets the channel level before the fader: -30 to +12 dB."
+msgstr "フェーダー前のチャンネルレベルを調整します: -30 ～ +12 dB。"
 
 #: ui/deck/track_info_panel.py:381
 msgid "Unload track"
 msgstr "トラックをアンロード"
 
 #: ui/deck/track_info_panel.py:577
-msgid "Click: elapsed / total, −remaining / total, elapsed / −remaining in turn."
+msgid ""
+"Click to switch between elapsed / total, −remaining / total and elapsed /"
+" −remaining."
 msgstr "クリック: 経過時間 / 全体時間、−残り時間 / 全体時間、経過時間 / −残り時間の順に切り替わります。"
 
 # | msgid "" "TRIM: the level before the volume fader, -24 to +9 dB (0 dB in
 # the
 # | " "middle), kept as Settings > Playback > Trim. Double-click: 0 dB."
 # | " "middle), kept as Settings > Audio > Mixer > Trim. Double-click: 0 dB."
-#: ui/deck/track_info_panel.py:799
-msgid "TRIM: the level before the volume fader, -24 to +9 dB. Double-click: 0 dB."
-msgstr "TRIM: ボリュームフェーダーの前のレベル、-24 ～ +9 dB。ダブルクリック: 0 dB。"
+#: ui/deck/track_info_panel.py:800
+msgid ""
+"TRIM: sets the level before the volume fader, -24 to +9 dB. Double-click:"
+" 0 dB."
+msgstr "TRIM: ボリュームフェーダーの前のレベルを調整します (-24 ～ +9 dB)。ダブルクリックで 0 dB になります。"
 
-#: ui/deck/track_info_panel.py:803
+#: ui/deck/track_info_panel.py:804
 #, python-brace-format
 msgid ""
-"EQ {band}: the isolator's band, from a kill to +6 dB (0 dB in the "
+"EQ {band}: sets the isolator's band, from a cut to +6 dB (0 dB in the "
 "middle). Double-click: 0 dB."
-msgstr "EQ {band}: アイソレーターのバンド、カットから +6 dB まで (中央 0 dB)。ダブルクリック: 0 dB。"
+msgstr ""
+"EQ {band}: アイソレーターのバンドを調整します。カットから +6 dB まで、中央が 0 dB です。ダブルクリックで 0 dB "
+"になります。"
 
 # | msgid "" "EQ {band}: the native audio engine's mixer only (Settings >
 # | Playback > " "Audio engine)."
-#: ui/deck/track_info_panel.py:805
+#: ui/deck/track_info_panel.py:806
 #, python-brace-format
 msgid ""
-"EQ {band}: the native audio engine's mixer only (Settings > Audio > "
-"Engine)."
+"EQ {band}: works with the native audio engine's mixer only (Settings > "
+"Audio > Engine)."
 msgstr "EQ {band}: Native オーディオエンジンのミキサーでのみ動作します (環境設定 > オーディオ > エンジン)。"
 
-#: ui/deck/track_info_panel.py:816
+#: ui/deck/track_info_panel.py:817
 msgid "No Art"
 msgstr "アートワークなし"
 
 #: ui/edit_panel/beat_counter.py:19
-msgid "Hold to count beats passing under the playhead"
-msgstr "押している間、再生位置を通過する拍を数えます"
+msgid "Hold to count the beats passing under the playhead."
+msgstr "押している間、再生位置を通過する拍を数えます。"
 
 #: ui/edit_panel/beat_counter.py:26
-msgid "Beats counted while the Count button is held"
-msgstr "カウントボタンを押している間に数えた拍"
+msgid "Shows the beats counted while the Count button is held."
+msgstr "カウントボタンを押している間に数えた拍を表示します。"
 
 #: ui/edit_panel/beat_counter.py:33
-msgid "Bar.Beat of the current playhead position"
-msgstr "現在の再生位置の 小節.拍"
+msgid "Shows the bar and beat at the playhead."
+msgstr "再生位置の小節と拍を表示します。"
 
 # | msgid "Shift the whole beatgrid (every segment) half a beat earlier"
 #: ui/edit_panel/beatgrid.py:28
@@ -5206,88 +5246,88 @@ msgid "Ref"
 msgstr "基準"
 
 #: ui/edit_panel/beatgrid.py:104
-msgid "Reference BPM (tapped or typed)"
-msgstr "基準 BPM (タップまたは入力)"
+msgid "Reference BPM. Tap or type it."
+msgstr "基準 BPM です。タップするか入力します。"
 
-#: ui/edit_panel/beatgrid.py:111
+#: ui/edit_panel/beatgrid.py:114
 msgid ""
 "Merge the previous segment into the current one (keeps the current tempo "
 "/ phase)"
 msgstr "前の区間を現在の区間に結合します (現在のテンポ / 位相を維持)"
 
-#: ui/edit_panel/beatgrid.py:112
+#: ui/edit_panel/beatgrid.py:115
 msgid ""
 "Merge the next segment into the current one (keeps the current tempo / "
 "phase)"
 msgstr "次の区間を現在の区間に結合します (現在のテンポ / 位相を維持)"
 
-#: ui/edit_panel/beatgrid.py:113
+#: ui/edit_panel/beatgrid.py:116
 msgid "Split the current segment at the playhead"
 msgstr "現在の区間を再生位置で分割します"
 
-#: ui/edit_panel/beatgrid.py:119
+#: ui/edit_panel/beatgrid.py:123
 msgid "Edit the whole beatgrid: shift and BPM x2 / x1/2 apply to every segment"
 msgstr "ビートグリッド全体を編集: 移動と BPM x2 / x1/2 をすべての区間に適用します"
 
-#: ui/edit_panel/beatgrid.py:120
+#: ui/edit_panel/beatgrid.py:124
 msgid "Edit the current segment: shift and BPM x2 / x1/2 apply to it only"
 msgstr "現在の区間を編集: 移動と BPM x2 / x1/2 をこの区間だけに適用します"
 
-#: ui/edit_panel/beatgrid.py:137
+#: ui/edit_panel/beatgrid.py:141
 #, python-brace-format
 msgid "Set the current segment to {meter}"
 msgstr "現在の区間を {meter} にします"
 
-#: ui/edit_panel/beatgrid.py:141
+#: ui/edit_panel/beatgrid.py:145
 msgid "Set the current segment to another time signature (1/4 - 8/4)"
 msgstr "現在の区間を別の拍子にします (1/4 - 8/4)"
 
-#: ui/edit_panel/beatgrid.py:155 ui/edit_panel/beatgrid.py:273
+#: ui/edit_panel/beatgrid.py:159 ui/edit_panel/beatgrid.py:277
 msgid "Seg -- | Elapsed: 00:00.00 | Left: 00:00.00"
 msgstr "区間 -- | 経過: 00:00.00 | 残り: 00:00.00"
 
-#: ui/edit_panel/beatgrid.py:244
-msgid "Reanalyze the current segment's beatgrid from the audio"
-msgstr "現在の区間のビートグリッドをオーディオから再解析します"
+#: ui/edit_panel/beatgrid.py:248
+msgid "Reanalyze the current segment's beatgrid from the audio."
+msgstr "現在の区間のビートグリッドをオーディオから再解析します。"
 
-#: ui/edit_panel/beatgrid.py:247
-msgid "Reanalyze the current segment's beatgrid at the reference BPM"
-msgstr "現在の区間のビートグリッドを基準 BPM で再解析します"
+#: ui/edit_panel/beatgrid.py:251
+msgid "Reanalyze the current segment's beatgrid at the reference BPM."
+msgstr "現在の区間のビートグリッドを基準 BPM で再解析します。"
 
-#: ui/edit_panel/beatgrid.py:275
+#: ui/edit_panel/beatgrid.py:279
 #, python-brace-format
 msgid "Seg {index} | Elapsed: {elapsed} | Left: {left}"
 msgstr "区間 {index} | 経過: {elapsed} | 残り: {left}"
 
 # | msgid "" "Tap to set reference BPM (WARNING! Tempo factor is not 1. RefBPM
 # | Will be " "scaled accordingly)"
-#: ui/edit_panel/beatgrid.py:512
+#: ui/edit_panel/beatgrid.py:516
 msgid ""
-"Tap to set the reference BPM. The tempo is not 100 %: the tapped BPM is "
-"scaled to the track's own."
-msgstr "タップして基準 BPM を設定。テンポが 100 % ではないため、タップした BPM をトラック本来のテンポに換算します。"
+"Tap to set the reference BPM. The tempo is not 100%, so the tapped BPM is"
+" scaled to the track's own."
+msgstr "タップして基準 BPM を設定します。テンポが 100% ではないため、タップした BPM をトラック本来のテンポに換算します。"
 
 # | msgid "" "Reference BPM for Analysis and BPM Assigning (WARNING! Tempo
 # | factor is " "not 1. RefBPM Will be scaled accordingly)"
-#: ui/edit_panel/beatgrid.py:514
+#: ui/edit_panel/beatgrid.py:518
 msgid ""
-"Reference BPM for reanalysis and BPM assignment. The tempo is not 100 %: "
-"it is scaled to the track's own."
-msgstr "再解析と BPM の割り当てに使う基準 BPM。テンポが 100 % ではないため、トラック本来のテンポに換算します。"
+"Reference BPM for reanalysis and BPM assignment. The tempo is not 100%, "
+"so it is scaled to the track's own."
+msgstr "再解析と BPM の割り当てに使う基準 BPM です。テンポが 100% ではないため、トラック本来のテンポに換算します。"
 
 # | msgid "Tap to set reference BPM"
-#: ui/edit_panel/beatgrid.py:519
-msgid "Tap to set the reference BPM"
-msgstr "タップして基準 BPM を設定"
+#: ui/edit_panel/beatgrid.py:523
+msgid "Tap to set the reference BPM."
+msgstr "タップして基準 BPM を設定します。"
 
 # | msgid "Reference BPM for Analysis and BPM Assigning"
-#: ui/edit_panel/beatgrid.py:520
-msgid "Reference BPM for reanalysis and BPM assignment"
-msgstr "再解析と BPM の割り当てに使う基準 BPM"
+#: ui/edit_panel/beatgrid.py:524
+msgid "Reference BPM for reanalysis and BPM assignment."
+msgstr "再解析と BPM の割り当てに使う基準 BPM です。"
 
 #: ui/edit_panel/cue_slots.py:240
-msgid "Double-click to rename"
-msgstr "ダブルクリックで名前を変更"
+msgid "Double-click to rename."
+msgstr "ダブルクリックで名前を変更します。"
 
 #: ui/edit_panel/cue_slots.py:349 ui/widgets/pager.py:29
 msgid "Previous page"
@@ -5307,8 +5347,8 @@ msgid "Page {page} of {pages}"
 msgstr "{pages} ページ中 {page} ページ"
 
 #: ui/edit_panel/cuepoint.py:42
-msgid "Move the playhead to this CUE (not while playing)"
-msgstr "再生位置をこの CUE に移動します (再生中は不可)"
+msgid "Move the playhead to this CUE. Not available while playing."
+msgstr "再生位置をこの CUE に移動します。再生中は使えません。"
 
 #: ui/edit_panel/cuepoint.py:43
 msgid "CUE color / delete"
@@ -5316,8 +5356,8 @@ msgstr "CUE のカラー / 削除"
 
 #: ui/edit_panel/cuepoint.py:69 ui/edit_panel/jumpcue.py:130
 #, python-brace-format
-msgid "{time} - double-click to rename"
-msgstr "{time} - ダブルクリックで名前を変更"
+msgid "{time} - double-click to rename."
+msgstr "{time} - ダブルクリックで名前を変更します。"
 
 #: ui/edit_panel/cuepoint.py:132
 msgid "CUE color"
@@ -5334,8 +5374,8 @@ msgid "Delete CUE point {time}"
 msgstr "CUEポイント {time} を削除"
 
 #: ui/edit_panel/jumpcue.py:54
-msgid "Reanalyze the JumpCUEs with the current beatgrid"
-msgstr "現在のビートグリッドで JumpCUE を再解析します"
+msgid "Reanalyze the JumpCUEs with the current beatgrid."
+msgstr "現在のビートグリッドで JumpCUE を再解析します。"
 
 # | msgid "" "Color (its group), beat moves, slots, delete. Drag it onto
 # another
@@ -5351,12 +5391,12 @@ msgstr "クリックしてこの JumpCUE を編集します。別のスロット
 
 # | msgid "SET: a JumpCUE in this slot at the nearest beat or track edge"
 #: ui/edit_panel/jumpcue.py:121
-msgid "SET: a JumpCUE in this slot at the nearest beat"
-msgstr "SET: 最も近い拍に、このスロットの JumpCUE を置きます"
+msgid "SET: set this slot's JumpCUE at the nearest beat."
+msgstr "SET: 最も近い拍に、このスロットの JumpCUE を設定します。"
 
 #: ui/edit_panel/jumpcue.py:126
-msgid "Jump here on the next beat (when stopped: move the playhead here)"
-msgstr "次の拍でここへジャンプ (停止中: 再生位置をここへ移動)"
+msgid "Jump here on the next beat. When stopped, moves the playhead here."
+msgstr "次の拍でここへジャンプします。停止中は再生位置をここへ移動します。"
 
 #: ui/edit_panel/jumpcue.py:268
 msgid "Two JumpCUEs cannot share a point."
@@ -5372,22 +5412,22 @@ msgid "Comment"
 msgstr "コメント"
 
 #: ui/edit_panel/jumpcue_editor.py:89
-msgid "This color's JumpCUEs one bar earlier"
-msgstr "このカラーの JumpCUE を 1 小節早めます"
+msgid "Move this color's JumpCUEs one bar earlier."
+msgstr "このカラーの JumpCUE を 1 小節早めます。"
 
 # | msgid "Move the current phrase's end one beat earlier"
 #: ui/edit_panel/jumpcue_editor.py:90
-msgid "This color's JumpCUEs one beat earlier"
-msgstr "このカラーの JumpCUE を 1 拍早めます"
+msgid "Move this color's JumpCUEs one beat earlier."
+msgstr "このカラーの JumpCUE を 1 拍早めます。"
 
 # | msgid "Move the current phrase's end one beat later"
 #: ui/edit_panel/jumpcue_editor.py:91
-msgid "This color's JumpCUEs one beat later"
-msgstr "このカラーの JumpCUE を 1 拍遅らせます"
+msgid "Move this color's JumpCUEs one beat later."
+msgstr "このカラーの JumpCUE を 1 拍遅らせます。"
 
 #: ui/edit_panel/jumpcue_editor.py:92
-msgid "This color's JumpCUEs one bar later"
-msgstr "このカラーの JumpCUE を 1 小節遅らせます"
+msgid "Move this color's JumpCUEs one bar later."
+msgstr "このカラーの JumpCUE を 1 小節遅らせます。"
 
 # | msgid "Color (cues of one color jump between each other)"
 #: ui/edit_panel/jumpcue_editor.py:201
@@ -5587,13 +5627,15 @@ msgstr "(警告！今聞こえているキーはトラック本来のキーで�
 # | key " "(Camelot wheel)"
 # | key " "(Alphanumeric wheel)"
 #: ui/edit_panel/key.py:221
-msgid "Pick one key for the whole track: it becomes one segment in that key"
-msgstr "トラック全体のキーを 1 つ選びます: そのキーの 1 区間になります"
+msgid ""
+"Pick one key for the whole track. The track becomes one segment in that "
+"key."
+msgstr "トラック全体のキーを 1 つ選びます。トラックはそのキーの 1 区間になります。"
 
 # | msgid "A semitone up: the current segment's key"
 #: ui/edit_panel/key.py:222
-msgid "Pick the current segment's key"
-msgstr "現在の区間のキーを選びます"
+msgid "Pick the current segment's key."
+msgstr "現在の区間のキーを選びます。"
 
 #: ui/edit_panel/key.py:270
 #, python-brace-format
@@ -5627,7 +5669,7 @@ msgstr ""
 "{error}"
 
 # | msgid "Shared"
-#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:92
+#: ui/edit_panel/panel.py:615 ui/windows/tieup_works.py:93
 msgid "Save"
 msgstr "保存"
 
@@ -5781,8 +5823,8 @@ msgstr "読み込み失敗(変更なし): {count}"
 msgid "Already the same: {count}"
 msgstr "変更なし: {count}"
 
-#: ui/library/actions.py:314 ui/library/tabs/export.py:576
-#: ui/library/tabs/export.py:806 ui/library/tabs/export.py:890
+#: ui/library/actions.py:314 ui/library/tabs/export.py:577
+#: ui/library/tabs/export.py:807 ui/library/tabs/export.py:891
 #: ui/library/tabs/sync.py:502 ui/library/tabs/sync.py:667
 #: ui/library/tabs/sync.py:756 ui/library/tabs/sync.py:930
 #: ui/library/tabs/sync.py:1253
@@ -5972,13 +6014,13 @@ msgstr "インポート先"
 
 # | msgid "AND: require every search condition (click to switch)"
 #: ui/library/mix.py:27
-msgid "AND: every criterion turned on (click to switch)"
-msgstr "AND: オンにした条件をすべて満たす (クリックで切り替え)"
+msgid "AND: tracks meet every criterion turned on. Click to switch."
+msgstr "AND: オンにした条件をすべて満たす曲です。クリックで切り替えます。"
 
 # | msgid "OR: accept any search condition (click to switch)"
 #: ui/library/mix.py:28
-msgid "OR: any criterion turned on (click to switch)"
-msgstr "OR: オンにした条件のいずれかを満たす (クリックで切り替え)"
+msgid "OR: tracks meet any criterion turned on. Click to switch."
+msgstr "OR: オンにした条件のいずれかを満たす曲です。クリックで切り替えます。"
 
 # | msgid "Next page"
 # | msgid "Next"
@@ -5996,15 +6038,15 @@ msgstr "前の曲"
 
 #: ui/library/mix.py:42
 msgid ""
-"<p>Next: tracks to blend in from the loaded one's interlude or outro, at "
-"their start (click to switch).</p>"
-msgstr "<p>次の曲: ロードした曲のインタールードやアウトロから、曲の頭にミックスして入れる曲 (クリックで切り替え)。</p>"
+"<p>Next: tracks to blend in at their start from the loaded track's "
+"interlude or outro. Click to switch.</p>"
+msgstr "<p>次の曲: ロードした曲のインタールードやアウトロから、曲の頭をミックスして入れる曲です。クリックで切り替えます。</p>"
 
 #: ui/library/mix.py:44
 msgid ""
-"<p>Previous: tracks whose interlude or outro blends into the loaded one's"
-" start (click to switch).</p>"
-msgstr "<p>前の曲: インタールードやアウトロから、ロードした曲の頭へミックスする曲 (クリックで切り替え)。</p>"
+"<p>Previous: tracks whose interlude or outro blends into the loaded "
+"track's start. Click to switch.</p>"
+msgstr "<p>前の曲: インタールードやアウトロから、ロードした曲の頭へミックスする曲です。クリックで切り替えます。</p>"
 
 #: ui/library/mix.py:58
 msgid ""
@@ -6089,7 +6131,9 @@ msgid "Meets no criterion"
 msgstr "満たす条件なし"
 
 #: ui/library/music.py:31
-msgid "<p>Search by Music: the library finds the songs the microphone hears.</p>"
+msgid ""
+"<p>Search by Music: finds the songs the microphone hears in the "
+"library.</p>"
 msgstr "<p>音楽で検索: マイクが聞いた曲をライブラリから探します。</p>"
 
 # | msgid "Unload track"
@@ -6102,16 +6146,16 @@ msgstr "ライブラリに戻る"
 # | msgid "Found by the sound of the recording ({n} matches)"
 #: ui/library/music.py:138
 #, python-brace-format
-msgid "Matched at {start} - {end}, by the sound of the recording ({n} matches)"
-msgstr "{start} - {end} で一致、録音の音で検出 (一致 {n} 件)"
+msgid "Matched at {start} - {end} by the sound of the recording ({n} matches)."
+msgstr "{start} - {end} で録音の音から一致しました (一致 {n} 件)。"
 
 #: ui/library/music.py:141
 #, python-brace-format
-msgid "Matched at {start} - {end}, by the melody"
-msgstr "{start} - {end} で一致、メロディーで検出"
+msgid "Matched at {start} - {end} by the melody."
+msgstr "{start} - {end} でメロディーから一致しました。"
 
 #: ui/library/music_search.py:181
-msgid "The microphone Search by Music listens to: click its name to pick another."
+msgid "The microphone Search by Music listens to. Click its name to pick another."
 msgstr "音楽で検索が聞くマイクです。名前をクリックすると別のマイクを選べます。"
 
 # | msgid "No microphone found."
@@ -6213,12 +6257,12 @@ msgid "Playlists"
 msgstr "プレイリスト"
 
 #: ui/library/search.py:164
-msgid "AND: require every search condition (click to switch)"
-msgstr "AND: すべての検索条件を満たす (クリックで切り替え)"
+msgid "AND: tracks meet every search condition. Click to switch."
+msgstr "AND: すべての検索条件を満たす曲です。クリックで切り替えます。"
 
 #: ui/library/search.py:165
-msgid "OR: accept any search condition (click to switch)"
-msgstr "OR: いずれかの検索条件を満たす (クリックで切り替え)"
+msgid "OR: tracks meet any search condition. Click to switch."
+msgstr "OR: いずれかの検索条件を満たす曲です。クリックで切り替えます。"
 
 #: ui/library/search.py:254
 msgid "Search title, artist, key ..."
@@ -6235,8 +6279,8 @@ msgid ""
 msgstr "<p>タイトル、アーティスト、アルバムは、どの文字でも読みで検索できます。</p>"
 
 #: ui/library/search.py:259
-msgid "Column the text search looks in"
-msgstr "テキスト検索の対象の列"
+msgid "Choose the column the text search looks in."
+msgstr "テキスト検索の対象の列を選びます。"
 
 #: ui/library/search.py:262
 msgid "Fuzzy"
@@ -6271,16 +6315,16 @@ msgid "Tracks whose key changes from one key to another"
 msgstr "キーがあるキーから別のキーへ変わるトラック"
 
 #: ui/library/search.py:277
-msgid "Remove every search condition (text and filters)"
-msgstr "すべての検索条件 (テキストとフィルター) を消去します"
+msgid "Remove every search condition (text and filters)."
+msgstr "すべての検索条件 (テキストとフィルター) を消去します。"
 
 #: ui/library/search.py:284
 msgid "Also require this BPM inside the phrase"
 msgstr "フレーズ内にこの BPM があることも条件にする"
 
 #: ui/library/search.py:289
-msgid "Phrase BPM tolerance"
-msgstr "フレーズの BPM の許容誤差"
+msgid "Set the phrase BPM tolerance."
+msgstr "フレーズの BPM の許容誤差を設定します。"
 
 #: ui/library/search.py:290
 msgid "Also require this key inside the phrase"
@@ -6288,8 +6332,8 @@ msgstr "フレーズ内にこのキーがあることも条件にする"
 
 # | msgid "Key inside the selected phrase (Camelot wheel)"
 #: ui/library/search.py:292
-msgid "Key inside the selected phrase (Alphanumeric wheel)"
-msgstr "選択したフレーズ内のキー (Alphanumeric ホイール)"
+msgid "Pick the key inside the selected phrase (Alphanumeric wheel)."
+msgstr "選択したフレーズ内のキーを選びます (Alphanumeric ホイール)。"
 
 # | msgid "" "Also match harmonically compatible keys (±1 on the Camelot
 # wheel,
@@ -6305,8 +6349,8 @@ msgid "Compat"
 msgstr "相性"
 
 #: ui/library/search.py:303
-msgid "BPM transition tolerance"
-msgstr "BPM 変化の許容誤差"
+msgid "Set the BPM transition tolerance."
+msgstr "BPM 変化の許容誤差を設定します。"
 
 #: ui/library/search.py:305
 msgid "Require the transition to start at the first BPM segment"
@@ -6318,13 +6362,13 @@ msgstr "最初"
 
 # | msgid "Key before the change (Camelot wheel)"
 #: ui/library/search.py:309
-msgid "Key before the change (Alphanumeric wheel)"
-msgstr "変化前のキー (Alphanumeric ホイール)"
+msgid "Pick the key before the change (Alphanumeric wheel)."
+msgstr "変化前のキーを選びます (Alphanumeric ホイール)。"
 
 # | msgid "Key after the change (Camelot wheel)"
 #: ui/library/search.py:312
-msgid "Key after the change (Alphanumeric wheel)"
-msgstr "変化後のキー (Alphanumeric ホイール)"
+msgid "Pick the key after the change (Alphanumeric wheel)."
+msgstr "変化後のキーを選びます (Alphanumeric ホイール)。"
 
 #: ui/library/search.py:318
 msgid "Require the transition to start at the first key segment"
@@ -6339,8 +6383,8 @@ msgid ""
 msgstr "両端とも相性の良いキーも含める (Alphanumeric ホイール ±1、平行調)"
 
 #: ui/library/search.py:329 ui/library/search.py:342
-msgid "Minimum duration of both sides of each enabled transition"
-msgstr "有効な各変化の前後それぞれの最小の長さ"
+msgid "Set the minimum duration of both sides of each enabled transition."
+msgstr "有効な各変化の前後それぞれの最小の長さを設定します。"
 
 #: ui/library/search.py:341
 msgid "Min seg"
@@ -6495,8 +6539,8 @@ msgstr "編集できる項目"
 
 #: ui/library/tabs/edit_song.py:117
 msgid ""
-"The track's audio file. Set it when the file was moved or renamed;\n"
-"the analysis, playlists and CUEs stay with the track."
+"The track's audio file. Set it when the file was moved or renamed.\n"
+"The analysis, playlists and CUEs stay with the track."
 msgstr ""
 "トラックのオーディオファイル。ファイルを移動したり名前を変更したりしたときに指定してください。\n"
 "解析、プレイリスト、CUE はトラックに残ります。"
@@ -6558,9 +6602,9 @@ msgstr "テンポ変更"
 #: ui/library/tabs/export.py:187
 #, python-format
 msgid ""
-"<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
-"the track's, or a target BPM.</p>"
-msgstr "<p>レンダリングするオーディオとテンポマップのテンポ: トラックのテンポから最大 ±100%、または目標 BPM。</p>"
+"<p>Set the tempo for the rendered audio and the tempo map: up to ±100% "
+"from the track's, or a target BPM.</p>"
+msgstr "<p>レンダリングするオーディオとテンポマップのテンポを設定します: トラックのテンポから最大 ±100%、または目標 BPM。</p>"
 
 #: ui/library/tabs/export.py:217
 msgid "Target BPM"
@@ -6584,9 +6628,9 @@ msgstr "キー変更"
 #: ui/library/tabs/export.py:222
 #, python-brace-format
 msgid ""
-"<p>The key for the rendered audio and the tempo map: up to ±{max} "
+"<p>Set the key for the rendered audio and the tempo map: up to ±{max} "
 "semitones from the track's, or a target key.</p>"
-msgstr "<p>レンダリングするオーディオとテンポマップのキー: トラックのキーから最大 ±{max} 半音、または目標キー。</p>"
+msgstr "<p>レンダリングするオーディオとテンポマップのキーを設定します: トラックのキーから最大 ±{max} 半音、または目標キー。</p>"
 
 # | msgid "Move Up"
 # | msgid "A semitone up"
@@ -6595,16 +6639,18 @@ msgid " semitones"
 msgstr " 半音"
 
 #: ui/library/tabs/export.py:237
-msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
-msgstr "目標キー (トラックと同じメジャー / マイナー)。近いほうへシフトします。"
+msgid ""
+"Pick the target key in the track's mode. The key shifts to it the nearest"
+" way."
+msgstr "目標キーを選びます (トラックと同じメジャー / マイナー)。近いほうへシフトします。"
 
 # | msgid "Target BPM"
-#: ui/library/tabs/export.py:250
+#: ui/library/tabs/export.py:251
 msgid "Target Key"
 msgstr "目標キー"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:253
+#: ui/library/tabs/export.py:254
 msgid "Render Audio"
 msgstr "オーディオのレンダリング"
 
@@ -6613,30 +6659,32 @@ msgstr "オーディオのレンダリング"
 # cue
 # | jumped " "to), at the tempo changed, or both.</p>"
 # | jumped " "to), at the tempo and / or the key changed, or all of them.</p>"
-#: ui/library/tabs/export.py:254
+#: ui/library/tabs/export.py:255
 msgid ""
-"<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
+"<p>Writes the track as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
-msgstr "<p>トラックを WAV ファイルに書き出します: そのまま、または JumpCUE のジャンプを入れたり、テンポやキーを変えたりして。</p>"
+msgstr ""
+"<p>トラックを WAV ファイルに書き出します。そのまま、または JumpCUE "
+"のジャンプを入れたり、テンポやキーを変えたりして書き出します。</p>"
 
 # | msgid "Beat"
 # | msgid "Beat jump"
-#: ui/library/tabs/export.py:256
+#: ui/library/tabs/export.py:257
 msgid "No jump"
 msgstr "ジャンプなし"
 
-#: ui/library/tabs/export.py:258
-msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
-msgstr "オーディオがジャンプする元の JumpCUE (ジャンプなし: トラック全体)。"
-
 #: ui/library/tabs/export.py:259
-msgid "The JumpCUE the audio jumps to."
-msgstr "オーディオのジャンプ先の JumpCUE。"
+msgid "Pick the JumpCUE the audio jumps from. No jump: the whole track."
+msgstr "オーディオがジャンプする元の JumpCUE を選びます。ジャンプなし: トラック全体。"
+
+#: ui/library/tabs/export.py:260
+msgid "Pick the JumpCUE the audio jumps to."
+msgstr "オーディオのジャンプ先の JumpCUE を選びます。"
 
 # | msgid "Clear the reference BPM and the tap history"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
-#: ui/library/tabs/export.py:261 ui/library/tabs/export.py:285
+#: ui/library/tabs/export.py:262 ui/library/tabs/export.py:286
 msgid "At the changed tempo"
 msgstr "変更したテンポで"
 
@@ -6644,41 +6692,41 @@ msgstr "変更したテンポで"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
 # | msgid "At the changed tempo"
-#: ui/library/tabs/export.py:263 ui/library/tabs/export.py:289
+#: ui/library/tabs/export.py:264 ui/library/tabs/export.py:290
 msgid "At the changed key"
 msgstr "変更したキーで"
 
 # | msgid "Available with the native audio engine only."
 # | msgid "The spectrum needs the native audio engine."
-#: ui/library/tabs/export.py:269
-msgid "The tempo is changed by the native audio engine, which is not built."
+#: ui/library/tabs/export.py:270
+msgid "Changing the tempo needs the native audio engine, which is not built."
 msgstr "テンポの変更には Native オーディオエンジンが必要ですが、ビルドされていません。"
 
 # | msgid "Available with the native audio engine only."
 # | msgid "The spectrum needs the native audio engine."
 # | msgid "The tempo is changed by the native audio engine, which is not
 # built."
-#: ui/library/tabs/export.py:271
-msgid "The key is changed by the native audio engine, which is not built."
+#: ui/library/tabs/export.py:272
+msgid "Changing the key needs the native audio engine, which is not built."
 msgstr "キーの変更には Native オーディオエンジンが必要ですが、ビルドされていません。"
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: ui/library/tabs/export.py:272
+#: ui/library/tabs/export.py:273
 msgid "Render"
 msgstr "レンダリング"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:275
+#: ui/library/tabs/export.py:276
 msgid "Jump from"
 msgstr "ジャンプ元"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:276
+#: ui/library/tabs/export.py:277
 msgid "Jump to"
 msgstr "ジャンプ先"
 
-#: ui/library/tabs/export.py:281
+#: ui/library/tabs/export.py:282
 msgid "DAW Tempo Map"
 msgstr "DAW テンポマップ"
 
@@ -6686,31 +6734,31 @@ msgstr "DAW テンポマップ"
 # (ramps
 # | too), " "bars and key changes. Put the audio at the project's start and
 # | import the" " file's tempo map there.</p>"
-#: ui/library/tabs/export.py:283
+#: ui/library/tabs/export.py:284
 msgid ""
-"<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
-"the audio at the project's start and import the file's tempo map "
-"there.</p>"
+"<p>Writes the track's tempo, bars and key changes as a MIDI file for a "
+"DAW. Put the audio at the project's start and import the file's tempo map"
+" there.</p>"
 msgstr ""
 "<p>トラックのテンポ、小節、転調を DAW 用の MIDI "
 "ファイルに書き出します。オーディオをプロジェクトの先頭に置き、その位置にこのファイルのテンポマップを読み込んでください。</p>"
 
-#: ui/library/tabs/export.py:287
+#: ui/library/tabs/export.py:288
 msgid ""
-"<p>The tempo map of the audio rendered at the tempo changed; off, of the "
-"track as it is.</p>"
-msgstr "<p>変更したテンポでレンダリングしたオーディオのテンポマップ。オフにすると元のトラックのテンポマップです。</p>"
+"<p>Writes the tempo map of the audio rendered at the changed tempo. Off: "
+"the track as it is.</p>"
+msgstr "<p>変更したテンポでレンダリングしたオーディオのテンポマップを書き出します。オフ: 元のトラックのテンポマップ。</p>"
 
 # | msgid "" "<p>The tempo map of the audio rendered at the tempo changed;
 # off,
 # | of the " "track as it is.</p>"
-#: ui/library/tabs/export.py:291
+#: ui/library/tabs/export.py:292
 msgid ""
-"<p>The keys of the audio rendered at the key changed (the nearest "
-"semitone); off, the track's own.</p>"
-msgstr "<p>変更したキーでレンダリングしたオーディオのキー (最も近い半音)。オフにすると元のトラックのキーです。</p>"
+"<p>Writes the keys of the audio rendered at the changed key (the nearest "
+"semitone). Off: the track's own keys.</p>"
+msgstr "<p>変更したキーでレンダリングしたオーディオのキー (最も近い半音) を書き出します。オフ: 元のトラックのキー。</p>"
 
-#: ui/library/tabs/export.py:293
+#: ui/library/tabs/export.py:294
 msgid "Export MIDI"
 msgstr "MIDI を書き出し"
 
@@ -6719,46 +6767,46 @@ msgstr "MIDI を書き出し"
 # | for " "music analysis tools, naming its audio file by path and by a hash
 # of
 # | its " "audio, which tags do not change.</p>"
-#: ui/library/tabs/export.py:299
+#: ui/library/tabs/export.py:300
 msgid ""
-"<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
-"music analysis tools.</p>"
+"<p>Writes the track's beats, tempo, keys, phrases and cues as a JAMS file"
+" for music analysis tools.</p>"
 msgstr "<p>トラックのビート、テンポ、キー、フレーズ、キューを音楽解析ツール用の JAMS ファイルに書き出します。</p>"
 
-#: ui/library/tabs/export.py:303
+#: ui/library/tabs/export.py:304
 msgid "Include file path"
 msgstr "ファイルのパスを含める"
 
-#: ui/library/tabs/export.py:305
+#: ui/library/tabs/export.py:306
 msgid ""
-"<p>The audio file's path written into the file; off, the file is named by"
-" its audio's hash alone.</p>"
+"<p>Writes the audio file's path into the file. Off: the audio file is "
+"identified by its audio's hash alone.</p>"
 msgstr "<p>オーディオファイルのパスをファイルに書き込みます。オフにすると、オーディオのハッシュだけでファイルを識別します。</p>"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:307
+#: ui/library/tabs/export.py:308
 msgid "Include track UID"
 msgstr "トラック UID を含める"
 
-#: ui/library/tabs/export.py:309
-msgid "<p>The track's ID in this library written into the file.</p>"
+#: ui/library/tabs/export.py:310
+msgid "<p>Writes the track's ID in this library into the file.</p>"
 msgstr "<p>このライブラリでのトラックの ID をファイルに書き込みます。</p>"
 
-#: ui/library/tabs/export.py:394
+#: ui/library/tabs/export.py:395
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr "元の {bpm} BPM から"
 
-#: ui/library/tabs/export.py:395
+#: ui/library/tabs/export.py:396
 msgid "from each track's BPM"
 msgstr "各トラックの BPM から"
 
 # | msgid "The track has no phrases to write."
-#: ui/library/tabs/export.py:396
+#: ui/library/tabs/export.py:397
 msgid "The track has no BPM."
 msgstr "このトラックには BPM がありません。"
 
-#: ui/library/tabs/export.py:456
+#: ui/library/tabs/export.py:457
 #, python-brace-format
 msgid "from {key}"
 msgstr "元の {key} から"
@@ -6766,38 +6814,38 @@ msgstr "元の {key} から"
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
 # | msgid "The track's own key."
-#: ui/library/tabs/export.py:457
+#: ui/library/tabs/export.py:458
 msgid "from each track's key"
 msgstr "各トラックのキーから"
 
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
-#: ui/library/tabs/export.py:458
+#: ui/library/tabs/export.py:459
 msgid "The track has no key."
 msgstr "このトラックにはキーがありません。"
 
-#: ui/library/tabs/export.py:515 ui/library/tabs/export.py:626
-#: ui/library/tabs/export.py:656 ui/library/tabs/export.py:758
+#: ui/library/tabs/export.py:516 ui/library/tabs/export.py:627
+#: ui/library/tabs/export.py:657 ui/library/tabs/export.py:759
 msgid "Source file not found at the specified path."
 msgstr "指定したパスにソースファイルがありません。"
 
-#: ui/library/tabs/export.py:518
+#: ui/library/tabs/export.py:519
 msgid "Source path is invalid."
 msgstr "ソースのパスが無効です。"
 
-#: ui/library/tabs/export.py:527
+#: ui/library/tabs/export.py:528
 msgid "Select Destination Folder"
 msgstr "保存先フォルダーを選択"
 
-#: ui/library/tabs/export.py:536
+#: ui/library/tabs/export.py:537
 msgid "No track is selected."
 msgstr "トラックが選択されていません。"
 
-#: ui/library/tabs/export.py:540
+#: ui/library/tabs/export.py:541
 msgid "Please select a destination folder."
 msgstr "保存先フォルダーを選択してください。"
 
-#: ui/library/tabs/export.py:546
+#: ui/library/tabs/export.py:547
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
@@ -6806,7 +6854,7 @@ msgstr ""
 "保存先フォルダーを作成できません:\n"
 "{error}"
 
-#: ui/library/tabs/export.py:557
+#: ui/library/tabs/export.py:558
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
@@ -6815,47 +6863,47 @@ msgstr ""
 "「{name}」はすでに存在します。\n"
 "上書きしますか?"
 
-#: ui/library/tabs/export.py:663
+#: ui/library/tabs/export.py:664
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr "ジャンプ元とは別の JumpCUE をジャンプ先に選んでください。"
 
 # | msgid "" "At this tempo the audio would be longer than {minutes} minutes:
 # | not " "rendered."
-#: ui/library/tabs/export.py:671
+#: ui/library/tabs/export.py:672
 #, python-brace-format
 msgid "At this tempo the audio is longer than {minutes} minutes."
 msgstr "このテンポではオーディオが {minutes} 分を超えます。"
 
 # | msgid "Phrase reanalysis completed"
 # | msgid "The track's analysis could not be read."
-#: ui/library/tabs/export.py:680
+#: ui/library/tabs/export.py:681
 msgid "The track's own file is not written over."
 msgstr "トラックの元のファイルには上書きしません。"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:693
+#: ui/library/tabs/export.py:694
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr "オーディオをレンダリングできませんでした: {error}"
 
 # | msgid "Starting the reading worker"
 # | msgid "Restarting the audio engine..."
-#: ui/library/tabs/export.py:705
+#: ui/library/tabs/export.py:706
 msgid "Rendering the audio..."
 msgstr "オーディオをレンダリング中..."
 
 # | msgid "Writing the tags..."
-#: ui/library/tabs/export.py:705
+#: ui/library/tabs/export.py:706
 msgid "Writing the tempo map..."
 msgstr "テンポマップを書き込み中..."
 
-#: ui/library/tabs/export.py:706
+#: ui/library/tabs/export.py:707
 msgid "Writing the JAMS file..."
 msgstr "JAMS ファイルを書き込み中..."
 
 # | msgid "Reading the file's tags..."
-#: ui/library/tabs/export.py:735
+#: ui/library/tabs/export.py:736
 msgid "Finding the files..."
 msgstr "ファイルを探しています..."
 
@@ -6863,7 +6911,7 @@ msgstr "ファイルを探しています..."
 # | (No: it " "is skipped)"
 # | msgid_plural "" "{count} files are already in the destination folder.
 # | Overwrite them? (No:" " they are skipped)"
-#: ui/library/tabs/export.py:780
+#: ui/library/tabs/export.py:781
 #, python-brace-format
 msgid ""
 "Already in the destination folder: {count}\n"
@@ -6874,7 +6922,7 @@ msgstr ""
 
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
-#: ui/library/tabs/export.py:827
+#: ui/library/tabs/export.py:828
 #, python-brace-format
 msgid "Writing the tempo maps... {done} / {total}"
 msgstr "テンポマップを書き込み中... {done} / {total}"
@@ -6882,51 +6930,51 @@ msgstr "テンポマップを書き込み中... {done} / {total}"
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
 # | msgid "Writing the phrases... {done} / {total}"
-#: ui/library/tabs/export.py:828
+#: ui/library/tabs/export.py:829
 #, python-brace-format
 msgid "Writing the JAMS files... {done} / {total}"
 msgstr "JAMS ファイルを書き込み中... {done} / {total}"
 
 # | msgid "Written into {path}."
-#: ui/library/tabs/export.py:844 ui/library/tabs/sync.py:1991
+#: ui/library/tabs/export.py:845 ui/library/tabs/sync.py:1991
 #, python-brace-format
 msgid "Written: {count}"
 msgstr "書き込み完了: {count}"
 
-#: ui/library/tabs/export.py:846
+#: ui/library/tabs/export.py:847
 #, python-brace-format
 msgid "Skipped (already there): {count}"
 msgstr "スキップ(既存): {count}"
 
 # | msgid "{title} and {count} more"
 # | msgid_plural "{title} and {count} more"
-#: ui/library/tabs/export.py:848 ui/library/tabs/sync.py:1995
+#: ui/library/tabs/export.py:849 ui/library/tabs/sync.py:1995
 #, python-brace-format
 msgid "Failed: {count}"
 msgstr "失敗: {count}"
 
-#: ui/library/tabs/export.py:850
+#: ui/library/tabs/export.py:851
 #, python-brace-format
 msgid "Folder: {folder}"
 msgstr "フォルダー: {folder}"
 
 # | msgid "Written into {path}."
-#: ui/library/tabs/export.py:861 ui/library/tabs/sync.py:467
+#: ui/library/tabs/export.py:862 ui/library/tabs/sync.py:467
 #, python-brace-format
 msgid "Written: {path}"
 msgstr "書き込み完了: {path}"
 
-#: ui/library/tabs/export.py:919
+#: ui/library/tabs/export.py:920
 #, python-brace-format
 msgid "{title} and {count} more"
 msgid_plural "{title} and {count} more"
 msgstr[0] "{title} ほか {count} 曲"
 
-#: ui/library/tabs/export.py:934
+#: ui/library/tabs/export.py:935
 msgid "The track has no beatgrid to write."
 msgstr "このトラックには書き出すビートグリッドがありません。"
 
-#: ui/library/tabs/export.py:936 ui/library/tabs/export.py:952
+#: ui/library/tabs/export.py:937 ui/library/tabs/export.py:953
 #: ui/library/tabs/sync.py:1136 ui/library/tabs/sync.py:1139
 #: ui/library/tabs/sync.py:1420 ui/library/tabs/sync.py:1423
 #: ui/windows/diagnostics_dialog.py:59
@@ -6936,29 +6984,29 @@ msgstr "ファイルに書き込めません: {error}"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:946
+#: ui/library/tabs/export.py:947
 msgid "The audio file could not be read."
 msgstr "オーディオファイルを読み込めませんでした。"
 
 # | msgid "The file could not be written: {error}"
-#: ui/library/tabs/export.py:954
+#: ui/library/tabs/export.py:955
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr "JAMS ファイルを作成できませんでした: {error}"
 
-#: ui/library/tabs/export.py:1014
+#: ui/library/tabs/export.py:1015
 #, python-brace-format
 msgid "{error}: {count}"
 msgstr "{error}: {count}"
 
 # | msgid "{title}: {relation}"
-#: ui/library/tabs/export.py:1022
+#: ui/library/tabs/export.py:1023
 #, python-brace-format
 msgid "{title}: {error}"
 msgstr "{title}: {error}"
 
 # | msgid "Not listening."
-#: ui/library/tabs/export.py:1025
+#: ui/library/tabs/export.py:1026
 #, python-brace-format
 msgid "Not listed: {count}"
 msgstr "省略: {count}"
@@ -6974,8 +7022,8 @@ msgstr "ファイルのタグ"
 # | files.</p>"
 #: ui/library/tabs/sync.py:220
 msgid ""
-"<p>Write the library's values into the audio file's own tags: only the "
-"fields checked change; the file's other tags, its artwork and its audio "
+"<p>Write the library's values into the audio file's own tags. Only the "
+"checked fields change; the file's other tags, its artwork and its audio "
 "stay as they are.</p>"
 msgstr "<p>ライブラリの値をオーディオファイル自体のタグに書き込みます。チェックした項目だけが変わり、ファイルのほかのタグ、アートワーク、オーディオはそのままです。</p>"
 
@@ -6992,7 +7040,7 @@ msgstr "一般的なキー表記 (Am、F#) で書き込みます。"
 # | OP; " "Other ED]; the library's comment stays as it is.</p>"
 #: ui/library/tabs/sync.py:243
 msgid ""
-"<p>The comment written with the song's tie-ups after it; the library's "
+"<p>Writes the comment with the song's tie-ups after it. The library's "
 "comment stays as it is.</p>"
 msgstr "<p>コメントの後に曲のタイアップを付けて書き込みます。ライブラリのコメントはそのままです。</p>"
 
@@ -7007,9 +7055,9 @@ msgstr "Serato グリッド・ホットキュー"
 # | colour are " "kept.</p>"
 #: ui/library/tabs/sync.py:249
 msgid ""
-"<p>Serato DJ's beatgrid and hot cues, written into the file's tags; the "
-"hot cues as Settings > Library > Serato says. The file's Serato loops and"
-" track colour are kept.</p>"
+"<p>Writes Serato DJ's beatgrid and hot cues into the file's tags, the hot"
+" cues as Settings > Library > Serato sets. The file's Serato loops and "
+"track color are kept.</p>"
 msgstr ""
 "<p>Serato DJ のビートグリッドとホットキューをファイルのタグに書き込みます。ホットキューは環境設定 > ライブラリ > Serato "
 "に従います。ファイルの Serato のループとトラックカラーはそのままです。</p>"
@@ -7046,8 +7094,8 @@ msgstr "バックアップから復元..."
 
 #: ui/library/tabs/sync.py:262
 msgid ""
-"<p>Put the track's file back as it was before its tags were written, from"
-" its backup.</p>"
+"<p>Restore the track's file from its backup, as it was before its tags "
+"were written.</p>"
 msgstr "<p>トラックのファイルを、タグを書き込む前の状態にバックアップから戻します。</p>"
 
 # | msgid "" "<p>The track written into the Rekordbox XML again, as saving an
@@ -7055,9 +7103,11 @@ msgstr "<p>トラックのファイルを、タグを書き込む前の状態に
 # | The " "XML's file and its options are in Settings > Library.</p>"
 #: ui/library/tabs/sync.py:278
 msgid ""
-"<p>The track written into the Rekordbox XML again: its beatgrid, CUE "
+"<p>Writes this track into the Rekordbox XML again: its beatgrid, CUE "
 "points, JumpCUEs and values as stored now.</p>"
-msgstr "<p>このトラックを Rekordbox XML に書き直します: 現在保存されているビートグリッド、CUEポイント、JumpCUE と値。</p>"
+msgstr ""
+"<p>このトラックを Rekordbox XML に書き直します。現在保存されているビートグリッド、CUEポイント、JumpCUE "
+"と値を書きます。</p>"
 
 # | msgid "" "<p>The track's phrases written into rekordbox's own analysis of
 # it
@@ -7068,9 +7118,9 @@ msgstr "<p>このトラックを Rekordbox XML に書き直します: 現在保�
 # | "names: Settings > Library > Rekordbox.</p>"
 #: ui/library/tabs/sync.py:282
 msgid ""
-"<p>The track's phrases written into rekordbox's own analysis of it, on "
-"the beatgrid rekordbox holds: import the XML's beatgrid first. rekordbox "
-"must be closed; a preview shows what is written, and its analysis file is"
+"<p>Writes the track's phrases into rekordbox's own analysis of it, on the"
+" beatgrid rekordbox holds. Import the XML's beatgrid first. rekordbox "
+"must be closed. A preview shows what is written, and the analysis file is"
 " backed up first.</p>"
 msgstr ""
 "<p>トラックのフレーズを、rekordbox が持つビートグリッド上で rekordbox 自身の解析に書き込みます。先に XML "
@@ -7083,7 +7133,7 @@ msgstr "同期"
 
 #: ui/library/tabs/sync.py:291
 msgid "Sync what is checked: the XML at once, the phrases after a preview."
-msgstr "チェックした項目を同期します: XML はすぐに、フレーズはプレビューの後に。"
+msgstr "チェックした項目を同期します。XML はすぐに、フレーズはプレビューの後に書き込みます。"
 
 # | msgid "" "<p>Put the track's rekordbox analysis back as a backup made
 # before
@@ -7091,8 +7141,8 @@ msgstr "チェックした項目を同期します: XML はすぐに、フレー
 # | "rekordbox must be closed.</p>"
 #: ui/library/tabs/sync.py:301
 msgid ""
-"<p>Put the track's rekordbox analysis back as it was before its phrases "
-"were written, from its backup. rekordbox must be closed.</p>"
+"<p>Restore the track's rekordbox analysis from its backup, as it was "
+"before its phrases were written. rekordbox must be closed.</p>"
 msgstr ""
 "<p>トラックの rekordbox の解析を、フレーズを書き込む前の状態にバックアップから戻します。rekordbox "
 "は終了している必要があります。</p>"
@@ -7554,7 +7604,7 @@ msgstr "どの言語・文字でもタイトルを入力"
 #: ui/library/tabs/tieup_editor.py:185
 msgid ""
 "<p>Finds the works already entered by any of their titles. Pick one to "
-"use it, or New work.</p>"
+"use it, or pick New work.</p>"
 msgstr "<p>入力済みの作品を、どのタイトルでも探します。見つかった作品か、新しい作品を選んでください。</p>"
 
 # | msgid "" "<p>The work's titles in any languages (ja, ko, en, zh-Hans,
@@ -7585,9 +7635,9 @@ msgstr "種類"
 # | "how they read.</p>"
 #: ui/library/tabs/tieup_editor.py:198 ui/windows/tieup_works.py:86
 msgid ""
-"<p>Other names the work is found by, never shown: a common name, an "
-"abbreviation or a search hint.</p>"
-msgstr "<p>表示されず検索にだけ使われる別名: よく呼ばれる名前、略称、検索ヒント。</p>"
+"<p>Other names the work is found by. They are never shown: a common name,"
+" an abbreviation or a search hint.</p>"
+msgstr "<p>作品の別名です。表示されず、検索にだけ使われます: よく呼ばれる名前、略称、検索ヒント。</p>"
 
 # | msgid "Level"
 #: ui/library/tabs/tieup_editor.py:200 ui/windows/tieup_works.py:88
@@ -7599,8 +7649,8 @@ msgid "URL"
 msgstr "URL"
 
 #: ui/library/tabs/tieup_editor.py:208
-msgid "Which one, when the work has several (OP2: 2)."
-msgstr "作品に複数あるときの番号 (OP2 なら 2)。"
+msgid "The number when the work has several, as in OP2: 2."
+msgstr "作品に複数あるときの番号です。OP2 なら 2 です。"
 
 # | msgid "Season 2, episodes 1-12"
 #: ui/library/tabs/tieup_editor.py:210
@@ -7611,8 +7661,8 @@ msgstr "第2期 1～12話、TVサイズ"
 # (a
 # | TV " "size, a character's version)."
 #: ui/library/tabs/tieup_editor.py:211
-msgid "Where and how it is used: the episodes, the version of the song."
-msgstr "どこでどう使われたか: 使用話数、曲のバージョン。"
+msgid "Where and how the song is used: the episodes, the version of the song."
+msgstr "どこでどう使われたかです: 使用話数、曲のバージョン。"
 
 # | msgid "Workers"
 #: ui/library/tabs/tieup_editor.py:213 ui/library/tabs/tieup_editor.py:424
@@ -7626,17 +7676,17 @@ msgid "Find"
 msgstr "検索"
 
 # | msgid "Title"
-#: ui/library/tabs/tieup_editor.py:218 ui/windows/tieup_works.py:103
+#: ui/library/tabs/tieup_editor.py:218 ui/windows/tieup_works.py:104
 msgid "Titles"
 msgstr "タイトル"
 
 # | msgid "Alias"
-#: ui/library/tabs/tieup_editor.py:219 ui/windows/tieup_works.py:104
+#: ui/library/tabs/tieup_editor.py:219 ui/windows/tieup_works.py:105
 msgid "Aliases"
 msgstr "別名"
 
 # | msgid "Refresh"
-#: ui/library/tabs/tieup_editor.py:220 ui/windows/tieup_works.py:105
+#: ui/library/tabs/tieup_editor.py:220 ui/windows/tieup_works.py:106
 msgid "References"
 msgstr "参考リンク"
 
@@ -7665,7 +7715,7 @@ msgid "Changes to the work apply to the {n} track using it."
 msgid_plural "Changes to the work apply to the {n} tracks using it."
 msgstr[0] "作品の変更は、この作品を使う {n} トラックすべてに反映されます。"
 
-#: ui/library/tabs/tieup_editor.py:337 ui/windows/tieup_works.py:270
+#: ui/library/tabs/tieup_editor.py:337 ui/windows/tieup_works.py:271
 msgid "Give the work a title."
 msgstr "作品のタイトルを入力してください。"
 
@@ -7891,8 +7941,8 @@ msgid "Sync"
 msgstr "同期"
 
 #: ui/library/track_panel.py:52
-msgid "The selected track; click the open tab to fold the panel"
-msgstr "選択したトラック。開いているタブをクリックするとパネルを畳みます"
+msgid "The selected track. Click the open tab to fold the panel."
+msgstr "選択したトラックです。開いているタブをクリックするとパネルを畳みます。"
 
 #: ui/library/track_panel.py:131
 #, python-brace-format
@@ -7906,14 +7956,14 @@ msgstr "ロードしたトラックは表示中のリストにありません。
 # | msgid "Tempo range: ±6% / ±10% / ±16% / WIDE (0%-200%); click for the
 # next"
 #: ui/pane.py:342
-msgid "Tempo range: ±6% / ±10% / ±16% / WIDE; click for the next"
-msgstr "テンポ範囲: ±6% / ±10% / ±16% / WIDE。クリックで次の範囲"
+msgid "Tempo range: ±6% / ±10% / ±16% / WIDE. Click for the next one."
+msgstr "テンポ範囲: ±6% / ±10% / ±16% / WIDE。クリックで次の範囲に切り替えます。"
 
 # | msgid "Tempo (0%-200%, 0 stops)"
 #: ui/pane.py:362
 #, python-format
-msgid "Tempo (WIDE: 0%-200%, 0 stops)"
-msgstr "テンポ (WIDE: 0%-200%、0 で停止)"
+msgid "Tempo. WIDE: 0%-200%; 0 stops the track."
+msgstr "テンポです。WIDE: 0%-200%。0 で停止します。"
 
 # | msgid "" "CUE: stopped, sets the cue point here (on the nearest beat) /
 # held
@@ -7921,17 +7971,17 @@ msgstr "テンポ (WIDE: 0%-200%、0 で停止)"
 # | playing, back" " to the cue point and stop"
 #: ui/pane.py:426
 msgid ""
-"CUE: stopped, sets the cue point here / held on the cue point, plays "
-"until let go; playing, back to the cue point and stop"
-msgstr "CUE: 停止中はここにキューポイントを設定 / キューポイントで押している間は再生。再生中はキューポイントに戻って停止"
+"CUE: when stopped, sets the cue point here; when held on the cue point, "
+"plays until released; when playing, returns to the cue point and stops."
+msgstr "CUE: 停止中はここにキューポイントを設定します。キューポイントで押している間は再生します。再生中はキューポイントに戻って停止します。"
 
 #: ui/pane.py:430 ui/shortcuts.py:85
-msgid "Tempo reset (100%)"
-msgstr "テンポをリセット (100%)"
+msgid "Reset the tempo to 100%."
+msgstr "テンポを 100% にリセットします。"
 
 #: ui/pane.py:432
-msgid "Master tempo: time stretch keeps the pitch"
-msgstr "マスターテンポ: タイムストレッチでピッチを保ちます"
+msgid "Master tempo: time stretch keeps the pitch."
+msgstr "マスターテンポ: タイムストレッチでピッチを保ちます。"
 
 #: ui/pane.py:855
 msgid "Not Loaded"
@@ -7941,7 +7991,7 @@ msgstr "トラックがロードされていません"
 msgid "Playback"
 msgstr "再生"
 
-#: ui/config/library.py:127 ui/config/library.py:311 ui/config/view.py:210
+#: ui/config/library.py:127 ui/config/library.py:312 ui/config/view.py:211
 #: ui/library/sources.py:340 ui/shortcuts.py:33
 msgid "Library"
 msgstr "ライブラリ"
@@ -7970,12 +8020,12 @@ msgstr "再生 / 一時停止"
 # | while " "held: plays on); playing, back to the cue point and stop."
 #: ui/shortcuts.py:76
 msgid ""
-"As rekordbox's CUE: stopped, sets the cue point at the playhead; held on "
-"the cue point, plays until let go; playing, back to the cue point and "
-"stop."
+"Works as rekordbox's CUE: when stopped, sets the cue point at the "
+"playhead; when held on the cue point, plays until released; when playing,"
+" returns to the cue point and stops."
 msgstr ""
-"rekordbox の CUE と同じ: "
-"停止中は再生位置にキューポイントを設定、キューポイントで押している間は再生、再生中はキューポイントに戻って停止。"
+"rekordbox の CUE "
+"と同じです。停止中は再生位置にキューポイントを設定し、キューポイントで押している間は再生し、再生中はキューポイントに戻って停止します。"
 
 #: ui/shortcuts.py:78
 msgid "Stop"
@@ -8025,8 +8075,8 @@ msgstr "テンポ範囲"
 # next
 # | one."
 #: ui/shortcuts.py:87
-msgid "The tempo fader's range, the next one: ±6% / ±10% / ±16% / WIDE."
-msgstr "テンポフェーダーの範囲を次へ: ±6% / ±10% / ±16% / WIDE。"
+msgid "Switches the tempo fader to its next range: ±6% / ±10% / ±16% / WIDE."
+msgstr "テンポフェーダーを次の範囲に切り替えます: ±6% / ±10% / ±16% / WIDE。"
 
 # | msgid "Metronome on / off"
 #: ui/shortcuts.py:88
@@ -8042,8 +8092,8 @@ msgstr "キー −1"
 # engine's
 # | key " "shift)."
 #: ui/shortcuts.py:90
-msgid "The key a semitone down, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを半音下げます (Native オーディオエンジンのみ)。"
+msgid "Lowers the key by a semitone; the tempo stays. Native audio engine only."
+msgstr "テンポはそのままでキーを半音下げます。Native オーディオエンジンのみです。"
 
 # | msgid "Key"
 #: ui/shortcuts.py:91
@@ -8053,8 +8103,8 @@ msgstr "キー +1"
 # | msgid "" "The key a semitone up, the tempo kept (the native audio engine's
 # | key " "shift)."
 #: ui/shortcuts.py:92
-msgid "The key a semitone up, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを半音上げます (Native オーディオエンジンのみ)。"
+msgid "Raises the key by a semitone; the tempo stays. Native audio engine only."
+msgstr "テンポはそのままでキーを半音上げます。Native オーディオエンジンのみです。"
 
 # | msgid "Phrase"
 # | msgid "Key, Phrase."
@@ -8069,8 +8119,8 @@ msgstr "キー −5 セント"
 # | msgid "" "The key 5 cents down, the tempo kept (the native audio engine's
 # | key " "shift)."
 #: ui/shortcuts.py:95
-msgid "The key 5 cents down, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを 5 セント下げます (Native オーディオエンジンのみ)。"
+msgid "Lowers the key by 5 cents; the tempo stays. Native audio engine only."
+msgstr "テンポはそのままでキーを 5 セント下げます。Native オーディオエンジンのみです。"
 
 #: ui/shortcuts.py:96
 msgid "Key +5 cents"
@@ -8079,8 +8129,8 @@ msgstr "キー +5 セント"
 # | msgid "The key 5 cents up, the tempo kept (the native audio engine's key
 # | shift)."
 #: ui/shortcuts.py:97
-msgid "The key 5 cents up, the tempo kept (native audio engine only)."
-msgstr "テンポはそのままでキーを 5 セント上げます (Native オーディオエンジンのみ)。"
+msgid "Raises the key by 5 cents; the tempo stays. Native audio engine only."
+msgstr "テンポはそのままでキーを 5 セント上げます。Native オーディオエンジンのみです。"
 
 #: ui/shortcuts.py:98
 #, python-brace-format
@@ -8089,10 +8139,10 @@ msgstr "キー {shift}"
 
 #: ui/shortcuts.py:99
 #, python-brace-format
-msgid "The key shifted by {shift} semitones at once."
+msgid "Shifts the key by {shift} semitones at once."
 msgstr "キーを直接 {shift} 半音にシフトします。"
 
-#: ui/edit_panel/beatgrid.py:152 ui/shortcuts.py:101
+#: ui/edit_panel/beatgrid.py:156 ui/shortcuts.py:101
 msgid "Metronome on / off"
 msgstr "メトロノームのオン / オフ"
 
@@ -8114,7 +8164,7 @@ msgstr "トラックをアンロード"
 msgid "MIDI input on / off"
 msgstr "MIDI 入力オン / オフ"
 
-#: ui/shortcuts.py:106 ui/windows/deck_monitor.py:760
+#: ui/shortcuts.py:106 ui/windows/deck_monitor.py:761
 msgid "Deck Monitor"
 msgstr "デッキモニター"
 
@@ -8130,10 +8180,8 @@ msgstr "オーディオエンジンを再起動"
 # | msgid "" "<p>Stops the native audio engine and starts it again on the same
 # | outputs." " For when playback goes wrong.</p>"
 #: ui/shortcuts.py:109
-msgid ""
-"The native audio engine stopped and started again. For when playback goes"
-" wrong."
-msgstr "Native オーディオエンジンを停止して再起動します。再生に問題が起きたときに使います。"
+msgid "Restarts the native audio engine. Use it when playback goes wrong."
+msgstr "Native オーディオエンジンを再起動します。再生に問題が起きたときに使います。"
 
 # | msgid "Delete JumpCUE {letter}"
 #: ui/shortcuts.py:111
@@ -8155,8 +8203,8 @@ msgstr "CALL: 前の CUEポイント"
 
 # | msgid "Move the playhead to this CUE (not while playing)"
 #: ui/shortcuts.py:115
-msgid "Move the playhead to the CUE point before it (while stopped)."
-msgstr "再生位置をその前の CUEポイントへ移動します (停止中)。"
+msgid "Moves the playhead to the previous CUE point. Only while stopped."
+msgstr "再生位置を前の CUEポイントへ移動します。停止中のみです。"
 
 #: ui/shortcuts.py:116
 msgid "CALL: the next CUE point"
@@ -8164,8 +8212,8 @@ msgstr "CALL: 次の CUEポイント"
 
 # | msgid "Move the playhead to this CUE (not while playing)"
 #: ui/shortcuts.py:117
-msgid "Move the playhead to the CUE point after it (while stopped)."
-msgstr "再生位置をその後の CUEポイントへ移動します (停止中)。"
+msgid "Moves the playhead to the next CUE point. Only while stopped."
+msgstr "再生位置を次の CUEポイントへ移動します。停止中のみです。"
 
 # | msgid "Delete JumpCUE {letter}"
 #: ui/shortcuts.py:118
@@ -8177,7 +8225,7 @@ msgstr "SET: JumpCUE {letter}"
 #: ui/shortcuts.py:119
 #, python-brace-format
 msgid ""
-"JumpCUE {letter} at the nearest beat or track edge, when its slot is "
+"Sets JumpCUE {letter} at the nearest beat or track edge when its slot is "
 "empty."
 msgstr "スロットが空のとき、最も近い拍またはトラックの端に JumpCUE {letter} を置きます。"
 
@@ -8187,8 +8235,8 @@ msgid "MEMORY: a CUE point"
 msgstr "MEMORY: CUEポイント"
 
 #: ui/edit_panel/cuepoint.py:31 ui/shortcuts.py:122
-msgid "MEMORY: set a CUE point at the nearest beat or track edge"
-msgstr "MEMORY: 最も近い拍またはトラックの端に CUEポイントを設定します"
+msgid "MEMORY: sets a CUE point at the nearest beat or track edge."
+msgstr "MEMORY: 最も近い拍またはトラックの端に CUEポイントを設定します。"
 
 #: ui/edit_panel/jumpcue.py:222 ui/shortcuts.py:123
 #, python-brace-format
@@ -8203,8 +8251,8 @@ msgstr "再生位置の CUEポイントを削除"
 # | msgid "Split the current segment at the playhead"
 # | msgid "No CUE point at the playhead."
 #: ui/shortcuts.py:125
-msgid "The CUE point the playhead is on, as after CALL."
-msgstr "再生位置にある CUEポイント (CALL の直後のように)。"
+msgid "Deletes the CUE point the playhead is on, as after CALL."
+msgstr "再生位置にある CUEポイント (CALL の直後の位置) を削除します。"
 
 #: ui/shortcuts.py:127
 msgid "JumpCUE editor: its color one bar earlier"
@@ -8212,8 +8260,8 @@ msgstr "JumpCUE 編集パネル: そのカラーを 1 小節早める"
 
 #: ui/shortcuts.py:128 ui/shortcuts.py:130 ui/shortcuts.py:132
 #: ui/shortcuts.py:134
-msgid "The JumpCUEs of the color open in the JumpCUE editor."
-msgstr "JumpCUE 編集パネルで開いているカラーの JumpCUE。"
+msgid "Moves the JumpCUEs of the color open in the JumpCUE editor."
+msgstr "JumpCUE 編集パネルで開いているカラーの JumpCUE を移動します。"
 
 #: ui/shortcuts.py:129
 msgid "JumpCUE editor: its color one beat earlier"
@@ -8252,7 +8300,7 @@ msgstr "選択したトラックをロード"
 
 #: ui/shortcuts.py:143
 msgid ""
-"In the sources panel: the highlighted playlist or folder shown in the "
+"In the sources panel, shows the highlighted playlist or folder in the "
 "library."
 msgstr "ソースパネルでは: 強調表示されたプレイリストまたはフォルダーをライブラリに表示します。"
 
@@ -8267,8 +8315,8 @@ msgstr "ソースパネル"
 # | shows the " "highlighted one."
 #: ui/shortcuts.py:145
 msgid ""
-"To the panel beside the library and back. Up / Down browse, Left / Right "
-"close / open a folder, the load key shows the highlighted one."
+"Moves to the panel beside the library and back. Up / Down browse, Left / "
+"Right close or open a folder, the load key shows the highlighted one."
 msgstr "ライブラリの横のパネルへ移り、また戻ります。上 / 下で選び、左 / 右でフォルダーを閉じ / 開き、ロードのキーで強調表示されたものを表示します。"
 
 #: ui/config/search.py:222 ui/shortcuts.py:147
@@ -8293,8 +8341,8 @@ msgstr "トラックの一覧へ"
 # | work the " "shortcuts again."
 #: ui/shortcuts.py:150
 msgid ""
-"To the track list from the search field, the sources panel or the track "
-"panel."
+"Returns to the track list from the search field, the sources panel or the"
+" track panel."
 msgstr "検索欄、ソースパネル、トラックパネルからトラックの一覧へ戻ります。"
 
 #: ui/shortcuts.py:151
@@ -8309,7 +8357,7 @@ msgstr "トラックの編集"
 # | msgid "The track panel's Export tab with the selected track, focused."
 # | msgid "The track panel's Tie-ups tab with the selected track."
 #: ui/shortcuts.py:153
-msgid "The track panel's Edit tab with the selected track."
+msgid "Opens the track panel's Edit tab with the selected track."
 msgstr "選択したトラックでトラックパネルの編集タブを開きます。"
 
 # | msgid "Search"
@@ -8321,7 +8369,7 @@ msgstr "検索インデックス"
 # | msgid "The track panel's Export tab with the selected track, focused."
 # | msgid "The track panel's Tie-ups tab with the selected track."
 #: ui/shortcuts.py:155
-msgid "The track panel's Search Index tab with the selected track."
+msgid "Opens the track panel's Search Index tab with the selected track."
 msgstr "選択したトラックをトラックパネルの検索インデックスタブで開きます。"
 
 #: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:156
@@ -8332,8 +8380,8 @@ msgstr "フィンガープリントを作り直す"
 # | index made " "again (Index Now indexes it)."
 #: ui/shortcuts.py:157
 msgid ""
-"The selected track's Variants fingerprint and Search by Music index made "
-"again."
+"Rebuilds the selected track's Variants fingerprint and Search by Music "
+"index."
 msgstr "選択したトラックのバージョン違いのフィンガープリントと音楽で検索のインデックスを作り直します。"
 
 #: ui/library/tabs/tieup_editor.py:409 ui/shortcuts.py:158
@@ -8342,7 +8390,7 @@ msgstr "タイアップ"
 
 # | msgid "The track panel's Export tab with the selected track, focused."
 #: ui/shortcuts.py:159
-msgid "The track panel's Tie-ups tab with the selected track."
+msgid "Opens the track panel's Tie-ups tab with the selected track."
 msgstr "選択したトラックをトラックパネルのタイアップタブで開きます。"
 
 # | msgid "Tie-ups after the comment"
@@ -8353,41 +8401,43 @@ msgstr "Web でタイアップを探す"
 
 #: ui/shortcuts.py:161
 msgid ""
-"The selected track looked up on Japanese Wikipedia and Wikidata, the tie-"
-"ups found offered to add."
+"Looks the selected track up on Japanese Wikipedia and Wikidata and offers"
+" the tie-ups found."
 msgstr "選択したトラックを日本語版 Wikipedia と Wikidata で調べ、見つかったタイアップを追加するか確認します。"
 
-#: ui/shortcuts.py:164
-msgid "The works window: every work the tie-ups name, edited, merged or deleted."
-msgstr "作品ウィンドウ: タイアップで使われているすべての作品を編集、統合、削除します。"
+#: ui/shortcuts.py:163
+msgid ""
+"Opens the works window to edit, merge or delete every work the tie-ups "
+"name."
+msgstr "作品ウィンドウを開き、タイアップで使われているすべての作品を編集、統合、削除します。"
 
-#: ui/library/actions.py:64 ui/library/tabs/export.py:536
-#: ui/library/tabs/export.py:540 ui/library/tabs/export.py:546
-#: ui/library/tabs/export.py:556 ui/library/tabs/export.py:576
-#: ui/library/tabs/export.py:626 ui/library/tabs/export.py:656
-#: ui/library/tabs/export.py:662 ui/library/tabs/export.py:670
-#: ui/library/tabs/export.py:680 ui/library/tabs/export.py:779
-#: ui/library/tabs/export.py:851 ui/library/tabs/export.py:858
-#: ui/library/tabs/export.py:860 ui/shortcuts.py:165
+#: ui/library/actions.py:64 ui/library/tabs/export.py:537
+#: ui/library/tabs/export.py:541 ui/library/tabs/export.py:547
+#: ui/library/tabs/export.py:557 ui/library/tabs/export.py:577
+#: ui/library/tabs/export.py:627 ui/library/tabs/export.py:657
+#: ui/library/tabs/export.py:663 ui/library/tabs/export.py:671
+#: ui/library/tabs/export.py:681 ui/library/tabs/export.py:780
+#: ui/library/tabs/export.py:852 ui/library/tabs/export.py:859
+#: ui/library/tabs/export.py:861 ui/shortcuts.py:164
 msgid "Export Track"
 msgstr "トラックのエクスポート"
 
 # | msgid "The track panel's Export tab with the selected track, focused."
 # | msgid "The track panel's Export tab with the selected track."
-#: ui/shortcuts.py:166
-msgid "The track panel's Export tab with the selected tracks."
+#: ui/shortcuts.py:165
+msgid "Opens the track panel's Export tab with the selected tracks."
 msgstr "選択したトラックでトラックパネルのエクスポートタブを開きます。"
 
-#: ui/shortcuts.py:167
+#: ui/shortcuts.py:166
 msgid "Sync Track"
 msgstr "トラックの同期"
 
 # | msgid "The track panel's Sync tab with the selected track."
-#: ui/shortcuts.py:168
-msgid "The track panel's Sync tab with the selected tracks."
+#: ui/shortcuts.py:167
+msgid "Opens the track panel's Sync tab with the selected tracks."
 msgstr "選択したトラックでトラックパネルの同期タブを開きます。"
 
-#: ui/shortcuts.py:169
+#: ui/shortcuts.py:168
 msgid "Write Tags to File"
 msgstr "ファイルにタグを書き込む"
 
@@ -8395,149 +8445,149 @@ msgstr "ファイルにタグを書き込む"
 # | tags: " "the fields checked in the track panel's Export tab."
 # | msgid "The selected track's stored values written into its audio file's
 # | tags."
-#: ui/shortcuts.py:170
-msgid "The selected tracks' stored values written into their audio files' tags."
+#: ui/shortcuts.py:169
+msgid "Writes the selected tracks' stored values into their audio files' tags."
 msgstr "選択したトラックの保存済みの値をオーディオファイルのタグに書き込みます。"
 
 #: ui/library/actions.py:63 ui/library/actions.py:258 ui/library/actions.py:264
-#: ui/library/actions.py:283 ui/shortcuts.py:171
+#: ui/library/actions.py:283 ui/shortcuts.py:170
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "タグを再読み込み"
 
-#: ui/shortcuts.py:172
-msgid "The fields you choose read again from the selected tracks' files."
+#: ui/shortcuts.py:171
+msgid "Reads the fields you choose again from the selected tracks' files."
 msgstr "選んだ項目を、選択したトラックのファイルから読み直します。"
 
-#: ui/shortcuts.py:173
+#: ui/shortcuts.py:172
 msgid "Sync Track to Rekordbox XML"
 msgstr "トラックを Rekordbox XML に同期"
 
 # | msgid "" "The selected track written into the Rekordbox XML again, as
 # saving
 # | an " "edit does."
-#: ui/shortcuts.py:174
-msgid "The selected track written into the Rekordbox XML again."
+#: ui/shortcuts.py:173
+msgid "Writes the selected track into the Rekordbox XML again."
 msgstr "選択したトラックを Rekordbox XML に書き直します。"
 
-#: ui/shortcuts.py:175
+#: ui/shortcuts.py:174
 msgid "Export DAW Tempo Map"
 msgstr "DAW テンポマップを書き出し"
 
 # | msgid "" "The selected track's beatgrid written as a MIDI file into the
 # | Export " "tab's folder."
-#: ui/shortcuts.py:176
+#: ui/shortcuts.py:175
 msgid ""
-"The selected tracks' beatgrids written as MIDI files into the Export "
-"tab's folder."
+"Writes the selected tracks' beatgrids as MIDI files into the Export tab's"
+" folder."
 msgstr "選択したトラックのビートグリッドを、エクスポートタブのフォルダーに MIDI ファイルとして書き出します。"
 
-#: ui/library/tabs/export.py:312 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:313 ui/shortcuts.py:176
 msgid "Export JAMS"
 msgstr "JAMS を書き出し"
 
 # | msgid "" "The selected track's marks written as a JAMS file into the
 # Export
 # | tab's " "folder."
-#: ui/shortcuts.py:178
+#: ui/shortcuts.py:177
 msgid ""
-"The selected tracks' marks written as JAMS files into the Export tab's "
+"Writes the selected tracks' marks as JAMS files into the Export tab's "
 "folder."
 msgstr "選択したトラックのマークを、エクスポートタブのフォルダーに JAMS ファイルとして書き出します。"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/shortcuts.py:179
+#: ui/shortcuts.py:178
 msgid "Render Track Audio"
 msgstr "トラックのオーディオをレンダリング"
 
 # | msgid "" "The selected track's audio rendered as the Export tab is set (a
 # | JumpCUE's" " jump, the tempo changed) into its folder."
-#: ui/shortcuts.py:180
+#: ui/shortcuts.py:179
 msgid ""
-"The selected track's audio rendered as the Export tab is set, into its "
+"Renders the selected track's audio as the Export tab is set, into its "
 "folder."
 msgstr "選択したトラックのオーディオを、エクスポートタブの設定でそのフォルダーにレンダリングします。"
 
-#: ui/library/actions.py:56 ui/shortcuts.py:181
+#: ui/library/actions.py:56 ui/shortcuts.py:180
 msgid "Show in Explorer"
 msgstr "エクスプローラーで表示"
 
-#: ui/library/actions.py:57 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:181
 msgid "Show in Finder"
 msgstr "Finder で表示"
 
-#: ui/library/actions.py:57 ui/shortcuts.py:182
+#: ui/library/actions.py:57 ui/shortcuts.py:181
 msgid "Show in File Manager"
 msgstr "ファイルマネージャーで表示"
 
 #: ui/library/playlists.py:21 ui/library/playlists.py:26
-#: ui/library/sources.py:673 ui/shortcuts.py:183
+#: ui/library/sources.py:673 ui/shortcuts.py:182
 msgid "New Playlist"
 msgstr "新規プレイリスト"
 
 # | msgid "New Playlist Folder"
-#: ui/shortcuts.py:184
-msgid "A new playlist in the folder shown."
-msgstr "表示中のフォルダーに新規プレイリストを作ります。"
+#: ui/shortcuts.py:183
+msgid "Creates a playlist in the folder shown."
+msgstr "表示中のフォルダーにプレイリストを作成します。"
 
-#: ui/shortcuts.py:185
+#: ui/shortcuts.py:184
 msgid "New Playlist Folder"
 msgstr "新規プレイリストフォルダー"
 
 # | msgid "" "A new playlist folder in the folder shown (or the shown
 # playlist's
 # | " "folder), else at the top."
-#: ui/shortcuts.py:186
-msgid "A new playlist folder in the folder shown."
-msgstr "表示中のフォルダーに新規プレイリストフォルダーを作ります。"
+#: ui/shortcuts.py:185
+msgid "Creates a playlist folder in the folder shown."
+msgstr "表示中のフォルダーにプレイリストフォルダーを作成します。"
 
-#: ui/library/actions.py:61 ui/shortcuts.py:187
+#: ui/library/actions.py:61 ui/shortcuts.py:186
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr "トラックを再解析"
 
-#: ui/shortcuts.py:188
+#: ui/shortcuts.py:187
 msgid ""
-"A full analysis of the selected tracks: their stored analysis and edits "
-"are replaced."
-msgstr "選択したトラックの全体の解析: 保存された解析と編集が置き換わります。"
+"Analyzes the selected tracks in full. Their stored analysis and edits are"
+" replaced."
+msgstr "選択したトラックを全体解析します。保存された解析と編集は置き換わります。"
 
-#: ui/library/actions.py:58 ui/library/actions.py:136 ui/shortcuts.py:189
+#: ui/library/actions.py:58 ui/library/actions.py:136 ui/shortcuts.py:188
 msgid "Remove from Library"
 msgstr "ライブラリから削除"
 
-#: ui/library/actions.py:67 ui/shortcuts.py:190
+#: ui/library/actions.py:67 ui/shortcuts.py:189
 msgid "Remove from Playlist"
 msgstr "プレイリストから削除"
 
 # | msgid "Page {page} of {pages}"
-#: ui/shortcuts.py:192
+#: ui/shortcuts.py:191
 #, python-brace-format
 msgid "Show the {page} page"
 msgstr "{page} ページを表示"
 
-#: ui/edit_panel/panel.py:226 ui/shortcuts.py:194
+#: ui/edit_panel/panel.py:226 ui/shortcuts.py:193
 msgid "Undo Changes"
 msgstr "変更を元に戻す"
 
-#: ui/edit_panel/panel.py:230 ui/shortcuts.py:195
+#: ui/edit_panel/panel.py:230 ui/shortcuts.py:194
 msgid "Redo Changes"
 msgstr "変更をやり直す"
 
-#: ui/edit_panel/panel.py:234 ui/shortcuts.py:196
+#: ui/edit_panel/panel.py:234 ui/shortcuts.py:195
 msgid "Save Edits"
 msgstr "編集を保存"
 
 # | msgid "One beat earlier"
-#: ui/shortcuts.py:199
+#: ui/shortcuts.py:198
 msgid "Start earlier"
 msgstr "開始を早める"
 
-#: ui/shortcuts.py:200 ui/shortcuts.py:202
+#: ui/shortcuts.py:199 ui/shortcuts.py:202
 msgid ""
-"Key, Phrase: the current segment's start, by a beat or a bar (the "
-"boundary step)."
-msgstr "Key、フレーズ: 現在の区間の開始を 1 拍または 1 小節ずつ (境界の単位)。"
+"Key and Phrase pages: moves the current segment's start by a beat or a "
+"bar (the boundary step)."
+msgstr "キーとフレーズのページ: 現在の区間の開始を 1 拍または 1 小節ずつ移動します (境界の単位)。"
 
 # | msgid "One beat later"
 #: ui/shortcuts.py:201
@@ -8545,228 +8595,236 @@ msgid "Start later"
 msgstr "開始を遅らせる"
 
 # | msgid "One beat earlier"
-#: ui/shortcuts.py:203
+#: ui/shortcuts.py:204
 msgid "End earlier"
 msgstr "終了を早める"
 
-#: ui/shortcuts.py:204 ui/shortcuts.py:206
+#: ui/shortcuts.py:205 ui/shortcuts.py:208
 msgid ""
-"Key, Phrase: the current segment's end, by a beat or a bar (the boundary "
-"step)."
-msgstr "Key、フレーズ: 現在の区間の終了を 1 拍または 1 小節ずつ (境界の単位)。"
+"Key and Phrase pages: moves the current segment's end by a beat or a bar "
+"(the boundary step)."
+msgstr "キーとフレーズのページ: 現在の区間の終了を 1 拍または 1 小節ずつ移動します (境界の単位)。"
 
 # | msgid "One beat later"
-#: ui/shortcuts.py:205
+#: ui/shortcuts.py:207
 msgid "End later"
 msgstr "終了を遅らせる"
 
 # | msgid "Split the current segment at the playhead"
-#: ui/shortcuts.py:207
+#: ui/shortcuts.py:210
 msgid "Split at the playhead"
 msgstr "再生位置で分割"
 
 # | msgid "Set the current segment to {meter}"
 # | msgid "Key scope: the current segment"
-#: ui/shortcuts.py:208
-msgid "Beatgrid, Key, Phrase: the current segment."
-msgstr "ビートグリッド、Key、フレーズ: 現在の区間。"
+#: ui/shortcuts.py:211
+msgid "Beatgrid, Key and Phrase pages: splits the current segment."
+msgstr "ビートグリッド、キー、フレーズのページ: 現在の区間を分割します。"
 
 # | msgid "" "Merge the previous key segment into the current one (keeps the
 # | current " "key)"
 # | msgid "Merge the previous segment into the current one"
-#: ui/shortcuts.py:209
+#: ui/shortcuts.py:212
 msgid "Merge the previous segment"
 msgstr "前の区間を結合"
 
 # | msgid "" "Merge the previous key segment into the current one (keeps the
 # | current " "key)"
 # | msgid "Merge the previous segment into the current one"
-#: ui/shortcuts.py:210
-msgid "Beatgrid, Key, Phrase: the previous segment into the current one."
-msgstr "ビートグリッド、Key、フレーズ: 前の区間を現在の区間に。"
+#: ui/shortcuts.py:213
+msgid ""
+"Beatgrid, Key and Phrase pages: merges the previous segment into the "
+"current one."
+msgstr "ビートグリッド、キー、フレーズのページ: 前の区間を現在の区間に結合します。"
 
 # | msgid "Merge the next key segment into the current one (keeps the current
 # | key)"
 # | msgid "Merge the next segment into the current one"
-#: ui/shortcuts.py:211
+#: ui/shortcuts.py:214
 msgid "Merge the next segment"
 msgstr "次の区間を結合"
 
 # | msgid "Merge the next key segment into the current one (keeps the current
 # | key)"
 # | msgid "Merge the next segment into the current one"
-#: ui/shortcuts.py:212
-msgid "Beatgrid, Key, Phrase: the next segment into the current one."
-msgstr "ビートグリッド、Key、フレーズ: 次の区間を現在の区間に。"
+#: ui/shortcuts.py:215
+msgid ""
+"Beatgrid, Key and Phrase pages: merges the next segment into the current "
+"one."
+msgstr "ビートグリッド、キー、フレーズのページ: 次の区間を現在の区間に結合します。"
 
 # | msgid "Reanalyze the current key segment's key from the audio"
-#: ui/shortcuts.py:213
+#: ui/shortcuts.py:216
 msgid "Reanalyze the current segment"
 msgstr "現在の区間を再解析"
 
 # | msgid "Beatgrid"
-#: ui/shortcuts.py:214 ui/shortcuts.py:217 ui/shortcuts.py:219
-msgid "Beatgrid, Key."
-msgstr "ビートグリッド、Key。"
+#: ui/shortcuts.py:217 ui/shortcuts.py:220 ui/shortcuts.py:224
+msgid "Works on the Beatgrid and Key pages."
+msgstr "ビートグリッドとキーのページで使えます。"
 
 # | msgid "Reanalyze Track"
-#: ui/shortcuts.py:215
+#: ui/shortcuts.py:218
 msgid "Reanalyze the whole track"
 msgstr "トラック全体を再解析"
 
-#: ui/shortcuts.py:216
-msgid "Key, Phrase; on the CUE page, the JumpCUEs."
-msgstr "Key、フレーズ。CUE ページでは JumpCUE。"
+#: ui/shortcuts.py:219
+msgid ""
+"Works on the Key and Phrase pages; on the CUE page, reanalyzes the "
+"JumpCUEs."
+msgstr "キーとフレーズのページで使えます。CUE ページでは JumpCUE を再解析します。"
 
 # | msgid "Key scope: the whole track"
-#: ui/shortcuts.py:217
+#: ui/shortcuts.py:220
 msgid "Edit scope: the whole track"
 msgstr "編集範囲: トラック全体"
 
 # | msgid "Set the current segment to {meter}"
-#: ui/shortcuts.py:218
+#: ui/shortcuts.py:223
 msgid "Edit scope: the current segment"
 msgstr "編集範囲: 現在の区間"
 
 # | msgid "Boundaries move by one beat"
-#: ui/shortcuts.py:220
+#: ui/shortcuts.py:225
 msgid "Boundary step: one beat"
 msgstr "境界の単位: 1 拍"
 
 # | msgid "Phrase"
-#: ui/shortcuts.py:220 ui/shortcuts.py:221
-msgid "Key, Phrase."
-msgstr "Key、フレーズ。"
+#: ui/shortcuts.py:225 ui/shortcuts.py:227
+msgid "Works on the Key and Phrase pages."
+msgstr "キーとフレーズのページで使えます。"
 
 # | msgid "Boundaries move by one beat"
 # | msgid "Boundaries move by one bar"
-#: ui/shortcuts.py:221
+#: ui/shortcuts.py:227
 msgid "Boundary step: one bar"
 msgstr "境界の単位: 1 小節"
 
 # | msgid "Shift the current segment half a beat earlier"
-#: ui/shortcuts.py:223
+#: ui/shortcuts.py:230
 msgid "Shift half a beat earlier"
 msgstr "半拍早める"
 
 # | msgid "Shift the current segment 10 ms earlier"
-#: ui/shortcuts.py:224
+#: ui/shortcuts.py:231
 msgid "Shift 10 ms earlier"
 msgstr "10 ms 早める"
 
 # | msgid "Shift the current segment 1 ms earlier"
-#: ui/shortcuts.py:225
+#: ui/shortcuts.py:232
 msgid "Shift 1 ms earlier"
 msgstr "1 ms 早める"
 
 # | msgid "Shift the current segment 1 ms later"
-#: ui/shortcuts.py:226
+#: ui/shortcuts.py:233
 msgid "Shift 1 ms later"
 msgstr "1 ms 遅らせる"
 
 # | msgid "Shift the current segment 10 ms later"
-#: ui/shortcuts.py:227
+#: ui/shortcuts.py:234
 msgid "Shift 10 ms later"
 msgstr "10 ms 遅らせる"
 
 # | msgid "Shift the current segment half a beat later"
-#: ui/shortcuts.py:228
+#: ui/shortcuts.py:235
 msgid "Shift half a beat later"
 msgstr "半拍遅らせる"
 
 # | msgid "Error"
-#: ui/shortcuts.py:229
+#: ui/shortcuts.py:236
 msgid "ZERO"
 msgstr "ZERO"
 
-#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:229
-msgid "Clear the reference BPM and the tap history"
-msgstr "基準 BPM とタップの履歴を消去します"
+#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:236
+msgid "Clear the reference BPM and the tap history."
+msgstr "基準 BPM とタップの履歴を消去します。"
 
-#: ui/shortcuts.py:230
+#: ui/shortcuts.py:237
 msgid "TAP"
 msgstr "TAP"
 
-#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:230
-msgid "Tap the beat to set the reference BPM"
-msgstr "拍に合わせてタップし、基準 BPM を設定します"
+#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:237
+msgid "Tap the beat to set the reference BPM."
+msgstr "拍に合わせてタップし、基準 BPM を設定します。"
 
 # | msgid "Tap to set reference BPM"
 # | msgid "TAP: the reference BPM"
-#: ui/shortcuts.py:231
+#: ui/shortcuts.py:238
 msgid "Assign the reference BPM"
 msgstr "基準 BPM を割り当て"
 
-#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:232
-msgid "Assign the reference BPM to the current segment (downbeat at its start)"
-msgstr "基準 BPM を現在の区間に割り当てます (ダウンビートは区間の先頭)"
+#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:239
+msgid ""
+"Assign the reference BPM to the current segment, with the downbeat at its"
+" start."
+msgstr "基準 BPM を現在の区間に割り当てます。ダウンビートは区間の先頭です。"
 
 # | msgid "Clear the reference BPM and the tap history"
 # | msgid "The reference BPM as the starting tempo (ramp)"
-#: ui/shortcuts.py:233
+#: ui/shortcuts.py:240
 msgid "Ramp: the starting tempo"
 msgstr "ランプ: 開始テンポ"
 
-#: ui/edit_panel/beatgrid.py:106 ui/shortcuts.py:234
+#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:241
 msgid ""
-"Make the reference BPM the current segment's starting tempo (a ramp to "
-"its end tempo; its first beat stays)"
-msgstr "基準 BPM を現在の区間の開始テンポにします (終了テンポへのランプ。最初の拍はそのまま)"
+"Make the reference BPM the current segment's starting tempo, ramping to "
+"its end tempo. The first beat stays."
+msgstr "基準 BPM を現在の区間の開始テンポにし、終了テンポへランプさせます。最初の拍はそのままです。"
 
-#: ui/shortcuts.py:236
+#: ui/shortcuts.py:243
 msgid "Ramp: the ending tempo"
 msgstr "ランプ: 終了テンポ"
 
-#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:237
+#: ui/edit_panel/beatgrid.py:109 ui/shortcuts.py:244
 msgid ""
-"Make the reference BPM the current segment's ending tempo (a ramp from "
-"its start tempo; its first beat stays)"
-msgstr "基準 BPM を現在の区間の終了テンポにします (開始テンポからのランプ。最初の拍はそのまま)"
+"Make the reference BPM the current segment's ending tempo, ramping from "
+"its start tempo. The first beat stays."
+msgstr "基準 BPM を現在の区間の終了テンポにし、開始テンポからランプさせます。最初の拍はそのままです。"
 
 # | msgid "Hold to count beats passing under the playhead"
-#: ui/shortcuts.py:239
+#: ui/shortcuts.py:246
 msgid "Downbeat at the playhead"
 msgstr "再生位置にダウンビート"
 
-#: ui/edit_panel/beatgrid.py:114 ui/shortcuts.py:240
-msgid "Make the beat nearest the playhead the current segment's downbeat"
-msgstr "再生位置に最も近い拍を現在の区間のダウンビートにします"
+#: ui/edit_panel/beatgrid.py:117 ui/shortcuts.py:247
+msgid "Make the beat nearest the playhead the current segment's downbeat."
+msgstr "再生位置に最も近い拍を現在の区間のダウンビートにします。"
 
-#: ui/shortcuts.py:241
+#: ui/shortcuts.py:248
 msgid "BPM x1/2"
 msgstr "BPM x1/2"
 
 # | msgid "BPM min"
-#: ui/shortcuts.py:242
+#: ui/shortcuts.py:249
 msgid "BPM x2"
 msgstr "BPM x2"
 
-#: ui/shortcuts.py:243
+#: ui/shortcuts.py:250
 #, python-brace-format
 msgid "Time signature {meter}"
 msgstr "拍子 {meter}"
 
 # | msgid "Edit the key"
-#: ui/edit_panel/key.py:98 ui/shortcuts.py:246
+#: ui/edit_panel/key.py:98 ui/shortcuts.py:253
 msgid "Pick the key"
 msgstr "キーを選択"
 
 # | msgid "Pick the key (Camelot wheel)"
-#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:246
+#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:253
 msgid "Pick the key (Alphanumeric wheel)"
 msgstr "キーを選択 (Alphanumeric ホイール)"
 
 # | msgid "Move Down"
-#: ui/shortcuts.py:248
+#: ui/shortcuts.py:255
 msgid "A semitone down"
 msgstr "半音下げる"
 
 # | msgid "Move Up"
-#: ui/shortcuts.py:249
+#: ui/shortcuts.py:256
 msgid "A semitone up"
 msgstr "半音上げる"
 
-#: ui/shortcuts.py:250
+#: ui/shortcuts.py:257
 msgid "Circle of fifths -1"
 msgstr "五度圏 -1"
 
@@ -8775,85 +8833,85 @@ msgstr "五度圏 -1"
 # | msgid "One step down the circle of fifths (Alphanumeric -1): every
 # segment's
 # | key"
-#: ui/shortcuts.py:251
+#: ui/shortcuts.py:258
 msgid "One step down the circle of fifths (Alphanumeric -1)"
 msgstr "五度圏で 1 つ下げる (Alphanumeric -1)"
 
-#: ui/shortcuts.py:252
+#: ui/shortcuts.py:259
 msgid "Circle of fifths +1"
 msgstr "五度圏 +1"
 
 # | msgid "One step up the circle of fifths (Camelot +1): every segment's key"
 # | msgid "One step up the circle of fifths (Alphanumeric +1): every segment's
 # | key"
-#: ui/shortcuts.py:253
+#: ui/shortcuts.py:260
 msgid "One step up the circle of fifths (Alphanumeric +1)"
 msgstr "五度圏で 1 つ上げる (Alphanumeric +1)"
 
 # | msgid "Relative major / minor (C <-> Am): every segment's key"
 # | msgid "Relative major / minor (C <-> Am)"
-#: ui/shortcuts.py:254
+#: ui/shortcuts.py:261
 msgid "Relative major / minor"
 msgstr "平行調の長調 / 短調"
 
-#: ui/shortcuts.py:255
+#: ui/shortcuts.py:262
 msgid "Merge the same keys"
 msgstr "同じキーを結合"
 
-#: ui/edit_panel/key.py:82 ui/shortcuts.py:256
-msgid "Merge every run of neighboring segments with the same key"
-msgstr "キーが同じ隣り合う区間をすべて 1 つに結合します"
+#: ui/edit_panel/key.py:82 ui/shortcuts.py:263
+msgid "Merge every run of neighboring segments with the same key."
+msgstr "キーが同じ隣り合う区間をすべて 1 つに結合します。"
 
-#: ui/shortcuts.py:257
+#: ui/shortcuts.py:264
 msgid "Listening aid: root"
 msgstr "確認音: 根音"
 
-#: ui/shortcuts.py:258
+#: ui/shortcuts.py:265
 msgid "Listening aid: root and fifth"
 msgstr "確認音: 根音と 5 度"
 
-#: ui/shortcuts.py:259
+#: ui/shortcuts.py:266
 msgid "Listening aid: tonic chord"
 msgstr "確認音: 主和音"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/shortcuts.py:261
+#: ui/shortcuts.py:268
 msgid "CUE points from the phrases"
 msgstr "フレーズから CUEポイントを作成"
 
 # | msgid "" "Replace the CUE points with the ones the CUE rules give the
 # | current " "phrases\n" "(Settings > Analysis > CUE, as the full analysis
 # | makes them)"
-#: ui/shortcuts.py:262
+#: ui/shortcuts.py:269
 msgid ""
 "Replace the CUE points with the ones the CUE rules give the current "
-"phrases"
-msgstr "CUEポイントを、現在のフレーズに CUE のルールを適用した結果で置き換えます"
+"phrases."
+msgstr "CUEポイントを、現在のフレーズに CUE のルールを適用した結果で置き換えます。"
 
-#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:263
+#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:270
 msgid "Unassign the current phrase (UNASSIGNED)"
 msgstr "現在のフレーズのラベルを解除します (UNASSIGNED)"
 
-#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:264
+#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:271
 #, python-brace-format
 msgid "Label the current phrase {label}"
 msgstr "現在のフレーズを {label} にする"
 
-#: ui/shortcuts.py:338
+#: ui/shortcuts.py:345
 #, python-brace-format
 msgid ""
 "Another program on this computer takes {keys}: these shortcuts do not "
 "work (Settings > Shortcuts)."
 msgstr "このコンピューターのほかのプログラムが {keys} を使っているため、これらのショートカットは動作しません (環境設定 > ショートカット)。"
 
-#: ui/shortcuts.py:381
+#: ui/shortcuts.py:388
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr "{keys} は複数の操作に割り当てられています (環境設定 > ショートカット)。"
 
 #: ui/widgets/analysis_progress.py:36
-msgid "The analyses of this batch; Workers lists each one."
+msgid "Shows the progress of this batch's analyses. Workers lists each one."
 msgstr "今回の解析全体の進み具合です。各トラックはタスクに表示されます。"
 
 #: ui/widgets/analysis_progress.py:68
@@ -9219,46 +9277,49 @@ msgid "Next · {unit}"
 msgstr "次 · {unit}"
 
 #: ui/windows/deck_monitor.py:591
-msgid "Click: the phrases by section or by label, on every deck."
+msgid "Click to show the phrases by section or by label on every deck."
 msgstr "クリック: すべてのデッキのフレーズをセクション単位またはラベル単位で表示します。"
 
 #: ui/windows/deck_monitor.py:650
-msgid "How the other program's decks come: OSC from a sender, or a DJ network."
-msgstr "他のソフトのデッキの受け取り方: 送信側からの OSC、または DJ ネットワーク。"
+msgid ""
+"Choose how the other program's decks come in: OSC from a sender, or a DJ "
+"network."
+msgstr "他のソフトのデッキの受け取り方を選びます: 送信側からの OSC、または DJ ネットワーク。"
 
-#: ui/windows/deck_monitor.py:653
-msgid "The network the DJ equipment is on."
-msgstr "DJ 機器がつながっているネットワークです。"
+#: ui/windows/deck_monitor.py:654
+msgid "Choose the network the DJ equipment is on."
+msgstr "DJ 機器がつながっているネットワークを選びます。"
 
 # | msgid "New work"
-#: ui/windows/deck_monitor.py:654
+#: ui/windows/deck_monitor.py:655
 msgid "Network"
 msgstr "ネットワーク"
 
-#: ui/windows/deck_monitor.py:659
+#: ui/windows/deck_monitor.py:660
 msgid ""
-"The address the messages are received on. 127.0.0.1 takes them from this "
-"computer only; the address of a network interface (or 0.0.0.0, all of "
+"Set the address the messages are received on. 127.0.0.1 takes them from "
+"this computer only; a network interface's address (or 0.0.0.0, all of "
 "them) takes them from that network too."
 msgstr ""
-"メッセージを受信するアドレスです。127.0.0.1 はこのコンピューターからのメッセージだけを受信し、ネットワークインターフェースのアドレス "
-"(またはすべてのインターフェースを表す 0.0.0.0) はそのネットワークからのメッセージも受信します。"
+"メッセージを受信するアドレスを設定します。127.0.0.1 "
+"はこのコンピューターからのメッセージだけを受信し、ネットワークインターフェースのアドレス (またはすべてのインターフェースを表す 0.0.0.0)"
+" はそのネットワークからのメッセージも受信します。"
 
-#: ui/windows/deck_monitor.py:663
-msgid "The UDP port the messages are sent to."
-msgstr "メッセージの送信先の UDP ポートです。"
+#: ui/windows/deck_monitor.py:664
+msgid "Set the UDP port the messages are sent to."
+msgstr "メッセージの送信先の UDP ポートを設定します。"
 
 # | msgid "Written"
-#: ui/windows/deck_monitor.py:664
+#: ui/windows/deck_monitor.py:665
 msgid "Listen"
 msgstr "受信"
 
 # | msgid "Added"
-#: ui/windows/deck_monitor.py:669
+#: ui/windows/deck_monitor.py:670
 msgid "Address"
 msgstr "アドレス"
 
-#: ui/windows/deck_monitor.py:675
+#: ui/windows/deck_monitor.py:676
 msgid ""
 "Whose JumpCUEs a track in the library shows when one of the sender's hot "
 "cues differs from Mixlyzer's. Sender: all of the device's hot cues, as "
@@ -9267,7 +9328,7 @@ msgstr ""
 "送信側のホットキューが一つでも Mixlyzer と異なるとき、ライブラリにある曲にどちらの JumpCUE を表示するかを選びます。送信側: "
 "機器のボタンと同じになるよう、機器のホットキューをすべて表示します。"
 
-#: ui/windows/deck_monitor.py:678
+#: ui/windows/deck_monitor.py:679
 msgid ""
 "Whose CUE points a track in the library shows when one of the sender's "
 "memory cues differs from Mixlyzer's. Sender: all of the device's memory "
@@ -9276,23 +9337,23 @@ msgstr ""
 "送信側のメモリーキューが一つでも Mixlyzer と異なるとき、ライブラリにある曲にどちらの CUEポイントを表示するかを選びます。送信側: "
 "機器のボタンと同じになるよう、機器のメモリーキューをすべて表示します。"
 
-#: ui/windows/deck_monitor.py:684
+#: ui/windows/deck_monitor.py:685
 msgid "Messages are taken from the network: any device on it can send them."
 msgstr "ネットワークからメッセージを受け取ります。そのネットワーク上のどの機器からも送れます。"
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: ui/windows/deck_monitor.py:706
+#: ui/windows/deck_monitor.py:707
 msgid "Sender"
 msgstr "送信側"
 
 # | msgid "First CHORUS"
-#: ui/windows/deck_monitor.py:730
+#: ui/windows/deck_monitor.py:731
 msgid "First found"
 msgstr "最初に見つかったネットワーク"
 
 # | msgid "{name} (not connected)"
-#: ui/windows/deck_monitor.py:734
+#: ui/windows/deck_monitor.py:735
 #, python-brace-format
 msgid "{address} (not found)"
 msgstr "{address} (見つかりません)"
@@ -9302,7 +9363,7 @@ msgstr "{address} (見つかりません)"
 # | and has" " been disabled."
 # | msgid "" "Deck Monitor could not listen for OSC on {host}:{port} ({error})
 # | and was " "turned off."
-#: ui/windows/deck_monitor.py:1080
+#: ui/windows/deck_monitor.py:1081
 #, python-brace-format
 msgid "Deck Monitor could not listen for OSC on {host}:{port} ({error})."
 msgstr "デッキモニターは {host}:{port} で OSC を受信できません ({error})。"
@@ -9313,20 +9374,20 @@ msgstr "デッキモニターは {host}:{port} で OSC を受信できません 
 # | msgid "" "Deck Monitor could not listen for OSC on {host}:{port} ({error})
 # | and was " "turned off."
 # | msgid "Deck Monitor could not listen for OSC on {host}:{port} ({error})."
-#: ui/windows/deck_monitor.py:1082
+#: ui/windows/deck_monitor.py:1083
 #, python-brace-format
 msgid "Deck Monitor could not join {protocol} on {network} ({error})."
 msgstr "デッキモニターは {network} で {protocol} に参加できません ({error})。"
 
-#: ui/windows/deck_monitor.py:1083
+#: ui/windows/deck_monitor.py:1084
 msgid "the first network"
 msgstr "最初に見つかったネットワーク"
 
-#: ui/windows/deck_monitor.py:1091
+#: ui/windows/deck_monitor.py:1092
 msgid "Not listening."
 msgstr "受信していません。"
 
-#: ui/windows/deck_monitor.py:1096
+#: ui/windows/deck_monitor.py:1097
 #, python-brace-format
 msgid "Listening on {address}; nothing received yet."
 msgstr "{address} で受信中。まだ何も受信していません。"
@@ -9334,7 +9395,7 @@ msgstr "{address} で受信中。まだ何も受信していません。"
 # | msgid "" "Listening on {address}; following deck {deck} (last message
 # {age}
 # | s ago, " "from {sender})."
-#: ui/windows/deck_monitor.py:1098
+#: ui/windows/deck_monitor.py:1099
 #, python-brace-format
 msgid ""
 "Listening on {address}; decks {decks} heard (last message {age} s ago, "
@@ -9443,7 +9504,7 @@ msgstr "作成した OS"
 
 # | msgid "Track File"
 #: ui/windows/library_backup.py:155 ui/windows/library_backup.py:183
-#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:106
+#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:107
 msgid "Tracks"
 msgstr "トラック"
 
@@ -9577,8 +9638,8 @@ msgstr[0] "保存された解析と編集の内容が置き換わり、元に戻
 
 #: ui/windows/reanalyze_dialog.py:41
 msgid ""
-"Checked: tempo changes within a track (sections, ramps).\n"
-"Unchecked: one steady BPM for the whole track."
+"Checked: finds tempo changes within a track (sections, ramps).\n"
+"Unchecked: uses one steady BPM for the whole track."
 msgstr ""
 "オン: トラック内のテンポ変化 (区間、ランプ) を検出します。\n"
 "オフ: トラック全体を一定の BPM 1 つとして扱います。"
@@ -9589,8 +9650,8 @@ msgstr ""
 # | nothing."
 #: ui/windows/reanalyze_dialog.py:59
 msgid ""
-"The mark the analysis puts at the automatic start position (the lead-in "
-"end, the first downbeat or 0:00)."
+"Choose the mark the analysis puts at the automatic start position (the "
+"lead-in end, the first downbeat or 0:00)."
 msgstr "解析が自動開始位置 (リードインの終わり、最初のダウンビートまたは 0:00) に置くマークを選びます。"
 
 # | msgid "Key reanalyze"
@@ -9612,11 +9673,13 @@ msgid "All categories"
 msgstr "すべてのカテゴリー"
 
 #: ui/windows/tieup_works.py:91
-msgid "The tracks with a tie-up to this work: a change to the work is theirs."
+msgid ""
+"Lists the tracks with a tie-up to this work. A change to the work applies"
+" to all of them."
 msgstr "この作品のタイアップがあるトラック: 作品の変更はこれらすべてに反映されます。"
 
 # | msgid "Redo Changes"
-#: ui/windows/tieup_works.py:93
+#: ui/windows/tieup_works.py:94
 msgid "Discard Changes"
 msgstr "変更を破棄"
 
@@ -9624,48 +9687,47 @@ msgstr "変更を破棄"
 # | msgid "CUE / MASTER"
 # | msgid "Master"
 # | msgid "master in"
-#: ui/windows/tieup_works.py:94 ui/windows/tieup_works.py:296
-#: ui/windows/tieup_works.py:314
+#: ui/windows/tieup_works.py:95 ui/windows/tieup_works.py:297
+#: ui/windows/tieup_works.py:315
 msgid "Merge Into…"
 msgstr "別の作品に統合…"
 
-#: ui/windows/tieup_works.py:95
+#: ui/windows/tieup_works.py:96
 msgid ""
-"<p>The same work entered twice: this one's names and references are added"
-" to the one picked, its tracks' tie-ups moved there, and this one "
-"deleted.</p>"
+"<p>For a work entered twice: adds this one's names and references to the "
+"one picked, moves its tracks' tie-ups there, and deletes this one.</p>"
 msgstr ""
 "<p>同じ作品が二重に登録されている場合: "
 "この作品の名前と参考リンクを選んだ作品に加え、トラックのタイアップをそちらに移してから、この作品を削除します。</p>"
 
 # | msgid "New work"
-#: ui/windows/tieup_works.py:97 ui/windows/tieup_works.py:330
+#: ui/windows/tieup_works.py:98 ui/windows/tieup_works.py:331
 msgid "Delete Work"
 msgstr "作品を削除"
 
-#: ui/windows/tieup_works.py:98
-msgid "The work deleted with every track's tie-up to it."
+#: ui/windows/tieup_works.py:99
+msgid "Deletes the work and every track's tie-up to it."
 msgstr "作品を削除します。すべてのトラックからこの作品のタイアップも削除されます。"
 
 # | msgid "New work"
-#: ui/windows/tieup_works.py:190
+#: ui/windows/tieup_works.py:191
 #, python-brace-format
 msgid "{n} work"
 msgid_plural "{n} works"
 msgstr[0] "{n} 作品"
 
 # | msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
-#: ui/windows/tieup_works.py:210 ui/windows/tieup_works.py:348
+#: ui/windows/tieup_works.py:211 ui/windows/tieup_works.py:349
 #, python-brace-format
 msgid "Save the changes to \"{title}\"? (No: they are dropped)"
 msgstr "「{title}」の変更を保存しますか? (いいえ: 破棄します)"
 
-#: ui/windows/tieup_works.py:306
+#: ui/windows/tieup_works.py:307
 #, python-brace-format
 msgid "Merge \"{title}\" into:"
 msgstr "「{title}」の統合先:"
 
-#: ui/windows/tieup_works.py:315
+#: ui/windows/tieup_works.py:316
 #, python-brace-format
 msgid ""
 "Merge \"{title}\" into \"{into}\"? Its {n} track's tie-up moves there and"
@@ -9675,7 +9737,7 @@ msgid_plural ""
 " \"{title}\" is deleted."
 msgstr[0] "「{title}」を「{into}」に統合しますか? {n} トラックのタイアップがそちらに移り、「{title}」は削除されます。"
 
-#: ui/windows/tieup_works.py:331
+#: ui/windows/tieup_works.py:332
 #, python-brace-format
 msgid "Delete \"{title}\"? Its tie-up on {n} track is deleted too."
 msgid_plural "Delete \"{title}\"? Its tie-ups on {n} tracks are deleted too."
