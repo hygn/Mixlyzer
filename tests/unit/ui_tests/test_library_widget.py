@@ -818,7 +818,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.model.load(StoredAnalysis.from_arrays({"duration_sec": 200.0}), {"uid": self.uids[0]}, 200.0)
         answered()
         self.assertEqual(sorted(self.column(TITLE)), ["Hello World", "Third Song"])
-        self.assertIn("128.0", self.cell(0, TITLE, QtCore.Qt.ToolTipRole))
+        self.assertIsNone(self.cell(0, TITLE, QtCore.Qt.ToolTipRole))   # no tooltip: the analysis' own figures
         self.w.cb_mix_key.setChecked(True)                  # AND the key: no track's key known, none meets it
         answered()
         self.assertEqual(self.column(TITLE), [])

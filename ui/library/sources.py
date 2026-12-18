@@ -528,8 +528,6 @@ class SourcesMixin:
             marks = self._music_tooltips()
         elif kind in (SourceKind.VARIANTS, SourceKind.VARIANTS_LOADED):
             marks = self._variant_marks()
-        elif kind is SourceKind.MIX:
-            marks = self._mix_marks()
         else:
             marks = None
         self._populate_table(tracks, marks)   # sorted by the sort indicator

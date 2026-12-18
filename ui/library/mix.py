@@ -4,7 +4,6 @@ source (the search field narrower meanwhile)."""
 from __future__ import annotations
 
 import copy
-import html
 from typing import List, Optional
 
 from PySide6 import QtWidgets
@@ -13,9 +12,8 @@ from core.library import jobs
 from core.search import mixability
 from core.settings import store as settings_store
 from system.i18n import tr, tr_ctx
-from ui.library.common import SourceKind, Track, _mmss
+from ui.library.common import SourceKind, Track
 from ui.library.search import SEARCH_MIN_WIDTH, _MatchToggle, compact_spin, dim_label, separator
-from views.render.keystrip import key_segment_label
 
 MIX_SEARCH_MIN_WIDTH = 120      # the search field's least while the criteria share its row
 
@@ -79,7 +77,6 @@ class MixMixin:
         # the loaded track's candidates asked (loaded uid, options), and the last answer: (that request, candidates)
         self._mix_asked: Optional[tuple] = None
         self._mix_found: Optional[tuple] = None
-        self._mix_rows: dict[str, mixability.Candidate] = {}
         return self.mix_bar
 
     def _mix_options(self) -> mixability.MixOptions:
@@ -109,10 +106,9 @@ class MixMixin:
         """The candidates of the loaded track as rows, # their rank; asked of the library's owner when not answered
         yet for this track and these criteria (shown when the answer comes; none meanwhile)."""
         if not self._loaded_uid:
-            self._mix_rows = {}
             return []
         request = (self._loaded_uid, self._mix_options())
-        if self._mix_found is None or self._mix_found[0] != request:
+        if self._mix_waiting():
             if self._mix_asked != request:
                 self._mix_asked = request
 
@@ -122,11 +118,9 @@ class MixMixin:
                         self._refresh_current_source()
 
                 self.library.read(jobs.mix_candidates, *request, done=done)
-            self._mix_rows = {}
             return []
         by_uid = {t.uid: t for t in self._library_tracks if t.uid}
         tracks = []
-        self._mix_rows = {}
         for rank, candidate in enumerate(self._mix_found[1], start=1):
             track = by_uid.get(candidate.uid)
             if track is None:
@@ -135,42 +129,14 @@ class MixMixin:
             track.playlist_index = rank
             track._disp_playlist_index = str(rank)
             tracks.append(track)
-            self._mix_rows[candidate.uid] = candidate
         return tracks
+
+    def _mix_waiting(self) -> bool:
+        """A track loaded whose candidates for these criteria are not answered yet."""
+        request = (self._loaded_uid, self._mix_options())
+        return bool(self._loaded_uid) and (self._mix_found is None or self._mix_found[0] != request)
 
     def _mix_forget(self) -> None:
         """The library changed: the candidates asked again when shown."""
         self._mix_found = None
         self._mix_asked = None
-
-    def _mix_marks(self) -> dict:
-        """uid -> (tooltip, None) of the rows (_populate_table): where the two meet, the BPM and the key on both
-        sides, the criteria met."""
-        previous = self._mix_found[0][1].previous if self._mix_found else False
-        return {uid: ("<p>" + "<br>".join(html.escape(line) for line in _mix_lines(candidate, previous)) + "</p>", None)
-                for uid, candidate in self._mix_rows.items()}
-
-
-def _key_name(key: Optional[int]) -> str:
-    return key_segment_label(int(key) % 24) if key is not None else "?"
-
-
-def _mix_lines(c: mixability.Candidate, previous: bool) -> list[str]:
-    """The tooltip's lines of a candidate (``previous``: it is played before the loaded track, else after)."""
-    if previous:
-        lines = [tr("This track leaves at {a_from}, the loaded track comes in at {b_from}").format(
-            a_from=_mmss(c.a_from), b_from=_mmss(c.b_from))]
-    else:
-        lines = [tr("The loaded track leaves at {a_from}, this track comes in at {b_from}").format(
-            a_from=_mmss(c.a_from), b_from=_mmss(c.b_from))]
-    if c.bpm_a > 0 and c.bpm_b > 0:
-        lines.append(tr("BPM {a:.1f} → {b:.1f} ({offset:+.1f} %)").format(a=c.bpm_a, b=c.bpm_b,
-                                                                             offset=c.tempo_pct))
-    relation = {"same": tr("the same key"), "relative": tr("the relative key"),
-                "adjacent": tr("±1 on the Alphanumeric wheel"),
-                "other": tr("another key")}.get(mixability.key_relation(c.key_a, c.key_b), "")
-    key = tr("Key {a} → {b}").format(a=_key_name(c.key_a), b=_key_name(c.key_b))
-    lines.append(tr("{key}: {relation}").format(key=key, relation=relation) if relation else key)
-    met = [name for name, ok in zip(("BPM", "Key"), c.passed) if ok]
-    lines.append(tr("Meets: {criteria}").format(criteria=", ".join(met)) if met else tr("Meets no criterion"))
-    return lines
