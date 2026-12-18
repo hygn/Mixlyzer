@@ -221,6 +221,10 @@ class TrackRows(QtCore.QAbstractTableModel):
             self._order, self._relevance = order, dict(relevance)
             self._relayout(self._sorted, None if paths is None else set(paths))
 
+    def all_left_out(self) -> bool:
+        """The source has tracks and the search and filters leave none of them."""
+        return bool(self._sorted) and self._allowed is not None and not self._rows
+
     def set_loaded(self, uid: Optional[str]) -> None:
         """The deck's track: its rows green, the ones green before as they were."""
         if uid == self._loaded:

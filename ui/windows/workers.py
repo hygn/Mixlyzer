@@ -9,6 +9,7 @@ from core.workflows.event_bus import EventBus
 from system.i18n import tr, tr_mark, tr_n
 from core.workflows.taskmanager import ANALYSIS, TIEUP_LOOKUP
 from ui.widgets.elided_label import ElidedLabel
+from ui.widgets.empty_note import EmptyNote
 
 BAR_HEIGHT = 6      # a task's progress bar: a line under its title and status
 
@@ -51,6 +52,7 @@ class WorkersDialog(QDialog):
             lay = QVBoxLayout(page)
             lay.setContentsMargins(0, 0, 0, 0)
             lay.addWidget(self.lists[kind], 1)
+            EmptyNote(self.lists[kind], tr("No tasks in progress."))
             self.left[kind].setStyleSheet("color: gray;")
             self.left[kind].setContentsMargins(8, 2, 8, 2)
             self.left[kind].hide()

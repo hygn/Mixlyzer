@@ -24,6 +24,7 @@ from ui.library.search import SearchMixin
 from ui.library.sources import SourcesMixin
 from ui.library.table import FastDelegate, _TrackTable
 from ui.library.track_panel import TrackPanelMixin
+from ui.widgets.empty_note import EmptyNote
 
 if TYPE_CHECKING:   # the window imports the tie-up editor's parts (ui.library.tabs): imported where it opens
     from ui.windows.tieup_works import WorksWindow
@@ -163,6 +164,28 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
         self._rebuild_source_tree()
         self.reload_from_db()
         self._sync_filter_ui()
+        EmptyNote(self.table, self._empty_text)     # an empty list says why
+
+    def _empty_text(self) -> str:
+        """The track list's note while it shows no row: the search left none, or the source has none (said only
+        once known: nothing while Mix Candidates or a folder's listing are on their way)."""
+        if self.table.rows.all_left_out():
+            return tr("No tracks match the search.")
+        kind = self._shown_source().kind
+        if kind in LOADED_KINDS and not self._loaded_uid:
+            return tr("No track loaded.")
+        if kind is SourceKind.MIX and self._mix_waiting():
+            return ""
+        return {
+            SourceKind.LIBRARY: tr("The library has no tracks. Drag audio files here to analyze them."),
+            SourceKind.MIX: tr("No tracks meet the criteria."),
+            SourceKind.SAME_ARTIST: tr("No tracks share an artist with the loaded track."),
+            SourceKind.SAME_ALBUM: tr("No tracks share an album with the loaded track."),
+            SourceKind.SAME_WORK: tr("No tracks share a tie-up work with the loaded track."),
+            SourceKind.VARIANTS_LOADED: tr("No variants of the loaded track."),
+            SourceKind.VARIANTS: tr("No tracks with variants."),
+            SourceKind.PLAYLIST: tr("The playlist has no tracks."),
+        }.get(kind, "")
 
     def _build_table(self):
         """The track table, its columns, painting and actions."""
