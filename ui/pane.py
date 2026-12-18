@@ -770,6 +770,9 @@ class MainPane(QtWidgets.QWidget):
         self._rebuild_beat_positions()
         self._set_tempo_segments(self.model.tempo_segments)
         self._on_key_segments_updated()
+        # the header (key, time left, BPM, phrase) drawn again for this track: stopped, no playhead report comes to
+        # draw it, and the last one drew the track before
+        self._on_time(self.current_time)
         if self._key_segments is None or self._key_segments.size == 0:
             self.track_info.set_key(None)  # e.g. unloaded
 
