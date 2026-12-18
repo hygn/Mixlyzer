@@ -35,7 +35,11 @@ The Rekordbox XML cannot hold phrases, so phrases are written directly into reko
 3. In the track panel's **Sync** tab in Mixlyzer, check **Phrases** and click **Sync**.
 4. In the preview window, compare rekordbox's current phrases with the ones to be written, choose a **Backup before writing**, then click **Write Phrases**.
 
-With several tracks selected, the preview lists them on the left: click a track to see its change, and uncheck the ones you don't want to write. Tracks that can't be written (not in rekordbox's collection, not analyzed by rekordbox) are listed above, and tracks whose rekordbox phrases are already the same are left out.
+With several tracks selected, the preview opens at once and lists them on the left, 100 to a page: click a track to see its change, and uncheck the ones you don't want to write. The tracks are read while the window is open, and **Write Phrases** can be clicked once all of them are read. Tracks that can't be written (not in rekordbox's collection, not analyzed by rekordbox) and tracks whose rekordbox phrases are already the same are greyed in the list: click one to see why. If rekordbox is running, a note above the list says so.
+
+![Write Phrases with several tracks](../images/en-US/win_write_phrases_several.png)
+
+The phrases are written with the window open, which shows the progress and then the result: the tracks that failed are greyed, and **Cancel** becomes **Close**. If you close the window while it writes, it stops after the tracks being written and a window shows the failures counted by reason (**Show Details** lists each track).
 
 | Backup before writing | What it saves |
 |---|---|
@@ -77,7 +81,9 @@ Writes the library's values to the music file's tags. When DJ software reads the
 - Key is written in standard notation (Am, F#). MP4 / M4A files hold a whole-number BPM only.
 - To undo, click **Restore from Backup** and choose a backup.
 - Only the tags are written; the audio data is not touched.
-- Select several tracks to write them all at once. One confirmation window lists every file; files that can't be read are listed above, and files that already hold the values are left out.
+- Select several tracks to write them all at once. The confirmation window opens at once and lists every file, 100 to a page, reading the files while it is open; **Write Tags** can be clicked once all of them are read. Files that can't be read and files that already hold the values are greyed in the list: click one to see why. The tags are written with the window open, which shows the progress and the result; if you close it while it writes, it stops after the files being written. With **Sync with Rekordbox XML** on, the XML is updated afterwards.
+
+![Write Tags with several tracks](../images/en-US/win_write_tags_several.png)
 
 To read a file's tags back into the library, right-click it in the track list and choose **Reload Tags**.
 
@@ -118,12 +124,14 @@ Writes the beats, tempo, key, phrases, CUE points and JumpCUEs to a JAMS file fo
 
 ### Several tracks at once
 
+![Export tab with several tracks](../images/en-US/track_tab_export_several.png)
+
 With several tracks selected, the Export tab shows how many, and **Export MIDI** and **Export JAMS** write one file per track.
 
 - The tempo and key change by the % and semitones you set, from each track's own BPM and key. **Target BPM** and **Target key** are off.
 - Each file is named as for one track (a tempo map with each track's own target BPM). A second track with the same name gets `_2`.
 - If some of the files are already in the Destination folder, you are asked once: **Overwrite** overwrites them, **Skip Existing Files** skips them, **Cancel** writes nothing.
-- When it is done, one window says how many files were written and which tracks failed and why.
+- When it is done, one window shows how many files were written and the failures counted by reason; **Show Details** lists each failed track.
 
 ## Import Analysis
 
