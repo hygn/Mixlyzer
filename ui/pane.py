@@ -33,6 +33,8 @@ from ui.theme import current_theme
 # the tempo fader's step in each range (+-%), as rekordbox's; WIDE (100: 0 - 200 %) by whole percents
 TEMPO_STEP = {6: 0.02, 10: 0.05, 16: 0.05, 100: 1.0}
 CUE_COLOR = "#f2c014"   # the CUE button: yellow, as a CDJ's
+MAIN_PLOT_H = 150       # the main view's height (logical pixels)
+MAIN_PLOT_MIN_H = 145   # its least: the deck and the library's least fit the smallest screen with it
 
 
 def _tempo_text(factor: float, tempo_range: int = 100) -> str:
@@ -186,7 +188,10 @@ class MainPane(QtWidgets.QWidget):
         self.p.hideAxis("left")
         self.p.hideAxis("bottom")
         self.p.hideButtons()
-        self.gl.setMaximumHeight(150)
+        # a window made shorter takes the room from the library, never squeezes the main view (5 px at most: the
+        # smallest screen's, tests/unit/ui_tests/test_smallest_screen.py)
+        self.gl.setMinimumHeight(MAIN_PLOT_MIN_H)
+        self.gl.setMaximumHeight(MAIN_PLOT_H)
 
         # Overview (timeline summary)
         self.ov = OverviewWidget(bus, tl=self.tl, model=self.model)

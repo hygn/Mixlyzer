@@ -18,7 +18,7 @@ from ui.deck.deck_controls import ROW_SPACING, block, fill, row_title, text_room
 from ui.deck.deck_switches import DeckSwitches, MasterLevels
 from ui.deck.midi_toggle import MidiToggle
 from ui.fonts import load_fonts_and_set_global
-from ui.pane import MainPane
+from ui.pane import MAIN_PLOT_MIN_H, MainPane
 from ui.theme import apply_theme
 from views.timeline import TimelineCoordinator
 
@@ -87,6 +87,9 @@ class SmallestScreenTests(unittest.TestCase):
             pane.show()
             drain(10)
             size = pane.minimumSizeHint()
+            pane.resize(size)                   # at its least the library gives the room, not the main view
+            drain(10)
+            main_view_h = pane.gl.height()
             pane.close()
             pane.clear_views()
             pane.deleteLater()
@@ -94,6 +97,7 @@ class SmallestScreenTests(unittest.TestCase):
             library.close()
         self.assertLessEqual(size.width(), WIDTH)
         self.assertLessEqual(size.height(), HEIGHT - TASKBAR_AND_TITLE - MENU_TOOLBAR_STATUS)
+        self.assertGreaterEqual(main_view_h, MAIN_PLOT_MIN_H)
 
 
 if __name__ == "__main__":
