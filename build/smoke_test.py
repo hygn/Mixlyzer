@@ -67,7 +67,10 @@ def run(exe: Path, args: list[str]) -> subprocess.CompletedProcess:
 def run_restricted(command: list[str], folder: Path) -> int:
     """Windows: ``command`` run with this process's token, the Administrators group deny-only (IsUserAnAdmin then
     false), waited for up to WAIT_SEC (then ended); its exit code. A restricted version of the caller's own token
-    needs no privilege to start a process with (CreateProcessAsUserW)."""
+    needs no privilege to start a process with (CreateProcessAsUserW). The token's default DACL, the access its
+    processes and threads are made with, grants the user and SYSTEM: an administrator's grants the Administrators
+    group, which the restricted token cannot use, and a worker process could not open its parent (multiprocessing's
+    handles: the analysis process ended at once)."""
     import ctypes
     from ctypes import wintypes as w
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -99,6 +102,11 @@ def run_restricted(command: list[str], folder: Path) -> int:
     advapi32.CreateRestrictedToken.argtypes = [w.HANDLE, w.DWORD, w.DWORD, ctypes.POINTER(SidAndAttributes),
                                                w.DWORD, ctypes.c_void_p, w.DWORD, ctypes.c_void_p,
                                                ctypes.POINTER(w.HANDLE)]
+    advapi32.GetTokenInformation.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD,
+                                             ctypes.POINTER(w.DWORD)]
+    advapi32.SetTokenInformation.argtypes = [w.HANDLE, ctypes.c_int, ctypes.c_void_p, w.DWORD]
+    advapi32.InitializeAcl.argtypes = [ctypes.c_void_p, w.DWORD, w.DWORD]
+    advapi32.AddAccessAllowedAce.argtypes = [ctypes.c_void_p, w.DWORD, w.DWORD, ctypes.c_void_p]
     advapi32.CreateProcessAsUserW.argtypes = [w.HANDLE, w.LPCWSTR, w.LPWSTR, ctypes.c_void_p, ctypes.c_void_p,
                                               w.BOOL, w.DWORD, ctypes.c_void_p, w.LPCWSTR,
                                               ctypes.POINTER(StartupInfo), ctypes.POINTER(ProcessInformation)]
@@ -110,7 +118,8 @@ def run_restricted(command: list[str], folder: Path) -> int:
 
     TOKEN_ASSIGN_PRIMARY, TOKEN_DUPLICATE, TOKEN_QUERY = 0x0001, 0x0002, 0x0008
     TOKEN_ADJUST_DEFAULT, TOKEN_ADJUST_SESSIONID = 0x0080, 0x0100
-    WIN_BUILTIN_ADMINISTRATORS_SID, DISABLE_MAX_PRIVILEGE = 26, 0x1
+    WIN_BUILTIN_ADMINISTRATORS_SID, WIN_LOCAL_SYSTEM_SID, DISABLE_MAX_PRIVILEGE = 26, 22, 0x1
+    TOKEN_USER_CLASS, TOKEN_DEFAULT_DACL_CLASS, ACL_REVISION, GENERIC_ALL = 1, 6, 2, 0x10000000
     WAIT_TIMEOUT = 0x102
 
     token, restricted = w.HANDLE(), w.HANDLE()
@@ -124,6 +133,21 @@ def run_restricted(command: list[str], folder: Path) -> int:
     deny = SidAndAttributes(ctypes.cast(sid, ctypes.c_void_p), 0)
     check(advapi32.CreateRestrictedToken(token, DISABLE_MAX_PRIVILEGE, 1, ctypes.byref(deny), 0, None, 0, None,
                                          ctypes.byref(restricted)), "CreateRestrictedToken")
+    user = ctypes.create_string_buffer(256)        # TOKEN_USER: the user's SID and its attributes
+    size = w.DWORD()
+    check(advapi32.GetTokenInformation(token, TOKEN_USER_CLASS, user, len(user), ctypes.byref(size)),
+          "GetTokenInformation")
+    user_sid = SidAndAttributes.from_buffer(user).Sid
+    system = ctypes.create_string_buffer(68)
+    size = w.DWORD(len(system))
+    check(advapi32.CreateWellKnownSid(WIN_LOCAL_SYSTEM_SID, None, system, ctypes.byref(size)), "CreateWellKnownSid")
+    acl = ctypes.create_string_buffer(512)
+    check(advapi32.InitializeAcl(acl, len(acl), ACL_REVISION), "InitializeAcl")
+    for who in (user_sid, ctypes.cast(system, ctypes.c_void_p)):
+        check(advapi32.AddAccessAllowedAce(acl, ACL_REVISION, GENERIC_ALL, who), "AddAccessAllowedAce")
+    default_dacl = ctypes.c_void_p(ctypes.cast(acl, ctypes.c_void_p).value)     # TOKEN_DEFAULT_DACL: the ACL
+    check(advapi32.SetTokenInformation(restricted, TOKEN_DEFAULT_DACL_CLASS, ctypes.byref(default_dacl),
+                                       ctypes.sizeof(default_dacl)), "SetTokenInformation")
     startup, info = StartupInfo(), ProcessInformation()
     startup.cb = ctypes.sizeof(startup)
     line = ctypes.create_unicode_buffer(subprocess.list2cmdline(command))
