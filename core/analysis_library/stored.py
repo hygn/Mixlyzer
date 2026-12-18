@@ -324,6 +324,10 @@ FINGERPRINT_KEYS = (BEATS, DURATION, *WAVE)
 # phrases
 INDEX_KEYS = (DURATION, TEMPO_ROWS, KEYS)
 INDEX_BLOCKS = (PHRASES + ".",)
+# what the Sync tab writes of a track's marks into other programs' files: Serato's beatgrid and hot cues (the beats,
+# the tempo rows, the JumpCUEs, the CUE points), rekordbox's phrases (the phrases, the length)
+SERATO_KEYS, SERATO_BLOCKS = (BEATS, TEMPO_ROWS), (JUMP_CUES + ".", CUE_POINTS + ".")
+PHRASE_KEYS, PHRASE_BLOCKS = (DURATION,), (PHRASES + ".",)
 
 
 def index_marks(arrays: Mapping) -> tuple[np.ndarray, np.ndarray, list[Phrase]]:

@@ -40,13 +40,18 @@ def folder() -> Path:
 
 
 def _target(source: Path, suffix: str) -> Path:
+    """A new backup's file, made empty here (its name taken at once: backups made at the same time, by the threads
+    of a batch, never get one name)."""
     day = folder() / time.strftime("%Y%m%d")
     day.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%H%M%S")
     target, n = day / f"{source.stem} {stamp}{suffix}", 2
-    while target.exists():
-        target, n = day / f"{source.stem} {stamp}-{n}{suffix}", n + 1
-    return target
+    while True:
+        try:
+            os.close(os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            return target
+        except FileExistsError:
+            target, n = day / f"{source.stem} {stamp}-{n}{suffix}", n + 1
 
 
 def _sha256(path: Path) -> str:
@@ -171,7 +176,7 @@ def restore(backup: str | Path, path: str | Path) -> None:
             else:
                 header, start = _read_tag_block(backup)
                 if path.stat().st_size != header.get("written_size"):
-                    raise BackupError(tr("The file has changed since this backup was made: it is not put back."))
+                    raise BackupError(tr("The file changed after this backup was made."))
                 with open(path, "rb") as now, open(backup, "rb") as blob:
                     for kind, offset, length in header.get("parts", ()):
                         src = now if kind == "kept" else blob
@@ -179,14 +184,13 @@ def restore(backup: str | Path, path: str | Path) -> None:
                         while length > 0:
                             block = src.read(min(length, _BLOCK))
                             if not block:
-                                raise BackupError(tr("The file has changed since this backup was made: it is "
-                                                     "not put back."))
+                                raise BackupError(tr("The file changed after this backup was made."))
                             out.write(block)
                             length -= len(block)
             out.flush()
             os.fsync(out.fileno())
         if backup.suffix.lower() == SUFFIX and _sha256(tmp) != header.get("sha256"):
-            raise BackupError(tr("The file has changed since this backup was made: it is not put back."))
+            raise BackupError(tr("The file changed after this backup was made."))
         shutil.copymode(path, tmp)
         os.replace(tmp, path)
     except BaseException:

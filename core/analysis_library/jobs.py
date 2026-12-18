@@ -36,6 +36,17 @@ def fingerprint_source(lib, uid: str) -> StoredAnalysis:
     return StoredAnalysis.from_arrays(arrays)
 
 
+def analysis_parts(lib, uid: str, keys: tuple, blocks: tuple = ()) -> Optional[StoredAnalysis]:
+    """A track's stored analysis of only the arrays ``keys`` names and the blocks ``blocks`` (prefixes; the rest is
+    not decompressed, empty in it): what a batch over many tracks reads of each (stored.SERATO_KEYS, PHRASE_KEYS).
+    None when there is none to read."""
+    try:
+        arrays = lib.features.load_keys(uid, keys, blocks) if uid else None
+        return StoredAnalysis.from_arrays(arrays) if arrays is not None else None
+    except (OSError, ValueError):
+        return None
+
+
 def stored_marks(lib, uid: str):
     """The marks library.db's rows of a track are made from (stored.index_marks: the tempo and key rows, the
     phrases; the rest is not decompressed). None when the track has none stored; raises what the read raised."""

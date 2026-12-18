@@ -31,6 +31,7 @@ from core.tags import writer as tw
 from core.tags.writer import read_tags
 from ui.library.tabs import sync as sync_tab
 from ui.library.tabs.sync import SyncTrackPanel
+from ui.windows import changes_dialog
 from ui.theme import current_theme
 from ui.widgets import tooltips
 
@@ -128,7 +129,7 @@ class WriteTagsTests(unittest.TestCase):
                          {"title": "ヴヴヴ", "artist": "vα-liv"})
         (saved,) = list((self.app / "backups" / "tags").rglob("*.mxtags"))
         note = self.panel.tag_note.text()
-        self.assertTrue(note.replace("​", "").endswith(f"\nIts backup: {saved}"))     # on a line of its own
+        self.assertTrue(note.replace("​", "").endswith(f"\nBackup: {saved}"))     # on a line of its own
         self.assertIn(f"{os.sep}​{saved.name}", note)                                # breakable at its separators
         self.assertEqual(self.panel.tag_note.toolTip(), tooltips.plain(str(saved)))   # a path: shown as it is
         listed = []
@@ -198,7 +199,7 @@ class WriteTagsTests(unittest.TestCase):
         self.assertEqual(tw.read_spellings(wav)["info:ICMT"], ["JASRAC / ASOBINOTES"])
         self.write()                                    # both places hold it now: nothing to confirm
         self.assertEqual(len(self.shown), 2)
-        self.assertEqual(self.panel.tag_note.text(), "The file's tags already hold these values.")
+        self.assertEqual(self.panel.tag_note.text(), "Already the same")
 
     def test_an_unchecked_place_left_as_it_is(self):
         wav = self._wav_with_id3_comment()
@@ -339,7 +340,7 @@ class WriteTagsTests(unittest.TestCase):
         self.assertIn(current_theme().danger, self.panel.tag_note.styleSheet())
         self.assertEqual(self.file.read_bytes(), self.original)
         self.write(backup="")
-        self.assertEqual(self.panel.tag_note.text(), "The tags were written to the file.")
+        self.assertEqual(self.panel.tag_note.text(), "Tags written")
         self.assertIn(current_theme().text, self.panel.tag_note.styleSheet())
         self.assertNotIn(current_theme().danger, self.panel.tag_note.styleSheet())
 
@@ -350,7 +351,7 @@ class WriteTagsTests(unittest.TestCase):
         self.write()
         self.assertEqual(self.shown, [])
         self.assertEqual(self.file.read_bytes(), written)
-        self.assertEqual(self.panel.tag_note.text(), "The file's tags already hold these values.")
+        self.assertEqual(self.panel.tag_note.text(), "Already the same")
 
 
 class _Tracks:
@@ -401,47 +402,104 @@ class WriteTagsOfTracksTests(unittest.TestCase):
         self.shown, self.warned = [], []
 
     def write(self, accept: bool = True):
+        def tops(dialog):
+            items = [dialog.tree.topLevelItem(i) for i in range(dialog.tree.topLevelItemCount())]
+            return [(item.text(0), bool(item.data(0, changes_dialog._SKIPPED_ROLE))) for item in items]
+
         def exec_(dialog):
             self.shown.append(dialog)
-            return QtWidgets.QDialog.Accepted if accept else QtWidgets.QDialog.Rejected
-
-        with mock.patch.object(sync_tab.TagWriteDialog, "exec", exec_), \
-                mock.patch.object(QtWidgets.QMessageBox, "warning",
-                                  lambda _p, _t, text: self.warned.append(text)):
-            self.panel.write_tags()
-            # the GUI thread back at once, the files read on the batch's thread while the library is still asked
+            # shown at once, the files read meanwhile on the readers' threads: each a row saying so, the button
+            # waiting for them (read while it is shown: it is freed once answered)
+            self.first_tops = tops(dialog)
+            self.assertTrue(dialog.reading())
+            self.assertFalse(dialog.btn_ok.isEnabled())
             self.assertEqual(self.panel._tags_writing, "several")
-            self.assertEqual(self.shown, [])
             self.assertFalse(self.panel.btn_write_tags.isEnabled())
             self.library.gate.set()
+            wait_until(lambda: not dialog.reading())
+            self.tops = tops(dialog)
+            self.shown_note = dialog.note.text()
+            self.status = dialog._status.text()
+            self.outcome = ""
+            if accept and dialog.btn_ok.isEnabled():
+                # written with the dialog open: its progress, then its outcome in it, Close to end it
+                dialog.btn_ok.click()
+                self.assertFalse(dialog.btn_ok.isEnabled())
+                wait_until(lambda: self.panel._tags_writing is None)
+                self.outcome = dialog._outcome.text()
+                self.assertFalse(dialog.btn_ok.isVisible())
+                self.assertEqual(dialog._cancel.text(), "Close")
+                # what was written stays shown, no longer checkable
+                written = dialog.tree.topLevelItem(0)
+                self.assertFalse(written.flags() & QtCore.Qt.ItemIsUserCheckable)
+            return QtWidgets.QDialog.Rejected
+
+        with mock.patch.object(sync_tab.TagWriteDialog, "exec", exec_), \
+                mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                  lambda box: self.warned.append((box.text(), box.detailedText()))):
+            self.panel.write_tags()
             wait_until(lambda: self.panel._tags_writing is None)
         self.assertNotIn(threading.get_ident(), self.library.threads)
 
     def test_every_file_written_after_one_confirmation(self):
         self.write()
-        (dialog,) = self.shown
-        self.assertEqual([name for _key, name, _changes in dialog.files], ["0.flac", "1.flac"])
-        self.assertIn("Gone", dialog.note.text())
+        self.assertEqual(len(self.shown), 1)
+        self.assertEqual([text for text, _grey in self.first_tops],
+                         [f"{name}: reading the file..." for name in ("0.flac", "1.flac", "gone.flac")])
+        # read: in their places, the file not read greyed, not named in the note
+        self.assertEqual(self.tops, [("0.flac", False), ("1.flac", False), ("gone.flac", True)])
+        self.assertNotIn("gone", self.shown_note)
         self.assertEqual([read_tags(f).get("title") for f in self.files], ["ヴヴヴ", "Second"])
         self.assertEqual([read_tags(f).get("artist") for f in self.files], ["vα-liv", "vα-liv"])
         self.assertEqual(len(list((self.app / "backups" / "tags").rglob("*.mxtags"))), 2)
-        note = self.panel.tag_note.text()
-        self.assertIn("The tags were written to 2 files.", note)
-        self.assertIn("1 file could not be written.", note)
-        (warned,) = self.warned
-        self.assertIn("Gone", warned)
-        # written again: every file holds the values now, no confirmation
+        for text in (self.outcome, self.panel.tag_note.text()):     # in the dialog and under the fields
+            self.assertIn("Written: 2", text)
+            self.assertIn("Failed: 1", text)
+            self.assertNotIn("Gone", text)
+        self.assertEqual(self.warned, [])      # each failure was greyed in the dialog: no box after it
+        # written again: every file holds the values now: each greyed, nothing to write, the counts said after
         self.shown.clear()
         self.warned.clear()
         self.library.gate.clear()
         self.write()
-        self.assertEqual(self.shown, [])
-        self.assertIn("2 files already hold these values.", self.panel.tag_note.text())
+        self.assertEqual(self.tops, [("0.flac", True), ("1.flac", True), ("gone.flac", True)])
+        self.assertEqual(self.status, "Nothing to write.")
+        self.assertIn("Already the same: 2", self.panel.tag_note.text())
+        self.assertEqual(self.warned, [])      # the reasons were in the dialog: no box after it
 
     def test_cancelled_nothing_written(self):
         before = [f.read_bytes() for f in self.files]
         self.write(accept=False)
         self.assertEqual([f.read_bytes() for f in self.files], before)
+
+    def test_closed_while_writing_stops_and_says_so(self):
+        stop_after_first = threading.Event()
+        real = self.panel._write_one
+
+        def write_one(*args):
+            stop_after_first.set()
+            time.sleep(0.2)      # the dialog closed meanwhile
+            return real(*args)
+
+        def exec_(dialog):
+            self.library.gate.set()
+            wait_until(lambda: not dialog.reading())
+            dialog.btn_ok.click()
+            stop_after_first.wait(5)
+            return QtWidgets.QDialog.Rejected       # closed while the first files are written
+
+        with mock.patch.object(sync_tab, "BATCH_WRITERS", 1), \
+                mock.patch.object(self.panel, "_write_one", write_one), \
+                mock.patch.object(sync_tab.TagWriteDialog, "exec", exec_), \
+                mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                  lambda box: self.warned.append((box.text(), box.detailedText()))):
+            self.panel.write_tags()
+            wait_until(lambda: self.panel._tags_writing is None)
+        note = self.panel.tag_note.text()
+        self.assertIn("Written: 1", note)
+        self.assertIn("Not written (window closed): 1", note)
+        self.assertEqual(len(self.warned), 1)      # the dialog gone: the failures counted in a box
+        self.assertTrue(self.panel.btn_write_tags.isEnabled())
 
     def test_one_track_actions_off(self):
         self.assertEqual(self.panel.lbl_title.text(), "ヴヴヴ and 2 more")       # the first one, how many more
@@ -475,15 +533,19 @@ class PhrasesOfTracksTests(unittest.TestCase):
         self.rows = rows
         self.analysis = StoredAnalysis(phrases=(Phrase(0.0, 8.0, "INTRO"), Phrase(8.0, 40.0, "VERSE")))
         library = mock.Mock()
-        library.call.side_effect = lambda job, uid, *a: self.analysis if job is analysis_jobs.analysis else None
-        library.read.side_effect = AssertionError("several tracks are read on the batch's thread")
+        # the batch reads only the phrases and the length of each track (analysis_parts), never its waveform
+        library.call.side_effect = lambda job, uid, *a: (
+            self.analysis if job is analysis_jobs.analysis_parts and a == (sync_tab.PHRASE_KEYS, sync_tab.PHRASE_BLOCKS)
+            else None)
+        self.library = library     # read: a track's waveform when it is previewed (not answered here)
         self.panel = SyncTrackPanel(library, bus=mock.Mock())
         self.panel.set_tracks(rows)
         self.panel.cb_rekordbox_phrases.setChecked(True)
 
     def plan(self, changes: bool = True):
-        return mock.Mock(now=[("Intro", 0.0)], after=[("Intro", 0.0), ("Up", 8.0)], now_end=40.0, after_end=40.0,
-                         length=40.0, losses=[], off_grid=0.0, data=b"a", new=b"b" if changes else b"a")
+        return self.rp.PhrasePlan(ext=self.dir / "x.EXT", data=b"a", new=b"b" if changes else b"a",
+                                  now=[("Intro", 0.0)], after=[("Intro", 0.0), ("Up", 8.0)], now_end=40.0,
+                                  after_end=40.0, length=40.0, losses=[], off_grid=0.0)
 
     def test_planned_once_previewed_together_and_the_checked_written(self):
         rp, rows = self.rp, self.rows
@@ -496,46 +558,73 @@ class PhrasesOfTracksTests(unittest.TestCase):
                 raise folder
             return plans[path]
 
-        shown, warned, written = [], [], []
+        shown, warned, written, outcome = [], [], [], []
 
-        def preview(dialog):
-            shown.append(dialog)
+        def preview(dialog):      # read while it is shown: it is freed once answered
+            # shown at once, the tracks planned meanwhile; the button waiting for them
+            self.assertTrue(dialog.reading())
+            self.assertFalse(dialog._write.isEnabled())
+            wait_until(lambda: not dialog.reading())
+            shown.append([item[1] for item in dialog.items])
             self.assertEqual(len(dialog.findChildren(sync_tab.PhraseStrip)), 2)     # the first one's preview
+            # its waveform asked for as it is previewed, none held for the batch
+            self.assertIs(self.library.read.call_args.args[0], analysis_jobs.analysis)
+            names = [dialog.list.topLevelItem(i).text(0) for i in range(dialog.list.topLevelItemCount())]
+            self.assertEqual(names, ["0.flac", "1.flac", "2.flac", "3.flac"])
+            # already in rekordbox, not planned: greyed in their places, why on a click
+            for i in (2, 3):
+                self.assertFalse(dialog.list.topLevelItem(i).flags() & QtCore.Qt.ItemIsUserCheckable)
+                self.assertIn("not in rekordbox", dialog.list.topLevelItem(3).toolTip(0))
             dialog.list.topLevelItem(1).setCheckState(0, QtCore.Qt.Unchecked)                  # the second left as it is
-            return QtWidgets.QDialog.Accepted
+            # written with the preview open: its outcome in it, Close to end it
+            dialog._write.click()
+            wait_until(lambda: self.panel._phrases_writing is None)
+            outcome.append(dialog._outcome.text())
+            self.assertEqual(dialog._cancel.text(), "Close")
+            return QtWidgets.QDialog.Rejected
 
         with mock.patch.object(rp, "running", return_value=False), \
                 mock.patch.object(rp, "analysis_folders", return_value=folders) as walked, \
                 mock.patch.object(rp, "plan", side_effect=plan), \
                 mock.patch.object(rp, "write", side_effect=lambda p, b: written.append((p, b)) or None), \
                 mock.patch.object(sync_tab.PhraseWriteDialog, "exec", preview), \
-                mock.patch.object(QtWidgets.QMessageBox, "warning", lambda _p, _t, text: warned.append(text)):
+                mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                  lambda box: warned.append((box.text(), box.detailedText()))):
             self.assertTrue(self.panel.btn_rekordbox_sync.isEnabled())
             self.panel.btn_rekordbox_sync.click()
-            self.assertEqual(self.panel._phrases_writing, "several")      # the GUI thread back at once
             wait_until(lambda: self.panel._phrases_writing is None)
         walked.assert_called_once()
-        (dialog,) = shown
-        self.assertEqual([item[1] for item in dialog.items], ["0.flac", "1.flac"])
-        self.assertIn("T3", dialog.findChildren(QtWidgets.QLabel)[0].text())     # not planned: said over them
+        self.assertEqual(shown, [["0.flac", "1.flac"]])
         self.assertEqual(written, [(plans[rows[0].path], "ext")])
-        note = self.panel.phrase_note.text()
-        self.assertIn("rekordbox's analysis of 1 track.", note)
-        self.assertIn("already holds these phrases for 1 track.", note)
-        self.assertIn("1 track could not be written.", note)
-        (box,) = warned
-        self.assertIn("T3: not in rekordbox", box)
+        for text in (outcome[0], self.panel.phrase_note.text()):    # in the preview and under the button
+            self.assertIn("Written: 1", text)
+            self.assertIn("Already the same: 1", text)
+            self.assertIn("Failed: 1", text)
+            self.assertNotIn("T3", text)
+        self.assertEqual(warned, [])       # each failure was greyed in the preview: no box after it
 
     def test_refused_while_rekordbox_runs(self):
-        warned = []
+        warned, seen = [], []
+
+        def preview(dialog):
+            wait_until(lambda: not dialog.reading())
+            # said once over the list, every track greyed with it, nothing to write
+            seen.append((dialog._note_area.widget().text(), dialog._status.text(), dialog._write.isEnabled()))
+            return QtWidgets.QDialog.Rejected
+
         with mock.patch.object(self.rp, "running", return_value=True), \
                 mock.patch.object(self.rp, "analysis_folders") as walked, \
-                mock.patch.object(QtWidgets.QMessageBox, "warning", lambda _p, _t, text: warned.append(text)):
+                mock.patch.object(sync_tab.PhraseWriteDialog, "exec", preview), \
+                mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                  lambda box: warned.append((box.text(), box.detailedText()))):
             self.panel.write_phrases()
             wait_until(lambda: self.panel._phrases_writing is None)
         walked.assert_not_called()
-        self.assertIn("4 tracks could not be written.", self.panel.phrase_note.text())
-        self.assertIn("rekordbox is running", warned[0])
+        ((note, status, can_write),) = seen
+        self.assertIn("rekordbox is running", note)
+        self.assertEqual((status, can_write), ("Nothing to write.", False))
+        self.assertIn("Failed: 4", self.panel.phrase_note.text())
+        self.assertEqual(warned, [])
 
     def test_one_track_actions_off(self):
         self.assertFalse(self.panel.btn_rekordbox_restore.isEnabled())
@@ -568,7 +657,7 @@ class RekordboxSyncTests(unittest.TestCase):
         self.panel.sync_rekordbox()
         self.assertEqual(self.asked, [UID])
         self.bus.sig_rekordbox_sync_finished.emit(self.request(), mock.Mock(output_path=Path("rekordbox.xml")))
-        self.assertTrue(self.panel.rekordbox_note.text().startswith("Written into rekordbox"))
+        self.assertTrue(self.panel.rekordbox_note.text().startswith("Written: rekordbox"))
         # a sync the tab did not ask for (an edit saved) shown nowhere here
         self.bus.sig_rekordbox_sync_failed.emit(self.request(), "disk full")
         self.assertNotIn("disk full", self.panel.rekordbox_note.text())
@@ -617,7 +706,7 @@ class RekordboxSyncTests(unittest.TestCase):
             self.assertIn("200 ms off rekordbox's beats", texts)                 # its grid is not the track's
             self.assertIn("SILENCE goes on with the phrase before it", texts)
             write.assert_called_once_with(plan, "ext")                            # the backup asked for
-            self.assertIn("written into rekordbox", self.panel.phrase_note.text())
+            self.assertIn("Phrases written", self.panel.phrase_note.text())
             # refused (rekordbox running): said in red, nothing written
             with mock.patch.object(rekordbox_phrases, "plan",
                                    side_effect=rekordbox_phrases.RekordboxError("rekordbox is running")):

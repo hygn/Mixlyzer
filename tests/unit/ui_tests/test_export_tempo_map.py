@@ -79,6 +79,11 @@ class ExportTempoMapTests(unittest.TestCase):
                                     critical=mock.DEFAULT, question=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        self.outcomes = []      # a batch's outcome box: its text, its details
+        outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                    lambda box: self.outcomes.append((box.text(), box.detailedText())))
+        outcome.start()
+        self.addCleanup(outcome.stop)
 
     def panel(self, beats, bpm=None, key=None) -> tuple[ExportTrackPanel, _Library]:
         library = _Library(analysis(beats))
@@ -230,6 +235,11 @@ class ExportTempoMapsTests(unittest.TestCase):
                                     critical=mock.DEFAULT, question=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        self.outcomes = []      # a batch's outcome box: its text, its details
+        outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                    lambda box: self.outcomes.append((box.text(), box.detailedText())))
+        outcome.start()
+        self.addCleanup(outcome.stop)
         folder = Path(self.dir.name)
         self.rows = [TrackRow(uid=f"{UID[:-1]}{i}", path=str(folder / f"{i}.flac"), title=title, bpm=bpm)
                      for i, (title, bpm) in enumerate((("ヴヴヴ", 120.0), ("ヴヴヴ", 100.0), ("Other", None),
@@ -255,11 +265,12 @@ class ExportTempoMapsTests(unittest.TestCase):
                          ["Other_tempo_map_+10.00%.mid", "ヴヴヴ_tempo_map_110BPM.mid", "ヴヴヴ_tempo_map_132BPM.mid"])
         self.assertAlmostEqual(tempos((folder / "ヴヴヴ_tempo_map_132BPM.mid").read_bytes())[0], 132.0, places=2)
         self.assertNotIn(threading.get_ident(), self.library.threads)
-        (call,) = self.boxes["warning"].call_args_list                    # written, and the two that were not
-        text = call.args[2]
-        self.assertIn("3 files were written into", text)
-        self.assertIn("Empty: The track has no beatgrid to write.", text)
-        self.assertIn("Gone: The track's analysis could not be read.", text)
+        ((text, details),) = self.outcomes                               # written, and the two that were not
+        self.assertIn("Written: 3", text)
+        self.assertIn("The track has no beatgrid to write: 1", text)
+        self.assertNotIn("Empty", text)
+        self.assertIn("Empty: The track has no beatgrid to write.", details)
+        self.assertIn("Gone: The track's analysis could not be read.", details)
         self.assertTrue(panel.btn_tempo_map.isEnabled())
 
     def test_the_files_there_asked_about_once(self):
@@ -272,7 +283,7 @@ class ExportTempoMapsTests(unittest.TestCase):
         self.boxes["question"].assert_called_once()
         self.assertEqual((folder / "ヴヴヴ_tempo_map.mid").read_bytes(), b"kept")
         self.assertTrue((folder / "ヴヴヴ_tempo_map_2.mid").read_bytes().startswith(b"MThd"))
-        self.assertIn("2 files there were skipped.", self.boxes["warning"].call_args.args[2])
+        self.assertIn("Skipped (already there): 2", self.outcomes[-1][0])
         self.boxes["question"].return_value = QtWidgets.QMessageBox.Cancel   # nothing written
         (folder / "ヴヴヴ_tempo_map_2.mid").unlink()
         self.panel.export_tempo_map()

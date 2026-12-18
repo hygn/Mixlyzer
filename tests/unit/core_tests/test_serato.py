@@ -81,6 +81,30 @@ class GridTests(unittest.TestCase):
         _markers, losses = serato.grid_markers(beats, rows)
         self.assertEqual(losses, ["bars"])
 
+    def test_spans_as_one_beat_at_a_time_finds_them(self):
+        # the ends tried a block at once (_even_until) give what trying them one by one with np.linspace gives,
+        # bit for bit: steady grids, ramps, jittered beats (many short spans), a grid at the limit, duplicates
+        def one_by_one(pts, i):
+            j = i + 1
+            while j + 1 < pts.size:
+                even = np.linspace(pts[i], pts[j + 1], j + 2 - i)
+                if float(np.max(np.abs(even - pts[i:j + 2]))) > serato.TOLERANCE_SEC:
+                    break
+                j += 1
+            return j
+
+        rng = np.random.default_rng(7)
+        steady = 0.37 + 0.5 * np.arange(700)
+        grids = [steady, ramp_beat_times(0.0, 60.0, 120.0, 150.0, 4),
+                 np.sort(steady + rng.normal(0.0, 0.004, steady.size)),
+                 np.sort(steady + rng.normal(0.0, 0.0015, steady.size)),
+                 steady + np.where(np.arange(steady.size) % 97 == 0, serato.TOLERANCE_SEC * 1.01, 0.0),
+                 np.repeat(steady[:50], 2), np.array([1.0, 1.5]), np.array([1.0, 1.5, 2.2])]
+        for pts in grids:
+            pts = np.asarray(pts, dtype=float)
+            for i in range(0, pts.size - 1, 7):
+                self.assertEqual(serato._even_until(pts, i), one_by_one(pts, i))
+
     def test_no_grid(self):
         self.assertEqual(serato.grid_markers([1.0], []), ([], []))
         self.assertEqual(serato.parse_beatgrid(b"\x01\x00\x00\x00\x00\x09"), [])     # a count past its data

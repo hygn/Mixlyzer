@@ -47,6 +47,11 @@ class ExportJamsTests(unittest.TestCase):
                                     critical=mock.DEFAULT, question=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        self.outcomes = []      # a batch's outcome box: its text, its details
+        outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
+                                    lambda box: self.outcomes.append((box.text(), box.detailedText())))
+        outcome.start()
+        self.addCleanup(outcome.stop)
         hashed = mock.patch("ui.library.tabs.export.audio_packet_hash", return_value=AUDIO)
         self.hashed = hashed.start()
         self.addCleanup(hashed.stop)
@@ -141,9 +146,10 @@ class ExportJamsTests(unittest.TestCase):
         self.assertEqual(numbered["file"]["size"], 5)
         self.assertNotIn("uid", first)
         self.assertEqual(self.hashed.call_count, 2)
-        text = self.boxes["warning"].call_args.args[2]
-        self.assertIn("2 files were written into", text)
-        self.assertIn("Gone: Source file not found", text)
+        ((text, details),) = self.outcomes       # counted by reason, the track named only in the details
+        self.assertIn("Written: 2", text)
+        self.assertNotIn("Gone", text)
+        self.assertIn("Gone: Source file not found", details)
 
     def test_the_choices_kept_for_the_next_start(self):
         panel, _library = self.panel()

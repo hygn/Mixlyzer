@@ -668,7 +668,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         duration = float(self._track.duration or 0.0)
         if duration / speed > MAX_SECONDS:
             QtWidgets.QMessageBox.warning(self, tr("Export Track"), tr(
-                "At this tempo the audio would be longer than {minutes} minutes: not rendered.").format(
+                "At this tempo the audio is longer than {minutes} minutes.").format(
                 minutes=MAX_SECONDS // 60))
             return
         name = sanitize_filename(self._track.title or source.stem)
@@ -777,9 +777,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         if there:
             answer = QtWidgets.QMessageBox.question(
                 self, tr("Export Track"),
-                tr_n("{count} file is already in the destination folder. Overwrite it? (No: it is skipped)",
-                     "{count} files are already in the destination folder. Overwrite them? (No: they are skipped)",
-                     len(there)).format(count=len(there)),
+                tr("Already in the destination folder: {count}\nOverwrite? (No: skip them)").format(count=len(there)),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No | QtWidgets.QMessageBox.Cancel,
                 QtWidgets.QMessageBox.No)
             if answer not in (QtWidgets.QMessageBox.Yes, QtWidgets.QMessageBox.No):
@@ -797,7 +795,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
         written, failed = [], []
         rows = {row.uid: row for row in self._batch_rows.get(kind, [])}
         for i, (uid, title, path, _there, error) in enumerate(items):
-            self._sig_batch_progress.emit(kind, i, len(items))
+            if new_percent(i, len(items)):
+                self._sig_batch_progress.emit(kind, i, len(items))
             if not error:
                 try:
                     marks = held.get(uid)
@@ -842,16 +841,14 @@ class ExportTrackPanel(QtWidgets.QWidget):
         failed, skipped = more
         folder = str(Path(written[0]).parent) if written else ""
         self._end_batch(kind)
-        lines = []
-        if written:
-            lines.append(tr_n("{count} file was written into {folder}.", "{count} files were written into {folder}.",
-                              len(written)).format(count=len(written), folder=folder))
+        lines = [tr("Written: {count}").format(count=len(written))]
         if skipped:
-            lines.append(tr_n("{count} file there was skipped.", "{count} files there were skipped.",
-                              skipped).format(count=skipped))
-        lines += [tr("{title}: {error}").format(title=title, error=error) for title, error in failed]
-        show = QtWidgets.QMessageBox.warning if failed else QtWidgets.QMessageBox.information
-        show(self, tr("Export Track"), "\n".join(lines) or tr("Nothing was written."))
+            lines.append(tr("Skipped (already there): {count}").format(count=skipped))
+        if failed:
+            lines.append(tr("Failed: {count}").format(count=len(failed)))
+        if folder:
+            lines.append(tr("Folder: {folder}").format(folder=folder))
+        show_outcome(self, tr("Export Track"), lines, failed)
 
     def _on_written(self, kind: str, path: str, error: str) -> None:
         self._busy.discard(kind)
@@ -861,7 +858,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
             QtWidgets.QMessageBox.warning(self, tr("Export Track"), error)
         else:
             QtWidgets.QMessageBox.information(self, tr("Export Track"),
-                                              tr("Export completed:\n{files}").format(files=path))
+                                              tr("Written: {path}").format(path=path))
 
     def _load_jump_cues(self) -> Optional[list[JumpCueGroup]]:
         """The track's JumpCUE groups: the deck's (as edited) when it holds the track, else the stored ones as read
@@ -998,6 +995,36 @@ def track_source(track: TrackRow, model: Optional[DataModel]) -> Optional[Path]:
     """The track's audio file: its stored path, else the deck's track's."""
     return resolve_track_path(track.path) or resolve_track_path(
         getattr(model, "properties", {}).get("path") if model else None)
+
+
+DETAILS_MOST = 1000     # an outcome's details list this many tracks at most
+
+
+def new_percent(i: int, n: int) -> bool:
+    """Whether a loop's ``i``-th of ``n`` starts a new percent (its progress said then only: a signal per track
+    would pile up in the GUI's queue over many thousands)."""
+    return i == 0 or i * 100 // max(n, 1) != (i - 1) * 100 // max(n, 1)
+
+
+def failure_counts(failed: list) -> list[str]:
+    """Several tracks' failures ((title, error)) by error, each with how many tracks: no track named."""
+    counts: dict[str, int] = {}
+    for _title, error in failed:
+        counts[error] = counts.get(error, 0) + 1
+    return [tr("{error}: {count}").format(count=n, error=error.rstrip(".")) for error, n in counts.items()]
+
+
+def show_outcome(parent: QtWidgets.QWidget, title: str, lines: list[str], failed: list) -> None:
+    """A batch's outcome: ``lines``, then its failures counted by error; each track's own behind Show Details."""
+    box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Warning if failed else QtWidgets.QMessageBox.Information,
+                                title, "\n".join(list(lines) + failure_counts(failed)), parent=parent)
+    if failed:
+        lines = [tr("{title}: {error}").format(title=t, error=e) for t, e in failed[:DETAILS_MOST]]
+        if len(failed) > DETAILS_MOST:
+            more = len(failed) - DETAILS_MOST
+            lines.append(tr("Not listed: {count}").format(count=more))
+        box.setDetailedText("\n".join(lines))
+    box.exec()
 
 
 def model_holds(model: Optional[DataModel], track: Optional[TrackRow]) -> bool:

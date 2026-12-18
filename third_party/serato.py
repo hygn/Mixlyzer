@@ -80,6 +80,11 @@ _MP3_GAPLESS_MS = {44100: 50.0, 48000: 44.74}
 _MP3_PLAIN_MS = -5.06
 
 
+def offset_by_rate(path) -> bool:
+    """Whether time_offset reads the file's sample rate (AAC and MP3 only): the others' need not be asked."""
+    return str(path).lower().rsplit(".", 1)[-1] in ("m4a", "mp4", "aac", "m4b", "mp3")
+
+
 def time_offset(path, sample_rate: int) -> float:
     """Serato's time minus Mixlyzer's in the file ``path`` (s): what is added to a time written for Serato."""
     suffix = str(path).lower().rsplit(".", 1)[-1]
@@ -115,12 +120,7 @@ def grid_markers(beats, tempo_segments) -> tuple[list[tuple[float, float]], list
     pts = grid[first:]
     spans, i = [], 0
     while i < pts.size - 1:
-        j = i + 1
-        while j + 1 < pts.size:
-            even = np.linspace(pts[i], pts[j + 1], j + 2 - i)
-            if float(np.max(np.abs(even - pts[i:j + 2]))) > TOLERANCE_SEC:
-                break
-            j += 1
+        j = _even_until(pts, i)
         spans.append((i, j))
         i = j
     markers: list[tuple[float, float]] = [(float(pts[a]), float(b - a)) for a, b in spans[:-1]]
@@ -129,6 +129,32 @@ def grid_markers(beats, tempo_segments) -> tuple[list[tuple[float, float]], list
     # Serato's bars: every 4 beats from the first marker; a downbeat off them is a bar Serato cannot hold
     losses = ["bars"] if any((int(d) - first) % 4 for d in downs if d >= first) else []
     return markers, losses
+
+
+def _even_until(pts: np.ndarray, i: int) -> int:
+    """The last beat j from ``pts[i]`` on such that every beat up to it lies within TOLERANCE_SEC of the even spacing
+    from i to it, ending before the first that does not (i + 1 at least). The spacing of each end is np.linspace's,
+    its float operations in its order (the step, times the index, plus the start, the end set), the ends tried a
+    block at once: the same answer as trying them one by one, without a call per beat."""
+    n, j, block = pts.size, i + 1, 16
+    start = pts[i]
+    while j + 1 < n:
+        ends = np.arange(j + 1, min(n, j + 1 + block))
+        div = ends - i
+        width = int(div[-1]) + 1
+        index = np.arange(width, dtype=float)
+        stop = pts[ends]
+        y = index[None, :] * ((stop - start) / div)[:, None]
+        y += start
+        y[np.arange(ends.size), div] = stop
+        err = np.abs(y - pts[i:i + width][None, :])
+        err[index[None, :] > div[:, None]] = 0.0
+        off = np.nonzero(err.max(axis=1) > TOLERANCE_SEC)[0]
+        if off.size:
+            return int(ends[off[0]]) - 1
+        j = int(ends[-1])
+        block = max(1, min(block * 2, 262144 // width))
+    return j
 
 
 def build_beatgrid(markers: list[tuple[float, float]]) -> bytes:

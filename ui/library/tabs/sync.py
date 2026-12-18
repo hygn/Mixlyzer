@@ -1,6 +1,8 @@
 """The track panel's Sync tab: the track's analysis and stored values taken to other programs, in place: its audio
 file's tags (Write Tags, Restore from Backup), the Rekordbox XML's entry for it and rekordbox's phrases."""
 from __future__ import annotations
+import dataclasses
+import hashlib
 import threading
 import traceback
 from pathlib import Path
@@ -11,7 +13,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from core.tieups import domain as tieup
 from system.resource_paths import resource_path
 from core.analysis_library import jobs as analysis_jobs
-from core.analysis_library.stored import StoredAnalysis
+from core.analysis_library.stored import PHRASE_BLOCKS, PHRASE_KEYS, SERATO_BLOCKS, SERATO_KEYS, StoredAnalysis
 from core.library import jobs
 from core.library.records import TrackRow
 from core.library.service import LibraryService
@@ -23,13 +25,103 @@ from core.tags.writer import (SERATO, TEXT_FIELDS, TagWriteError, bpm_text, plan
 from core.track.model import DataModel
 from third_party import rekordbox_phrases, serato
 from ui.config.scroll import scroll_page
-from ui.library.tabs.export import model_holds, show_first_of, track_source
+from ui.library.tabs.export import model_holds, new_percent, show_first_of, show_outcome, track_source
 from ui.widgets.elided_label import ElidedLabel
+from ui.widgets.live_label import LiveLabel
+from ui.widgets.pager import PAGE_SIZE, Pager
 from analyzer.music.key_names import idx_to_labels
 from ui.theme import current_theme
 from ui.widgets import tooltips
-from ui.windows.changes_dialog import ChangesDialog
+from ui.windows.changes_dialog import ChangesDialog, check_room, note_area
 from system.i18n import tr, tr_n
+
+
+# Write Tags' read of several tracks: the threads reading the files (their waits on the disk and on FFmpeg overlap; the
+# GIL-heavy parts are a few ms a file), and how often the files read are shown in its confirmation
+BATCH_READERS = 2
+BATCH_APPLY_MS = 150
+# the threads writing the files: a tag block backup hashes the whole file and a write waits on the disk, neither on
+# the GIL (3: a few times one's speed on an SSD, measured)
+BATCH_WRITERS = 3
+
+
+def _in_parallel(items: list, work: Callable, took: Callable, stop: threading.Event) -> None:
+    """``work(item)`` for each of ``items`` on BATCH_WRITERS threads, until ``stop`` is set (the items begun
+    finished); ``took(result, how many done)`` after each, one at a time. Returns once every thread has ended."""
+    lock = threading.Lock()
+    queue = iter(items)
+    done = [0]
+
+    def run() -> None:
+        while not stop.is_set():
+            with lock:
+                item = next(queue, None)
+            if item is None:
+                return
+            result = work(item)
+            with lock:
+                done[0] += 1
+                took(result, done[0])
+
+    threads = [threading.Thread(target=run, daemon=True) for _ in range(min(BATCH_WRITERS, len(items)))]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+
+class _BatchRead:
+    """Write Tags' read of the selected tracks while its confirmation is open, shared by its threads and the GUI: the
+    next track to read (the page shown first, then the rest in order), the files read waiting for the GUI (one
+    notification at a time), stopped when the dialog closes."""
+
+    def __init__(self, count: int) -> None:
+        self._lock = threading.Lock()
+        self._taken = bytearray(count)
+        self._next = 0
+        self._first = (0, 0)
+        self._read: list[tuple[int, dict]] = []
+        self._notified = False
+        self._stopped = False
+
+    def show(self, start: int, end: int) -> None:
+        """GUI: the tracks of the page shown, read before the others."""
+        with self._lock:
+            self._first = (start, end)
+
+    def stop(self) -> None:
+        with self._lock:
+            self._stopped = True
+
+    def take_next(self) -> Optional[int]:
+        """A reader: the next track to read (None: none left, or stopped)."""
+        with self._lock:
+            if self._stopped:
+                return None
+            start, end = self._first
+            for k in range(start, min(end, len(self._taken))):
+                if not self._taken[k]:
+                    self._taken[k] = 1
+                    return k
+            while self._next < len(self._taken) and self._taken[self._next]:
+                self._next += 1
+            if self._next >= len(self._taken):
+                return None
+            self._taken[self._next] = 1
+            return self._next
+
+    def put(self, k: int, entry: dict) -> bool:
+        """A reader: a track read; True when the GUI is to be notified (none pending)."""
+        with self._lock:
+            self._read.append((k, entry))
+            notify, self._notified = not self._notified, True
+            return notify
+
+    def take(self) -> list[tuple[int, dict]]:
+        """GUI: the tracks read since the last take (the next put notifies again)."""
+        with self._lock:
+            read, self._read, self._notified = self._read, [], False
+            return read
 
 
 class SyncTrackPanel(QtWidgets.QWidget):
@@ -81,16 +173,37 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._sig_rb_backups.connect(self._choose_rekordbox_backup)
         self._sig_rb_restored.connect(self._on_rekordbox_restored)
         self._sig_batch_progress.connect(self._on_batch_progress)
-        self._sig_batch_read.connect(self._confirm_batch)
+        self._sig_batch_read.connect(self._batch_came)
         self._sig_batch_done.connect(self._on_batch_done)
         self._sig_phrase_progress.connect(self._on_phrase_progress)
-        self._sig_phrase_batch_planned.connect(self._confirm_phrase_batch)
+        self._sig_phrase_batch_planned.connect(self._phrase_came)
         self._sig_phrase_batch_done.connect(self._on_phrase_batch_done)
         self._phrases_writing: Optional[str] = None   # the uid whose rekordbox phrases are being written
         self._phrase_wave = (None, 0.0)                # the overview waveform the preview shows, and its length (s)
         self._track: Optional[TrackRow] = None      # the one track shown (None while several are)
         self._tracks: list[TrackRow] = []            # the tracks selected (set_tracks): one, or several
         self._batch_uids: tuple = ()                 # the tracks of the last several-track write
+        # Write Tags' read of several tracks while its confirmation is open: the read, its dialog, the entries come
+        # (by the track's place), applied to the dialog at most every BATCH_APPLY_MS
+        self._batch_read: Optional[_BatchRead] = None
+        self._batch_dialog: Optional[TagWriteDialog] = None
+        self._batch_entries: dict[int, dict] = {}
+        self._batch_apply = QtCore.QTimer(self)
+        self._batch_apply.setSingleShot(True)
+        self._batch_apply.setInterval(BATCH_APPLY_MS)
+        self._batch_apply.timeout.connect(self._apply_batch_read)
+        self._batch_started = False                  # the confirmation's write begun
+        self._batch_stop: Optional[threading.Event] = None     # set to stop the write (None: none running)
+        # Write Phrases' planning of several tracks while its preview is open, as Write Tags' read
+        self._phrase_read: Optional[_BatchRead] = None
+        self._phrase_dialog: Optional[PhraseWriteDialog] = None
+        self._phrase_entries: dict[int, dict] = {}
+        self._phrase_started = False
+        self._phrase_stop: Optional[threading.Event] = None
+        self._phrase_apply = QtCore.QTimer(self)
+        self._phrase_apply.setSingleShot(True)
+        self._phrase_apply.setInterval(BATCH_APPLY_MS)
+        self._phrase_apply.timeout.connect(self._apply_phrase_read)
         self._phrase_batch_uids: tuple = ()          # the tracks of the last several-track phrase write
         self._source: Optional[Path] = None
 
@@ -332,8 +445,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if self._unapplied_edits is not None and self._unapplied_edits(uid):
             answer = QtWidgets.QMessageBox.question(
                 self, tr("Sync to Rekordbox XML"),
-                tr("The Edit tab has changes to this track that are not applied: the stored values are "
-                   "written.\nSync anyway?"),
+                tr("The Edit tab has unapplied changes; the stored values are written.\nSync anyway?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
             if answer != QtWidgets.QMessageBox.Yes:
                 return
@@ -352,7 +464,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _on_rekordbox_finished(self, request, result) -> None:
         uid = self._asked_sync(request)
         if uid is not None and self._track is not None and self._track.uid == uid:
-            self._set_rekordbox_note(tr("Written into {path}.").format(
+            self._set_rekordbox_note(tr("Written: {path}").format(
                 path=breakable_path(str(getattr(result, "output_path", "") or request.xml_path))))
 
     def _on_rekordbox_failed(self, request, message: str) -> None:
@@ -442,8 +554,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._phrases_writing = None
         self._update_rekordbox_controls()
         if self._track is not None and self._track.uid == uid:
-            note = error or (tr("The phrases were written into rekordbox's analysis.\nIts backup: {path}").format(
-                path=breakable_path(backup)) if backup else tr("The phrases were written into rekordbox's analysis."))
+            note = error or "\n".join([tr("Phrases written")] + (
+                [tr("Backup: {path}").format(path=breakable_path(backup))] if backup else []))
             self._set_phrase_note(note, error=bool(error))
         elif error:
             QtWidgets.QMessageBox.warning(self, tr("Write Phrases to rekordbox"), error)
@@ -452,9 +564,12 @@ class SyncTrackPanel(QtWidgets.QWidget):
     # ones checked written on a thread
     def write_phrases_of_tracks(self) -> None:
         """Each selected track's phrases written into rekordbox's analysis of it as write_phrases writes one: the
-        stored ones (the deck's for the track it holds), every track planned on a thread, the changes previewed in
-        one dialog (a track a row, its preview beside the list), the tracks checked written on a thread with the
-        backup asked for; the progress and the outcome under the button, the failures listed."""
+        stored ones (the deck's for the track it holds). The preview (PhraseWriteDialog, a track a row) shown at
+        once, the tracks planned meanwhile on threads (rekordbox's library walked once, then the page shown first,
+        then the rest), each coming into it as it is planned; once all are, the ones checked written in it on
+        threads with the backup asked for, its progress and outcome shown in it (the failures greyed, why on a
+        click) and the counts under the button. Closed while it writes: the write stops after the tracks it is
+        on, the outcome under the button."""
         if self._phrases_writing is not None or not self._several():
             return
         rows = list(self._tracks)
@@ -469,132 +584,224 @@ class SyncTrackPanel(QtWidgets.QWidget):
         mapping = rekordbox_phrases.phrase_map(mood, str(getattr(lib, "rekordbox_phrase_map", "")))
         self._phrases_writing = "several"
         self._phrase_batch_uids = tuple(r.uid for r in rows)
+        self._phrase_batch_ask = (held, mood, mapping)
         self._update_rekordbox_controls()
-        self._on_phrase_progress(0, len(rows), False)
-        threading.Thread(target=self._batch_plan_phrases_job, args=(rows, held, mood, mapping), daemon=True).start()
-
-    def _batch_plan_phrases_job(self, rows: list, held: dict, mood: int, mapping: dict) -> None:
-        """A worker thread: every track's file found, rekordbox's library walked once for their analysis folders,
-        each track's phrases (its stored analysis asked of the library's owner here) planned; a track that cannot
-        be carries its error."""
-        out = [{"uid": row.uid, "title": row.title or Path(row.path or "").name or row.uid} for row in rows]
-        try:
-            if rekordbox_phrases.running():
-                raise rekordbox_phrases.RekordboxError(tr("rekordbox is running: close it, then write again."))
-            sources = {}
-            for row, entry in zip(rows, out):
-                source = track_source(row, None)
-                if source is None or not source.is_file():
-                    entry["error"] = tr("The file is not found.")
-                else:
-                    sources[row.uid] = str(source)
-            folders = rekordbox_phrases.analysis_folders(list(sources.values())) if sources else {}
-        except Exception as exc:       # rekordbox running, its library not opened: every track said so
-            error = _phrase_error(exc, writing=False)
-            self._sig_phrase_batch_planned.emit([{**entry, "error": entry.get("error") or error} for entry in out])
-            return
-        for i, (row, entry) in enumerate(zip(rows, out)):
-            self._sig_phrase_progress.emit(i, len(rows), False)
-            path = sources.get(row.uid)
-            if path is None:
-                continue
-            try:
-                marks = held.get(row.uid)
-                if marks is None:
-                    a = self._library.call(analysis_jobs.analysis, row.uid)
-                    if a is None:
-                        entry["error"] = tr("The track's analysis could not be read.")
-                        continue
-                    marks = (list(a.phrases), a.wave, float(a.duration_sec or 0.0))
-                phrases, wave, duration = marks
-                plan = rekordbox_phrases.plan(path, phrases, mood, mapping, folder=folders.get(path))
-                entry.update(file=path, plan=plan, wave=wave, duration=duration)
-            except Exception as exc:
-                entry["error"] = _phrase_error(exc, writing=False)
-        self._sig_phrase_batch_planned.emit(out)
-
-    def _on_phrase_progress(self, done: int, total: int, writing: bool) -> None:
-        if self.track_uids() != self._phrase_batch_uids:     # another selection shown now: its own notes kept
-            return
-        text = (tr("Writing the phrases... {done} / {total}") if writing else
-                tr("Reading rekordbox's analyses of the tracks... {done} / {total}"))
-        self._set_phrase_note(text.format(done=done, total=total))
-
-    def _confirm_phrase_batch(self, entries: list) -> None:
-        """Every planned track's change in one preview (a track whose rekordbox phrases already are these left out
-        and counted, one not planned listed over them); the ones checked written on a thread."""
-        items, plans, failed, unchanged = [], {}, [], 0
-        for e in entries:
-            if e.get("error"):
-                failed.append((e["title"], e["error"]))
-            elif e["plan"].new == e["plan"].data:
-                unchanged += 1
-            else:
-                items.append((e["uid"], Path(e["file"]).name, e["plan"], e["wave"], e["duration"],
-                              _phrase_notes(e["plan"])))
-                plans[e["uid"]] = (e["title"], e["plan"])
-        if not items:
-            self._phrases_writing = None
-            self._update_rekordbox_controls()
-            self._phrase_batch_outcome([], failed, [], unchanged)
-            return
-        notes = [tr("Not read: {title}: {error}").format(title=title, error=error) for title, error in failed]
-        dialog = PhraseWriteDialog(items, str(getattr(settings_store.current().deckconfig, "phrase_backup", "ext")),
-                                   self, notes=notes)
-        if dialog.exec() != QtWidgets.QDialog.Accepted:
-            self._phrases_writing = None
-            self._update_rekordbox_controls()
-            self._set_phrase_note("")
-            return
-        self._keep_backup("phrase_backup", dialog.backup())
-        chosen = [(uid, *plans[uid]) for uid in dialog.chosen()]
-        threading.Thread(target=self._batch_write_phrases_job, args=(chosen, dialog.backup(), failed, unchanged),
+        self._set_phrase_note("")
+        read = _BatchRead(len(rows))
+        read.show(0, min(PAGE_SIZE, len(rows)))
+        dialog = PhraseWriteDialog([], str(getattr(settings_store.current().deckconfig, "phrase_backup", "ext")), self,
+                                   wave_of=self._wave_of, pending=[(r.uid, _file_name(r)) for r in rows],
+                                   keep_open=True)
+        dialog.shown_changed.connect(read.show)
+        dialog.action_requested.connect(self._start_phrase_write)
+        self._phrase_read, self._phrase_dialog, self._phrase_entries = read, dialog, {}
+        self._phrase_started, self._phrase_stop = False, None
+        threading.Thread(target=self._batch_plan_phrases_job, args=(read, rows, held, mood, mapping),
                          daemon=True).start()
-
-    def _batch_write_phrases_job(self, chosen: list, backup: str, failed: list, unchanged: int) -> None:
-        """A worker thread: each track's plan written as write_phrases writes one, the next after it whatever it
-        gave."""
-        written, backups, failed = [], [], list(failed)
-        for i, (uid, title, plan) in enumerate(chosen):
-            self._sig_phrase_progress.emit(i, len(chosen), True)
-            try:
-                made = rekordbox_phrases.write(plan, backup)
-            except Exception as exc:
-                failed.append((title, _phrase_error(exc, writing=True)))
-                continue
-            written.append(uid)
-            if made is not None:
-                backups.append(str(made))
-        self._sig_phrase_batch_done.emit(written, failed, (backups, unchanged))
-
-    def _on_phrase_batch_done(self, written: list, failed: list, more: tuple) -> None:
-        backups, unchanged = more
+        dialog.exec()
+        read.stop()     # the planners end after the track each is on; what they hand in after it is dropped
+        self._phrase_apply.stop()
+        entries, self._phrase_read, self._phrase_dialog, self._phrase_entries = self._phrase_entries, None, None, {}
+        dialog.deleteLater()
+        if self._phrase_stop is not None:      # closed while writing: it stops, its outcome under the button
+            self._phrase_stop.set()
+            return
+        if self._phrase_started:               # written: its outcome is out
+            return
         self._phrases_writing = None
         self._update_rekordbox_controls()
-        self._phrase_batch_outcome(written, failed, backups, unchanged)
+        if not dialog.reading() and not dialog.items:      # all planned, nothing to write: the counts
+            failed = [(e["title"], e["error"]) for e in entries.values() if e.get("error")]
+            same = sum(1 for e in entries.values() if not e.get("error") and e["same"])
+            self._phrase_batch_outcome([], failed, [], same, box=False)
 
-    def _phrase_batch_outcome(self, written: list, failed: list, backups: list, unchanged: int) -> None:
-        """Under the button: how many tracks were written, already held the phrases, failed; the failures listed
-        in a box."""
-        lines = []
-        if written:
-            lines.append(tr_n("The phrases were written into rekordbox's analysis of {count} track.",
-                              "The phrases were written into rekordbox's analysis of {count} tracks.",
-                              len(written)).format(count=len(written)))
-        if backups:
-            lines.append(tr("Their backups: {path}").format(path=breakable_path(str(Path(backups[0]).parent))))
-        if unchanged:
-            lines.append(tr_n("rekordbox already holds these phrases for {count} track.",
-                              "rekordbox already holds these phrases for {count} tracks.",
-                              unchanged).format(count=unchanged))
-        if failed:
-            lines.append(tr_n("{count} track could not be written.", "{count} tracks could not be written.",
-                              len(failed)).format(count=len(failed)))
+    def _batch_plan_phrases_job(self, read: "_BatchRead", rows: list, held: dict, mood: int, mapping: dict) -> None:
+        """A thread: every track's file found, rekordbox's library walked once for their analysis folders, then
+        BATCH_READERS threads planning the tracks ``read`` hands out. What keeps every track from being planned
+        (rekordbox running, its library not opened) is every track's error, said once in the preview."""
+        sources: dict[int, str] = {}
+        try:
+            if rekordbox_phrases.running():
+                raise rekordbox_phrases.RekordboxError(tr("rekordbox is running. Close rekordbox."))
+            for k, row in enumerate(rows):
+                source = track_source(row, None)
+                if source is not None and source.is_file():
+                    sources[k] = str(source)
+            folders = rekordbox_phrases.analysis_folders(list(dict.fromkeys(sources.values()))) if sources else {}
+        except Exception as exc:       # rekordbox running, its library not opened: every track said so
+            error = _phrase_error(exc, writing=False)
+            notify = False
+            while (k := read.take_next()) is not None:
+                notify = read.put(k, {"uid": rows[k].uid, "title": _title_of(rows[k]), "error": error,
+                                      "fatal": error}) or notify
+            if notify:
+                self._sig_phrase_batch_planned.emit(read)
+            return
+        for _ in range(min(BATCH_READERS, len(rows))):
+            threading.Thread(target=self._plan_phrases_reader,
+                             args=(read, rows, sources, folders, held, mood, mapping), daemon=True).start()
+
+    def _plan_phrases_reader(self, read: "_BatchRead", rows: list, sources: dict, folders: dict, held: dict,
+                             mood: int, mapping: dict) -> None:
+        """A planner thread: the tracks ``read`` hands out, each planned (_plan_phrase_entry) and handed back."""
+        while (k := read.take_next()) is not None:
+            entry = self._plan_phrase_entry(rows[k], sources.get(k), folders, held, mood, mapping)
+            if read.put(k, entry):
+                self._sig_phrase_batch_planned.emit(read)
+
+    def _plan_phrase_entry(self, row, path: Optional[str], folders: dict, held: dict, mood: int,
+                           mapping: dict) -> dict:
+        """On a planner thread: a track's phrases (its stored ones asked of the library's owner here) planned into
+        rekordbox's analysis of it; it keeps what its preview shows only (no .EXT's bytes, no waveform held), with
+        the .EXT's hash: the write plans it again and writes only a file still as read. One that cannot be
+        carries its error."""
+        entry = {"uid": row.uid, "title": _title_of(row)}
+        if path is None:
+            entry["error"] = tr("The file is not found.")
+            return entry
+        try:
+            marks = held.get(row.uid)
+            if marks is None:
+                a = self._library.call(analysis_jobs.analysis_parts, row.uid, PHRASE_KEYS, PHRASE_BLOCKS)
+                if a is None:
+                    entry["error"] = tr("The track's analysis could not be read.")
+                    return entry
+                marks = (list(a.phrases), None, float(a.duration_sec or 0.0))
+            phrases, wave, duration = marks
+            plan = rekordbox_phrases.plan(path, phrases, mood, mapping, folder=folders.get(path))
+            entry.update(file=path, folder=folders.get(path), same=plan.new == plan.data,
+                         digest=hashlib.sha256(plan.data).digest(),
+                         plan=dataclasses.replace(plan, data=b"", new=b""), wave=wave, duration=duration)
+        except Exception as exc:
+            entry["error"] = _phrase_error(exc, writing=False)
+        return entry
+
+    def _phrase_came(self, read: "_BatchRead") -> None:
+        """Tracks planned: applied to the preview at most every BATCH_APPLY_MS (a planning no longer open dropped)."""
+        if read is self._phrase_read and not self._phrase_apply.isActive():
+            self._phrase_apply.start()
+
+    def _apply_phrase_read(self) -> None:
+        read, dialog = self._phrase_read, self._phrase_dialog
+        if read is None or dialog is None:
+            return
+        came, fatal = [], ""
+        for k, entry in read.take():
+            self._phrase_entries[k] = entry
+            fatal = fatal or entry.get("fatal", "")
+            if entry.get("error"):
+                came.append((k, None, entry["error"]))
+            elif entry["same"]:
+                came.append((k, None, tr("rekordbox already holds these phrases.")))
+            else:
+                came.append((k, (entry["uid"], Path(entry["file"]).name, entry["plan"], entry["wave"],
+                                 entry["duration"], _phrase_notes(entry["plan"])), ""))
+        if fatal:
+            dialog.set_note(fatal)
+        if came:
+            dialog.add_tracks(came)
+
+    def _start_phrase_write(self) -> None:
+        """The preview's Write: the tracks checked written on threads, the preview showing the progress."""
+        dialog, entries = self._phrase_dialog, self._phrase_entries
+        if dialog is None or dialog.reading() or self._phrase_started:
+            return
+        self._keep_backup("phrase_backup", dialog.backup())
+        chosen = set(dialog.chosen())
+        items, failed, unchanged = [], [], 0
+        for k in sorted(entries):
+            e = entries[k]
+            if e.get("error"):
+                failed.append((e["title"], e["error"]))
+            elif e["same"]:
+                unchanged += 1
+            elif e["uid"] in chosen:
+                items.append((k, e["uid"], e["title"], e))
+        self._phrase_started, self._phrase_stop = True, threading.Event()
+        dialog.start_action(tr("Writing the phrases... {done} / {total}").format(done=0, total=len(items)))
+        threading.Thread(target=self._batch_write_phrases_job,
+                         args=(items, dialog.backup(), failed, unchanged, self._phrase_batch_ask, self._phrase_stop),
+                         daemon=True).start()
+
+    def _on_phrase_progress(self, done: int, total: int, writing: bool) -> None:
+        text = (tr("Writing the phrases... {done} / {total}") if writing else
+                tr("Reading rekordbox's analyses of the tracks... {done} / {total}")).format(done=done, total=total)
+        if self._phrase_dialog is not None:
+            self._phrase_dialog.set_progress(text)
+        elif self.track_uids() == self._phrase_batch_uids:     # another selection shown now: its own notes kept
+            self._set_phrase_note(text)
+
+    def _wave_of(self, uid: str, done: Callable) -> None:
+        """A track's overview waveform and duration for its preview, read when it is previewed (``done`` on the GUI
+        thread: (None, 0.0) when it cannot be read)."""
+        self._library.read(analysis_jobs.analysis, uid,
+                           done=lambda a: done(a.wave, float(a.duration_sec or 0.0)) if a is not None else done(None, 0.0),
+                           failed=lambda _exc: done(None, 0.0))
+
+    def _batch_write_phrases_job(self, items: list, backup: str, failed: list, unchanged: int, ask: tuple,
+                                 stop: threading.Event) -> None:
+        """A thread: the tracks written on BATCH_WRITERS threads, each planned again (its .EXT read only now: none
+        held for the preview) and written as write_phrases writes one, only while its file and its phrases are as
+        previewed; until ``stop``."""
+        held, mood, mapping = ask
+        written, backups, failed, errors = [], [], list(failed), {}
+
+        def one(item) -> tuple:
+            k, uid, title, e = item
+            try:
+                marks = held.get(uid)
+                if marks is None:
+                    a = self._library.call(analysis_jobs.analysis_parts, uid, PHRASE_KEYS, PHRASE_BLOCKS)
+                    if a is None:
+                        raise rekordbox_phrases.RekordboxError(tr("The track's analysis could not be read."))
+                    marks = (list(a.phrases),)
+                plan = rekordbox_phrases.plan(e["file"], marks[0], mood, mapping, folder=e["folder"])
+                if hashlib.sha256(plan.data).digest() != e["digest"] or plan.after != e["plan"].after:
+                    raise rekordbox_phrases.RekordboxError(
+                        tr("rekordbox's analysis file or the track's phrases changed after the preview. Write again."))
+                made = rekordbox_phrases.write(plan, backup)
+            except Exception as exc:
+                return k, uid, title, _phrase_error(exc, writing=True), None
+            return k, uid, title, "", made
+
+        def took(result, done) -> None:
+            k, uid, title, error, made = result
+            if error:
+                failed.append((title, error))
+                errors[k] = error
+            else:
+                written.append(uid)
+                if made is not None:
+                    backups.append(str(made))
+            if new_percent(done, len(items)):
+                self._sig_phrase_progress.emit(done, len(items), True)
+
+        _in_parallel(items, one, took, stop)
+        left = len(items) - len(written) - len(errors)
+        self._sig_phrase_batch_done.emit(written, failed, (backups, unchanged, errors, left))
+
+    def _on_phrase_batch_done(self, written: list, failed: list, more: tuple) -> None:
+        backups, unchanged, errors, left = more
+        self._phrases_writing, self._phrase_stop = None, None
+        self._update_rekordbox_controls()
+        dialog = self._phrase_dialog
+        if dialog is not None:      # its outcome in it: the failures greyed there, no box after it
+            dialog.finish_action(errors, self._phrase_lines(written, failed, backups, unchanged, left))
+        self._phrase_batch_outcome(written, failed, backups, unchanged, box=dialog is None, left=left)
+
+    def _phrase_lines(self, written: list, failed: list, backups: list, unchanged: int, left: int = 0) -> list[str]:
+        """How many tracks were written, already held the phrases, failed, were left (the preview closed)."""
+        return outcome_lines(len(written), unchanged, len(failed), left, backups)
+
+    def _phrase_batch_outcome(self, written: list, failed: list, backups: list, unchanged: int, box: bool = True,
+                              left: int = 0) -> None:
+        """Under the button: _phrase_lines; the failures counted by reason in a box (``box``: not after the preview
+        that showed each)."""
+        lines = self._phrase_lines(written, failed, backups, unchanged, left)
         if self.track_uids() == self._phrase_batch_uids:
             self._set_phrase_note("\n".join(lines), error=bool(failed) and not written)
-        if failed:
-            QtWidgets.QMessageBox.warning(self, tr("Write Phrases to rekordbox"), "\n".join(
-                tr("{title}: {error}").format(title=title, error=error) for title, error in failed))
+        if failed and box:
+            show_outcome(self, tr("Write Phrases to rekordbox"), [], failed)
 
     def restore_rekordbox(self) -> None:
         """One of the track's rekordbox backups (third_party.rekordbox_phrases.backups_of) chosen and put back after a
@@ -642,7 +849,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         backup = backups[names.index(chosen)]
         answer = QtWidgets.QMessageBox.question(
             self, tr("Restore from Backup"),
-            tr("Put the track's rekordbox analysis back as the backup of {when} holds it?").format(when=chosen),
+            tr("Restore rekordbox's analysis from the backup of {when}?").format(when=chosen),
             QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
         if answer != QtWidgets.QMessageBox.Yes:
             done()
@@ -667,7 +874,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _on_rekordbox_restored(self, uid: str, names: list, error: str) -> None:
         self._phrases_writing = None
         self._update_rekordbox_controls()
-        note = error or tr("Put back as the backup holds it: {files}").format(files=", ".join(names))
+        note = error or tr("Restored from backup: {files}").format(files=", ".join(names))
         if self._track is not None and self._track.uid == uid:
             self._set_phrase_note(note, error=bool(error))
         elif error:
@@ -729,8 +936,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if self._unapplied_edits is not None and self._unapplied_edits(uid):
             answer = QtWidgets.QMessageBox.question(
                 self, tr("Write Tags"),
-                tr("The Edit tab has changes to this track that are not applied: the stored values are "
-                   "written.\nWrite the tags anyway?"),
+                tr("The Edit tab has unapplied changes; the stored values are written.\nWrite the tags anyway?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
             if answer != QtWidgets.QMessageBox.Yes:
                 return
@@ -814,7 +1020,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         keep, bpm_lock = getattr(lib, "serato_keep_cues", True), getattr(lib, "serato_bpm_lock", True)
         now = read_tags(file_path)
         existing = now.get("serato_markers", "").encode("latin-1")
-        offset = serato.time_offset(file_path, get_samplerate(file_path))
+        offset = serato.time_offset(file_path, get_samplerate(file_path) if serato.offset_by_rate(file_path) else 0)
         markers, losses = serato.grid_markers(beats, rows)
         markers = serato.shifted(markers, offset)
         if markers:     # the grid both ways: the Tempo Map newer Serato versions read first, the BeatGrid
@@ -844,7 +1050,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if not changes:
             self._tags_writing = None
             self._update_tag_controls()
-            notes = [tr("The file's tags already hold these values.")]
+            notes = [tr("Already the same")]
             notes += [_kept_note(loss[len("kept:"):]) for loss in losses if loss.startswith("kept:")]
             self._set_tag_note("\n".join(notes))
             return
@@ -925,8 +1131,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         except TagWriteError as exc:
             error = str(exc)
         except PermissionError:
-            error = tr("Another program has the file open (a DJ program with the track loaded?): the tags were not "
-                       "written. Close it there, then write again.")
+            error = tr("Another program has the file open. Close that program.")
         except OSError as exc:
             error = tr("The file could not be written: {error}").format(error=exc.strerror or exc)
         except Exception as exc:
@@ -940,8 +1145,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _on_tags_done(self, uid: str, error: str, backup: str) -> None:
         self._tags_writing = None
         if self._track is not None and self._track.uid == uid:
-            note = error or (tr("The tags were written to the file.\nIts backup: {path}").format(
-                path=breakable_path(backup)) if backup else tr("The tags were written to the file."))
+            note = error or "\n".join([tr("Tags written")] + (
+                [tr("Backup: {path}").format(path=breakable_path(backup))] if backup else []))
             self._set_tag_note(note, error=bool(error))
             self.tag_note.setToolTip(tooltips.plain(backup) if backup and not error else "")
         elif error:
@@ -952,10 +1157,12 @@ class SyncTrackPanel(QtWidgets.QWidget):
 
     # several tracks' tags: each file read, then written, on one thread each time; one confirmation for all
     def write_tags_of_tracks(self) -> None:
-        """The checked fields written into each selected track's file as write_tags writes one: the files read on a
-        thread (their stored values and analyses asked of the library's owner there), every change shown in one
-        confirmation (TagWriteDialog, a file a row), then written on a thread with the backup asked for; the
-        progress and the outcome under the fields, the files that failed listed."""
+        """The checked fields written into each selected track's file as write_tags writes one: the confirmation
+        (TagWriteDialog, a file a row) shown at once, the files read meanwhile on threads (the page shown first, then
+        the rest; their stored values and analyses asked of the library's owner there), each coming into it as it is
+        read; once all are, the ones confirmed written in it on threads with the backup asked for, its progress and
+        outcome shown in it (the failures greyed, why on a click) and the counts under the fields. Closed while it
+        writes: the write stops after the files it is on, the outcome under the fields."""
         if self._tags_writing is not None or not self._several():
             return
         fields = [field for field, box in self.tag_fields.items() if box.isChecked()]
@@ -967,8 +1174,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if self._unapplied_edits is not None and any(self._unapplied_edits(r.uid) for r in rows):
             answer = QtWidgets.QMessageBox.question(
                 self, tr("Write Tags"),
-                tr("The Edit tab has changes to one of these tracks that are not applied: the stored values are "
-                   "written.\nWrite the tags anyway?"),
+                tr("The Edit tab has unapplied changes to one of these tracks; the stored values are written.\n"
+                   "Write the tags anyway?"),
                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
             if answer != QtWidgets.QMessageBox.Yes:
                 return
@@ -985,137 +1192,187 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._tags_writing = "several"
         self._batch_uids = tuple(r.uid for r in rows)
         self._update_tag_controls()
-        self._on_batch_progress(0, len(rows), False)
-        threading.Thread(target=self._batch_read_job, args=(rows, ask), daemon=True).start()
+        self._set_tag_note("")
+        read = _BatchRead(len(rows))
+        read.show(0, min(PAGE_SIZE, len(rows)))
+        dialog = TagWriteDialog([], str(getattr(settings_store.current().deckconfig, "tag_backup", "tags")), self,
+                                pending=[(r.uid, _file_name(r)) for r in rows], fields=list(self._field_names.items()),
+                                keep_open=True)
+        dialog.shown_changed.connect(read.show)
+        dialog.action_requested.connect(self._start_batch_write)
+        self._batch_read, self._batch_dialog, self._batch_entries = read, dialog, {}
+        self._batch_started, self._batch_stop = False, None
+        for _ in range(min(BATCH_READERS, len(rows))):
+            threading.Thread(target=self._batch_read_job, args=(read, rows, ask), daemon=True).start()
+        dialog.exec()
+        read.stop()     # the readers end after the file each is on; what they hand in after it is dropped
+        self._batch_apply.stop()
+        entries, self._batch_read, self._batch_dialog, self._batch_entries = self._batch_entries, None, None, {}
+        dialog.deleteLater()
+        if self._batch_stop is not None:       # closed while writing: it stops, its outcome under the fields
+            self._batch_stop.set()
+            return
+        if self._batch_started:                # written: its outcome is out
+            return
+        self._tags_writing = None
+        self._update_tag_controls()
+        if not dialog.reading() and not dialog.has_changes():     # all read, nothing to write: the counts
+            failed = [(e["title"], e["error"]) for e in entries.values() if e.get("error")]
+            same = sum(1 for e in entries.values() if not e.get("error") and not e["changes"])
+            self._batch_outcome([], failed, [], same, box=False)
 
-    def _batch_read_job(self, rows: list, ask: tuple) -> None:
-        """A worker thread: each track's file, its stored values and (with Serato) its marks read, its writes
-        planned; a track that cannot be (no file, a format not written, its analysis not read) carries its error."""
+    def _batch_read_job(self, read: "_BatchRead", rows: list, ask: tuple) -> None:
+        """A reader thread: the tracks ``read`` hands out, each read (_read_entry) and handed back."""
+        while (k := read.take_next()) is not None:
+            if read.put(k, self._read_entry(rows[k], ask)):
+                self._sig_batch_read.emit(read)
+
+    def _read_entry(self, row, ask: tuple) -> dict:
+        """On a reader thread: a track's file, its stored values and (with Serato) its marks read, its writes
+        planned and the confirmation's rows made (the file's values read then dropped: many files are neither the
+        GUI's time nor its memory); a track that cannot be (no file, a format not written, its analysis not read)
+        carries its error."""
         fields, with_tieups, lang, parts, with_serato, held, lib = ask
-        out = []
-        for i, row in enumerate(rows):
-            self._sig_batch_progress.emit(i, len(rows), False)
-            entry = {"uid": row.uid, "title": row.title or Path(row.path or "").name or row.uid}
-            try:
-                source = track_source(row, None)
-                if source is None or not source.is_file():
-                    entry["error"] = tr("The file is not found.")
-                elif tag_format(source) is None:
-                    entry["error"] = tr("Tags cannot be written to this file's format.")
+        entry = {"uid": row.uid, "title": _title_of(row)}
+        try:
+            source = track_source(row, None)
+            if source is None or not source.is_file():
+                entry["error"] = tr("The file is not found.")
+            elif tag_format(source) is None:
+                entry["error"] = tr("Tags cannot be written to this file's format.")
+            else:
+                stored, suffix = self._library.call(jobs.tag_values, row.uid, with_tieups, lang, parts)
+                marks = held.get(row.uid)
+                if with_serato and marks is None:
+                    a = self._library.call(analysis_jobs.analysis_parts, row.uid, SERATO_KEYS, SERATO_BLOCKS)
+                    marks = None if a is None else (a.beats, a.tempo_segments, list(a.jump_cues),
+                                                    list(a.cue_points))
+                if stored is None:
+                    entry["error"] = tr("The track is no longer in the library.")
+                elif with_serato and marks is None:
+                    entry["error"] = tr("The track's analysis could not be read.")
                 else:
-                    stored, suffix = self._library.call(jobs.tag_values, row.uid, with_tieups, lang, parts)
-                    marks = held.get(row.uid)
-                    if with_serato and marks is None:
-                        a = self._library.call(analysis_jobs.analysis, row.uid)
-                        marks = None if a is None else (a.beats, a.tempo_segments, list(a.jump_cues),
-                                                        list(a.cue_points))
-                    if stored is None:
-                        entry["error"] = tr("The track is no longer in the library.")
-                    elif with_serato and marks is None:
-                        entry["error"] = tr("The track's analysis could not be read.")
-                    else:
-                        values = _stored_values(stored, suffix, fields)
-                        plan, sources, kept, losses = self._plan_write(row.uid, str(source), values, marks, lib)
-                        entry.update(file=str(source), stored_path=stored.path, values=values, plan=plan,
-                                     sources=sources, kept=kept, losses=losses)
-            except Exception as exc:    # a tag it cannot parse, the library's: that file said, the others go on
-                traceback.print_exc()
-                entry["error"] = tr("The file could not be read: {error}").format(error=exc)
-            out.append(entry)
-        self._sig_batch_read.emit(out)
+                    values = _stored_values(stored, suffix, fields)
+                    plan, sources, kept, losses = self._plan_write(row.uid, str(source), values, marks, lib)
+                    entry.update(file=str(source), stored_path=stored.path, values=values,
+                                 changes=self._changes(values, plan, losses), read=plan is not None,
+                                 sources=sources, kept=kept)
+        except Exception as exc:    # a tag it cannot parse, the library's: that file said, the others go on
+            traceback.print_exc()
+            entry["error"] = tr("The file could not be read: {error}").format(error=exc)
+        return entry
 
-    def _on_batch_progress(self, done: int, total: int, writing: bool) -> None:
-        if self.track_uids() != self._batch_uids:     # another selection shown now: its own notes kept
-            return
-        text = (tr("Writing the tags... {done} / {total}") if writing else
-                tr("Reading the files' tags... {done} / {total}"))
-        self._set_tag_note(text.format(done=done, total=total))
+    def _batch_came(self, read: "_BatchRead") -> None:
+        """Files read: applied to the confirmation at most every BATCH_APPLY_MS (a read no longer open dropped)."""
+        if read is self._batch_read and not self._batch_apply.isActive():
+            self._batch_apply.start()
 
-    def _confirm_batch(self, entries: list) -> None:
-        """Every file's changes in one confirmation (a file with none, or not read, left out and counted); the
-        ones confirmed written on a thread."""
-        files, by_uid, failed, unchanged = [], {}, [], 0
-        for e in entries:
-            if e.get("error"):
-                failed.append((e["title"], e["error"]))
-                continue
-            changes = self._changes(e["values"], e["plan"], e["losses"])
-            if not changes:
-                unchanged += 1
-                continue
-            files.append((e["uid"], Path(e["file"]).name, changes))
-            by_uid[e["uid"]] = e
-        if not files:
-            self._tags_writing = None
-            self._update_tag_controls()
-            self._batch_outcome([], failed, [], unchanged)
+    def _apply_batch_read(self) -> None:
+        read, dialog = self._batch_read, self._batch_dialog
+        if read is None or dialog is None:
             return
-        notes = [tr("Not read: {title}: {error}").format(title=title, error=error) for title, error in failed]
-        dialog = TagWriteDialog(files, str(getattr(settings_store.current().deckconfig, "tag_backup", "tags")), self,
-                                notes=notes)
-        if dialog.exec() != QtWidgets.QDialog.Accepted:
-            self._tags_writing = None
-            self._update_tag_controls()
-            self._set_tag_note("")
+        came = []
+        for k, entry in read.take():
+            self._batch_entries[k] = entry
+            if entry.get("error"):
+                came.append((k, None, entry["error"]))
+            elif not entry["changes"]:
+                came.append((k, None, tr("The file's tags already hold these values.")))
+            else:
+                came.append((k, entry["changes"], ""))
+        if came:
+            dialog.add_files(came)
+
+    def _start_batch_write(self) -> None:
+        """The confirmation's Write: the files confirmed written on threads, the confirmation showing the progress."""
+        dialog, entries = self._batch_dialog, self._batch_entries
+        if dialog is None or dialog.reading() or self._batch_started:
             return
         self._keep_backup("tag_backup", dialog.backup())
         chosen = dialog.chosen()
-        items = []
-        for uid, e in by_uid.items():
-            if uid not in chosen:       # none of its rows checked: left as it is
+        items, failed, unchanged = [], [], 0
+        for k in sorted(entries):
+            e = entries[k]
+            if e.get("error"):
+                failed.append((e["title"], e["error"]))
                 continue
-            values, places = e["values"], dialog.places(uid) if e["plan"] is not None else None
-            if e["plan"] is None:
-                values = {f: v for f, v in values.items() if f in dialog.fields(uid)}
-            items.append((uid, e["title"], e["file"], e["stored_path"], values, e["sources"], e["kept"], places))
-        threading.Thread(target=self._batch_write_job, args=(items, dialog.backup(), failed, unchanged),
-                         daemon=True).start()
+            if not e["changes"]:
+                unchanged += 1
+                continue
+            if e["uid"] not in chosen:       # none of its rows checked: left as it is
+                continue
+            values, places = e["values"], dialog.places(e["uid"]) if e["read"] else None
+            if not e["read"]:
+                values = {f: v for f, v in values.items() if f in dialog.fields(e["uid"])}
+            items.append((k, e["uid"], e["title"], e["file"], e["stored_path"], values, e["sources"], e["kept"],
+                          places))
+        self._batch_started, self._batch_stop = True, threading.Event()
+        dialog.start_action(tr("Writing the tags... {done} / {total}").format(done=0, total=len(items)))
+        threading.Thread(target=self._batch_write_job,
+                         args=(items, dialog.backup(), failed, unchanged, self._batch_stop), daemon=True).start()
 
-    def _batch_write_job(self, items: list, backup: str, failed: list, unchanged: int) -> None:
-        """A worker thread: each file written as write_tags writes one, the next after it whatever it gave."""
-        written, backups, failed = [], [], list(failed)
-        for i, (uid, title, file_path, stored_path, values, sources, kept, places) in enumerate(items):
-            self._sig_batch_progress.emit(i, len(items), True)
+    def _on_batch_progress(self, done: int, total: int, writing: bool) -> None:
+        text = (tr("Writing the tags... {done} / {total}") if writing else
+                tr("Reading the files' tags... {done} / {total}")).format(done=done, total=total)
+        if self._batch_dialog is not None:
+            self._batch_dialog.set_progress(text)
+        elif self.track_uids() == self._batch_uids:     # another selection shown now: its own notes kept
+            self._set_tag_note(text)
+
+    def _batch_write_job(self, items: list, backup: str, failed: list, unchanged: int,
+                         stop: threading.Event) -> None:
+        """A thread: the files written on BATCH_WRITERS threads, each as write_tags writes one (its backup's hash of
+        the whole file and the writes wait on the disk, not the GIL); until ``stop``."""
+        written, backups, failed, errors = [], [], list(failed), {}
+
+        def one(item) -> tuple:
+            k, uid, title, file_path, stored_path, values, sources, kept, places = item
             error, made = self._write_one(uid, file_path, stored_path, values, sources, kept, backup, places)
+            return k, uid, title, error, made
+
+        def took(result, done) -> None:
+            k, uid, title, error, made = result
             if error:
                 failed.append((title, error))
+                errors[k] = error
             else:
                 written.append(uid)
                 if made:
                     backups.append(made)
-        self._sig_batch_done.emit(written, failed, (backups, unchanged))
+            if new_percent(done, len(items)):
+                self._sig_batch_progress.emit(done, len(items), True)
+
+        _in_parallel(items, one, took, stop)
+        left = len(items) - len(written) - len(errors)
+        self._sig_batch_done.emit(written, failed, (backups, unchanged, errors, left))
 
     def _on_batch_done(self, written: list, failed: list, more: tuple) -> None:
-        backups, unchanged = more
-        self._tags_writing = None
+        backups, unchanged, errors, left = more
+        self._tags_writing, self._batch_stop = None, None
         self._update_tag_controls()
-        self._batch_outcome(written, failed, backups, unchanged)
+        dialog = self._batch_dialog
+        if dialog is not None:      # its outcome in it: the failures greyed there, no box after it
+            dialog.finish_action(errors, self._batch_lines(written, failed, backups, unchanged, left))
+        self._batch_outcome(written, failed, backups, unchanged, box=dialog is None, left=left)
         if written and self._bus is not None:      # the files' sizes in the XML: one track's entry, else the library's
             if len(written) == 1:
                 self._bus.sig_rekordbox_sync_track_requested.emit(written[0])
             else:
                 self._bus.sig_rekordbox_sync_requested.emit(False)
 
-    def _batch_outcome(self, written: list, failed: list, backups: list, unchanged: int) -> None:
-        """Under the fields: how many files were written, already held the values, failed; the failures listed in a
-        box."""
-        lines = []
-        if written:
-            lines.append(tr_n("The tags were written to {count} file.", "The tags were written to {count} files.",
-                              len(written)).format(count=len(written)))
-        if backups:
-            lines.append(tr("Their backups: {path}").format(path=breakable_path(str(Path(backups[0]).parent))))
-        if unchanged:
-            lines.append(tr_n("{count} file already holds these values.", "{count} files already hold these values.",
-                              unchanged).format(count=unchanged))
-        if failed:
-            lines.append(tr_n("{count} file could not be written.", "{count} files could not be written.",
-                              len(failed)).format(count=len(failed)))
+    def _batch_lines(self, written: list, failed: list, backups: list, unchanged: int, left: int = 0) -> list[str]:
+        """How many files were written, already held the values, failed, were left (the confirmation closed)."""
+        return outcome_lines(len(written), unchanged, len(failed), left, backups)
+
+    def _batch_outcome(self, written: list, failed: list, backups: list, unchanged: int, box: bool = True,
+                       left: int = 0) -> None:
+        """Under the fields: _batch_lines; the failures counted by reason in a box (``box``: not after the
+        confirmation that showed each)."""
+        lines = self._batch_lines(written, failed, backups, unchanged, left)
         if self.track_uids() == self._batch_uids:     # another selection shown now: its own notes kept
             self._set_tag_note("\n".join(lines), error=bool(failed) and not written)
-        if failed:
-            QtWidgets.QMessageBox.warning(self, tr("Write Tags"), "\n".join(
-                tr("{title}: {error}").format(title=title, error=error) for title, error in failed))
+        if failed and box:
+            show_outcome(self, tr("Write Tags"), [], failed)
 
     def restore_tags(self) -> None:
         """One of the file's backups (core.tags.backup.backups_of: the track's file's, newest first) chosen, and the
@@ -1136,7 +1393,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         if not ok:
             return
         path = str(backups[names.index(chosen)])
-        question = tr("Put '{file}' back as the backup of {when} holds it?").format(file=self._source.name,
+        question = tr("Restore '{file}' from the backup of {when}?").format(file=self._source.name,
                                                                                     when=chosen)
         answer = QtWidgets.QMessageBox.question(self, tr("Restore from Backup"), question,
                                                 QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
@@ -1158,8 +1415,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         except tag_backup.BackupError as exc:
             error = str(exc)
         except PermissionError:
-            error = tr("Another program has the file open (a DJ program with the track loaded?): it was not put "
-                       "back. Close it there, then restore again.")
+            error = tr("Another program has the file open. Close that program.")
         except OSError as exc:
             error = tr("The file could not be written: {error}").format(error=exc.strerror or exc)
         except Exception as exc:
@@ -1170,12 +1426,39 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _on_restored(self, uid: str, error: str) -> None:
         self._tags_writing = None
         if self._track is not None and self._track.uid == uid:
-            self._set_tag_note(error or tr("The file was put back as the backup holds it."), error=bool(error))
+            self._set_tag_note(error or tr("Restored from backup"), error=bool(error))
         elif error:
             QtWidgets.QMessageBox.warning(self, tr("Restore from Backup"), error)
         self._update_tag_controls()
         if not error and self._bus is not None:
             self._bus.sig_rekordbox_sync_track_requested.emit(uid)
+
+
+_INDEX_ROLE = QtCore.Qt.UserRole + 1     # a row of the phrase preview's list: its place among all the tracks
+
+
+def _warning_lines(groups: dict, files: int) -> list[str]:
+    """Write Tags' warnings, each said once (``groups``: (the field's name, the warning) -> how many files have it, of
+    ``files`` with changes): plain where it is every file's, else with how many files (the tree shows which): no file
+    named."""
+    lines = []
+    for (name, warning), count in groups.items():
+        if count == files:
+            lines.append(tr("{field}: {warning}").format(field=name, warning=warning))
+        else:
+            lines.append(tr_n("{field} ({count} file): {warning}", "{field} ({count} files): {warning}",
+                              count).format(field=name, count=count, warning=warning))
+    return lines
+
+
+def _title_of(row: TrackRow) -> str:
+    """A track named in an outcome's details: its title (its file's name, its key where it has none)."""
+    return row.title or Path(row.path or "").name or row.uid
+
+
+def _file_name(row: TrackRow) -> str:
+    """A track's row in Write Tags' confirmation: its file's name (its title, its key where it has none)."""
+    return Path(row.path or "").name or row.title or row.uid
 
 
 def _stored_values(row: TrackRow, suffix: str, fields: list) -> dict:
@@ -1339,24 +1622,51 @@ class PhraseWriteDialog(QtWidgets.QDialog):
     the phrases written (third_party.rekordbox_phrases.PhrasePlan), the notes (what rekordbox cannot hold, a
     beatgrid that is not the track's) and the backup made first (none, the .EXT, the track's analysis folder);
     written when accepted. Several tracks: their list beside the preview, each checked (unchecked: left as it is),
-    the one picked previewed."""
+    the one picked previewed; the tracks may come as they are planned, the dialog shown before (``pending``,
+    ``add_tracks``)."""
+
+    # the tracks of the list's page shown: [start, end) (the tracks being planned: those first)
+    shown_changed = QtCore.Signal(int, int)
+    # Write clicked with ``keep_open``: the write runs with the dialog open (start_action, finish_action)
+    action_requested = QtCore.Signal()
 
     def __init__(self, items: list[tuple], backup: str = "ext", parent: Optional[QtWidgets.QWidget] = None,
-                 notes: Optional[list[str]] = None) -> None:
-        """``items``: (the track's key, its file's name, its plan, its overview wave, its duration (s), its notes);
-        ``notes``: lines over them (the tracks not planned)."""
+                 skipped: Optional[list[tuple[str, str]]] = None, wave_of: Optional[Callable] = None,
+                 pending: Optional[list[tuple[str, str]]] = None, keep_open: bool = False) -> None:
+        """``items``: (the track's key, its file's name, its plan, its overview wave (None: ``wave_of`` reads it
+        when it is previewed), its duration (s), its notes); ``skipped``: (a track left out, why): greyed in the
+        list under them, why shown when picked; ``pending``: (a track's key, its file's name) planned while the
+        dialog is open, each a greyed row until ``add_tracks`` gives it its plan or why it is left out (the button
+        waits for all of them); ``keep_open``: Write asks for the write (``action_requested``) and the dialog stays
+        open with its progress and outcome until it is closed. The list shows a page of a hundred, made when shown; the checks are held apart (any
+        number of tracks)."""
         super().__init__(parent)
         self.setWindowTitle(tr("Write Phrases to rekordbox"))
-        self.items = items
         theme = current_theme()
+        self._dim = QtGui.QBrush(QtGui.QColor(theme.text_dim))
+        # each track: (its key, its name), its item (None: not planned yet, or left out), why it is left out
+        self._names = ([tuple(item[:2]) for item in items] + [("", title) for title, _why in skipped or ()]
+                       + [tuple(p) for p in pending or ()])
+        self._items: list[Optional[tuple]] = (list(items) + [None] * len(skipped or ())
+                                              + [None] * len(pending or ()))
+        self._why = [""] * len(items) + [why for _title, why in skipped or ()] + [""] * len(pending or ())
+        self._checked = [True] * len(self._names)
+        self._unread = len(pending or ())
+        self._wave_of = wave_of
+        self._shown = -1
+        self._keep_open = keep_open
+        self._locked = False        # written (or being): the checks held as they were
         layout = QtWidgets.QVBoxLayout(self)
-        for text in notes or []:
-            layout.addWidget(self._note(text, theme))
+        self._note_area = note_area("", theme)
+        self._note_area.setVisible(False)
+        layout.addWidget(self._note_area)
         self._preview = QtWidgets.QWidget()
         self._preview_layout = QtWidgets.QVBoxLayout(self._preview)
         self._preview_layout.setContentsMargins(0, 0, 0, 0)
+        self._status = LiveLabel()      # the planning's progress, while the tracks are planned
+        self._status.setStyleSheet(f"color: {theme.text_dim};")
         self.list: Optional[QtWidgets.QTreeWidget] = None
-        if len(items) > 1:
+        if len(self._names) > 1:
             row = QtWidgets.QHBoxLayout()
             # one column cut in its middle to the list's width (a file's name never scrolls it sideways)
             self.list = QtWidgets.QTreeWidget()
@@ -1365,17 +1675,24 @@ class PhraseWriteDialog(QtWidgets.QDialog):
             self.list.setTextElideMode(QtCore.Qt.ElideMiddle)
             self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
             self.list.setFixedWidth(240)
-            for key, name, *_rest in items:
-                item = QtWidgets.QTreeWidgetItem([name])
-                item.setFlags(item.flags() | QtCore.Qt.ItemIsUserCheckable)
-                item.setCheckState(0, QtCore.Qt.Checked)
-                item.setData(0, QtCore.Qt.UserRole, key)
-                item.setToolTip(0, tooltips.plain(name))
-                self.list.addTopLevelItem(item)
+            self._room = check_room(self.list)
             self.list.currentItemChanged.connect(
-                lambda item, _before: self._show(self.list.indexOfTopLevelItem(item) if item is not None else -1))
-            self.list.itemChanged.connect(lambda _item, _column: self._update_button())
-            row.addWidget(self.list)
+                lambda item, _before: self._show(item.data(0, _INDEX_ROLE) if item is not None else -1))
+            self.list.itemChanged.connect(self._item_changed)
+            # a hundred tracks a page; the others hidden, their checks kept
+            self._pager = Pager()
+            self._pager.page_changed.connect(self._page_changed)
+            self._pager.set_total(len(self._names))
+            self._show_page(pick=False)
+            column = QtWidgets.QVBoxLayout()
+            column.addWidget(self.list, 1)
+            column.addWidget(self._pager)
+            column.addWidget(self._status)
+            self._outcome = QtWidgets.QLabel()      # the write's outcome
+            self._outcome.setWordWrap(True)
+            self._outcome.setVisible(False)
+            column.addWidget(self._outcome)
+            row.addLayout(column)
             row.addWidget(self._preview, 1)
             layout.addLayout(row, 1)
         else:
@@ -1406,15 +1723,134 @@ class PhraseWriteDialog(QtWidgets.QDialog):
             layout.addStretch(1)
         buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Cancel)
         self._write = buttons.addButton(tr("Write Phrases"), QtWidgets.QDialogButtonBox.AcceptRole)
-        buttons.accepted.connect(self.accept)
+        self._cancel = buttons.button(QtWidgets.QDialogButtonBox.Cancel)
+        buttons.accepted.connect(self._accepted)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+        self._update_button()
         if self.list is not None:
             self.list.setCurrentItem(self.list.topLevelItem(0))
             self.resize(980, 600)
         else:
             self._show(0)
             self.resize(760, 520)
+
+    def _accepted(self) -> None:
+        if self._keep_open:
+            self.action_requested.emit()
+        else:
+            self.accept()
+
+    def start_action(self, text: str) -> None:
+        """The write begun: the checks held as they are, its progress shown (``text``, then set_progress)."""
+        self._locked = True
+        self._write.setEnabled(False)
+        if self.list is not None:
+            self._show_page(pick=False)
+        self.set_progress(text)
+
+    def set_progress(self, text: str) -> None:
+        self._status.setText(text)
+        self._status.setVisible(bool(text))
+
+    def finish_action(self, failed: dict[int, str], lines: list[str]) -> None:
+        """The write done: the tracks it failed on (their place, why) greyed, its outcome (``lines``) shown,
+        Cancel now Close."""
+        for k, why in failed.items():
+            if 0 <= k < len(self._names):
+                self._items[k], self._why[k] = None, why
+        self._write.setVisible(False)
+        self._cancel.setText(tr("Close"))
+        self.set_progress("")
+        if self.list is not None:
+            self._outcome.setText("\n".join(lines))
+            self._outcome.setVisible(bool(lines))
+            self._show_page(pick=False)
+            if self._shown in failed:
+                self._show(self._shown)
+
+    @property
+    def items(self) -> list[tuple]:
+        """The tracks planned with a change, in the list's order."""
+        return [item for item in self._items if item is not None]
+
+    def reading(self) -> bool:
+        """Whether tracks are still being planned."""
+        return self._unread > 0
+
+    def set_note(self, note: str) -> None:
+        """A line over it all (what keeps every track from being written: rekordbox running); none: ""."""
+        self._note_area.widget().setText(note)
+        self._note_area.setVisible(bool(note))
+
+    def add_tracks(self, results: list[tuple[int, Optional[tuple], str]]) -> None:
+        """Tracks of ``pending`` planned: (the track's place in it, its item as ``items`` gives them, why it is left
+        out: "" none). Only their rows of the page shown made again; the one previewed shown again."""
+        start, end = self._pager.bounds() if self.list is not None else (0, 0)
+        page = []
+        for k, item, why in results:
+            if not 0 <= k < len(self._names) or self._items[k] is not None or self._why[k]:
+                continue
+            self._items[k], self._why[k] = (None, why) if why else (item, "")
+            self._unread -= 1
+            if start <= k < end:
+                page.append(k)
+        if page:
+            current = self.list.currentItem()
+            current = current.data(0, _INDEX_ROLE) if current is not None else None
+            self.list.blockSignals(True)
+            for k in page:
+                self.list.takeTopLevelItem(k - start)
+                self.list.insertTopLevelItem(k - start, self._list_item(k))
+                if k == current:
+                    self.list.setCurrentItem(self.list.topLevelItem(k - start))
+            self.list.blockSignals(False)
+            if self._shown in page:
+                self._show(self._shown)
+        self._update_button()
+
+    def _page_changed(self, _page: int) -> None:
+        self._show_page()
+        self.shown_changed.emit(*self._pager.bounds())
+
+    def _list_item(self, k: int) -> QtWidgets.QTreeWidgetItem:
+        """Track ``k``'s row: checkable when it is planned with a change; else greyed (picked, the preview says
+        why, or that it is being planned)."""
+        key, name = self._names[k]
+        item = QtWidgets.QTreeWidgetItem([name])
+        if self._items[k] is not None:
+            item.setFlags(item.flags() & ~QtCore.Qt.ItemIsUserCheckable if self._locked else
+                          item.flags() | QtCore.Qt.ItemIsUserCheckable)
+            item.setCheckState(0, QtCore.Qt.Checked if self._checked[k] else QtCore.Qt.Unchecked)
+            item.setData(0, QtCore.Qt.UserRole, key)
+            item.setToolTip(0, tooltips.plain(name))
+        else:
+            item.setFlags(QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable)
+            item.setForeground(0, self._dim)
+            item.setIcon(0, self._room)
+            item.setToolTip(0, tooltips.plain(self._why[k] or name))
+        item.setData(0, _INDEX_ROLE, k)
+        return item
+
+    def _show_page(self, pick: bool = True) -> None:
+        """The list made for the pager's page: its tracks checked as held, those left out and those being planned
+        greyed in their places; ``pick``: its first previewed."""
+        start, end = self._pager.bounds()
+        self.list.blockSignals(True)
+        self.list.clear()
+        for k in range(start, end):
+            self.list.addTopLevelItem(self._list_item(k))
+        self.list.blockSignals(False)
+        if pick and start < end:
+            self.list.setCurrentItem(self.list.topLevelItem(0))
+            self.list.scrollToTop()
+
+    def _item_changed(self, item: QtWidgets.QTreeWidgetItem, _column: int) -> None:
+        """A track checked or unchecked on the page: held."""
+        k = item.data(0, _INDEX_ROLE)
+        if k is not None and self._items[k] is not None:
+            self._checked[k] = item.checkState(0) == QtCore.Qt.Checked
+        self._update_button()
 
     @staticmethod
     def _note(text: str, theme) -> QtWidgets.QLabel:
@@ -1423,16 +1859,39 @@ class PhraseWriteDialog(QtWidgets.QDialog):
         note.setStyleSheet(f"color: {theme.warning};")
         return note
 
-    def _show(self, index: int) -> None:
-        """The track ``index``'s preview, in place of the one shown."""
+    def _show(self, index: int, read: Optional[tuple] = None) -> None:
+        """The track ``index``'s preview, in place of the one shown; its waveform read first where it is not held
+        (shown without it meanwhile, then again with it: ``read``, (wave, duration), dropped when another track is
+        shown by then)."""
+        if read is not None and index != self._shown:
+            return
+        self._shown = index
         while self._preview_layout.count():
             child = self._preview_layout.takeAt(0)
-            if child.widget() is not None:
+            if child.widget() is not None:     # hidden now: deleted only when the event loop comes back
+                child.widget().hide()
                 child.widget().deleteLater()
-        if not 0 <= index < len(self.items):
+        if not 0 <= index < len(self._names):
             return
-        _key, file_name, plan, wave, duration, notes = self.items[index]
         theme = current_theme()
+        if self._items[index] is None:      # left out (why), or still being planned
+            heading = QtWidgets.QLabel(self._names[index][1])
+            heading.setWordWrap(True)
+            font = heading.font()
+            font.setBold(True)
+            heading.setFont(font)
+            self._preview_layout.addWidget(heading)
+            if self._why[index]:
+                self._preview_layout.addWidget(self._note(self._why[index], theme))
+            else:
+                waiting = QtWidgets.QLabel(tr("Reading rekordbox's analysis of the track..."))
+                waiting.setStyleSheet(f"color: {theme.text_dim};")
+                self._preview_layout.addWidget(waiting)
+            self._preview_layout.addStretch(1)
+            return
+        key, file_name, plan, wave, duration, notes = self._items[index]
+        if read is not None:
+            wave, duration = read[0], read[1] or duration
         image = _wave_image(wave, duration)
         span = duration if image is not None else plan.length
         layout = self._preview_layout
@@ -1461,16 +1920,31 @@ class PhraseWriteDialog(QtWidgets.QDialog):
         for text in notes:
             layout.addWidget(self._note(text, theme))
         layout.addStretch(1)
+        if read is None and wave is None and self._wave_of is not None:     # asked last: an answer at once is fine
+            self._wave_of(key, lambda w, d, index=index: self._show(index, (w, d)))
+
+    def done(self, result: int) -> None:
+        self._shown = -2       # closed: a waveform still being read is dropped when it comes
+        super().done(result)
 
     def _update_button(self) -> None:
-        self._write.setEnabled(bool(self.chosen()))
+        """The button once every track is planned and one is checked; the planning's progress under the list."""
+        if self._locked:
+            return
+        self._write.setEnabled(not self._unread and any(
+            checked for item, checked in zip(self._items, self._checked) if item is not None))
+        total = len(self._names)
+        if self._unread:
+            text = tr("Reading rekordbox's analyses of the tracks... {done} / {total}").format(
+                done=total - self._unread, total=total)
+        else:
+            text = tr("Nothing to write.") if not self.items else ""
+        self._status.setText(text)
+        self._status.setVisible(bool(text))
 
     def chosen(self) -> list[str]:
         """The keys of the tracks checked (one track: its own)."""
-        if self.list is None:
-            return [key for key, *_rest in self.items]
-        items = [self.list.topLevelItem(i) for i in range(self.list.topLevelItemCount())]
-        return [item.data(0, QtCore.Qt.UserRole) for item in items if item.checkState(0) == QtCore.Qt.Checked]
+        return [item[0] for item, checked in zip(self._items, self._checked) if item is not None and checked]
 
     def backup(self) -> str:
         """The backup asked for (rekordbox_phrases.BACKUP_KINDS)."""
@@ -1481,9 +1955,8 @@ def _phrase_notes(plan) -> list[str]:
     """A plan's notes in its preview: a beatgrid that is not the track's, then what rekordbox cannot hold."""
     notes = [_phrase_loss(loss) for loss in plan.losses]
     if plan.off_grid > OFF_GRID_SEC:
-        notes.insert(0, tr("The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is not the "
-                           "track's. Import the XML's beatgrid in rekordbox first, then write the phrases again."
-                           ).format(ms=int(round(plan.off_grid * 1000))))
+        notes.insert(0, tr("The phrases are up to {ms} ms off rekordbox's beats. Import the XML's beatgrid in "
+                           "rekordbox.").format(ms=int(round(plan.off_grid * 1000))))
     return notes
 
 
@@ -1512,6 +1985,21 @@ def breakable_path(path: str) -> str:
     return path.replace("\\", "\\​").replace("/", "/​")
 
 
+def outcome_lines(written: int, unchanged: int, failed: int, left: int, backups: list) -> list[str]:
+    """A batch write's outcome as facts, a "label: value" line each (no sentence): written, already the same,
+    failed, left as they were (the window closed), the backups' folder."""
+    lines = [tr("Written: {count}").format(count=written)]
+    if unchanged:
+        lines.append(tr("Already the same: {count}").format(count=unchanged))
+    if failed:
+        lines.append(tr("Failed: {count}").format(count=failed))
+    if left:
+        lines.append(tr("Not written (window closed): {count}").format(count=left))
+    if backups:
+        lines.append(tr("Backup: {path}").format(path=breakable_path(str(Path(backups[0]).parent))))
+    return lines
+
+
 class TagWriteDialog(ChangesDialog):
     """Write Tags' confirmation, laid out as Reload Tags': the file's row, under it a row per place a changing field
     is written to, each checked, its name with the place's, its value now, an arrow, the value written ("?" when the
@@ -1522,21 +2010,23 @@ class TagWriteDialog(ChangesDialog):
     BACKUPS = ("", "tags", "file")
 
     def __init__(self, files: list[tuple[str, str, list]], backup: str, parent: Optional[QtWidgets.QWidget] = None,
-                 notes: Optional[list[str]] = None) -> None:
+                 skipped: Optional[list[tuple[str, str]]] = None, pending: Optional[list[tuple[str, str]]] = None,
+                 fields: Optional[list[tuple[str, str]]] = None, keep_open: bool = False) -> None:
         """``files``: (the track's key, its file's name, its changes), each change (the field, its name shown, the
         places written: (the place as write_tags takes it, its name, its value now; "" place: not known), the value
-        written, a warning: "" none); ``notes``: lines over them (the files not read)."""
+        written, a warning: "" none); ``skipped``: (a track left out, why), greyed under them; ``pending``: (a
+        track's key, its file's name) read while the dialog is open, each given by ``add_files``; ``fields``: (the
+        field, its name shown) of every field that may change (None: those of ``files``)."""
         self.files = files
         self.changes = files[0][2] if files else []
-        tracks = [(key, name, [(field, now, new, place, place_name if place else "")
-                               for field, _name, olds, new, _warning in changes for place, place_name, now in olds])
-                  for key, name, changes in files]
-        several = len(files) > 1
-        notes = list(notes or []) + [
-            (tr("{file}: {field}: {warning}").format(file=file_name, field=name, warning=warning) if several else
-             tr("{field}: {warning}").format(field=name, warning=warning))
-            for _key, file_name, changes in files for _field, name, _olds, _new, warning in changes if warning]
-        fields = list(dict.fromkeys((field, name) for _k, _n, changes in files for field, name, *_rest in changes))
+        self._warnings: dict[tuple[str, str], int] = {}     # (the field's name, the warning) -> its files
+        self._changing = 0                                  # the files with changes
+        for _key, _name, changes in files:
+            self._count_warnings(changes)
+        tracks = [(key, name, self._rows_of(changes)) for key, name, changes in files]
+        notes = _warning_lines(self._warnings, self._changing)
+        if fields is None:
+            fields = list(dict.fromkeys((field, name) for _k, _n, changes in files for field, name, *_rest in changes))
         box = QtWidgets.QGroupBox(tr("Backup before writing"))
         row = QtWidgets.QVBoxLayout(box)
         self._choices = {}
@@ -1560,8 +2050,32 @@ class TagWriteDialog(ChangesDialog):
         row.addWidget(where)
         super().__init__(tracks, title=tr("Write Tags"), action=tr("Write Tags"),
                          fields=fields, now_header=tr("In the file"),
-                         after_header=tr("Written"), note="\n".join(notes), footer=box, parent=parent)
+                         after_header=tr("Written"), note="\n".join(notes), footer=box, parent=parent,
+                         skipped=skipped, pending=pending, keep_open=keep_open)
         self.resize(780, 640)
+
+    @staticmethod
+    def _rows_of(changes: list) -> list:
+        """A file's changes as the tree's rows: a row per place."""
+        return [(field, now, new, place, place_name if place else "")
+                for field, _name, olds, new, _warning in changes for place, place_name, now in olds]
+
+    def _count_warnings(self, changes: list) -> None:
+        self._changing += 1
+        for _field, name, _olds, _new, warning in changes:
+            if warning:
+                self._warnings[(name, warning)] = self._warnings.get((name, warning), 0) + 1
+
+    def add_files(self, results: list[tuple[int, Optional[list], str]]) -> None:
+        """Files of ``pending`` read: (the file's place in it, its changes as ``files`` gives them, why it is left
+        out: "" none); the warnings counted again."""
+        for _k, changes, why in results:
+            if not why:
+                self._count_warnings(changes)
+        self.set_read([(k, None if why else self._rows_of(changes), why) for k, changes, why in results])
+        note = "\n".join(_warning_lines(self._warnings, self._changing))
+        if note != self.note.text():
+            self.set_note(note)
 
     def places(self, key: Optional[str] = None) -> dict[str, list[str]]:
         """The places checked, by field (a field with none, or whose places are not known: not listed), of the file
