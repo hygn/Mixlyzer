@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:00+0900\n"
+"POT-Creation-Date: 2026-12-18 15:08+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -514,7 +514,7 @@ msgid "Beat jump"
 msgstr ""
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:201
+#: ui/library/tabs/export.py:202
 msgid "Tempo"
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:234
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:235
 msgid "Key"
 msgstr ""
 
@@ -4945,8 +4945,8 @@ msgstr[1] ""
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:563
-#: ui/library/tabs/export.py:792 ui/library/tabs/export.py:867
+#: ui/library/actions.py:306 ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
 #: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
 #: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
 msgid "The track's analysis could not be read."
@@ -4971,14 +4971,14 @@ msgid "Artwork"
 msgstr ""
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:165 ui/library/tabs/sync.py:101
+#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:101
 #: ui/library/tabs/sync.py:114 ui/library/tabs/tieup_editor.py:193
 #: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr ""
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:102
+#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:102
 #: ui/library/tabs/sync.py:115 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr ""
@@ -5581,7 +5581,7 @@ msgid ""
 "the analysis, playlists and CUEs stay with the track."
 msgstr ""
 
-#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:153
+#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:154
 msgid "Browse..."
 msgstr ""
 
@@ -5616,180 +5616,180 @@ msgid ""
 "{path}"
 msgstr ""
 
-#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:103
+#: ui/library/tabs/export.py:168 ui/library/tabs/sync.py:103
 msgid "Source"
 msgstr ""
 
-#: ui/library/tabs/export.py:168
+#: ui/library/tabs/export.py:169
 msgid "Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:171
+#: ui/library/tabs/export.py:172
 msgid "Tempo Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:172
+#: ui/library/tabs/export.py:173
 #, python-format
 msgid ""
 "<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
 "the track's, or a target BPM.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:202
+#: ui/library/tabs/export.py:203
 msgid "Target BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:206
+#: ui/library/tabs/export.py:207
 msgid "Key Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:207
+#: ui/library/tabs/export.py:208
 #, python-brace-format
 msgid ""
 "<p>The key for the rendered audio and the tempo map: up to ±{max} "
 "semitones from the track's, or a target key.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:219
+#: ui/library/tabs/export.py:220
 msgid " semitones"
 msgstr ""
 
-#: ui/library/tabs/export.py:222
+#: ui/library/tabs/export.py:223
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr ""
 
-#: ui/library/tabs/export.py:235
+#: ui/library/tabs/export.py:236
 msgid "Target Key"
 msgstr ""
 
-#: ui/library/tabs/export.py:238
+#: ui/library/tabs/export.py:239
 msgid "Render Audio"
 msgstr ""
 
-#: ui/library/tabs/export.py:239
+#: ui/library/tabs/export.py:240
 msgid ""
 "<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:241
+#: ui/library/tabs/export.py:242
 msgid "No jump"
 msgstr ""
 
-#: ui/library/tabs/export.py:243
+#: ui/library/tabs/export.py:244
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr ""
 
-#: ui/library/tabs/export.py:244
+#: ui/library/tabs/export.py:245
 msgid "The JumpCUE the audio jumps to."
 msgstr ""
 
-#: ui/library/tabs/export.py:246 ui/library/tabs/export.py:270
+#: ui/library/tabs/export.py:247 ui/library/tabs/export.py:271
 msgid "At the changed tempo"
 msgstr ""
 
-#: ui/library/tabs/export.py:248 ui/library/tabs/export.py:274
+#: ui/library/tabs/export.py:249 ui/library/tabs/export.py:275
 msgid "At the changed key"
 msgstr ""
 
-#: ui/library/tabs/export.py:254
+#: ui/library/tabs/export.py:255
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:256
+#: ui/library/tabs/export.py:257
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:257
+#: ui/library/tabs/export.py:258
 msgid "Render"
 msgstr ""
 
-#: ui/library/tabs/export.py:260
+#: ui/library/tabs/export.py:261
 msgid "Jump from"
 msgstr ""
 
-#: ui/library/tabs/export.py:261
+#: ui/library/tabs/export.py:262
 msgid "Jump to"
 msgstr ""
 
-#: ui/library/tabs/export.py:266
+#: ui/library/tabs/export.py:267
 msgid "DAW Tempo Map"
 msgstr ""
 
-#: ui/library/tabs/export.py:268
+#: ui/library/tabs/export.py:269
 msgid ""
 "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
 "the audio at the project's start and import the file's tempo map "
 "there.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:272
+#: ui/library/tabs/export.py:273
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:276
+#: ui/library/tabs/export.py:277
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:278
+#: ui/library/tabs/export.py:279
 msgid "Export MIDI"
 msgstr ""
 
-#: ui/library/tabs/export.py:284
+#: ui/library/tabs/export.py:285
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
 "music analysis tools.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:288
+#: ui/library/tabs/export.py:289
 msgid "Include file path"
 msgstr ""
 
-#: ui/library/tabs/export.py:290
+#: ui/library/tabs/export.py:291
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:292
+#: ui/library/tabs/export.py:293
 msgid "Include track UID"
 msgstr ""
 
-#: ui/library/tabs/export.py:294
+#: ui/library/tabs/export.py:295
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:379
+#: ui/library/tabs/export.py:380
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:380
+#: ui/library/tabs/export.py:381
 msgid "from each track's BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:381
+#: ui/library/tabs/export.py:382
 msgid "The track has no BPM."
 msgstr ""
 
-#: ui/library/tabs/export.py:441
+#: ui/library/tabs/export.py:442
 #, python-brace-format
 msgid "from {key}"
 msgstr ""
 
-#: ui/library/tabs/export.py:442
+#: ui/library/tabs/export.py:443
 msgid "from each track's key"
 msgstr ""
 
-#: ui/library/tabs/export.py:443
+#: ui/library/tabs/export.py:444
 msgid "The track has no key."
 msgstr ""
 
-#: ui/library/tabs/export.py:468 ui/library/tabs/sync.py:256
+#: ui/library/tabs/export.py:469 ui/library/tabs/sync.py:256
 #: ui/windows/reanalyze_dialog.py:20
 #, python-brace-format
 msgid "{count} track"
@@ -5797,95 +5797,78 @@ msgid_plural "{count} tracks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:502 ui/library/tabs/export.py:610
-#: ui/library/tabs/export.py:653
+#: ui/library/tabs/export.py:503 ui/library/tabs/export.py:614
+#: ui/library/tabs/export.py:644 ui/library/tabs/export.py:746
 msgid "Source file not found at the specified path."
 msgstr ""
 
-#: ui/library/tabs/export.py:505
+#: ui/library/tabs/export.py:506
 msgid "Source path is invalid."
 msgstr ""
 
-#: ui/library/tabs/export.py:514
+#: ui/library/tabs/export.py:515
 msgid "Select Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:523
+#: ui/library/tabs/export.py:524
 msgid "No track is selected."
 msgstr ""
 
-#: ui/library/tabs/export.py:527
+#: ui/library/tabs/export.py:528
 msgid "Please select a destination folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:533
+#: ui/library/tabs/export.py:534
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:544
+#: ui/library/tabs/export.py:545
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
 "Overwrite?"
 msgstr ""
 
-#: ui/library/tabs/export.py:630
-msgid "The audio file could not be read."
-msgstr ""
-
-#: ui/library/tabs/export.py:637 ui/library/tabs/export.py:903
-#: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
-#: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
-#: ui/windows/diagnostics_dialog.py:59
-#, python-brace-format
-msgid "The file could not be written: {error}"
-msgstr ""
-
-#: ui/library/tabs/export.py:639
-#, python-brace-format
-msgid "The JAMS file could not be made: {error}"
-msgstr ""
-
-#: ui/library/tabs/export.py:660
+#: ui/library/tabs/export.py:651
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr ""
 
-#: ui/library/tabs/export.py:668
+#: ui/library/tabs/export.py:659
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
 "rendered."
 msgstr ""
 
-#: ui/library/tabs/export.py:677
+#: ui/library/tabs/export.py:668
 msgid "The track's own file is not written over."
 msgstr ""
 
-#: ui/library/tabs/export.py:690
+#: ui/library/tabs/export.py:681
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:702
+#: ui/library/tabs/export.py:693
 msgid "Rendering the audio..."
 msgstr ""
 
-#: ui/library/tabs/export.py:702
+#: ui/library/tabs/export.py:693
 msgid "Writing the tempo map..."
 msgstr ""
 
-#: ui/library/tabs/export.py:703
+#: ui/library/tabs/export.py:694
 msgid "Writing the JAMS file..."
 msgstr ""
 
-#: ui/library/tabs/export.py:729
+#: ui/library/tabs/export.py:723
 msgid "Finding the files..."
 msgstr ""
 
-#: ui/library/tabs/export.py:766
+#: ui/library/tabs/export.py:768
 #, python-brace-format
 msgid ""
 "{count} file is already in the destination folder. Overwrite it? (No: it "
@@ -5896,44 +5879,66 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:804
+#: ui/library/tabs/export.py:816
 #, python-brace-format
 msgid "Writing the tempo maps... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/export.py:821
+#: ui/library/tabs/export.py:817
+#, python-brace-format
+msgid "Writing the JAMS files... {done} / {total}"
+msgstr ""
+
+#: ui/library/tabs/export.py:835
 #, python-brace-format
 msgid "{count} file was written into {folder}."
 msgid_plural "{count} files were written into {folder}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:824
+#: ui/library/tabs/export.py:838
 #, python-brace-format
 msgid "{count} file there was skipped."
 msgid_plural "{count} files there were skipped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:826 ui/library/tabs/sync.py:599
+#: ui/library/tabs/export.py:840 ui/library/tabs/sync.py:599
 #: ui/library/tabs/sync.py:1120
 #, python-brace-format
 msgid "{title}: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:828
+#: ui/library/tabs/export.py:842
 msgid "Nothing was written."
 msgstr ""
 
-#: ui/library/tabs/export.py:838
+#: ui/library/tabs/export.py:852
 #, python-brace-format
 msgid ""
 "Export completed:\n"
 "{files}"
 msgstr ""
 
-#: ui/library/tabs/export.py:901
+#: ui/library/tabs/export.py:915
 msgid "The track has no beatgrid to write."
+msgstr ""
+
+#: ui/library/tabs/export.py:917 ui/library/tabs/export.py:933
+#: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
+#: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
+#: ui/windows/diagnostics_dialog.py:59
+#, python-brace-format
+msgid "The file could not be written: {error}"
+msgstr ""
+
+#: ui/library/tabs/export.py:927
+msgid "The audio file could not be read."
+msgstr ""
+
+#: ui/library/tabs/export.py:935
+#, python-brace-format
+msgid "The JAMS file could not be made: {error}"
 msgstr ""
 
 #: ui/library/tabs/sync.py:105
@@ -7134,14 +7139,14 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:523
-#: ui/library/tabs/export.py:527 ui/library/tabs/export.py:533
-#: ui/library/tabs/export.py:543 ui/library/tabs/export.py:563
-#: ui/library/tabs/export.py:610 ui/library/tabs/export.py:653
-#: ui/library/tabs/export.py:659 ui/library/tabs/export.py:667
-#: ui/library/tabs/export.py:677 ui/library/tabs/export.py:765
-#: ui/library/tabs/export.py:828 ui/library/tabs/export.py:835
-#: ui/library/tabs/export.py:837 ui/shortcuts.py:165
+#: ui/library/actions.py:54 ui/library/tabs/export.py:524
+#: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
+#: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
+#: ui/library/tabs/export.py:650 ui/library/tabs/export.py:658
+#: ui/library/tabs/export.py:668 ui/library/tabs/export.py:767
+#: ui/library/tabs/export.py:842 ui/library/tabs/export.py:849
+#: ui/library/tabs/export.py:851 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr ""
 
@@ -7193,7 +7198,7 @@ msgid ""
 "tab's folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:297 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:298 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr ""
 

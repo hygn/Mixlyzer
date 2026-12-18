@@ -5,6 +5,7 @@ when unchecked, the checks kept in deckconfig (deck.json); a file there overwrit
 (tests/test_audio_packet_hash.py), patched here."""
 import json
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -105,6 +106,44 @@ class ExportJamsTests(unittest.TestCase):
         mx = json.loads(self.out.read_text(encoding="ascii"))["sandbox"]["mixlyzer"]
         self.assertNotIn("uid", mx)
         self.assertEqual(mx["file"]["path"], str(self.source))
+
+    def test_several_tracks_a_file_each(self):
+        # two tracks of one title (a second numbered), one without its audio file (said, the others written); each
+        # one's analysis asked on the export's thread, the hashes read there
+        folder = Path(self.dir.name)
+        second = folder / "second.flac"
+        second.write_bytes(b"01234")
+        rows = [TrackRow(uid=UID, path=str(self.source), title="ヴヴヴ", total_samples=1764000),
+                TrackRow(uid=UID[:-1] + "1", path=str(second), title="ヴヴヴ"),
+                TrackRow(uid=UID[:-1] + "2", path=str(folder / "gone.flac"), title="Gone")]
+        stored = StoredAnalysis(duration_sec=40.0, beats=0.5 * np.arange(64),
+                                tempo_segments=np.asarray([[0.0, 32.0, 120.0, 0.0, 4.0, 120.0]]))
+        threads = set()
+
+        class Tracks:
+            def read(self, *_args, **_kwargs):
+                raise AssertionError("several tracks are read on the export's thread")
+
+            def call(self, _job, _uid):
+                threads.add(threading.get_ident())
+                return stored
+
+        panel = ExportTrackPanel(Tracks())
+        panel.set_tracks(rows)
+        panel.chk_jams_uid.setChecked(False)
+        panel.export_jams()
+        finish(panel)
+        self.assertEqual(len(threads), 1)
+        self.assertNotIn(threading.get_ident(), threads)
+        first = json.loads(self.out.read_text(encoding="ascii"))["sandbox"]["mixlyzer"]
+        numbered = json.loads((folder / "ヴヴヴ_2.jams").read_text(encoding="ascii"))["sandbox"]["mixlyzer"]
+        self.assertEqual((first["file"]["path"], numbered["file"]["path"]), (str(self.source), str(second)))
+        self.assertEqual(numbered["file"]["size"], 5)
+        self.assertNotIn("uid", first)
+        self.assertEqual(self.hashed.call_count, 2)
+        text = self.boxes["warning"].call_args.args[2]
+        self.assertIn("2 files were written into", text)
+        self.assertIn("Gone: Source file not found", text)
 
     def test_the_choices_kept_for_the_next_start(self):
         panel, _library = self.panel()

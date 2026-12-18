@@ -162,7 +162,7 @@ class ActionsMixin:
             self.export_panel.export_tempo_map()
 
     def _export_jams_selected(self):
-        """The Export tab with the selected track, its marks written as a JAMS file."""
+        """The Export tab with the selected tracks, a JAMS file of each one's marks."""
         if self._selected_uids():
             self.open_track_panel(self.EXPORT_TAB, focus=False)
             flash(self.export_panel.btn_jams)

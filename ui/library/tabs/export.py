@@ -139,6 +139,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self._counts: dict[str, str] = {}                      # several tracks' progress, by what is made
         self._batch: dict[str, tuple] = {}                     # several tracks' export: (the folder, its options,
                                                                # the deck's marks by uid), by what is made
+        self._batch_rows: dict[str, list] = {}                 # several tracks' export: the tracks, by what is made
         self._syncing = False                                  # the tempo's fields set from one another
         self._sig_written.connect(self._on_written)
         self._sig_batch_planned.connect(self._confirm_batch)
@@ -599,8 +600,11 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
     def export_jams(self) -> None:
         """The track's marks and its audio file's identity as a JAMS file (third_party.jams): the deck's marks when
-        it holds the track (as edited), else the stored ones."""
+        it holds the track (as edited), else the stored ones. Several tracks: export_of_tracks."""
         if "jams" in self._busy:
+            return
+        if self._several():
+            self.export_of_tracks("jams")
             return
         dest_dir = self._destination()
         if dest_dir is None:
@@ -624,21 +628,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
     def _jams_job(self, out_path: Path, source: Path, marks: dict, about: dict) -> None:
         """(a thread of its own) The audio file's hash read, the JAMS file made and written."""
-        try:
-            audio = audio_packet_hash(str(source))
-            if audio is None:
-                self._sig_written.emit("jams", "", tr("The audio file could not be read."))
-                return
-            document = jams_document(**marks, **about, file_size=source.stat().st_size, audio=audio,
-                                     app_version=APP_VERSION)
-            with atomic_output_path(out_path) as temporary:
-                temporary.write_text(jams_text(document), encoding="utf-8")
-        except OSError as exc:
-            self._sig_written.emit("jams", "", tr("The file could not be written: {error}").format(error=exc))
-        except Exception as exc:          # anything else said, the button given back
-            self._sig_written.emit("jams", "", tr("The JAMS file could not be made: {error}").format(error=exc))
-        else:
-            self._sig_written.emit("jams", str(out_path), "")
+        error = _write_jams(out_path, source, marks, about)
+        self._sig_written.emit("jams", "" if error else str(out_path), error)
 
     def render_audio(self) -> None:
         """The track's audio rendered to a WAV file in the destination folder: the jump picked baked in (none: the
@@ -707,9 +698,9 @@ class ExportTrackPanel(QtWidgets.QWidget):
     # several tracks: a file each, planned (the paths, the ones there) on a thread, the overwrite asked once, then
     # written on a thread, each track's marks asked of the library's owner there
     def export_of_tracks(self, kind: str) -> None:
-        """A ``kind`` file ("midi": the tempo map) of each selected track into the destination folder, named as
-        one track's is (the tempo's mark from each track's BPM); the marks the deck's for the track it holds, else
-        each one's stored ones."""
+        """A ``kind`` file ("midi": the tempo map; "jams": the marks with the audio file's identity) of each selected
+        track into the destination folder, named as one track's is (the tempo's mark from each track's BPM); the
+        marks the deck's for the track it holds, else each one's stored ones."""
         if kind in self._busy or not self._several():
             return
         dest_dir = self._destination()
@@ -720,11 +711,14 @@ class ExportTrackPanel(QtWidgets.QWidget):
             speed = self.speed() if self.chk_map_tempo.isChecked() else 1.0
             semitones = self.key_shift() if self.chk_map_key.isChecked() else 0.0
             options = dict(speed=speed, semitones=semitones)
+        elif kind == "jams":
+            options = dict(path=self.chk_jams_path.isChecked(), uid=self.chk_jams_uid.isChecked())
         else:
             return
         # the deck's marks as edited, for the track it holds (read here: the model is the GUI thread's)
         held = {row.uid: self._held_marks(kind, self._model, row) for row in rows if model_holds(self._model, row)}
         self._batch[kind] = (dest_dir, options, held)
+        self._batch_rows[kind] = rows
         self._busy.add(kind)
         self._counts[kind] = tr("Finding the files...")
         self._update_buttons()
@@ -732,17 +726,25 @@ class ExportTrackPanel(QtWidgets.QWidget):
         threading.Thread(target=self._batch_plan_job, args=(kind, rows, dest_dir, options), daemon=True).start()
 
     @staticmethod
-    def _held_marks(kind: str, model, row: TrackRow):
-        """What a ``kind`` file is made of, read from the deck (the GUI thread's) for the track it holds."""
-        return (model.beats, model.tempo_segments, model.key_segments, model.duration_sec)
+    def _held_marks(kind: str, held, row: Optional[TrackRow]):
+        """What a ``kind`` file is made of, read from what holds the track's marks (the deck, on the GUI thread; a
+        stored analysis)."""
+        if kind == "jams":
+            return marks_of(held, (row.duration if row is not None else 0.0) or 0.0)
+        return (held.beats, held.tempo_segments, held.key_segments, held.duration_sec)
 
     def _batch_plan_job(self, kind: str, rows: list, dest_dir: Path, options: dict) -> None:
         """A worker thread: each track's file named (one name a track: a second track of a name numbered) and
-        looked for."""
+        looked for; a JAMS file's audio file found."""
         out, taken = [], set()
         for row in rows:
             title = row.title or Path(row.path or "").stem or row.uid
             try:
+                if kind == "jams":
+                    source = track_source(row, None)
+                    if source is None or not source.is_file():
+                        out.append((row.uid, title, None, False, tr("Source file not found at the specified path.")))
+                        continue
                 name = _batch_name(kind, row, options)
                 stem, n = name, 2
                 while path_key(str(dest_dir / name)) in taken:
@@ -781,6 +783,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         """A worker thread: each track's file made and written, its marks asked of the library's owner (the deck's
         for the track it holds), the next after it whatever it gave."""
         written, failed = [], []
+        rows = {row.uid: row for row in self._batch_rows.get(kind, [])}
         for i, (uid, title, path, _there, error) in enumerate(items):
             self._sig_batch_progress.emit(kind, i, len(items))
             if not error:
@@ -790,8 +793,17 @@ class ExportTrackPanel(QtWidgets.QWidget):
                         analysis = self._library.call(analysis_jobs.analysis, uid)
                         if analysis is None:
                             raise LookupError(tr("The track's analysis could not be read."))
-                        marks = self._held_marks(kind, analysis, None)
-                    error = _write_tempo_map(path, marks, title, options["speed"], int(round(options["semitones"])))
+                        marks = self._held_marks(kind, analysis, rows.get(uid))
+                    if kind == "jams":
+                        row = rows[uid]
+                        source = track_source(row, None)
+                        about = dict(title=row.title or "", artist=row.artist or "", album=row.album or "",
+                                     path=str(source) if options["path"] else None,
+                                     uid=row.uid if options["uid"] else None, total_samples=row.total_samples)
+                        error = _write_jams(path, source, marks, about)
+                    else:
+                        error = _write_tempo_map(path, marks, title, options["speed"],
+                                                 int(round(options["semitones"])))
                 except Exception as exc:       # said for this track, the others go on
                     error = str(exc)
             if error:
@@ -801,7 +813,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self._sig_batch_done.emit(kind, written, (failed, skipped))
 
     def _on_batch_progress(self, kind: str, done: int, total: int) -> None:
-        text = {"midi": tr("Writing the tempo maps... {done} / {total}")}[kind]
+        text = {"midi": tr("Writing the tempo maps... {done} / {total}"),
+                "jams": tr("Writing the JAMS files... {done} / {total}")}[kind]
         self._counts[kind] = text.format(done=done, total=total)
         self._show_progress()
 
@@ -809,6 +822,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self._busy.discard(kind)
         self._counts.pop(kind, None)
         self._batch.pop(kind, None)
+        self._batch_rows.pop(kind, None)
         self._update_buttons()
         self._show_progress()
 
@@ -904,10 +918,30 @@ def _write_tempo_map(out_path: Path, marks: tuple, title: str, speed: float, sem
     return ""
 
 
+def _write_jams(out_path: Path, source: Path, marks: dict, about: dict) -> str:
+    """The audio file's hash read, the JAMS file of ``marks`` and ``about`` made and written; the error ("":
+    written)."""
+    try:
+        audio = audio_packet_hash(str(source))
+        if audio is None:
+            return tr("The audio file could not be read.")
+        document = jams_document(**marks, **about, file_size=source.stat().st_size, audio=audio,
+                                 app_version=APP_VERSION)
+        with atomic_output_path(out_path) as temporary:
+            temporary.write_text(jams_text(document), encoding="utf-8")
+    except OSError as exc:
+        return tr("The file could not be written: {error}").format(error=exc)
+    except Exception as exc:          # anything else said, the button given back
+        return tr("The JAMS file could not be made: {error}").format(error=exc)
+    return ""
+
+
 def _batch_name(kind: str, row: TrackRow, options: dict) -> str:
-    """A ``kind`` file's name for one of several tracks, as one track's is named: the tempo's mark from its own BPM
-    (its change in % where it has none), the key's shift."""
+    """A ``kind`` file's name for one of several tracks, as one track's is named: a JAMS file its title; a tempo
+    map with the tempo's mark from its own BPM (its change in % where it has none), the key's shift."""
     title = sanitize_filename(row.title or Path(row.path or "").stem or "track")
+    if kind == "jams":
+        return f"{title}.jams"
     speed, semitones = options["speed"], options["semitones"]
     tempo = ""
     if speed != 1.0:

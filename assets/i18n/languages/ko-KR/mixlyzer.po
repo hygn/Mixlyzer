@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:00+0900\n"
+"POT-Creation-Date: 2026-12-18 15:08+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -586,7 +586,7 @@ msgid "Beat jump"
 msgstr "비트 점프"
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:201
+#: ui/library/tabs/export.py:202
 msgid "Tempo"
 msgstr "템포"
 
@@ -1408,7 +1408,7 @@ msgstr "키 분석 중"
 
 #: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:234
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:235
 msgid "Key"
 msgstr "키"
 
@@ -5756,8 +5756,8 @@ msgstr[0] "{count}개 파일을 읽지 못했습니다. 그 트랙은 그대로 
 msgid "The library already holds what the files' tags hold."
 msgstr "라이브러리가 이미 파일의 태그와 같습니다."
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:563
-#: ui/library/tabs/export.py:792 ui/library/tabs/export.py:867
+#: ui/library/actions.py:306 ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
 #: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
 #: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
 msgid "The track's analysis could not be read."
@@ -5784,14 +5784,14 @@ msgid "Artwork"
 msgstr "아트워크"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:165 ui/library/tabs/sync.py:101
+#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:101
 #: ui/library/tabs/sync.py:114 ui/library/tabs/tieup_editor.py:193
 #: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr "제목"
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:102
+#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:102
 #: ui/library/tabs/sync.py:115 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr "아티스트"
@@ -6472,7 +6472,7 @@ msgstr ""
 "트랙의 오디오 파일. 파일을 옮기거나 이름을 바꿨을 때 지정하세요.\n"
 "분석, 플레이리스트, CUE는 트랙에 그대로 남습니다."
 
-#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:153
+#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:154
 msgid "Browse..."
 msgstr "찾아보기..."
 
@@ -6509,38 +6509,38 @@ msgstr ""
 "파일이 없습니다:\n"
 "{path}"
 
-#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:103
+#: ui/library/tabs/export.py:168 ui/library/tabs/sync.py:103
 msgid "Source"
 msgstr "원본"
 
-#: ui/library/tabs/export.py:168
+#: ui/library/tabs/export.py:169
 msgid "Destination Folder"
 msgstr "대상 폴더"
 
 # | msgid "Tempo Analyzing"
 # | msgid "Tempo range"
-#: ui/library/tabs/export.py:171
+#: ui/library/tabs/export.py:172
 msgid "Tempo Change"
 msgstr "템포 변경"
 
 # | msgid "" "<p>The tempo map of the audio rendered at the tempo changed;
 # off,
 # | of the " "track as it is.</p>"
-#: ui/library/tabs/export.py:172
+#: ui/library/tabs/export.py:173
 #, python-format
 msgid ""
 "<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
 "the track's, or a target BPM.</p>"
 msgstr "<p>렌더링할 오디오와 템포 맵의 템포입니다: 트랙 템포에서 최대 ±100%, 또는 목표 BPM.</p>"
 
-#: ui/library/tabs/export.py:202
+#: ui/library/tabs/export.py:203
 msgid "Target BPM"
 msgstr "목표 BPM"
 
 # | msgid "Tempo Analyzing"
 # | msgid "Tempo range"
 # | msgid "Tempo Change"
-#: ui/library/tabs/export.py:206
+#: ui/library/tabs/export.py:207
 msgid "Key Change"
 msgstr "키 변경"
 
@@ -6552,7 +6552,7 @@ msgstr "키 변경"
 # | shift of " "±{max} semitones at most from the track's, as the deck's KEY,
 # or
 # | the key " "aimed at.</p>"
-#: ui/library/tabs/export.py:207
+#: ui/library/tabs/export.py:208
 #, python-brace-format
 msgid ""
 "<p>The key for the rendered audio and the tempo map: up to ±{max} "
@@ -6561,21 +6561,21 @@ msgstr "<p>렌더링할 오디오와 템포 맵의 키입니다: 트랙 키에�
 
 # | msgid "Move Up"
 # | msgid "A semitone up"
-#: ui/library/tabs/export.py:219
+#: ui/library/tabs/export.py:220
 msgid " semitones"
 msgstr " 반음"
 
-#: ui/library/tabs/export.py:222
+#: ui/library/tabs/export.py:223
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr "목표 키입니다(트랙과 같은 장조·단조). 가장 가까운 쪽으로 시프트합니다."
 
 # | msgid "Target BPM"
-#: ui/library/tabs/export.py:235
+#: ui/library/tabs/export.py:236
 msgid "Target Key"
 msgstr "목표 키"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:238
+#: ui/library/tabs/export.py:239
 msgid "Render Audio"
 msgstr "오디오 렌더링"
 
@@ -6584,7 +6584,7 @@ msgstr "오디오 렌더링"
 # cue
 # | jumped " "to), at the tempo changed, or both.</p>"
 # | jumped " "to), at the tempo and / or the key changed, or all of them.</p>"
-#: ui/library/tabs/export.py:239
+#: ui/library/tabs/export.py:240
 msgid ""
 "<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
@@ -6592,22 +6592,22 @@ msgstr "<p>트랙을 WAV 파일로 씁니다: 그대로, 또는 JumpCUE의 점�
 
 # | msgid "Beat"
 # | msgid "Beat jump"
-#: ui/library/tabs/export.py:241
+#: ui/library/tabs/export.py:242
 msgid "No jump"
 msgstr "점프 없음"
 
-#: ui/library/tabs/export.py:243
+#: ui/library/tabs/export.py:244
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr "오디오가 점프하는 시작 JumpCUE입니다(점프 없음: 곡 전체)."
 
-#: ui/library/tabs/export.py:244
+#: ui/library/tabs/export.py:245
 msgid "The JumpCUE the audio jumps to."
 msgstr "오디오가 점프해 가는 대상 JumpCUE입니다."
 
 # | msgid "Clear the reference BPM and the tap history"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
-#: ui/library/tabs/export.py:246 ui/library/tabs/export.py:270
+#: ui/library/tabs/export.py:247 ui/library/tabs/export.py:271
 msgid "At the changed tempo"
 msgstr "변경한 템포로"
 
@@ -6615,13 +6615,13 @@ msgstr "변경한 템포로"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
 # | msgid "At the changed tempo"
-#: ui/library/tabs/export.py:248 ui/library/tabs/export.py:274
+#: ui/library/tabs/export.py:249 ui/library/tabs/export.py:275
 msgid "At the changed key"
 msgstr "변경한 키로"
 
 # | msgid "Available with the native audio engine only."
 # | msgid "The spectrum needs the native audio engine."
-#: ui/library/tabs/export.py:254
+#: ui/library/tabs/export.py:255
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr "템포 변경에는 Native 오디오 엔진이 필요하지만 빌드되어 있지 않습니다."
 
@@ -6629,27 +6629,27 @@ msgstr "템포 변경에는 Native 오디오 엔진이 필요하지만 빌드되
 # | msgid "The spectrum needs the native audio engine."
 # | msgid "The tempo is changed by the native audio engine, which is not
 # built."
-#: ui/library/tabs/export.py:256
+#: ui/library/tabs/export.py:257
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr "키 변경에는 Native 오디오 엔진이 필요하지만 빌드되어 있지 않습니다."
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: ui/library/tabs/export.py:257
+#: ui/library/tabs/export.py:258
 msgid "Render"
 msgstr "렌더링"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:260
+#: ui/library/tabs/export.py:261
 msgid "Jump from"
 msgstr "점프 시작"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:261
+#: ui/library/tabs/export.py:262
 msgid "Jump to"
 msgstr "점프 대상"
 
-#: ui/library/tabs/export.py:266
+#: ui/library/tabs/export.py:267
 msgid "DAW Tempo Map"
 msgstr "DAW 템포 맵"
 
@@ -6657,7 +6657,7 @@ msgstr "DAW 템포 맵"
 # (ramps
 # | too), " "bars and key changes. Put the audio at the project's start and
 # | import the" " file's tempo map there.</p>"
-#: ui/library/tabs/export.py:268
+#: ui/library/tabs/export.py:269
 msgid ""
 "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
 "the audio at the project's start and import the file's tempo map "
@@ -6666,7 +6666,7 @@ msgstr ""
 "<p>트랙의 템포, 마디, 전조를 DAW용 MIDI 파일로 씁니다. 오디오를 프로젝트 맨 앞에 놓고 그 자리에 이 파일의 템포 맵을"
 " 가져오세요.</p>"
 
-#: ui/library/tabs/export.py:272
+#: ui/library/tabs/export.py:273
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
@@ -6675,13 +6675,13 @@ msgstr "<p>변경한 템포로 렌더링한 오디오의 템포 맵입니다. �
 # | msgid "" "<p>The tempo map of the audio rendered at the tempo changed;
 # off,
 # | of the " "track as it is.</p>"
-#: ui/library/tabs/export.py:276
+#: ui/library/tabs/export.py:277
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr "<p>변경한 키로 렌더링한 오디오의 키입니다(가장 가까운 반음). 끄면 원래 트랙의 키입니다.</p>"
 
-#: ui/library/tabs/export.py:278
+#: ui/library/tabs/export.py:279
 msgid "Export MIDI"
 msgstr "MIDI 내보내기"
 
@@ -6690,46 +6690,46 @@ msgstr "MIDI 내보내기"
 # | for " "music analysis tools, naming its audio file by path and by a hash
 # of
 # | its " "audio, which tags do not change.</p>"
-#: ui/library/tabs/export.py:284
+#: ui/library/tabs/export.py:285
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
 "music analysis tools.</p>"
 msgstr "<p>트랙의 비트, 템포, 키, 프레이즈, 큐를 음악 분석 도구용 JAMS 파일로 씁니다.</p>"
 
-#: ui/library/tabs/export.py:288
+#: ui/library/tabs/export.py:289
 msgid "Include file path"
 msgstr "파일 경로 포함"
 
-#: ui/library/tabs/export.py:290
+#: ui/library/tabs/export.py:291
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr "<p>오디오 파일의 경로를 파일에 씁니다. 끄면 오디오 해시로만 파일을 식별합니다.</p>"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:292
+#: ui/library/tabs/export.py:293
 msgid "Include track UID"
 msgstr "트랙 UID 포함"
 
-#: ui/library/tabs/export.py:294
+#: ui/library/tabs/export.py:295
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr "<p>이 라이브러리에서 트랙의 ID를 파일에 씁니다.</p>"
 
-#: ui/library/tabs/export.py:379
+#: ui/library/tabs/export.py:380
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr "원래 {bpm} BPM 기준"
 
-#: ui/library/tabs/export.py:380
+#: ui/library/tabs/export.py:381
 msgid "from each track's BPM"
 msgstr "각 트랙의 원래 BPM 기준"
 
 # | msgid "The track has no phrases to write."
-#: ui/library/tabs/export.py:381
+#: ui/library/tabs/export.py:382
 msgid "The track has no BPM."
 msgstr "이 트랙에는 BPM이 없습니다."
 
-#: ui/library/tabs/export.py:441
+#: ui/library/tabs/export.py:442
 #, python-brace-format
 msgid "from {key}"
 msgstr "원래 {key} 기준"
@@ -6737,47 +6737,47 @@ msgstr "원래 {key} 기준"
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
 # | msgid "The track's own key."
-#: ui/library/tabs/export.py:442
+#: ui/library/tabs/export.py:443
 msgid "from each track's key"
 msgstr "각 트랙의 원래 키 기준"
 
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
-#: ui/library/tabs/export.py:443
+#: ui/library/tabs/export.py:444
 msgid "The track has no key."
 msgstr "이 트랙에는 키가 없습니다."
 
 # | msgid "Export Track"
 # | msgid "Next track"
-#: ui/library/tabs/export.py:468 ui/library/tabs/sync.py:256
+#: ui/library/tabs/export.py:469 ui/library/tabs/sync.py:256
 #: ui/windows/reanalyze_dialog.py:20
 #, python-brace-format
 msgid "{count} track"
 msgid_plural "{count} tracks"
 msgstr[0] "트랙 {count}개"
 
-#: ui/library/tabs/export.py:502 ui/library/tabs/export.py:610
-#: ui/library/tabs/export.py:653
+#: ui/library/tabs/export.py:503 ui/library/tabs/export.py:614
+#: ui/library/tabs/export.py:644 ui/library/tabs/export.py:746
 msgid "Source file not found at the specified path."
 msgstr "지정한 경로에 원본 파일이 없습니다."
 
-#: ui/library/tabs/export.py:505
+#: ui/library/tabs/export.py:506
 msgid "Source path is invalid."
 msgstr "원본 경로가 잘못되었습니다."
 
-#: ui/library/tabs/export.py:514
+#: ui/library/tabs/export.py:515
 msgid "Select Destination Folder"
 msgstr "대상 폴더 선택"
 
-#: ui/library/tabs/export.py:523
+#: ui/library/tabs/export.py:524
 msgid "No track is selected."
 msgstr "선택한 트랙이 없습니다."
 
-#: ui/library/tabs/export.py:527
+#: ui/library/tabs/export.py:528
 msgid "Please select a destination folder."
 msgstr "대상 폴더를 선택하세요."
 
-#: ui/library/tabs/export.py:533
+#: ui/library/tabs/export.py:534
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
@@ -6786,7 +6786,7 @@ msgstr ""
 "대상 폴더를 만들 수 없습니다:\n"
 "{error}"
 
-#: ui/library/tabs/export.py:544
+#: ui/library/tabs/export.py:545
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
@@ -6795,31 +6795,11 @@ msgstr ""
 "'{name}'이(가) 이미 있습니다.\n"
 "덮어쓸까요?"
 
-# | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:630
-msgid "The audio file could not be read."
-msgstr "오디오 파일을 읽을 수 없습니다."
-
-#: ui/library/tabs/export.py:637 ui/library/tabs/export.py:903
-#: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
-#: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
-#: ui/windows/diagnostics_dialog.py:59
-#, python-brace-format
-msgid "The file could not be written: {error}"
-msgstr "파일을 쓸 수 없습니다: {error}"
-
-# | msgid "The file could not be written: {error}"
-#: ui/library/tabs/export.py:639
-#, python-brace-format
-msgid "The JAMS file could not be made: {error}"
-msgstr "JAMS 파일을 만들 수 없습니다: {error}"
-
-#: ui/library/tabs/export.py:660
+#: ui/library/tabs/export.py:651
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr "점프 시작과 다른 JumpCUE를 점프 대상으로 고르세요."
 
-#: ui/library/tabs/export.py:668
+#: ui/library/tabs/export.py:659
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
@@ -6828,38 +6808,38 @@ msgstr "이 템포에서는 오디오가 {minutes}분보다 길어져 렌더링�
 
 # | msgid "Phrase reanalysis completed"
 # | msgid "The track's analysis could not be read."
-#: ui/library/tabs/export.py:677
+#: ui/library/tabs/export.py:668
 msgid "The track's own file is not written over."
 msgstr "트랙의 원본 파일은 덮어쓰지 않습니다."
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:690
+#: ui/library/tabs/export.py:681
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr "오디오를 렌더링할 수 없습니다: {error}"
 
 # | msgid "Starting the reading worker"
 # | msgid "Restarting the audio engine..."
-#: ui/library/tabs/export.py:702
+#: ui/library/tabs/export.py:693
 msgid "Rendering the audio..."
 msgstr "오디오 렌더링 중..."
 
 # | msgid "Writing the tags..."
-#: ui/library/tabs/export.py:702
+#: ui/library/tabs/export.py:693
 msgid "Writing the tempo map..."
 msgstr "템포 맵 쓰는 중..."
 
-#: ui/library/tabs/export.py:703
+#: ui/library/tabs/export.py:694
 msgid "Writing the JAMS file..."
 msgstr "JAMS 파일 쓰는 중..."
 
 # | msgid "Reading the file's tags..."
-#: ui/library/tabs/export.py:729
+#: ui/library/tabs/export.py:723
 msgid "Finding the files..."
 msgstr "파일을 찾는 중..."
 
-#: ui/library/tabs/export.py:766
+#: ui/library/tabs/export.py:768
 #, python-brace-format
 msgid ""
 "{count} file is already in the destination folder. Overwrite it? (No: it "
@@ -6871,10 +6851,18 @@ msgstr[0] "대상 폴더에 이미 파일 {count}개가 있습니다. 덮어쓸�
 
 # | msgid "Writing the tags..."
 # | msgid "Writing the tags... {done} / {total}"
-#: ui/library/tabs/export.py:804
+#: ui/library/tabs/export.py:816
 #, python-brace-format
 msgid "Writing the tempo maps... {done} / {total}"
 msgstr "템포 맵 쓰는 중... {done} / {total}"
+
+# | msgid "Writing the tags..."
+# | msgid "Writing the tags... {done} / {total}"
+# | msgid "Writing the phrases... {done} / {total}"
+#: ui/library/tabs/export.py:817
+#, python-brace-format
+msgid "Writing the JAMS files... {done} / {total}"
+msgstr "JAMS 파일 쓰는 중... {done} / {total}"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
@@ -6882,7 +6870,7 @@ msgstr "템포 맵 쓰는 중... {done} / {total}"
 # | msgid_plural "{n} files could not be read:"
 # | msgid "{count} file could not be written."
 # | msgid_plural "{count} files could not be written."
-#: ui/library/tabs/export.py:821
+#: ui/library/tabs/export.py:835
 #, python-brace-format
 msgid "{count} file was written into {folder}."
 msgid_plural "{count} files were written into {folder}."
@@ -6894,14 +6882,14 @@ msgstr[0] "파일 {count}개를 {folder}에 썼습니다."
 # | msgid_plural "{n} files could not be read:"
 # | msgid "{count} file could not be written."
 # | msgid_plural "{count} files could not be written."
-#: ui/library/tabs/export.py:824
+#: ui/library/tabs/export.py:838
 #, python-brace-format
 msgid "{count} file there was skipped."
 msgid_plural "{count} files there were skipped."
 msgstr[0] "이미 있던 파일 {count}개는 건너뛰었습니다."
 
 # | msgid "{title}: {relation}"
-#: ui/library/tabs/export.py:826 ui/library/tabs/sync.py:599
+#: ui/library/tabs/export.py:840 ui/library/tabs/sync.py:599
 #: ui/library/tabs/sync.py:1120
 #, python-brace-format
 msgid "{title}: {error}"
@@ -6909,11 +6897,11 @@ msgstr "{title}: {error}"
 
 # | msgid "as written"
 # | msgid "As written"
-#: ui/library/tabs/export.py:828
+#: ui/library/tabs/export.py:842
 msgid "Nothing was written."
 msgstr "아무것도 쓰지 않았습니다."
 
-#: ui/library/tabs/export.py:838
+#: ui/library/tabs/export.py:852
 #, python-brace-format
 msgid ""
 "Export completed:\n"
@@ -6922,9 +6910,29 @@ msgstr ""
 "내보내기 완료:\n"
 "{files}"
 
-#: ui/library/tabs/export.py:901
+#: ui/library/tabs/export.py:915
 msgid "The track has no beatgrid to write."
 msgstr "이 트랙에는 쓸 비트그리드가 없습니다."
+
+#: ui/library/tabs/export.py:917 ui/library/tabs/export.py:933
+#: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
+#: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
+#: ui/windows/diagnostics_dialog.py:59
+#, python-brace-format
+msgid "The file could not be written: {error}"
+msgstr "파일을 쓸 수 없습니다: {error}"
+
+# | msgid "The file could not be written: {error}"
+# | msgid "The file could not be read: {error}"
+#: ui/library/tabs/export.py:927
+msgid "The audio file could not be read."
+msgstr "오디오 파일을 읽을 수 없습니다."
+
+# | msgid "The file could not be written: {error}"
+#: ui/library/tabs/export.py:935
+#, python-brace-format
+msgid "The JAMS file could not be made: {error}"
+msgstr "JAMS 파일을 만들 수 없습니다: {error}"
 
 #: ui/library/tabs/sync.py:105
 msgid "File Tags"
@@ -8353,14 +8361,14 @@ msgstr "선택한 트랙을 일본어 위키백과와 Wikidata에서 찾아, 찾
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr "작품 창: 타이업에 쓰인 모든 작품을 편집하거나 합치거나 삭제합니다."
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:523
-#: ui/library/tabs/export.py:527 ui/library/tabs/export.py:533
-#: ui/library/tabs/export.py:543 ui/library/tabs/export.py:563
-#: ui/library/tabs/export.py:610 ui/library/tabs/export.py:653
-#: ui/library/tabs/export.py:659 ui/library/tabs/export.py:667
-#: ui/library/tabs/export.py:677 ui/library/tabs/export.py:765
-#: ui/library/tabs/export.py:828 ui/library/tabs/export.py:835
-#: ui/library/tabs/export.py:837 ui/shortcuts.py:165
+#: ui/library/actions.py:54 ui/library/tabs/export.py:524
+#: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
+#: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
+#: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
+#: ui/library/tabs/export.py:650 ui/library/tabs/export.py:658
+#: ui/library/tabs/export.py:668 ui/library/tabs/export.py:767
+#: ui/library/tabs/export.py:842 ui/library/tabs/export.py:849
+#: ui/library/tabs/export.py:851 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr "트랙 내보내기"
 
@@ -8418,7 +8426,7 @@ msgid ""
 "tab's folder."
 msgstr "선택한 트랙의 비트그리드를 내보내기 탭의 폴더에 MIDI 파일로 씁니다."
 
-#: ui/library/tabs/export.py:297 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:298 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr "JAMS 내보내기"
 
