@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 23:50+0900\n"
+"POT-Creation-Date: 2026-12-19 00:45+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -258,7 +258,7 @@ msgstr ""
 msgid "Workers"
 msgstr ""
 
-#: app/window.py:310 ui/shortcuts.py:162 ui/windows/tieup_works.py:36
+#: app/window.py:310 ui/shortcuts.py:163 ui/windows/tieup_works.py:36
 #: ui/windows/tieup_works.py:210 ui/windows/tieup_works.py:267
 #: ui/windows/tieup_works.py:271 ui/windows/tieup_works.py:276
 #: ui/windows/tieup_works.py:285 ui/windows/tieup_works.py:347
@@ -1246,7 +1246,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:17 ui/config/analysis.py:270
 #: ui/config/pipeline_map.py:24 ui/config/pipeline_map.py:33
-#: ui/edit_panel/panel.py:62 ui/library/search.py:271 ui/library/search.py:331
+#: ui/edit_panel/panel.py:62 ui/library/search.py:299 ui/library/search.py:359
 #: ui/shortcuts.py:38
 msgid "Phrase"
 msgstr ""
@@ -3064,7 +3064,7 @@ msgid ""
 "the selected action."
 msgstr ""
 
-#: ui/config/midi.py:135 ui/library/search.py:276
+#: ui/config/midi.py:135 ui/library/search.py:304
 #: ui/windows/library_backup.py:208
 msgid "Clear"
 msgstr ""
@@ -3762,7 +3762,7 @@ msgstr ""
 msgid "By reading: ABC"
 msgstr ""
 
-#: ui/config/search.py:119 ui/library/search.py:266
+#: ui/config/search.py:119 ui/library/search.py:294
 msgid "As written"
 msgstr ""
 
@@ -5413,119 +5413,119 @@ msgstr ""
 msgid "Playlists"
 msgstr ""
 
-#: ui/library/search.py:164
+#: ui/library/search.py:192
 msgid "AND: tracks meet every search condition. Click to switch."
 msgstr ""
 
-#: ui/library/search.py:165
+#: ui/library/search.py:193
 msgid "OR: tracks meet any search condition. Click to switch."
 msgstr ""
 
-#: ui/library/search.py:254
+#: ui/library/search.py:282
 msgid "Search title, artist, key ..."
 msgstr ""
 
-#: ui/library/search.py:256
+#: ui/library/search.py:284
 msgid ""
 "<p>Titles, artists and albums are also found by how they read, in any "
 "script.</p>"
 msgstr ""
 
-#: ui/library/search.py:259
+#: ui/library/search.py:287
 msgid "Choose the column the text search looks in."
 msgstr ""
 
-#: ui/library/search.py:262
+#: ui/library/search.py:290
 msgid "Fuzzy"
 msgstr ""
 
-#: ui/library/search.py:262
+#: ui/library/search.py:290
 msgid ""
 "<p>Also find a similar pronunciation. Off: the reading must match, up to "
 "its spelling.</p>"
 msgstr ""
 
-#: ui/library/search.py:266
+#: ui/library/search.py:294
 msgid "<p>Find the text as it is written, not by its reading.</p>"
 msgstr ""
 
-#: ui/library/search.py:271
+#: ui/library/search.py:299
 msgid "Tracks with a phrase of this label (optionally at a BPM / key)"
 msgstr ""
 
-#: ui/library/search.py:272
+#: ui/library/search.py:300
 msgid "Tracks whose BPM changes from one tempo to another"
 msgstr ""
 
-#: ui/library/search.py:273
+#: ui/library/search.py:301
 msgid "Tracks whose key changes from one key to another"
 msgstr ""
 
-#: ui/library/search.py:277
+#: ui/library/search.py:305
 msgid "Remove every search condition (text and filters)."
 msgstr ""
 
-#: ui/library/search.py:284
+#: ui/library/search.py:312
 msgid "Also require this BPM inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:289
+#: ui/library/search.py:317
 msgid "Set the phrase BPM tolerance."
 msgstr ""
 
-#: ui/library/search.py:290
+#: ui/library/search.py:318
 msgid "Also require this key inside the phrase"
 msgstr ""
 
-#: ui/library/search.py:292
+#: ui/library/search.py:320
 msgid "Pick the key inside the selected phrase (Alphanumeric wheel)."
 msgstr ""
 
-#: ui/library/search.py:294
+#: ui/library/search.py:322
 msgid ""
 "Also match harmonically compatible keys (±1 on the Alphanumeric wheel, "
 "relative key)"
 msgstr ""
 
-#: ui/library/search.py:294 ui/library/search.py:320
+#: ui/library/search.py:322 ui/library/search.py:348
 msgid "Compat"
 msgstr ""
 
-#: ui/library/search.py:303
+#: ui/library/search.py:331
 msgid "Set the BPM transition tolerance."
 msgstr ""
 
-#: ui/library/search.py:305
+#: ui/library/search.py:333
 msgid "Require the transition to start at the first BPM segment"
 msgstr ""
 
-#: ui/library/search.py:305 ui/library/search.py:318
+#: ui/library/search.py:333 ui/library/search.py:346
 msgid "1st"
 msgstr ""
 
-#: ui/library/search.py:309
+#: ui/library/search.py:337
 msgid "Pick the key before the change (Alphanumeric wheel)."
 msgstr ""
 
-#: ui/library/search.py:312
+#: ui/library/search.py:340
 msgid "Pick the key after the change (Alphanumeric wheel)."
 msgstr ""
 
-#: ui/library/search.py:318
+#: ui/library/search.py:346
 msgid "Require the transition to start at the first key segment"
 msgstr ""
 
-#: ui/library/search.py:320
+#: ui/library/search.py:348
 msgid ""
 "Also match harmonically compatible keys at both ends (±1 on the "
 "Alphanumeric wheel, relative key)"
 msgstr ""
 
-#: ui/library/search.py:329 ui/library/search.py:342
+#: ui/library/search.py:357 ui/library/search.py:370
 msgid "Set the minimum duration of both sides of each enabled transition."
 msgstr ""
 
-#: ui/library/search.py:341
+#: ui/library/search.py:369
 msgid "Min seg"
 msgstr ""
 
@@ -6846,7 +6846,7 @@ msgid ""
 "plays until released; when playing, returns to the cue point and stops."
 msgstr ""
 
-#: ui/pane.py:430 ui/shortcuts.py:85
+#: ui/pane.py:430
 msgid "Reset the tempo to 100%."
 msgstr ""
 
@@ -6854,7 +6854,7 @@ msgstr ""
 msgid "Master tempo: time stretch keeps the pitch."
 msgstr ""
 
-#: ui/pane.py:855
+#: ui/pane.py:858
 msgid "Not loaded"
 msgstr ""
 
@@ -6916,11 +6916,19 @@ msgid "One bar forward"
 msgstr ""
 
 #: ui/shortcuts.py:83
-msgid "Tempo -1%"
+msgid "Tempo −1%"
 msgstr ""
 
 #: ui/shortcuts.py:84
 msgid "Tempo +1%"
+msgstr ""
+
+#: ui/shortcuts.py:85
+msgid "Tempo reset"
+msgstr ""
+
+#: ui/shortcuts.py:85
+msgid "Resets the tempo to 100%."
 msgstr ""
 
 #: ui/shortcuts.py:86
@@ -6936,7 +6944,7 @@ msgid "Master tempo on / off"
 msgstr ""
 
 #: ui/shortcuts.py:89
-msgid "Key −1"
+msgid "Key −1 step"
 msgstr ""
 
 #: ui/shortcuts.py:90
@@ -6944,7 +6952,7 @@ msgid "Lowers the key by a semitone; the tempo stays. Native audio engine only."
 msgstr ""
 
 #: ui/shortcuts.py:91
-msgid "Key +1"
+msgid "Key +1 step"
 msgstr ""
 
 #: ui/shortcuts.py:92
@@ -6976,231 +6984,231 @@ msgstr ""
 msgid "Key {shift}"
 msgstr ""
 
-#: ui/shortcuts.py:99
+#: ui/shortcuts.py:100
 #, python-brace-format
 msgid "Shifts the key by {shift} semitones at once."
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:156 ui/shortcuts.py:101
+#: ui/edit_panel/beatgrid.py:156 ui/shortcuts.py:102
 msgid "Metronome on / off"
 msgstr ""
 
-#: ui/shortcuts.py:102
+#: ui/shortcuts.py:103
 msgid "Zoom in"
 msgstr ""
 
-#: ui/shortcuts.py:103
+#: ui/shortcuts.py:104
 msgid "Zoom out"
 msgstr ""
 
-#: ui/shortcuts.py:104
+#: ui/shortcuts.py:105
 msgid "Unload the track"
 msgstr ""
 
-#: ui/shortcuts.py:105
+#: ui/shortcuts.py:106
 msgid "MIDI input on / off"
 msgstr ""
 
-#: ui/shortcuts.py:106 ui/windows/deck_monitor.py:761
+#: ui/shortcuts.py:107 ui/windows/deck_monitor.py:761
 msgid "Deck Monitor"
 msgstr ""
 
-#: ui/shortcuts.py:107
+#: ui/shortcuts.py:108
 msgid "Shows or closes the window of another DJ program's decks."
 msgstr ""
 
-#: ui/shortcuts.py:108
+#: ui/shortcuts.py:109
 msgid "Restart the audio engine"
 msgstr ""
 
-#: ui/shortcuts.py:109
+#: ui/shortcuts.py:110
 msgid "Restarts the native audio engine. Use it when playback goes wrong."
-msgstr ""
-
-#: ui/shortcuts.py:111
-#, python-brace-format
-msgid "JUMP: JumpCUE {letter}"
 msgstr ""
 
 #: ui/shortcuts.py:112
 #, python-brace-format
+msgid "JUMP: JumpCUE {letter}"
+msgstr ""
+
+#: ui/shortcuts.py:113
+#, python-brace-format
 msgid "Jump to JumpCUE {letter} on the next beat."
 msgstr ""
 
-#: ui/shortcuts.py:114
+#: ui/shortcuts.py:115
 msgid "CALL: the previous CUE point"
 msgstr ""
 
-#: ui/shortcuts.py:115
+#: ui/shortcuts.py:116
 msgid "Moves the playhead to the previous CUE point. Only while stopped."
 msgstr ""
 
-#: ui/shortcuts.py:116
+#: ui/shortcuts.py:117
 msgid "CALL: the next CUE point"
 msgstr ""
 
-#: ui/shortcuts.py:117
+#: ui/shortcuts.py:118
 msgid "Moves the playhead to the next CUE point. Only while stopped."
 msgstr ""
 
-#: ui/shortcuts.py:118
+#: ui/shortcuts.py:119
 #, python-brace-format
 msgid "SET: JumpCUE {letter}"
 msgstr ""
 
-#: ui/shortcuts.py:119
+#: ui/shortcuts.py:120
 #, python-brace-format
 msgid ""
 "Sets JumpCUE {letter} at the nearest beat or track edge when its slot is "
 "empty."
 msgstr ""
 
-#: ui/shortcuts.py:121
+#: ui/shortcuts.py:122
 msgid "MEMORY: a CUE point"
 msgstr ""
 
-#: ui/edit_panel/cuepoint.py:31 ui/shortcuts.py:122
+#: ui/edit_panel/cuepoint.py:31 ui/shortcuts.py:123
 msgid "MEMORY: sets a CUE point at the nearest beat or track edge."
 msgstr ""
 
-#: ui/edit_panel/jumpcue.py:222 ui/shortcuts.py:123
+#: ui/edit_panel/jumpcue.py:222 ui/shortcuts.py:124
 #, python-brace-format
 msgid "Delete JumpCUE {letter}"
 msgstr ""
 
-#: ui/shortcuts.py:124
+#: ui/shortcuts.py:125
 msgid "Delete the CUE point at the playhead"
 msgstr ""
 
-#: ui/shortcuts.py:125
+#: ui/shortcuts.py:126
 msgid "Deletes the CUE point the playhead is on, as after CALL."
 msgstr ""
 
-#: ui/shortcuts.py:127
+#: ui/shortcuts.py:128
 msgid "JumpCUE editor: its color one bar earlier"
 msgstr ""
 
-#: ui/shortcuts.py:128 ui/shortcuts.py:130 ui/shortcuts.py:132
-#: ui/shortcuts.py:134
+#: ui/shortcuts.py:129 ui/shortcuts.py:131 ui/shortcuts.py:133
+#: ui/shortcuts.py:135
 msgid "Moves the JumpCUEs of the color open in the JumpCUE editor."
 msgstr ""
 
-#: ui/shortcuts.py:129
+#: ui/shortcuts.py:130
 msgid "JumpCUE editor: its color one beat earlier"
 msgstr ""
 
-#: ui/shortcuts.py:131
+#: ui/shortcuts.py:132
 msgid "JumpCUE editor: its color one beat later"
 msgstr ""
 
-#: ui/shortcuts.py:133
+#: ui/shortcuts.py:134
 msgid "JumpCUE editor: its color one bar later"
 msgstr ""
 
-#: ui/shortcuts.py:137
+#: ui/shortcuts.py:138
 msgid "Sound Color FX: the next effect"
 msgstr ""
 
-#: ui/shortcuts.py:138
+#: ui/shortcuts.py:139
 msgid "Sound Color FX: the previous effect"
 msgstr ""
 
-#: ui/shortcuts.py:140
+#: ui/shortcuts.py:141
 msgid "Previous track"
 msgstr ""
 
-#: ui/shortcuts.py:141
+#: ui/shortcuts.py:142
 msgid "Next track"
 msgstr ""
 
-#: ui/shortcuts.py:142
+#: ui/shortcuts.py:143
 msgid "Load the selected track"
 msgstr ""
 
-#: ui/shortcuts.py:143
+#: ui/shortcuts.py:144
 msgid ""
 "In the sources panel, shows the highlighted playlist or folder in the "
 "library."
 msgstr ""
 
-#: ui/shortcuts.py:144
+#: ui/shortcuts.py:145
 msgid "Sources panel"
 msgstr ""
 
-#: ui/shortcuts.py:145
+#: ui/shortcuts.py:146
 msgid ""
 "Moves to the panel beside the library and back. Up / Down browse, Left / "
 "Right close or open a folder, the load key shows the highlighted one."
 msgstr ""
 
-#: ui/config/search.py:222 ui/shortcuts.py:147
+#: ui/config/search.py:222 ui/shortcuts.py:148
 msgid "Search"
 msgstr ""
 
-#: ui/shortcuts.py:148
+#: ui/shortcuts.py:149
 msgid "Search by Music: microphone on / off"
 msgstr ""
 
-#: ui/shortcuts.py:149
+#: ui/shortcuts.py:150
 msgid "Back to the tracks"
 msgstr ""
 
-#: ui/shortcuts.py:150
+#: ui/shortcuts.py:151
 msgid ""
 "Returns to the track list from the search field, the sources panel or the"
 " track panel."
 msgstr ""
 
-#: ui/shortcuts.py:151
+#: ui/shortcuts.py:152
 msgid "Select the loaded track"
 msgstr ""
 
 #: ui/library/actions.py:60 ui/library/tabs/edit_song.py:252
-#: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:152
+#: ui/library/tabs/edit_song.py:270 ui/shortcuts.py:153
 msgid "Edit Track"
 msgstr ""
 
-#: ui/shortcuts.py:153
+#: ui/shortcuts.py:154
 msgid "Opens the track panel's Edit tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:154
+#: ui/shortcuts.py:155
 msgid "Search Index"
 msgstr ""
 
-#: ui/shortcuts.py:155
+#: ui/shortcuts.py:156
 msgid "Opens the track panel's Search Index tab with the selected track."
 msgstr ""
 
-#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:156
+#: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:157
 msgid "Rebuild Audio Fingerprints"
 msgstr ""
 
-#: ui/shortcuts.py:157
+#: ui/shortcuts.py:158
 msgid ""
 "Rebuilds the selected track's Variants fingerprint and Search by Music "
 "index."
 msgstr ""
 
-#: ui/library/tabs/tieup_editor.py:413 ui/shortcuts.py:158
+#: ui/library/tabs/tieup_editor.py:413 ui/shortcuts.py:159
 msgid "Tie-ups"
 msgstr ""
 
-#: ui/shortcuts.py:159
+#: ui/shortcuts.py:160
 msgid "Opens the track panel's Tie-ups tab with the selected track."
 msgstr ""
 
-#: ui/shortcuts.py:160
+#: ui/shortcuts.py:161
 msgid "Find Tie-ups on the Web"
 msgstr ""
 
-#: ui/shortcuts.py:161
+#: ui/shortcuts.py:162
 msgid ""
 "Looks the selected track up on Japanese Wikipedia and Wikidata and offers"
 " the tie-ups found."
 msgstr ""
 
-#: ui/shortcuts.py:163
+#: ui/shortcuts.py:164
 msgid ""
 "Opens the works window to edit, merge or delete every work the tie-ups "
 "name."
@@ -7213,411 +7221,411 @@ msgstr ""
 #: ui/library/tabs/export.py:659 ui/library/tabs/export.py:667
 #: ui/library/tabs/export.py:677 ui/library/tabs/export.py:776
 #: ui/library/tabs/export.py:847 ui/library/tabs/export.py:854
-#: ui/library/tabs/export.py:856 ui/shortcuts.py:164
+#: ui/library/tabs/export.py:856 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr ""
 
-#: ui/shortcuts.py:165
+#: ui/shortcuts.py:166
 msgid "Opens the track panel's Export tab with the selected tracks."
 msgstr ""
 
-#: ui/shortcuts.py:166
+#: ui/shortcuts.py:167
 msgid "Sync Track"
 msgstr ""
 
-#: ui/shortcuts.py:167
+#: ui/shortcuts.py:168
 msgid "Opens the track panel's Sync tab with the selected tracks."
 msgstr ""
 
-#: ui/shortcuts.py:168
+#: ui/shortcuts.py:169
 msgid "Write Tags to File"
 msgstr ""
 
-#: ui/shortcuts.py:169
+#: ui/shortcuts.py:170
 msgid "Writes the selected tracks' stored values into their audio files' tags."
 msgstr ""
 
 #: ui/library/actions.py:64 ui/library/actions.py:256 ui/library/actions.py:262
-#: ui/library/actions.py:281 ui/shortcuts.py:170
+#: ui/library/actions.py:281 ui/shortcuts.py:171
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr ""
 
-#: ui/shortcuts.py:171
+#: ui/shortcuts.py:172
 msgid "Reads the fields you choose again from the selected tracks' files."
 msgstr ""
 
-#: ui/shortcuts.py:172
+#: ui/shortcuts.py:173
 msgid "Sync Track to Rekordbox XML"
 msgstr ""
 
-#: ui/shortcuts.py:173
+#: ui/shortcuts.py:174
 msgid "Writes the selected track into the Rekordbox XML again."
 msgstr ""
 
-#: ui/shortcuts.py:174
+#: ui/shortcuts.py:175
 msgid "Export DAW Tempo Map"
 msgstr ""
 
-#: ui/shortcuts.py:175
+#: ui/shortcuts.py:176
 msgid ""
 "Writes the selected tracks' beatgrids as MIDI files into the Export tab's"
 " folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:314 ui/shortcuts.py:176
+#: ui/library/tabs/export.py:314 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr ""
 
-#: ui/shortcuts.py:177
+#: ui/shortcuts.py:178
 msgid ""
 "Writes the selected tracks' marks as JAMS files into the Export tab's "
 "folder."
 msgstr ""
 
-#: ui/shortcuts.py:178
+#: ui/shortcuts.py:179
 msgid "Render Track Audio"
 msgstr ""
 
-#: ui/shortcuts.py:179
+#: ui/shortcuts.py:180
 msgid ""
 "Renders the selected track's audio as the Export tab is set, into its "
 "folder."
 msgstr ""
 
-#: ui/library/actions.py:57 ui/shortcuts.py:180
+#: ui/library/actions.py:57 ui/shortcuts.py:181
 msgid "Show in Explorer"
 msgstr ""
 
-#: ui/library/actions.py:58 ui/shortcuts.py:181
+#: ui/library/actions.py:58 ui/shortcuts.py:182
 msgid "Show in Finder"
 msgstr ""
 
-#: ui/library/actions.py:58 ui/shortcuts.py:181
+#: ui/library/actions.py:58 ui/shortcuts.py:182
 msgid "Show in File Manager"
 msgstr ""
 
 #: ui/library/playlists.py:22 ui/library/playlists.py:27
-#: ui/library/sources.py:673 ui/shortcuts.py:182
+#: ui/library/sources.py:673 ui/shortcuts.py:183
 msgid "New Playlist"
 msgstr ""
 
-#: ui/shortcuts.py:183
+#: ui/shortcuts.py:184
 msgid "Creates a playlist in the folder shown."
 msgstr ""
 
-#: ui/shortcuts.py:184
+#: ui/shortcuts.py:185
 msgid "New Playlist Folder"
 msgstr ""
 
-#: ui/shortcuts.py:185
+#: ui/shortcuts.py:186
 msgid "Creates a playlist folder in the folder shown."
 msgstr ""
 
-#: ui/library/actions.py:62 ui/shortcuts.py:186
+#: ui/library/actions.py:62 ui/shortcuts.py:187
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr ""
 
-#: ui/shortcuts.py:187
+#: ui/shortcuts.py:188
 msgid ""
 "Analyzes the selected tracks in full. Their stored analysis and edits are"
 " replaced."
 msgstr ""
 
-#: ui/library/actions.py:59 ui/library/actions.py:136 ui/shortcuts.py:188
+#: ui/library/actions.py:59 ui/library/actions.py:136 ui/shortcuts.py:189
 msgid "Remove from Library"
 msgstr ""
 
-#: ui/library/actions.py:68 ui/shortcuts.py:189
+#: ui/library/actions.py:68 ui/shortcuts.py:190
 msgid "Remove from Playlist"
 msgstr ""
 
-#: ui/shortcuts.py:191
+#: ui/shortcuts.py:192
 #, python-brace-format
 msgid "Show the {page} page"
 msgstr ""
 
-#: ui/edit_panel/panel.py:226 ui/shortcuts.py:193
+#: ui/edit_panel/panel.py:226 ui/shortcuts.py:194
 msgid "Undo Changes"
 msgstr ""
 
-#: ui/edit_panel/panel.py:230 ui/shortcuts.py:194
+#: ui/edit_panel/panel.py:230 ui/shortcuts.py:195
 msgid "Redo Changes"
 msgstr ""
 
-#: ui/edit_panel/panel.py:234 ui/shortcuts.py:195
+#: ui/edit_panel/panel.py:234 ui/shortcuts.py:196
 msgid "Save Edits"
 msgstr ""
 
-#: ui/shortcuts.py:198
+#: ui/shortcuts.py:199
 msgid "Start earlier"
 msgstr ""
 
-#: ui/shortcuts.py:199 ui/shortcuts.py:202
+#: ui/shortcuts.py:200 ui/shortcuts.py:203
 msgid ""
 "Key and Phrase pages: moves the current segment's start by a beat or a "
 "bar (the boundary step)."
 msgstr ""
 
-#: ui/shortcuts.py:201
+#: ui/shortcuts.py:202
 msgid "Start later"
 msgstr ""
 
-#: ui/shortcuts.py:204
+#: ui/shortcuts.py:205
 msgid "End earlier"
 msgstr ""
 
-#: ui/shortcuts.py:205 ui/shortcuts.py:208
+#: ui/shortcuts.py:206 ui/shortcuts.py:209
 msgid ""
 "Key and Phrase pages: moves the current segment's end by a beat or a bar "
 "(the boundary step)."
 msgstr ""
 
-#: ui/shortcuts.py:207
+#: ui/shortcuts.py:208
 msgid "End later"
 msgstr ""
 
-#: ui/shortcuts.py:210
+#: ui/shortcuts.py:211
 msgid "Split at the playhead"
 msgstr ""
 
-#: ui/shortcuts.py:211
+#: ui/shortcuts.py:212
 msgid "Beatgrid, Key and Phrase pages: splits the current segment."
 msgstr ""
 
-#: ui/shortcuts.py:212
+#: ui/shortcuts.py:213
 msgid "Merge the previous segment"
 msgstr ""
 
-#: ui/shortcuts.py:213
+#: ui/shortcuts.py:214
 msgid ""
 "Beatgrid, Key and Phrase pages: merges the previous segment into the "
 "current one."
 msgstr ""
 
-#: ui/shortcuts.py:214
+#: ui/shortcuts.py:215
 msgid "Merge the next segment"
 msgstr ""
 
-#: ui/shortcuts.py:215
+#: ui/shortcuts.py:216
 msgid ""
 "Beatgrid, Key and Phrase pages: merges the next segment into the current "
 "one."
 msgstr ""
 
-#: ui/shortcuts.py:216
+#: ui/shortcuts.py:217
 msgid "Reanalyze the current segment"
 msgstr ""
 
-#: ui/shortcuts.py:217 ui/shortcuts.py:220 ui/shortcuts.py:224
+#: ui/shortcuts.py:218 ui/shortcuts.py:221 ui/shortcuts.py:225
 msgid "Works on the Beatgrid and Key pages."
 msgstr ""
 
-#: ui/shortcuts.py:218
+#: ui/shortcuts.py:219
 msgid "Reanalyze the whole track"
 msgstr ""
 
-#: ui/shortcuts.py:219
+#: ui/shortcuts.py:220
 msgid ""
 "Works on the Key and Phrase pages; on the CUE page, reanalyzes the "
 "JumpCUEs."
 msgstr ""
 
-#: ui/shortcuts.py:220
+#: ui/shortcuts.py:221
 msgid "Edit scope: the whole track"
 msgstr ""
 
-#: ui/shortcuts.py:223
+#: ui/shortcuts.py:224
 msgid "Edit scope: the current segment"
 msgstr ""
 
-#: ui/shortcuts.py:225
+#: ui/shortcuts.py:226
 msgid "Boundary step: one beat"
 msgstr ""
 
-#: ui/shortcuts.py:225 ui/shortcuts.py:227
+#: ui/shortcuts.py:226 ui/shortcuts.py:228
 msgid "Works on the Key and Phrase pages."
 msgstr ""
 
-#: ui/shortcuts.py:227
+#: ui/shortcuts.py:228
 msgid "Boundary step: one bar"
 msgstr ""
 
-#: ui/shortcuts.py:230
+#: ui/shortcuts.py:231
 msgid "Shift half a beat earlier"
 msgstr ""
 
-#: ui/shortcuts.py:231
+#: ui/shortcuts.py:232
 msgid "Shift 10 ms earlier"
 msgstr ""
 
-#: ui/shortcuts.py:232
+#: ui/shortcuts.py:233
 msgid "Shift 1 ms earlier"
 msgstr ""
 
-#: ui/shortcuts.py:233
+#: ui/shortcuts.py:234
 msgid "Shift 1 ms later"
 msgstr ""
 
-#: ui/shortcuts.py:234
+#: ui/shortcuts.py:235
 msgid "Shift 10 ms later"
 msgstr ""
 
-#: ui/shortcuts.py:235
+#: ui/shortcuts.py:236
 msgid "Shift half a beat later"
 msgstr ""
 
-#: ui/shortcuts.py:236
+#: ui/shortcuts.py:237
 msgid "ZERO"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:236
+#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:237
 msgid "Clear the reference BPM and the tap history."
 msgstr ""
 
-#: ui/shortcuts.py:237
+#: ui/shortcuts.py:238
 msgid "TAP"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:237
+#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:238
 msgid "Tap the beat to set the reference BPM."
 msgstr ""
 
-#: ui/shortcuts.py:238
+#: ui/shortcuts.py:239
 msgid "Assign the reference BPM"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:239
+#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:240
 msgid ""
 "Assign the reference BPM to the current segment, with the downbeat at its"
 " start."
 msgstr ""
 
-#: ui/shortcuts.py:240
+#: ui/shortcuts.py:241
 msgid "Ramp: the starting tempo"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:241
+#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:242
 msgid ""
 "Make the reference BPM the current segment's starting tempo, ramping to "
 "its end tempo. The first beat stays."
 msgstr ""
 
-#: ui/shortcuts.py:243
+#: ui/shortcuts.py:244
 msgid "Ramp: the ending tempo"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:109 ui/shortcuts.py:244
+#: ui/edit_panel/beatgrid.py:109 ui/shortcuts.py:245
 msgid ""
 "Make the reference BPM the current segment's ending tempo, ramping from "
 "its start tempo. The first beat stays."
 msgstr ""
 
-#: ui/shortcuts.py:246
+#: ui/shortcuts.py:247
 msgid "Downbeat at the playhead"
 msgstr ""
 
-#: ui/edit_panel/beatgrid.py:117 ui/shortcuts.py:247
+#: ui/edit_panel/beatgrid.py:117 ui/shortcuts.py:248
 msgid "Make the beat nearest the playhead the current segment's downbeat."
 msgstr ""
 
-#: ui/shortcuts.py:248
+#: ui/shortcuts.py:249
 msgid "BPM x1/2"
 msgstr ""
 
-#: ui/shortcuts.py:249
+#: ui/shortcuts.py:250
 msgid "BPM x2"
 msgstr ""
 
-#: ui/shortcuts.py:250
+#: ui/shortcuts.py:251
 #, python-brace-format
 msgid "Time signature {meter}"
 msgstr ""
 
-#: ui/edit_panel/key.py:98 ui/shortcuts.py:253
+#: ui/edit_panel/key.py:98 ui/shortcuts.py:254
 msgid "Pick the key"
 msgstr ""
 
-#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:253
+#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:254
 msgid "Pick the key (Alphanumeric wheel)"
 msgstr ""
 
-#: ui/shortcuts.py:255
+#: ui/shortcuts.py:256
 msgid "A semitone down"
 msgstr ""
 
-#: ui/shortcuts.py:256
+#: ui/shortcuts.py:257
 msgid "A semitone up"
 msgstr ""
 
-#: ui/shortcuts.py:257
-msgid "Circle of fifths -1"
-msgstr ""
-
 #: ui/shortcuts.py:258
-msgid "One step down the circle of fifths (Alphanumeric -1)"
+msgid "Circle of fifths −1"
 msgstr ""
 
 #: ui/shortcuts.py:259
-msgid "Circle of fifths +1"
+msgid "One step down the circle of fifths (Alphanumeric −1)"
 msgstr ""
 
 #: ui/shortcuts.py:260
-msgid "One step up the circle of fifths (Alphanumeric +1)"
+msgid "Circle of fifths +1"
 msgstr ""
 
 #: ui/shortcuts.py:261
-msgid "Relative major / minor"
+msgid "One step up the circle of fifths (Alphanumeric +1)"
 msgstr ""
 
 #: ui/shortcuts.py:262
+msgid "Relative major / minor"
+msgstr ""
+
+#: ui/shortcuts.py:263
 msgid "Merge the same keys"
 msgstr ""
 
-#: ui/edit_panel/key.py:82 ui/shortcuts.py:263
+#: ui/edit_panel/key.py:82 ui/shortcuts.py:264
 msgid "Merge every run of neighboring segments with the same key."
 msgstr ""
 
-#: ui/shortcuts.py:264
+#: ui/shortcuts.py:265
 msgid "Listening aid: root"
 msgstr ""
 
-#: ui/shortcuts.py:265
+#: ui/shortcuts.py:266
 msgid "Listening aid: root and fifth"
 msgstr ""
 
-#: ui/shortcuts.py:266
+#: ui/shortcuts.py:267
 msgid "Listening aid: tonic chord"
 msgstr ""
 
-#: ui/shortcuts.py:268
+#: ui/shortcuts.py:269
 msgid "CUE points from the phrases"
 msgstr ""
 
-#: ui/shortcuts.py:269
+#: ui/shortcuts.py:270
 msgid ""
 "Replace the CUE points with the ones the CUE rules give the current "
 "phrases."
 msgstr ""
 
-#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:270
+#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:271
 msgid "Unassign the current phrase (UNASSIGNED)"
 msgstr ""
 
-#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:271
+#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:272
 #, python-brace-format
 msgid "Label the current phrase {label}"
 msgstr ""
 
-#: ui/shortcuts.py:345
+#: ui/shortcuts.py:346
 #, python-brace-format
 msgid ""
 "Another program on this computer takes {keys}: these shortcuts do not "
 "work (Settings > Shortcuts)."
 msgstr ""
 
-#: ui/shortcuts.py:388
+#: ui/shortcuts.py:389
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr ""
