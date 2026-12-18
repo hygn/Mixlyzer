@@ -3,6 +3,7 @@ destination folder (on a thread of its own), also when asked before its analysis
 track is chosen); a track without a beatgrid said, nothing written; a file there overwritten only when the user says
 so; at the tempo changed (in % or as a target BPM from the track's BPM) or the track's own."""
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -202,3 +203,81 @@ class ExportTempoMapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _Tracks:
+    """Several tracks' library: each one's analysis asked on the export's thread (never the GUI's)."""
+
+    def __init__(self, analyses: dict):
+        self.analyses, self.threads = analyses, set()
+
+    def read(self, *_args, **_kwargs):
+        raise AssertionError("several tracks are read on the export's thread")
+
+    def call(self, _job, uid):
+        self.threads.add(threading.get_ident())
+        return self.analyses.get(uid)
+
+
+class ExportTempoMapsTests(unittest.TestCase):
+    """Several tracks selected: a tempo map each, named by each track's own BPM, written on a thread; the files
+    there asked about once; a track without a beatgrid or an analysis said, the others written; the render off."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        boxes = mock.patch.multiple(QtWidgets.QMessageBox, information=mock.DEFAULT, warning=mock.DEFAULT,
+                                    critical=mock.DEFAULT, question=mock.DEFAULT)
+        self.boxes = boxes.start()
+        self.addCleanup(boxes.stop)
+        folder = Path(self.dir.name)
+        self.rows = [TrackRow(uid=f"{UID[:-1]}{i}", path=str(folder / f"{i}.flac"), title=title, bpm=bpm)
+                     for i, (title, bpm) in enumerate((("ヴヴヴ", 120.0), ("ヴヴヴ", 100.0), ("Other", None),
+                                                       ("Empty", 90.0), ("Gone", 90.0)))]
+        grid = analysis(0.5 * np.arange(64))
+        self.library = _Tracks({self.rows[0].uid: grid, self.rows[1].uid: grid, self.rows[2].uid: grid,
+                                self.rows[3].uid: analysis([])})
+        self.panel = ExportTrackPanel(self.library)
+        self.panel.set_tracks(self.rows)
+
+    def test_a_tempo_map_each(self):
+        panel = self.panel
+        self.assertEqual(panel.lbl_title.text(), "5 tracks")
+        self.assertEqual(panel.dest_edit.text(), self.dir.name)          # their one folder
+        self.assertFalse(panel.btn_render.isEnabled())                    # one track's
+        self.assertFalse(panel.spn_bpm.isEnabled())                       # a target BPM: one track's
+        panel.spn_tempo.setValue(10.0)
+        panel.export_tempo_map()
+        finish(panel)
+        folder = Path(self.dir.name)
+        self.assertEqual(sorted(p.name for p in folder.iterdir()),
+                         ["Other_tempo_map_+10.00%.mid", "ヴヴヴ_tempo_map_110BPM.mid", "ヴヴヴ_tempo_map_132BPM.mid"])
+        self.assertAlmostEqual(tempos((folder / "ヴヴヴ_tempo_map_132BPM.mid").read_bytes())[0], 132.0, places=2)
+        self.assertNotIn(threading.get_ident(), self.library.threads)
+        (call,) = self.boxes["warning"].call_args_list                    # written, and the two that were not
+        text = call.args[2]
+        self.assertIn("3 files were written into", text)
+        self.assertIn("Empty: The track has no beatgrid to write.", text)
+        self.assertIn("Gone: The track's analysis could not be read.", text)
+        self.assertTrue(panel.btn_tempo_map.isEnabled())
+
+    def test_the_files_there_asked_about_once(self):
+        folder = Path(self.dir.name)
+        for name in ("ヴヴヴ_tempo_map.mid", "Other_tempo_map.mid"):
+            (folder / name).write_bytes(b"kept")
+        self.boxes["question"].return_value = QtWidgets.QMessageBox.No       # skipped
+        self.panel.export_tempo_map()
+        finish(self.panel)
+        self.boxes["question"].assert_called_once()
+        self.assertEqual((folder / "ヴヴヴ_tempo_map.mid").read_bytes(), b"kept")
+        self.assertTrue((folder / "ヴヴヴ_tempo_map_2.mid").read_bytes().startswith(b"MThd"))
+        self.assertIn("2 files there were skipped.", self.boxes["warning"].call_args.args[2])
+        self.boxes["question"].return_value = QtWidgets.QMessageBox.Cancel   # nothing written
+        (folder / "ヴヴヴ_tempo_map_2.mid").unlink()
+        self.panel.export_tempo_map()
+        finish(self.panel)
+        self.assertFalse((folder / "ヴヴヴ_tempo_map_2.mid").exists())
+        self.boxes["question"].return_value = QtWidgets.QMessageBox.Yes      # overwritten
+        self.panel.export_tempo_map()
+        finish(self.panel)
+        self.assertTrue((folder / "Other_tempo_map.mid").read_bytes().startswith(b"MThd"))

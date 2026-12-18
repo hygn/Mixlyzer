@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 14:48+0900\n"
+"POT-Creation-Date: 2026-12-18 15:00+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -585,7 +585,7 @@ msgid "Beat jump"
 msgstr "ビートジャンプ"
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:188
+#: ui/library/tabs/export.py:201
 msgid "Tempo"
 msgstr "テンポ"
 
@@ -1405,7 +1405,7 @@ msgstr "キーを解析中"
 
 #: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:221
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:234
 msgid "Key"
 msgstr "キー"
 
@@ -3530,8 +3530,8 @@ msgid ""
 msgstr "MIDI コントローラーには Native オーディオエンジンが必要です: 環境設定 > オーディオ > エンジン。"
 
 # | msgid "none"
-#: ui/config/midi.py:211 ui/library/tabs/sync.py:1383
-#: ui/library/tabs/sync.py:1540
+#: ui/config/midi.py:211 ui/library/tabs/sync.py:1389
+#: ui/library/tabs/sync.py:1546
 msgid "None"
 msgstr "なし"
 
@@ -5755,10 +5755,10 @@ msgstr[0] "{count} 個のファイルを読めませんでした。そのトラ�
 msgid "The library already holds what the files' tags hold."
 msgstr "ライブラリはすでにファイルのタグと同じです。"
 
-#: ui/library/actions.py:306 ui/library/tabs/export.py:512
-#: ui/library/tabs/export.py:698 ui/library/tabs/sync.py:392
-#: ui/library/tabs/sync.py:508 ui/library/tabs/sync.py:725
-#: ui/library/tabs/sync.py:1017
+#: ui/library/actions.py:306 ui/library/tabs/export.py:563
+#: ui/library/tabs/export.py:792 ui/library/tabs/export.py:867
+#: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
+#: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
 msgid "The track's analysis could not be read."
 msgstr "トラックの解析を読み込めませんでした。"
 
@@ -5783,14 +5783,14 @@ msgid "Artwork"
 msgstr "アートワーク"
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:152 ui/library/tabs/sync.py:101
+#: ui/library/tabs/export.py:165 ui/library/tabs/sync.py:101
 #: ui/library/tabs/sync.py:114 ui/library/tabs/tieup_editor.py:193
 #: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr "タイトル"
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:153 ui/library/tabs/sync.py:102
+#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:102
 #: ui/library/tabs/sync.py:115 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr "アーティスト"
@@ -5921,7 +5921,7 @@ msgstr "インポート"
 msgid "Now"
 msgstr "現在"
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1558
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1564
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr "ファイル"
@@ -6471,7 +6471,7 @@ msgstr ""
 "トラックのオーディオファイル。ファイルを移動したり名前を変更したりしたときに指定してください。\n"
 "解析、プレイリスト、CUE はトラックに残ります。"
 
-#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:140
+#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:153
 msgid "Browse..."
 msgstr "参照..."
 
@@ -6508,38 +6508,38 @@ msgstr ""
 "ファイルがありません:\n"
 "{path}"
 
-#: ui/library/tabs/export.py:154 ui/library/tabs/sync.py:103
+#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:103
 msgid "Source"
 msgstr "ソース"
 
-#: ui/library/tabs/export.py:155
+#: ui/library/tabs/export.py:168
 msgid "Destination Folder"
 msgstr "保存先フォルダー"
 
 # | msgid "Tempo Analyzing"
 # | msgid "Tempo range"
-#: ui/library/tabs/export.py:158
+#: ui/library/tabs/export.py:171
 msgid "Tempo Change"
 msgstr "テンポ変更"
 
 # | msgid "" "<p>The tempo map of the audio rendered at the tempo changed;
 # off,
 # | of the " "track as it is.</p>"
-#: ui/library/tabs/export.py:159
+#: ui/library/tabs/export.py:172
 #, python-format
 msgid ""
 "<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
 "the track's, or a target BPM.</p>"
 msgstr "<p>レンダリングするオーディオとテンポマップのテンポ: トラックのテンポから最大 ±100%、または目標 BPM。</p>"
 
-#: ui/library/tabs/export.py:189
+#: ui/library/tabs/export.py:202
 msgid "Target BPM"
 msgstr "目標 BPM"
 
 # | msgid "Tempo Analyzing"
 # | msgid "Tempo range"
 # | msgid "Tempo Change"
-#: ui/library/tabs/export.py:193
+#: ui/library/tabs/export.py:206
 msgid "Key Change"
 msgstr "キー変更"
 
@@ -6551,7 +6551,7 @@ msgstr "キー変更"
 # | shift of " "±{max} semitones at most from the track's, as the deck's KEY,
 # or
 # | the key " "aimed at.</p>"
-#: ui/library/tabs/export.py:194
+#: ui/library/tabs/export.py:207
 #, python-brace-format
 msgid ""
 "<p>The key for the rendered audio and the tempo map: up to ±{max} "
@@ -6560,21 +6560,21 @@ msgstr "<p>レンダリングするオーディオとテンポマップのキー
 
 # | msgid "Move Up"
 # | msgid "A semitone up"
-#: ui/library/tabs/export.py:206
+#: ui/library/tabs/export.py:219
 msgid " semitones"
 msgstr " 半音"
 
-#: ui/library/tabs/export.py:209
+#: ui/library/tabs/export.py:222
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr "目標キー (トラックと同じメジャー / マイナー)。近いほうへシフトします。"
 
 # | msgid "Target BPM"
-#: ui/library/tabs/export.py:222
+#: ui/library/tabs/export.py:235
 msgid "Target Key"
 msgstr "目標キー"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:225
+#: ui/library/tabs/export.py:238
 msgid "Render Audio"
 msgstr "オーディオのレンダリング"
 
@@ -6583,7 +6583,7 @@ msgstr "オーディオのレンダリング"
 # cue
 # | jumped " "to), at the tempo changed, or both.</p>"
 # | jumped " "to), at the tempo and / or the key changed, or all of them.</p>"
-#: ui/library/tabs/export.py:226
+#: ui/library/tabs/export.py:239
 msgid ""
 "<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
@@ -6591,22 +6591,22 @@ msgstr "<p>トラックを WAV ファイルに書き出します: そのまま�
 
 # | msgid "Beat"
 # | msgid "Beat jump"
-#: ui/library/tabs/export.py:228
+#: ui/library/tabs/export.py:241
 msgid "No jump"
 msgstr "ジャンプなし"
 
-#: ui/library/tabs/export.py:230
+#: ui/library/tabs/export.py:243
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr "オーディオがジャンプする元の JumpCUE (ジャンプなし: トラック全体)。"
 
-#: ui/library/tabs/export.py:231
+#: ui/library/tabs/export.py:244
 msgid "The JumpCUE the audio jumps to."
 msgstr "オーディオのジャンプ先の JumpCUE。"
 
 # | msgid "Clear the reference BPM and the tap history"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
-#: ui/library/tabs/export.py:233 ui/library/tabs/export.py:257
+#: ui/library/tabs/export.py:246 ui/library/tabs/export.py:270
 msgid "At the changed tempo"
 msgstr "変更したテンポで"
 
@@ -6614,13 +6614,13 @@ msgstr "変更したテンポで"
 # | msgid "The reference BPM as the starting tempo (ramp)"
 # | msgid "Ramp: the starting tempo"
 # | msgid "At the changed tempo"
-#: ui/library/tabs/export.py:235 ui/library/tabs/export.py:261
+#: ui/library/tabs/export.py:248 ui/library/tabs/export.py:274
 msgid "At the changed key"
 msgstr "変更したキーで"
 
 # | msgid "Available with the native audio engine only."
 # | msgid "The spectrum needs the native audio engine."
-#: ui/library/tabs/export.py:241
+#: ui/library/tabs/export.py:254
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr "テンポの変更には Native オーディオエンジンが必要ですが、ビルドされていません。"
 
@@ -6628,27 +6628,27 @@ msgstr "テンポの変更には Native オーディオエンジンが必要で�
 # | msgid "The spectrum needs the native audio engine."
 # | msgid "The tempo is changed by the native audio engine, which is not
 # built."
-#: ui/library/tabs/export.py:243
+#: ui/library/tabs/export.py:256
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr "キーの変更には Native オーディオエンジンが必要ですが、ビルドされていません。"
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: ui/library/tabs/export.py:244
+#: ui/library/tabs/export.py:257
 msgid "Render"
 msgstr "レンダリング"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:247
+#: ui/library/tabs/export.py:260
 msgid "Jump from"
 msgstr "ジャンプ元"
 
 # | msgid "jump points"
-#: ui/library/tabs/export.py:248
+#: ui/library/tabs/export.py:261
 msgid "Jump to"
 msgstr "ジャンプ先"
 
-#: ui/library/tabs/export.py:253
+#: ui/library/tabs/export.py:266
 msgid "DAW Tempo Map"
 msgstr "DAW テンポマップ"
 
@@ -6656,7 +6656,7 @@ msgstr "DAW テンポマップ"
 # (ramps
 # | too), " "bars and key changes. Put the audio at the project's start and
 # | import the" " file's tempo map there.</p>"
-#: ui/library/tabs/export.py:255
+#: ui/library/tabs/export.py:268
 msgid ""
 "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
 "the audio at the project's start and import the file's tempo map "
@@ -6665,7 +6665,7 @@ msgstr ""
 "<p>トラックのテンポ、小節、転調を DAW 用の MIDI "
 "ファイルに書き出します。オーディオをプロジェクトの先頭に置き、その位置にこのファイルのテンポマップを読み込んでください。</p>"
 
-#: ui/library/tabs/export.py:259
+#: ui/library/tabs/export.py:272
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
@@ -6674,13 +6674,13 @@ msgstr "<p>変更したテンポでレンダリングしたオーディオのテ
 # | msgid "" "<p>The tempo map of the audio rendered at the tempo changed;
 # off,
 # | of the " "track as it is.</p>"
-#: ui/library/tabs/export.py:263
+#: ui/library/tabs/export.py:276
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr "<p>変更したキーでレンダリングしたオーディオのキー (最も近い半音)。オフにすると元のトラックのキーです。</p>"
 
-#: ui/library/tabs/export.py:265
+#: ui/library/tabs/export.py:278
 msgid "Export MIDI"
 msgstr "MIDI を書き出し"
 
@@ -6689,74 +6689,94 @@ msgstr "MIDI を書き出し"
 # | for " "music analysis tools, naming its audio file by path and by a hash
 # of
 # | its " "audio, which tags do not change.</p>"
-#: ui/library/tabs/export.py:271
+#: ui/library/tabs/export.py:284
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
 "music analysis tools.</p>"
 msgstr "<p>トラックのビート、テンポ、キー、フレーズ、キューを音楽解析ツール用の JAMS ファイルに書き出します。</p>"
 
-#: ui/library/tabs/export.py:275
+#: ui/library/tabs/export.py:288
 msgid "Include file path"
 msgstr "ファイルのパスを含める"
 
-#: ui/library/tabs/export.py:277
+#: ui/library/tabs/export.py:290
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr "<p>オーディオファイルのパスをファイルに書き込みます。オフにすると、オーディオのハッシュだけでファイルを識別します。</p>"
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/library/tabs/export.py:279
+#: ui/library/tabs/export.py:292
 msgid "Include track UID"
 msgstr "トラック UID を含める"
 
-#: ui/library/tabs/export.py:281
+#: ui/library/tabs/export.py:294
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr "<p>このライブラリでのトラックの ID をファイルに書き込みます。</p>"
 
-#: ui/library/tabs/export.py:360
+#: ui/library/tabs/export.py:379
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr "元の {bpm} BPM から"
 
+#: ui/library/tabs/export.py:380
+msgid "from each track's BPM"
+msgstr "各トラックの BPM から"
+
 # | msgid "The track has no phrases to write."
-#: ui/library/tabs/export.py:361
+#: ui/library/tabs/export.py:381
 msgid "The track has no BPM."
 msgstr "このトラックには BPM がありません。"
 
-#: ui/library/tabs/export.py:421
+#: ui/library/tabs/export.py:441
 #, python-brace-format
 msgid "from {key}"
 msgstr "元の {key} から"
 
 # | msgid "The track has no phrases to write."
 # | msgid "The track has no BPM."
-#: ui/library/tabs/export.py:422
+# | msgid "The track's own key."
+#: ui/library/tabs/export.py:442
+msgid "from each track's key"
+msgstr "各トラックのキーから"
+
+# | msgid "The track has no phrases to write."
+# | msgid "The track has no BPM."
+#: ui/library/tabs/export.py:443
 msgid "The track has no key."
 msgstr "このトラックにはキーがありません。"
 
-#: ui/library/tabs/export.py:452 ui/library/tabs/export.py:565
-#: ui/library/tabs/export.py:608
+# | msgid "Export Track"
+# | msgid "Next track"
+#: ui/library/tabs/export.py:468 ui/library/tabs/sync.py:256
+#: ui/windows/reanalyze_dialog.py:20
+#, python-brace-format
+msgid "{count} track"
+msgid_plural "{count} tracks"
+msgstr[0] "{count} 曲"
+
+#: ui/library/tabs/export.py:502 ui/library/tabs/export.py:610
+#: ui/library/tabs/export.py:653
 msgid "Source file not found at the specified path."
 msgstr "指定したパスにソースファイルがありません。"
 
-#: ui/library/tabs/export.py:455
+#: ui/library/tabs/export.py:505
 msgid "Source path is invalid."
 msgstr "ソースのパスが無効です。"
 
-#: ui/library/tabs/export.py:463
+#: ui/library/tabs/export.py:514
 msgid "Select Destination Folder"
 msgstr "保存先フォルダーを選択"
 
-#: ui/library/tabs/export.py:472
+#: ui/library/tabs/export.py:523
 msgid "No track is selected."
 msgstr "トラックが選択されていません。"
 
-#: ui/library/tabs/export.py:476
+#: ui/library/tabs/export.py:527
 msgid "Please select a destination folder."
 msgstr "保存先フォルダーを選択してください。"
 
-#: ui/library/tabs/export.py:482
+#: ui/library/tabs/export.py:533
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
@@ -6765,7 +6785,7 @@ msgstr ""
 "保存先フォルダーを作成できません:\n"
 "{error}"
 
-#: ui/library/tabs/export.py:493
+#: ui/library/tabs/export.py:544
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
@@ -6774,11 +6794,13 @@ msgstr ""
 "「{name}」はすでに存在します。\n"
 "上書きしますか?"
 
-#: ui/library/tabs/export.py:549
-msgid "The track has no beatgrid to write."
-msgstr "このトラックには書き出すビートグリッドがありません。"
+# | msgid "The file could not be written: {error}"
+# | msgid "The file could not be read: {error}"
+#: ui/library/tabs/export.py:630
+msgid "The audio file could not be read."
+msgstr "オーディオファイルを読み込めませんでした。"
 
-#: ui/library/tabs/export.py:551 ui/library/tabs/export.py:592
+#: ui/library/tabs/export.py:637 ui/library/tabs/export.py:903
 #: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
 #: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
 #: ui/windows/diagnostics_dialog.py:59
@@ -6787,22 +6809,16 @@ msgid "The file could not be written: {error}"
 msgstr "ファイルに書き込めません: {error}"
 
 # | msgid "The file could not be written: {error}"
-# | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:585
-msgid "The audio file could not be read."
-msgstr "オーディオファイルを読み込めませんでした。"
-
-# | msgid "The file could not be written: {error}"
-#: ui/library/tabs/export.py:594
+#: ui/library/tabs/export.py:639
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr "JAMS ファイルを作成できませんでした: {error}"
 
-#: ui/library/tabs/export.py:615
+#: ui/library/tabs/export.py:660
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr "ジャンプ元とは別の JumpCUE をジャンプ先に選んでください。"
 
-#: ui/library/tabs/export.py:623
+#: ui/library/tabs/export.py:668
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
@@ -6811,33 +6827,92 @@ msgstr "このテンポではオーディオが {minutes} 分を超えるため�
 
 # | msgid "Phrase reanalysis completed"
 # | msgid "The track's analysis could not be read."
-#: ui/library/tabs/export.py:632
+#: ui/library/tabs/export.py:677
 msgid "The track's own file is not written over."
 msgstr "トラックの元のファイルには上書きしません。"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "The file could not be read: {error}"
-#: ui/library/tabs/export.py:645
+#: ui/library/tabs/export.py:690
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr "オーディオをレンダリングできませんでした: {error}"
 
 # | msgid "Starting the reading worker"
 # | msgid "Restarting the audio engine..."
-#: ui/library/tabs/export.py:658
+#: ui/library/tabs/export.py:702
 msgid "Rendering the audio..."
 msgstr "オーディオをレンダリング中..."
 
 # | msgid "Writing the tags..."
-#: ui/library/tabs/export.py:658
+#: ui/library/tabs/export.py:702
 msgid "Writing the tempo map..."
 msgstr "テンポマップを書き込み中..."
 
-#: ui/library/tabs/export.py:659
+#: ui/library/tabs/export.py:703
 msgid "Writing the JAMS file..."
 msgstr "JAMS ファイルを書き込み中..."
 
-#: ui/library/tabs/export.py:669
+# | msgid "Reading the file's tags..."
+#: ui/library/tabs/export.py:729
+msgid "Finding the files..."
+msgstr "ファイルを探しています..."
+
+#: ui/library/tabs/export.py:766
+#, python-brace-format
+msgid ""
+"{count} file is already in the destination folder. Overwrite it? (No: it "
+"is skipped)"
+msgid_plural ""
+"{count} files are already in the destination folder. Overwrite them? (No:"
+" they are skipped)"
+msgstr[0] "保存先フォルダーにすでに {count} 個のファイルがあります。上書きしますか? (いいえ: スキップします)"
+
+# | msgid "Writing the tags..."
+# | msgid "Writing the tags... {done} / {total}"
+#: ui/library/tabs/export.py:804
+#, python-brace-format
+msgid "Writing the tempo maps... {done} / {total}"
+msgstr "テンポマップを書き込み中... {done} / {total}"
+
+# | msgid "The file could not be written: {error}"
+# | msgid "The file could not be read: {error}"
+# | msgid "{n} file could not be read:"
+# | msgid_plural "{n} files could not be read:"
+# | msgid "{count} file could not be written."
+# | msgid_plural "{count} files could not be written."
+#: ui/library/tabs/export.py:821
+#, python-brace-format
+msgid "{count} file was written into {folder}."
+msgid_plural "{count} files were written into {folder}."
+msgstr[0] "{count} 個のファイルを {folder} に書き込みました。"
+
+# | msgid "The file could not be written: {error}"
+# | msgid "The file could not be read: {error}"
+# | msgid "{n} file could not be read:"
+# | msgid_plural "{n} files could not be read:"
+# | msgid "{count} file could not be written."
+# | msgid_plural "{count} files could not be written."
+#: ui/library/tabs/export.py:824
+#, python-brace-format
+msgid "{count} file there was skipped."
+msgid_plural "{count} files there were skipped."
+msgstr[0] "すでにあった {count} 個のファイルはスキップしました。"
+
+# | msgid "{title}: {relation}"
+#: ui/library/tabs/export.py:826 ui/library/tabs/sync.py:599
+#: ui/library/tabs/sync.py:1120
+#, python-brace-format
+msgid "{title}: {error}"
+msgstr "{title}: {error}"
+
+# | msgid "as written"
+# | msgid "As written"
+#: ui/library/tabs/export.py:828
+msgid "Nothing was written."
+msgstr "何も書き込みませんでした。"
+
+#: ui/library/tabs/export.py:838
 #, python-brace-format
 msgid ""
 "Export completed:\n"
@@ -6845,6 +6920,10 @@ msgid ""
 msgstr ""
 "エクスポートが完了しました:\n"
 "{files}"
+
+#: ui/library/tabs/export.py:901
+msgid "The track has no beatgrid to write."
+msgstr "このトラックには書き出すビートグリッドがありません。"
 
 #: ui/library/tabs/sync.py:105
 msgid "File Tags"
@@ -6915,7 +6994,7 @@ msgstr "Serato のテンポマップ"
 
 #: ui/library/tabs/sync.py:144 ui/library/tabs/sync.py:733
 #: ui/library/tabs/sync.py:950 ui/library/tabs/sync.py:971
-#: ui/library/tabs/sync.py:1119 ui/library/tabs/sync.py:1557
+#: ui/library/tabs/sync.py:1119 ui/library/tabs/sync.py:1563
 msgid "Write Tags"
 msgstr "タグを書き込む"
 
@@ -6979,14 +7058,6 @@ msgid ""
 msgstr ""
 "<p>トラックの rekordbox の解析を、フレーズを書き込む前の状態にバックアップから戻します。rekordbox "
 "は終了している必要があります。</p>"
-
-# | msgid "Export Track"
-# | msgid "Next track"
-#: ui/library/tabs/sync.py:256 ui/windows/reanalyze_dialog.py:20
-#, python-brace-format
-msgid "{count} track"
-msgid_plural "{count} tracks"
-msgstr[0] "{count} 曲"
 
 #: ui/library/tabs/sync.py:306
 msgid ""
@@ -7107,13 +7178,7 @@ msgid "{count} track could not be written."
 msgid_plural "{count} tracks could not be written."
 msgstr[0] "{count} 曲に書き込めませんでした。"
 
-# | msgid "{title}: {relation}"
-#: ui/library/tabs/sync.py:599 ui/library/tabs/sync.py:1120
-#, python-brace-format
-msgid "{title}: {error}"
-msgstr "{title}: {error}"
-
-#: ui/library/tabs/sync.py:621 ui/library/tabs/sync.py:1494
+#: ui/library/tabs/sync.py:621 ui/library/tabs/sync.py:1500
 #, python-brace-format
 msgid "rekordbox's analysis file could not be read: {error}"
 msgstr "rekordbox の解析ファイルを読み込めませんでした: {error}"
@@ -7143,7 +7208,7 @@ msgid "Putting the files back..."
 msgstr "ファイルを戻しています..."
 
 #: ui/library/tabs/sync.py:660 ui/library/tabs/sync.py:664
-#: ui/library/tabs/sync.py:1493
+#: ui/library/tabs/sync.py:1499
 #, python-brace-format
 msgid "rekordbox's analysis file could not be written: {error}"
 msgstr "rekordbox の解析ファイルに書き込めませんでした: {error}"
@@ -7346,22 +7411,22 @@ msgstr "Serato にはメモリーキューがないため、CUEポイントは�
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr "Serato のホットキューは 8 つです。空きスロットのない CUEポイントは省かれます。"
 
-#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1384
+#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1390
 msgid "The analysis file (.EXT)"
 msgstr "解析ファイル (.EXT)"
 
-#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1385
+#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1391
 msgid "The track's analysis folder"
 msgstr "トラックの解析フォルダー全体"
 
-#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1541
+#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1547
 msgid "The tags only"
 msgstr "タグのみ"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1544
+#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1550
 msgid "The whole file"
 msgstr "ファイル全体"
 
@@ -7378,46 +7443,46 @@ msgid ""
 "last verse."
 msgstr "このムードにはこれ以上ヴァースがありません。最後のヴァース以降のまとまりは最後のヴァースになります。"
 
-#: ui/library/tabs/sync.py:1322 ui/library/tabs/sync.py:1455
+#: ui/library/tabs/sync.py:1322 ui/library/tabs/sync.py:1461
 msgid "(none)"
 msgstr "(なし)"
 
-#: ui/library/tabs/sync.py:1379 ui/library/tabs/sync.py:1536
+#: ui/library/tabs/sync.py:1385 ui/library/tabs/sync.py:1542
 msgid "Backup before writing"
 msgstr "書き込み前のバックアップ"
 
-#: ui/library/tabs/sync.py:1384
+#: ui/library/tabs/sync.py:1390
 msgid "The one file the phrases are written into."
 msgstr "フレーズが書き込まれる 1 つのファイルです。"
 
 # | msgid "Reading rekordbox's analysis of the track..."
-#: ui/library/tabs/sync.py:1386
+#: ui/library/tabs/sync.py:1392
 msgid "All of rekordbox's analysis files of the track."
 msgstr "このトラックの rekordbox の解析ファイルすべて。"
 
-#: ui/library/tabs/sync.py:1395
+#: ui/library/tabs/sync.py:1401
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr "{folder} に保管されます。元に戻すには元の場所にコピーし直してください。"
 
-#: ui/library/tabs/sync.py:1404
+#: ui/library/tabs/sync.py:1410
 msgid "Write Phrases"
 msgstr "フレーズを書き込む"
 
-#: ui/library/tabs/sync.py:1435
+#: ui/library/tabs/sync.py:1441
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr "「{file}」の rekordbox のフレーズが変わります:"
 
-#: ui/library/tabs/sync.py:1439
+#: ui/library/tabs/sync.py:1445
 msgid "rekordbox now"
 msgstr "現在の rekordbox"
 
-#: ui/library/tabs/sync.py:1440 ui/library/tabs/sync.py:1559
+#: ui/library/tabs/sync.py:1446 ui/library/tabs/sync.py:1565
 msgid "Written"
 msgstr "書き込む値"
 
-#: ui/library/tabs/sync.py:1480
+#: ui/library/tabs/sync.py:1486
 #, python-brace-format
 msgid ""
 "The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is "
@@ -7431,7 +7496,7 @@ msgstr ""
 # | msgid "" "The file's hot cues {slots} stay: Settings > Library > Serato
 # | keeps the " "file's hot cues in the slots left, those written here before
 # | too (a " "JumpCUE removed since). Turn that off to replace them all."
-#: ui/library/tabs/sync.py:1500
+#: ui/library/tabs/sync.py:1506
 #, python-brace-format
 msgid ""
 "The file's hot cues {slots} stay, as Settings > Library > Serato keeps "
@@ -7441,27 +7506,27 @@ msgstr ""
 "が空いたスロットにファイルのホットキューを残します。すべて置き換えるにはそのオプションをオフにしてください。"
 
 # | msgid "{field}: {warning}"
-#: ui/library/tabs/sync.py:1532
+#: ui/library/tabs/sync.py:1538
 #, python-brace-format
 msgid "{file}: {field}: {warning}"
 msgstr "{file}: {field}: {warning}"
 
-#: ui/library/tabs/sync.py:1533
+#: ui/library/tabs/sync.py:1539
 #, python-brace-format
 msgid "{field}: {warning}"
 msgstr "{field}: {warning}"
 
-#: ui/library/tabs/sync.py:1542
+#: ui/library/tabs/sync.py:1548
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr "書き込みで置き換わる部分のバイト (数 KB、カバー画像があればそれ以上): オーディオがそのままである限り、ファイルを正確に元に戻せます。"
 
-#: ui/library/tabs/sync.py:1544
+#: ui/library/tabs/sync.py:1550
 msgid "A copy of the whole file, as large as it is."
 msgstr "ファイル全体のコピー (ファイルと同じサイズ)。"
 
-#: ui/library/tabs/sync.py:1552
+#: ui/library/tabs/sync.py:1558
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr "{folder} に保存されます。「バックアップから復元」で元に戻せます。"
@@ -8290,13 +8355,14 @@ msgstr "選択したトラックを日本語版 Wikipedia と Wikidata で調べ
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr "作品ウィンドウ: タイアップで使われているすべての作品を編集、統合、削除します。"
 
-#: ui/library/actions.py:54 ui/library/tabs/export.py:472
-#: ui/library/tabs/export.py:476 ui/library/tabs/export.py:482
-#: ui/library/tabs/export.py:492 ui/library/tabs/export.py:512
-#: ui/library/tabs/export.py:565 ui/library/tabs/export.py:608
-#: ui/library/tabs/export.py:614 ui/library/tabs/export.py:622
-#: ui/library/tabs/export.py:632 ui/library/tabs/export.py:666
-#: ui/library/tabs/export.py:668 ui/shortcuts.py:165
+#: ui/library/actions.py:54 ui/library/tabs/export.py:523
+#: ui/library/tabs/export.py:527 ui/library/tabs/export.py:533
+#: ui/library/tabs/export.py:543 ui/library/tabs/export.py:563
+#: ui/library/tabs/export.py:610 ui/library/tabs/export.py:653
+#: ui/library/tabs/export.py:659 ui/library/tabs/export.py:667
+#: ui/library/tabs/export.py:677 ui/library/tabs/export.py:765
+#: ui/library/tabs/export.py:828 ui/library/tabs/export.py:835
+#: ui/library/tabs/export.py:837 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr "トラックのエクスポート"
 
@@ -8354,7 +8420,7 @@ msgid ""
 "tab's folder."
 msgstr "選択したトラックのビートグリッドを、エクスポートタブのフォルダーに MIDI ファイルとして書き出します。"
 
-#: ui/library/tabs/export.py:284 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:297 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr "JAMS を書き出し"
 

@@ -30,7 +30,7 @@ from ui.widgets.jumpcue_picker import JumpCuePickButton
 from analyzer.music.marks import JumpCue, JumpCueGroup
 from ui.render.track_audio import MAX_SECONDS, render_track, write_wav
 from views.render.keystrip import key_segment_label
-from system.i18n import tr
+from system.i18n import tr, tr_n
 
 # the tempo change in +-% of the track's, the deck's tempo fader's WIDE range (the slider in 0.01 % steps); -100 %
 # (a standstill, the fader's bottom) cannot be rendered: its least is a step above it
@@ -117,6 +117,12 @@ class ExportTrackPanel(QtWidgets.QWidget):
     GUI's. Its file's tags are the Sync tab's (ui.library.tabs.sync)."""
 
     _sig_written = QtCore.Signal(str, str, str)    # what was made ("audio" / "midi" / "jams"), the file, the error
+    # several tracks' files (export_of_tracks): what is made, then (the files planned, each (the track's uid, its
+    # title, the file, whether it is there; or its error)); the files done of all; what was written (the files, the
+    # failures (title, error))
+    _sig_batch_planned = QtCore.Signal(str, object)
+    _sig_batch_progress = QtCore.Signal(str, int, int)
+    _sig_batch_done = QtCore.Signal(str, object, object)
 
     def __init__(self, library: LibraryService, parent: Optional[QtWidgets.QWidget] = None, *,
                  model: Optional[DataModel] = None) -> None:
@@ -124,13 +130,20 @@ class ExportTrackPanel(QtWidgets.QWidget):
         super().__init__(parent)
         self._library = library
         self._model: Optional[DataModel] = model
-        self._track: Optional[TrackRow] = None
+        self._track: Optional[TrackRow] = None      # the one track shown (None while several are)
+        self._tracks: list[TrackRow] = []            # the tracks selected (set_tracks): one, or several
         self._source: Optional[Path] = None
         self._jump_cues: Optional[list[JumpCueGroup]] = None   # the track's JumpCUE groups (None: not read yet)
         self._analysis: Optional[StoredAnalysis] = None        # the track's stored analysis (None: not read yet)
         self._busy: set[str] = set()                           # what is being made ("audio", "midi")
+        self._counts: dict[str, str] = {}                      # several tracks' progress, by what is made
+        self._batch: dict[str, tuple] = {}                     # several tracks' export: (the folder, its options,
+                                                               # the deck's marks by uid), by what is made
         self._syncing = False                                  # the tempo's fields set from one another
         self._sig_written.connect(self._on_written)
+        self._sig_batch_planned.connect(self._confirm_batch)
+        self._sig_batch_progress.connect(self._on_batch_progress)
+        self._sig_batch_done.connect(self._on_batch_done)
 
         self.lbl_title = ElidedLabel("-")
         self.lbl_artist = ElidedLabel("-")
@@ -319,7 +332,13 @@ class ExportTrackPanel(QtWidgets.QWidget):
         settings_store.deck_changed()
 
     def track_uid(self) -> Optional[str]:
-        return self._track.uid if self._track is not None else None
+        return self._tracks[0].uid if self._tracks else None
+
+    def track_uids(self) -> tuple:
+        return tuple(t.uid for t in self._tracks)
+
+    def _several(self) -> bool:
+        return len(self._tracks) > 1
 
     # ---- the tempo change ----
 
@@ -358,6 +377,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.spn_bpm.setRange(0.01, max(0.02, 2.0 * source) if source else 9999.99)
         self._syncing = False
         self.lbl_source_bpm.setText(tr("from {bpm} BPM").format(bpm=f"{source:.2f}") if source
+                                    else tr("from each track's BPM") if self._several()
                                     else tr("The track has no BPM."))
         self._set_tempo(self.spn_tempo.value(), None)
 
@@ -419,6 +439,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.btn_target_key.setEnabled(source is not None)
         self.btn_target_key.setMode(None if source is None else source >= 12)   # a shift keeps the mode
         self.lbl_source_key.setText(tr("from {key}").format(key=key_segment_label(source)) if source is not None
+                                    else tr("from each track's key") if self._several()
                                     else tr("The track has no key."))
         self._set_key_shift(self.spn_key.value(), None)
 
@@ -431,8 +452,37 @@ class ExportTrackPanel(QtWidgets.QWidget):
         """A file name's mark of the key changed ("" at the track's own): its shift (key+2, key-1.5)."""
         return "" if semitones == 0.0 else "_key" + ("+" if semitones > 0 else "") + _number(semitones)
 
+    def set_tracks(self, tracks: list[TrackRow]) -> None:
+        """The tracks selected: one shown as set_track does; several named by their count, the tempo and the key
+        changed by % and semitones for each, a file made per track (the tempo map), the audio's render (one
+        track's) off."""
+        if len(tracks) <= 1:
+            if tracks:
+                self.set_track(tracks[0])
+            return
+        self._tracks = list(tracks)
+        self._track, self._source = None, None
+        self._jump_cues, self._analysis = [], None
+        self._show_source_bpm()
+        self._show_source_key()
+        self.lbl_title.setText(tr_n("{count} track", "{count} tracks", len(tracks)).format(count=len(tracks)))
+        self.lbl_artist.setText("-")
+        self.lbl_source.setText("-")
+        self.status_label.clear()
+        # their folder when they share one, else the first one's (the paths as stored: nothing opened here)
+        folders = {os.path.dirname(t.path or "") for t in tracks}
+        self.dest_edit.setText(folders.pop() if len(folders) == 1 else os.path.dirname(tracks[0].path or ""))
+        self._populate_jump_cues()
+        self._update_buttons()
+
+    def _update_buttons(self) -> None:
+        """Each button usable unless its file is being made; the render, one track's, off while several are."""
+        for kind, button in self._buttons.items():
+            button.setEnabled(kind not in self._busy and not (kind == "audio" and self._several()))
+
     def set_track(self, track: TrackRow) -> None:
         self._track = track
+        self._tracks = [track]
         self._jump_cues = None
         self._analysis = None
         self._show_source_bpm()
@@ -455,6 +505,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
             self.status_label.setText(tr("Source path is invalid."))
         self._populate_jump_cues()
         self._read_jump_cues()
+        self._update_buttons()
 
     def _on_browse(self) -> None:
         current = self.dest_edit.text().strip()
@@ -468,7 +519,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
     def _destination(self) -> Optional[Path]:
         """The destination folder (made if need be), or None (said)."""
-        if self._track is None:
+        if not self._tracks:
             QtWidgets.QMessageBox.warning(self, tr("Export Track"), tr("No track is selected."))
             return None
         dest_text = self.dest_edit.text().strip()
@@ -519,7 +570,10 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
     def export_tempo_map(self) -> None:
         """The track's beatgrid as a MIDI file (third_party.midi_tempo_map): the deck's marks when it holds the
-        track (as edited), else the stored ones."""
+        track (as edited), else the stored ones. Several tracks: export_of_tracks."""
+        if self._several():
+            self.export_of_tracks("midi")
+            return
         dest_dir = self._destination()
         if dest_dir is None:
             return
@@ -540,17 +594,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
 
     def _tempo_map_job(self, out_path: Path, marks: tuple, title: str, speed: float, semitones: int) -> None:
         """(a thread of its own) The tempo map made and written."""
-        try:
-            data = midi_tempo_map(*marks[:3], title=title, duration_sec=float(marks[3] or 0.0), speed=speed,
-                                  semitones=semitones)
-            with atomic_output_path(out_path) as temporary:
-                temporary.write_bytes(data)
-        except TempoMapError:
-            self._sig_written.emit("midi", "", tr("The track has no beatgrid to write."))
-        except OSError as exc:
-            self._sig_written.emit("midi", "", tr("The file could not be written: {error}").format(error=exc))
-        else:
-            self._sig_written.emit("midi", str(out_path), "")
+        error = _write_tempo_map(out_path, marks, title, speed, semitones)
+        self._sig_written.emit("midi", "" if error else str(out_path), error)
 
     def export_jams(self) -> None:
         """The track's marks and its audio file's identity as a JAMS file (third_party.jams): the deck's marks when
@@ -649,18 +694,142 @@ class ExportTrackPanel(QtWidgets.QWidget):
     def _start(self, kind: str, job, *args) -> None:
         """``job(*args)`` on a thread of its own, its button off and the panel saying so until it is done."""
         self._busy.add(kind)
-        self._buttons[kind].setEnabled(False)
+        self._update_buttons()
         self._show_progress()
         threading.Thread(target=job, args=args, daemon=True).start()
 
     def _show_progress(self) -> None:
-        self.lbl_progress.setText(" ".join(text for kind, text in (
-            ("audio", tr("Rendering the audio...")), ("midi", tr("Writing the tempo map...")),
-            ("jams", tr("Writing the JAMS file..."))) if kind in self._busy))
+        texts = {"audio": tr("Rendering the audio..."), "midi": tr("Writing the tempo map..."),
+                 "jams": tr("Writing the JAMS file...")}
+        self.lbl_progress.setText(" ".join(self._counts.get(kind, text) for kind, text in texts.items()
+                                           if kind in self._busy))
+
+    # several tracks: a file each, planned (the paths, the ones there) on a thread, the overwrite asked once, then
+    # written on a thread, each track's marks asked of the library's owner there
+    def export_of_tracks(self, kind: str) -> None:
+        """A ``kind`` file ("midi": the tempo map) of each selected track into the destination folder, named as
+        one track's is (the tempo's mark from each track's BPM); the marks the deck's for the track it holds, else
+        each one's stored ones."""
+        if kind in self._busy or not self._several():
+            return
+        dest_dir = self._destination()
+        if dest_dir is None:
+            return
+        rows = list(self._tracks)
+        if kind == "midi":
+            speed = self.speed() if self.chk_map_tempo.isChecked() else 1.0
+            semitones = self.key_shift() if self.chk_map_key.isChecked() else 0.0
+            options = dict(speed=speed, semitones=semitones)
+        else:
+            return
+        # the deck's marks as edited, for the track it holds (read here: the model is the GUI thread's)
+        held = {row.uid: self._held_marks(kind, self._model, row) for row in rows if model_holds(self._model, row)}
+        self._batch[kind] = (dest_dir, options, held)
+        self._busy.add(kind)
+        self._counts[kind] = tr("Finding the files...")
+        self._update_buttons()
+        self._show_progress()
+        threading.Thread(target=self._batch_plan_job, args=(kind, rows, dest_dir, options), daemon=True).start()
+
+    @staticmethod
+    def _held_marks(kind: str, model, row: TrackRow):
+        """What a ``kind`` file is made of, read from the deck (the GUI thread's) for the track it holds."""
+        return (model.beats, model.tempo_segments, model.key_segments, model.duration_sec)
+
+    def _batch_plan_job(self, kind: str, rows: list, dest_dir: Path, options: dict) -> None:
+        """A worker thread: each track's file named (one name a track: a second track of a name numbered) and
+        looked for."""
+        out, taken = [], set()
+        for row in rows:
+            title = row.title or Path(row.path or "").stem or row.uid
+            try:
+                name = _batch_name(kind, row, options)
+                stem, n = name, 2
+                while path_key(str(dest_dir / name)) in taken:
+                    name = f"{Path(stem).stem}_{n}{Path(stem).suffix}"
+                    n += 1
+                taken.add(path_key(str(dest_dir / name)))
+                path = dest_dir / name
+                out.append((row.uid, title, path, path.exists(), ""))
+            except Exception as exc:
+                out.append((row.uid, title, None, False, str(exc)))
+        self._sig_batch_planned.emit(kind, out)
+
+    def _confirm_batch(self, kind: str, planned: list) -> None:
+        """The files there asked about once (overwritten, skipped, or nothing written), then the files written on a
+        thread."""
+        there = [p for p in planned if p[3]]
+        skip = False
+        if there:
+            answer = QtWidgets.QMessageBox.question(
+                self, tr("Export Track"),
+                tr_n("{count} file is already in the destination folder. Overwrite it? (No: it is skipped)",
+                     "{count} files are already in the destination folder. Overwrite them? (No: they are skipped)",
+                     len(there)).format(count=len(there)),
+                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No | QtWidgets.QMessageBox.Cancel,
+                QtWidgets.QMessageBox.No)
+            if answer not in (QtWidgets.QMessageBox.Yes, QtWidgets.QMessageBox.No):
+                self._end_batch(kind)
+                return
+            skip = answer == QtWidgets.QMessageBox.No
+        _dest, options, held = self._batch[kind]
+        items = [p for p in planned if not (skip and p[3])]
+        threading.Thread(target=self._batch_write_job, args=(kind, items, options, held, len(planned) - len(items)),
+                         daemon=True).start()
+
+    def _batch_write_job(self, kind: str, items: list, options: dict, held: dict, skipped: int) -> None:
+        """A worker thread: each track's file made and written, its marks asked of the library's owner (the deck's
+        for the track it holds), the next after it whatever it gave."""
+        written, failed = [], []
+        for i, (uid, title, path, _there, error) in enumerate(items):
+            self._sig_batch_progress.emit(kind, i, len(items))
+            if not error:
+                try:
+                    marks = held.get(uid)
+                    if marks is None:
+                        analysis = self._library.call(analysis_jobs.analysis, uid)
+                        if analysis is None:
+                            raise LookupError(tr("The track's analysis could not be read."))
+                        marks = self._held_marks(kind, analysis, None)
+                    error = _write_tempo_map(path, marks, title, options["speed"], int(round(options["semitones"])))
+                except Exception as exc:       # said for this track, the others go on
+                    error = str(exc)
+            if error:
+                failed.append((title, error))
+            else:
+                written.append(str(path))
+        self._sig_batch_done.emit(kind, written, (failed, skipped))
+
+    def _on_batch_progress(self, kind: str, done: int, total: int) -> None:
+        text = {"midi": tr("Writing the tempo maps... {done} / {total}")}[kind]
+        self._counts[kind] = text.format(done=done, total=total)
+        self._show_progress()
+
+    def _end_batch(self, kind: str) -> None:
+        self._busy.discard(kind)
+        self._counts.pop(kind, None)
+        self._batch.pop(kind, None)
+        self._update_buttons()
+        self._show_progress()
+
+    def _on_batch_done(self, kind: str, written: list, more: tuple) -> None:
+        failed, skipped = more
+        folder = str(Path(written[0]).parent) if written else ""
+        self._end_batch(kind)
+        lines = []
+        if written:
+            lines.append(tr_n("{count} file was written into {folder}.", "{count} files were written into {folder}.",
+                              len(written)).format(count=len(written), folder=folder))
+        if skipped:
+            lines.append(tr_n("{count} file there was skipped.", "{count} files there were skipped.",
+                              skipped).format(count=skipped))
+        lines += [tr("{title}: {error}").format(title=title, error=error) for title, error in failed]
+        show = QtWidgets.QMessageBox.warning if failed else QtWidgets.QMessageBox.information
+        show(self, tr("Export Track"), "\n".join(lines) or tr("Nothing was written."))
 
     def _on_written(self, kind: str, path: str, error: str) -> None:
         self._busy.discard(kind)
-        self._buttons[kind].setEnabled(True)
+        self._update_buttons()
         self._show_progress()
         if error:
             QtWidgets.QMessageBox.warning(self, tr("Export Track"), error)
@@ -719,6 +888,33 @@ class ExportTrackPanel(QtWidgets.QWidget):
         cues = self.btn_jump_to.cues()
         if jump_from is not None and self.btn_jump_to.cue() in (None, jump_from) and len(cues) > 1:
             self.btn_jump_to.setCue(cues[(cues.index(jump_from) + 1) % len(cues)])
+
+
+def _write_tempo_map(out_path: Path, marks: tuple, title: str, speed: float, semitones: int) -> str:
+    """The tempo map of ``marks`` (beats, tempo rows, key rows, duration) made and written; the error ("": written)."""
+    try:
+        data = midi_tempo_map(*marks[:3], title=title, duration_sec=float(marks[3] or 0.0), speed=speed,
+                              semitones=semitones)
+        with atomic_output_path(out_path) as temporary:
+            temporary.write_bytes(data)
+    except TempoMapError:
+        return tr("The track has no beatgrid to write.")
+    except OSError as exc:
+        return tr("The file could not be written: {error}").format(error=exc)
+    return ""
+
+
+def _batch_name(kind: str, row: TrackRow, options: dict) -> str:
+    """A ``kind`` file's name for one of several tracks, as one track's is named: the tempo's mark from its own BPM
+    (its change in % where it has none), the key's shift."""
+    title = sanitize_filename(row.title or Path(row.path or "").stem or "track")
+    speed, semitones = options["speed"], options["semitones"]
+    tempo = ""
+    if speed != 1.0:
+        tempo = ("_" + _number(float(row.bpm) * speed) + "BPM" if row.bpm and row.bpm > 0
+                 else f"_{100.0 * (speed - 1.0):+.2f}%")
+    key = "" if semitones == 0.0 else "_key" + ("+" if semitones > 0 else "") + _number(semitones)
+    return f"{title}_tempo_map{tempo}{key}.mid"
 
 
 def resolve_track_path(raw: str | None) -> Optional[Path]:

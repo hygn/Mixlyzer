@@ -155,7 +155,7 @@ class ActionsMixin:
                 self.sync_panel.sync_rekordbox()
 
     def _export_tempo_map_selected(self):
-        """The Export tab with the selected track, its beatgrid written as a DAW's tempo map."""
+        """The Export tab with the selected tracks, a DAW's tempo map of each one's beatgrid."""
         if self._selected_uids():
             self.open_track_panel(self.EXPORT_TAB, focus=False)
             flash(self.export_panel.btn_tempo_map)
