@@ -72,7 +72,7 @@ def _beat_page(dialog) -> QWidget:
     ))
     dialog.lbl_bpm_range = QLabel()
     dialog.sp_bpm_min.valueChanged.connect(
-        lambda value: dialog.lbl_bpm_range.setText(tr("Reads {low} - {high} BPM").format(low=int(value), high=2 * int(value)))
+        lambda value: dialog.lbl_bpm_range.setText(tr("BPM range: {low}–{high}").format(low=int(value), high=2 * int(value)))
     )
     dialog.cb_bpm_dynamic = QCheckBox(tr("Dynamic Analysis"))
     dialog.cb_bpm_dynamic.setToolTip(tr(

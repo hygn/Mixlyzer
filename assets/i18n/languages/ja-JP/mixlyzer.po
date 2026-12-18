@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 22:30+0900\n"
+"POT-Creation-Date: 2026-12-18 22:47+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -1941,8 +1941,8 @@ msgstr ""
 #: ui/config/analysis.py:75 ui/config/window.py:256
 #: ui/windows/reanalyze_dialog.py:38 ui/windows/reanalyze_dialog.py:78
 #, python-brace-format
-msgid "Reads {low} - {high} BPM"
-msgstr "{low} - {high} BPM で読み取り"
+msgid "BPM range: {low}–{high}"
+msgstr "BPM 範囲: {low}～{high}"
 
 #: ui/config/analysis.py:77 ui/config/analysis.py:143
 #: ui/windows/reanalyze_dialog.py:39 ui/windows/reanalyze_dialog.py:49

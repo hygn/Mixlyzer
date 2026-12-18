@@ -253,7 +253,7 @@ class SettingsDialog(
         self.sp_max_parallel_analyses.setValue(int(a.max_parallel_analyses))
         self.cb_analysis_profile.setCurrentIndex(max(0, self.cb_analysis_profile.findData(a.analysis_profile)))
         self.sp_bpm_min.setValue(int(a.bpm_min))
-        self.lbl_bpm_range.setText(tr("Reads {low} - {high} BPM").format(low=int(a.bpm_min), high=2 * int(a.bpm_min)))
+        self.lbl_bpm_range.setText(tr("BPM range: {low}–{high}").format(low=int(a.bpm_min), high=2 * int(a.bpm_min)))
         dynamic = bool(getattr(a, "bpm_dynamic", True))
         self.cb_bpm_dynamic.setChecked(dynamic)
         # the static analysis's own choice, kept while the box shows the dynamic analysis's (always on)

@@ -145,7 +145,7 @@ class SettingsDialogTests(unittest.TestCase):
         self.assertEqual(cfg.viewconfig.waveform_style, "3band")
         self.assertEqual(cfg.playbackconfig.output_clip, "hard")
         self.assertTrue(cfg.cuepointconfig.verse.at_start)
-        self.assertEqual(self.d.lbl_bpm_range.text(), "Reads 90 - 180 BPM")
+        self.assertEqual(self.d.lbl_bpm_range.text(), "BPM range: 90–180")
         self.assertFalse(os.path.exists(shortcuts.USER_FILE))        # the shortcuts as shipped: no user file
         self.d.btn_box.button(QDialogButtonBox.Cancel).click()
         self.assertEqual(len(self.saved), 1)

@@ -35,7 +35,7 @@ class ReanalyzeDialog(QtWidgets.QDialog):
         self.lbl_bpm_range = QtWidgets.QLabel()
         self.sp_bpm_min.valueChanged.connect(
             lambda value: self.lbl_bpm_range.setText(
-                tr("Reads {low} - {high} BPM").format(low=int(value), high=2 * int(value))))
+                tr("BPM range: {low}–{high}").format(low=int(value), high=2 * int(value))))
         self.cb_bpm_dynamic = QtWidgets.QCheckBox(tr("Dynamic Analysis"))
         self.cb_bpm_dynamic.setToolTip(tr(
             "Checked: finds tempo changes within a track (sections, ramps).\nUnchecked: uses one steady BPM for the "
@@ -75,7 +75,7 @@ class ReanalyzeDialog(QtWidgets.QDialog):
 
         self.cb_bpm_dynamic.toggled.connect(follow_dynamic)
         self.sp_bpm_min.setValue(int(analysis.bpm_min))
-        self.lbl_bpm_range.setText(tr("Reads {low} - {high} BPM").format(low=int(analysis.bpm_min),
+        self.lbl_bpm_range.setText(tr("BPM range: {low}–{high}").format(low=int(analysis.bpm_min),
                                                                           high=2 * int(analysis.bpm_min)))
         self.cb_dynamic_downbeat.setChecked(bool(analysis.dynamic_downbeat) or bool(analysis.bpm_dynamic))
         self.cb_bpm_dynamic.setChecked(bool(analysis.bpm_dynamic))
