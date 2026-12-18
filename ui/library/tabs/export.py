@@ -484,9 +484,9 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self._show_source_key()
         show_first_of(self.lbl_title, self.lbl_artist, self.lbl_source, tracks)
         self.status_label.clear()
-        # their folder when they share one, else the first one's (the paths as stored: nothing opened here)
-        folders = {os.path.dirname(t.path or "") for t in tracks}
-        self.dest_edit.setText(folders.pop() if len(folders) == 1 else os.path.dirname(tracks[0].path or ""))
+        # the first one's folder, theirs when they share one (the path as stored: nothing opened here; the others not
+        # walked: a whole library selected)
+        self.dest_edit.setText(os.path.dirname(tracks[0].path or ""))
         self._populate_jump_cues()
         self._update_buttons()
 

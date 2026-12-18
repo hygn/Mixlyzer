@@ -118,6 +118,10 @@ class _TrackTable(QtWidgets.QTableView):
         super().__init__(*args, **kwargs)
         self.rows = rows
         self.setModel(rows)
+        # the header on a selection of its own, always empty: Qt's header asks at each paint whether its sections'
+        # neighbours are selected (the style option's selected position, highlightSections off or not), a column
+        # asked of every selected row's cells through the model's Python, 0.65 s a paint with 10,000 tracks selected
+        self.horizontalHeader().setSelectionModel(QtCore.QItemSelectionModel(rows, self.horizontalHeader()))
         self._index_column = int(index_column)
         self._playlist_reorder_enabled = False
         self._drop_line_y: Optional[int] = None
@@ -139,7 +143,16 @@ class _TrackTable(QtWidgets.QTableView):
         return self.rows.track(row)
 
     def selected_rows(self) -> list[int]:
-        return sorted({index.row() for index in self.selectionModel().selectedRows()})
+        """The selected rows, from the selection's ranges (whole rows: SelectRows, every cell selectable). Never
+        `selectedRows()`: it asks every cell of every row its flags, the model's Python, 1.6 million calls for
+        50,000 tracks selected."""
+        spans = self.selectionModel().selection()
+        if len(spans) == 1:     # one range (select all, a Shift range): its rows as they are
+            return list(range(spans[0].top(), spans[0].bottom() + 1))
+        rows: set[int] = set()
+        for span in spans:
+            rows.update(range(span.top(), span.bottom() + 1))
+        return sorted(rows)
 
     def setPlaylistReorderEnabled(self, enabled: bool) -> None:
         self._playlist_reorder_enabled = bool(enabled)

@@ -444,6 +444,29 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(self.w._selected_uids(), [self.uids[0]])
         self.assertEqual(self.w._row_uid(self.w.table.currentRow()), self.uids[0])
 
+    def test_selected_rows_from_the_ranges_as_qt_lists_them(self):
+        table, model = self.w.table, self.w.table.model()
+        table.selectAll()
+        self.assertEqual(table.selected_rows(), [0, 1, 2])
+        selection = QtCore.QItemSelection()                 # two ranges, the second given first, overlapping
+        for top, bottom in ((1, 2), (0, 1)):
+            selection.select(model.index(top, 0), model.index(bottom, model.columnCount() - 1))
+        table.selectionModel().select(selection, QtCore.QItemSelectionModel.ClearAndSelect)
+        self.assertEqual(table.selected_rows(), sorted({i.row() for i in table.selectionModel().selectedRows()}))
+        self.assertEqual(table.selected_rows(), [0, 1, 2])
+        table.selectionModel().select(model.index(1, 0), QtCore.QItemSelectionModel.Deselect
+                                      | QtCore.QItemSelectionModel.Rows)
+        self.assertEqual(table.selected_rows(), sorted({i.row() for i in table.selectionModel().selectedRows()}))
+        self.assertEqual(self.w._selected_uids(), [self.w._row_uid(0), self.w._row_uid(2)])
+
+    def test_the_header_never_reads_the_tracks_selection(self):
+        # Qt's header asks at each paint whether its columns are selected, every selected row's cells through the
+        # model: on a selection of its own, Ctrl+A over a library paints at once
+        header = self.w.table.horizontalHeader()
+        self.assertIsNot(header.selectionModel(), self.w.table.selectionModel())
+        self.w.table.selectAll()
+        self.assertFalse(header.selectionModel().hasSelection())
+
     def test_step_selection_skips_hidden_rows(self):
         self.search("o")             # all three
         self.search("song", "Title")

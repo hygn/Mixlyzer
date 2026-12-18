@@ -9,6 +9,9 @@ from PySide6 import QtCore, QtGui
 from ui.library.common import Track, key_order
 from ui.theme import current_theme
 
+# every cell's flags, made once: Qt asks them per cell (a selection's rows: every column of every row)
+_FLAGS = QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsDragEnabled
+
 # a column's text, by its key (ui.library.common.COLUMNS)
 _TEXT: dict[str, Callable[[Track], str]] = {
     "Art": lambda t: "",
@@ -122,7 +125,7 @@ class TrackRows(QtCore.QAbstractTableModel):
     def flags(self, index):
         if not index.isValid():
             return QtCore.Qt.NoItemFlags
-        return QtCore.Qt.ItemIsEnabled | QtCore.Qt.ItemIsSelectable | QtCore.Qt.ItemIsDragEnabled
+        return _FLAGS
 
     def data(self, index, role=QtCore.Qt.DisplayRole):
         row = index.row()
@@ -169,6 +172,12 @@ class TrackRows(QtCore.QAbstractTableModel):
     # ---- the tracks ----
     def track(self, row: int) -> Track:
         return self._rows[row]
+
+    def tracks(self, rows: Sequence[int]) -> list[Track]:
+        """The tracks of ``rows`` (rows of the table), in one call: a whole library's selection read per row through
+        `track` was a tenth of a second."""
+        shown = self._rows
+        return [shown[row] for row in rows]
 
     def shown(self) -> list[Track]:
         return list(self._rows)

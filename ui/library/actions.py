@@ -31,11 +31,11 @@ class ActionsMixin:
         return self.table.selected_rows()
 
     def _selected_paths(self) -> list[str]:
-        return [path for path in (self.table.track(row).path for row in self._selected_rows()) if path]
+        return [t.path for t in self.table.rows.tracks(self._selected_rows()) if t.path]
 
     def _selected_uids(self) -> list[str]:
         """The analyzed tracks selected, each once."""
-        return list(dict.fromkeys(uid for uid in map(self._row_uid, self._selected_rows()) if uid))
+        return list(dict.fromkeys(t.uid for t in self.table.rows.tracks(self._selected_rows()) if t.uid))
 
     def _one_selected(self) -> bool:
         """One track selected: what acts on one track only (Load, Edit Track, the Edit / Index / Tie-ups tabs,
