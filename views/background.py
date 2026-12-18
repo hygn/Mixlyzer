@@ -10,6 +10,10 @@ from typing import Callable
 import numpy as np
 from PySide6 import QtCore
 
+# RGB Phrase's colours (the main view's chunks and preview, the overview) drawn again once the phrases' edits pause
+# this long: edits in a row (a nudge's key held) draw only the last, the phrase strip following each at once
+PHRASE_EDIT_SETTLE_MS = 150
+
 
 class ImageAnswer(QtCore.QObject):
     """A view's: ``drawn(source, image)``, ``image`` None when the drawing failed."""

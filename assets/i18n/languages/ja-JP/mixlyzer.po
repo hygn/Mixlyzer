@@ -6849,7 +6849,7 @@ msgstr "<p>コメントの後に曲のタイアップを付けて書き込みま
 
 #: ui/library/tabs/sync.py:115
 msgid "Serato beatgrid and hot cues"
-msgstr "Serato のビートグリッドとホットキュー"
+msgstr "Serato グリッド・ホットキュー"
 
 # | msgid "" "<p>Serato DJ's beatgrid and hot cues, in the file's tags where
 # | Serato " "reads them: the grid from the first downbeat (a ramp a marker a
@@ -8099,7 +8099,7 @@ msgstr "選択したトラックをトラックパネルの検索インデック
 
 #: ui/library/tabs/track_search_index.py:98 ui/shortcuts.py:156
 msgid "Rebuild Audio Fingerprints"
-msgstr "オーディオフィンガープリントを作り直す"
+msgstr "フィンガープリントを作り直す"
 
 # | msgid "" "The selected track's Variants fingerprint and Search by Music
 # | index made " "again (Index Now indexes it)."

@@ -12,7 +12,7 @@ from views.render.color import key_label_text_color
 from views.render.keystrip import (
     key_segment_label, key_segment_rows, key_strip_segments, scaled_tempo_segments, transposed,
 )
-from views.background import ImageAnswer, draw_on_thread
+from views.background import PHRASE_EDIT_SETTLE_MS, ImageAnswer, draw_on_thread
 from views.render.wave import band_ranges, render_wave_overview
 from views.base import EDIT_PAGES, edit_emphasis, emphasis_opacity, emphasis_size, emphasis_width, shown_played
 from views.change_flash import BLINK_MS, BLINKS, HOLD_MS, Blinker, LitBands, band_rect, phrase_lit_segments
@@ -209,6 +209,10 @@ class OverviewWidget(QtWidgets.QWidget):
         self._wave_held = ()        # the waves of the two, held: no other one takes their address meanwhile
         self._wave_answer = ImageAnswer()
         self._wave_answer.drawn.connect(self._on_waveform_drawn)
+        self._phrase_settle = QtCore.QTimer(self)      # RGB Phrase: the waveform drawn again once the edits pause
+        self._phrase_settle.setSingleShot(True)
+        self._phrase_settle.setInterval(PHRASE_EDIT_SETTLE_MS)
+        self._phrase_settle.timeout.connect(self.refresh_waveform)
         self.played_overlay = QtWidgets.QGraphicsRectItem()
         self.played_overlay.setPen(pg.mkPen(None))
         self.played_overlay.setBrush(pg.mkBrush(0, 0, 0, 140))
@@ -756,7 +760,7 @@ class OverviewWidget(QtWidgets.QWidget):
 
     def _on_phrases_updated(self) -> None:
         if current_settings().viewconfig.waveform_style == "rgb_phrase":
-            self.refresh_waveform()   # the phrases are its colours' hue ranges
+            self._phrase_settle.start()   # the phrases are its colours' hue ranges
         self._render_phrases()
         self._render_cue_points()
 

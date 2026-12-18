@@ -36,6 +36,8 @@ from system.i18n import tr
 # (a standstill, the fader's bottom) cannot be rendered: its least is a step above it
 CHANGE_MAX = 100.0
 CHANGE_MIN = -99.99
+# the tempo's and the key's sliders never narrower (a handle to drag): a narrow panel puts the row under its label
+SLIDER_MIN_WIDTH = 36
 
 
 class _ChangeSpinBox(QtWidgets.QDoubleSpinBox):
@@ -48,6 +50,55 @@ class _ChangeSpinBox(QtWidgets.QDoubleSpinBox):
 def _number(value: float) -> str:
     """A file name's number: 150, 150.25, -1.5 (no trailing zeros)."""
     return f"{value:.2f}".rstrip("0").rstrip(".")
+
+
+class _NoteLabel(QtWidgets.QLabel):
+    """A note beside a field (the track's BPM, its key): on one line where the row has room, wrapped where it has
+    not (a narrow panel cuts nothing; a wrapped QLabel alone asks for less than a line and wraps with room left)."""
+
+    def __init__(self) -> None:
+        super().__init__("")
+        self.setWordWrap(True)
+
+    def sizeHint(self) -> QtCore.QSize:
+        margins = self.contentsMargins()
+        width = (self.fontMetrics().horizontalAdvance(self.text()) + margins.left() + margins.right()
+                 + 2 * self.margin())
+        return QtCore.QSize(width, super().sizeHint().height())
+
+
+class _ChecksAndButton(QtWidgets.QWidget):
+    """A group's check boxes one under the other and its button: at their right, on the last one's line, where the
+    group is wide enough for both, else under them at the right (a narrow panel cuts nothing)."""
+
+    def __init__(self, checks, button: QtWidgets.QPushButton) -> None:
+        super().__init__()
+        self._column = QtWidgets.QVBoxLayout()
+        self._column.setContentsMargins(0, 0, 0, 0)
+        for check in checks:
+            self._column.addWidget(check)
+        self._button = button
+        self._row = QtWidgets.QBoxLayout(QtWidgets.QBoxLayout.LeftToRight, self)
+        self._row.setContentsMargins(0, 0, 0, 0)
+        self._row.addLayout(self._column)
+        self._row.addStretch(1)
+        self._row.addWidget(button, 0, QtCore.Qt.AlignBottom | QtCore.Qt.AlignRight)
+
+    def _side_by_side(self) -> int:
+        """The width the checks and the button take on one line."""
+        return self._column.minimumSize().width() + self._row.spacing() + self._button.sizeHint().width()
+
+    def minimumSizeHint(self) -> QtCore.QSize:
+        width = max(self._column.minimumSize().width(), self._button.sizeHint().width())
+        return QtCore.QSize(width, self._row.minimumSize().height())
+
+    def resizeEvent(self, event) -> None:
+        direction = (QtWidgets.QBoxLayout.LeftToRight if event.size().width() >= self._side_by_side()
+                     else QtWidgets.QBoxLayout.TopToBottom)
+        if self._row.direction() != direction:
+            self._row.setDirection(direction)
+            self.updateGeometry()             # the height the other way takes
+        super().resizeEvent(event)
 
 
 class ExportTrackPanel(QtWidgets.QWidget):
@@ -108,6 +159,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         tempo.setToolTip(tr("<p>The tempo for the rendered audio and the tempo map: up to ±100% from the track's, "
                             "or a target BPM.</p>"))
         self.sld_tempo = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.sld_tempo.setMinimumWidth(SLIDER_MIN_WIDTH)
         self.sld_tempo.setRange(-int(round(CHANGE_MAX * 100)), int(round(CHANGE_MAX * 100)))
         self.sld_tempo.setValue(0)
         self.sld_tempo.setPageStep(100)
@@ -122,7 +174,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.spn_bpm.setRange(0.01, 9999.99)
         self.spn_bpm.setSingleStep(0.1)
         self.spn_bpm.setSuffix(" BPM")
-        self.lbl_source_bpm = QtWidgets.QLabel("")
+        self.lbl_source_bpm = _NoteLabel()
         self.sld_tempo.valueChanged.connect(lambda v: self._set_tempo(v / 100.0, self.sld_tempo))
         self.spn_tempo.valueChanged.connect(lambda v: self._set_tempo(v, self.spn_tempo))
         self.spn_bpm.valueChanged.connect(self._on_target_bpm)
@@ -143,6 +195,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
                           "track's, or a target key.</p>").format(
                               max=KEY_SHIFT_MAX))
         self.sld_key = QtWidgets.QSlider(QtCore.Qt.Horizontal)
+        self.sld_key.setMinimumWidth(SLIDER_MIN_WIDTH)
         self.sld_key.setRange(-KEY_SHIFT_MAX * 100, KEY_SHIFT_MAX * 100)      # in cents
         self.sld_key.setValue(0)
         self.sld_key.setPageStep(100)
@@ -154,7 +207,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self.spn_key.setValue(0.0)
         self.btn_target_key = KeyPickButton()
         self.btn_target_key.setToolTip(tr("The key aimed at, in the track's mode: shifted to it the nearest way."))
-        self.lbl_source_key = QtWidgets.QLabel("")
+        self.lbl_source_key = _NoteLabel()
         self.sld_key.valueChanged.connect(lambda v: self._set_key_shift(v / 100.0, self.sld_key))
         self.spn_key.valueChanged.connect(lambda v: self._set_key_shift(v, self.spn_key))
         self.btn_target_key.keyChanged.connect(self._on_target_key)
@@ -195,8 +248,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         render_form.addRow(tr("Jump to"), self.btn_jump_to)
         render_layout = QtWidgets.QVBoxLayout(render)
         render_layout.addLayout(render_form)
-        render_layout.addLayout(self._checks_and_button((self.chk_render_tempo, self.chk_render_key),
-                                                        self.btn_render))
+        render_layout.addWidget(_ChecksAndButton((self.chk_render_tempo, self.chk_render_key), self.btn_render))
 
         tempo_map = QtWidgets.QGroupBox(tr("DAW Tempo Map"))
         tempo_map.setToolTip(tr(
@@ -212,8 +264,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
                                        "semitone); off, the track's own.</p>"))
         self.btn_tempo_map = QtWidgets.QPushButton(tr("Export MIDI"))
         self.btn_tempo_map.clicked.connect(self.export_tempo_map)
-        QtWidgets.QVBoxLayout(tempo_map).addLayout(
-            self._checks_and_button((self.chk_map_tempo, self.chk_map_key), self.btn_tempo_map))
+        QtWidgets.QVBoxLayout(tempo_map).addWidget(
+            _ChecksAndButton((self.chk_map_tempo, self.chk_map_key), self.btn_tempo_map))
 
         jams = QtWidgets.QGroupBox("JAMS")
         jams.setToolTip(tr("<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for music analysis "
@@ -231,12 +283,16 @@ class ExportTrackPanel(QtWidgets.QWidget):
             box.toggled.connect(lambda on, name=name: self._keep_choice(name, on))
         self.btn_jams = QtWidgets.QPushButton(tr("Export JAMS"))
         self.btn_jams.clicked.connect(self.export_jams)
-        QtWidgets.QVBoxLayout(jams).addLayout(
-            self._checks_and_button((self.chk_jams_path, self.chk_jams_uid), self.btn_jams))
+        QtWidgets.QVBoxLayout(jams).addWidget(
+            _ChecksAndButton((self.chk_jams_path, self.chk_jams_uid), self.btn_jams))
         self._buttons = {"audio": self.btn_render, "midi": self.btn_tempo_map, "jams": self.btn_jams}
 
         self.lbl_progress = QtWidgets.QLabel("")
         self.lbl_progress.setWordWrap(True)
+
+        # a field too wide for its label's line goes under the label (a narrow panel cuts nothing)
+        for form in (track_form, tempo_form, key_form, render_form):
+            form.setRowWrapPolicy(QtWidgets.QFormLayout.WrapLongRows)
 
         # the fields scroll (as the Edit tab's): the panel never holds the library taller than a small window
         body = QtWidgets.QWidget()
@@ -261,18 +317,6 @@ class ExportTrackPanel(QtWidgets.QWidget):
     def _keep_choice(name: str, on: bool) -> None:
         setattr(settings_store.current().deckconfig, name, bool(on))
         settings_store.deck_changed()
-
-    @staticmethod
-    def _checks_and_button(checks, button: QtWidgets.QPushButton) -> QtWidgets.QHBoxLayout:
-        """A group's check boxes one under the other, its button at their right, on the last one's line."""
-        column = QtWidgets.QVBoxLayout()
-        for check in checks:
-            column.addWidget(check)
-        row = QtWidgets.QHBoxLayout()
-        row.addLayout(column)
-        row.addStretch(1)
-        row.addWidget(button, 0, QtCore.Qt.AlignBottom)
-        return row
 
     def track_uid(self) -> Optional[str]:
         return self._track.uid if self._track is not None else None

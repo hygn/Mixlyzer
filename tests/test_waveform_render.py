@@ -2,6 +2,7 @@ import dataclasses
 import os
 import subprocess
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -390,6 +391,77 @@ class EvictionTests(unittest.TestCase):
         self.assertEqual(resumed, [50, 60, 90])
         at(91.1)
         self.assertEqual(resumed, [50, 60, 90])
+
+
+class PhraseColourTests(unittest.TestCase):
+    """RGB Phrase: the phrases are the colours' hue ranges, drawn again once the edits pause; a chunk an edit changed
+    stays shown as it was until its own image comes (no hole in the view)."""
+
+    def setUp(self):
+        from core.settings.config import default_cfg
+        from core.marks.phrases import phrase_tint_spans
+        self.bus = EventBus()
+        self.model = DataModel()
+        self.model.set_decoded_duration(300.0)
+        self.model.predecoded_pcm, self.model.predecoded_rate = np.zeros((300 * 100, 1), np.float32), 100
+        self.tl = TimelineCoordinator(self.bus)
+        cfg = default_cfg()
+        cfg.viewconfig.waveform_style = "rgb_phrase"
+        for patcher in (mock.patch.object(waveform, "current_settings", return_value=cfg),
+                        mock.patch.object(waveform._WaveStyle, "from_config", side_effect=lambda _w, _s, phrases=(): (
+                            dataclasses.replace(STYLE, waveform_style="rgb_phrase",
+                                                phrases=phrase_tint_spans(phrases))))):
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.view = waveform.WaveformView(self.bus, self.model, self.tl)
+        self.view.duration = 300.0
+        self.view.attach(pg.PlotItem())
+        self.addCleanup(self.view.detach)
+        self.view._allocate_canvas(force=True)
+
+    def phrases(self, boundary):
+        from analyzer.music.marks import Phrase
+        self.model.set_phrases([Phrase(0.0, boundary, "INTRO"), Phrase(boundary, 300.0, "VERSE")])
+
+    def test_an_edited_chunk_stays_shown_until_its_own_comes(self):
+        self.phrases(100.0)
+        self.view._draw_phrase_colours()
+        layer = self.view._layer
+        for i in (99, 100, 150):
+            layer.items[i] = self.view._make_chunk_item()
+            layer.spans[i] = (float(i), float(i + 1))
+        items = list(layer.items)
+        self.phrases(101.0)                            # chunk 100 (100 - 101 s) turns from VERSE to INTRO
+        self.view._draw_phrase_colours()
+        new = self.view._layer
+        self.assertIsNot(new, layer)
+        self.assertTrue(all(new.items[i] is items[i] for i in (99, 100, 150)))   # all still shown
+        self.assertEqual(new.stale, {100})
+        asked = [s.chunk_index for s in self.view._build_chunk_specs(
+            self.model.predecoded_pcm, 100, 300.0, None, None, at=100.5)]
+        self.assertIn(100, asked)
+        self.assertNotIn(99, asked)
+        image = np.zeros((10, waveform.RENDER_HEIGHT, 3), np.uint8)
+        self.view._on_chunk_ready(100, waveform._WaveRenderResult(
+            image=image, chunk_index=100, start_sec=100.0, end_sec=101.0, style=new.style,
+            generation=self.view._generation))
+        self.assertEqual(new.stale, set())
+        self.assertIs(new.items[100], items[100])      # its image replaced in place
+
+    def test_edits_in_a_row_draw_the_last_once(self):
+        self.phrases(100.0)
+        self.view._draw_phrase_colours()
+        first = self.view._layer
+        drawn = []
+        self.view._phrase_settle.timeout.connect(lambda: drawn.append(self.view._layer.style.phrases))
+        for boundary in (101.0, 102.0, 103.0):         # a nudge's key held
+            self.phrases(boundary)
+        self.assertIs(self.view._layer, first)        # nothing drawn while the edits go on
+        deadline = time.perf_counter() + 2.0
+        while not drawn and time.perf_counter() < deadline:
+            app.processEvents(QtCore.QEventLoop.AllEvents, 20)
+        self.assertEqual(len(drawn), 1)
+        self.assertEqual(self.view._layer.style.phrases[0][1], 103.0)
 
 
 class OverviewScrubTests(unittest.TestCase):

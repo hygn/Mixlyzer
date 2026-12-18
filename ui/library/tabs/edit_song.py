@@ -144,6 +144,9 @@ class EditTrackPanel(QWidget):
         form_ro.addRow(tr("Added (epoch)"), self.ro_added)
         form_ro.addRow(tr("File mtime"), self.ro_mtime)
         form_ro.addRow(tr("File size (bytes)"), self.ro_size)
+        # a field too wide for its label's line goes under the label (a narrow panel cuts nothing)
+        for form in (form_edit, form_ro):
+            form.setRowWrapPolicy(QFormLayout.WrapLongRows)
 
         # Buttons: Apply saves, Reset shows the stored values again
         btn_box = QDialogButtonBox(QDialogButtonBox.Apply | QDialogButtonBox.Reset)

@@ -32,7 +32,7 @@ from views.render.wave import (
     wave_colors,
     wave_coverage_columns,
 )
-from .background import ImageAnswer, draw_on_thread
+from .background import PHRASE_EDIT_SETTLE_MS, ImageAnswer, draw_on_thread
 from .base import WAVEFORM_LANE, ViewPlugin, register_view
 
 _WAVE_Y = float(WAVEFORM_LANE[0])
@@ -439,6 +439,13 @@ class _ChunkLayer:
     shown: list  # when each chunk was last in the view (WaveformView._show_clock; 0 never)
     submitted: set = field(default_factory=set)  # chunks requested from the worker
     in_scene: set = field(default_factory=set)   # chunks shown
+    # RGB Phrase: chunks showing the image of the phrases before an edit until their own comes (no hole in the view
+    # meanwhile, where the preview would show through)
+    stale: set = field(default_factory=set)
+
+    def rendered(self) -> set:
+        """The chunks whose image is their own (not a stale one)."""
+        return {i for i, item in enumerate(self.items) if item is not None and i not in self.stale}
 
 
 @register_view("WaveformView")
@@ -503,6 +510,10 @@ class WaveformView(ViewPlugin):
         self.bus.sig_window_changed.connect(self.update_window)
         self.model.sig_loaded.connect(self.update_features)
         self.model.sig_audio_changed.connect(self._on_model_updated)
+        self._phrase_settle = QtCore.QTimer(self)
+        self._phrase_settle.setSingleShot(True)
+        self._phrase_settle.setInterval(PHRASE_EDIT_SETTLE_MS)
+        self._phrase_settle.timeout.connect(self._draw_phrase_colours)
         self.model.sig_phrases_changed.connect(self._on_phrases_changed)
 
     def _current_style(self) -> _WaveStyle:
@@ -510,9 +521,15 @@ class WaveformView(ViewPlugin):
         return _WaveStyle.from_config(self.model.analysis.wave, self.tl.window_sec, self.model.phrases)
 
     def _on_phrases_changed(self) -> None:
+        """RGB Phrase: the colours drawn again once the edits pause (PHRASE_EDIT_SETTLE_MS)."""
+        if self._layer is not None and current_settings().viewconfig.waveform_style == "rgb_phrase":
+            self._phrase_settle.start()
+
+    def _draw_phrase_colours(self) -> None:
         """RGB Phrase: the phrases are the colours' hue ranges. The preview is drawn anew and the layers of the
         phrases before are dropped; a chunk whose stretch the change left as it was is moved to the new layer, the
-        others are rendered again."""
+        others are rendered again, each shown as it was until its new image comes (stale: an edit never opens a
+        hole in the view)."""
         if self._layer is None or current_settings().viewconfig.waveform_style != "rgb_phrase":
             return
         self._update_preview_image()
@@ -527,10 +544,14 @@ class WaveformView(ViewPlugin):
             same = self._layers.get(replace(style, phrases=new.phrases))   # the new phrases' layer of its frame
             for i, item in enumerate(old.items):
                 span = old.spans[i]
-                if (item is not None and same is not None and same.items[i] is None and span is not None
-                        and _phrases_within(style.phrases, *span) == _phrases_within(new.phrases, *span)):
+                if item is not None and same is not None and same.items[i] is None and span is not None:
+                    item.setVisible(False)          # the scene pass below shows it where it is in the view
                     same.items[i], same.spans[i], same.shown[i] = item, span, old.shown[i]
-                    same.submitted.add(i)
+                    if i not in old.stale and _phrases_within(style.phrases, *span) == _phrases_within(new.phrases,
+                                                                                                        *span):
+                        same.submitted.add(i)
+                    else:
+                        same.stale.add(i)
                     continue
                 if item is not None and item.scene() is not None:
                     item.setParentItem(None)
@@ -582,7 +603,7 @@ class WaveformView(ViewPlugin):
             old.in_scene.clear()
             # its requests not started yet are dropped below: requested again
             # when it is shown again (running ones still land in it)
-            old.submitted = {i for i, item in enumerate(old.items) if item is not None}
+            old.submitted = old.rendered()
             self._sig_drop_pending.emit()
         self._layer = layer
 
@@ -600,6 +621,7 @@ class WaveformView(ViewPlugin):
                 view.setRenderHint(QtGui.QPainter.RenderHint.SmoothPixmapTransform, True)
 
     def detach(self):
+        self._phrase_settle.stop()
         self._clear_preview_item()
         self._remove_all_chunk_items()
         if self._group is not None and self.plot is not None:
@@ -691,6 +713,7 @@ class WaveformView(ViewPlugin):
             layer.shown[i] = 0
             layer.submitted.discard(i)
             layer.in_scene.discard(i)
+            layer.stale.discard(i)
             forgotten.append((style, i))
         if forgotten:
             self._sig_forget.emit(forgotten)
@@ -880,7 +903,7 @@ class WaveformView(ViewPlugin):
             self._playhead_chunk = chunk
             self._evict_far_chunks(chunk)
         # the worker forgets every request not started: asked again here (the view at t) and when shown
-        self._layer.submitted = {i for i, item in enumerate(self._layer.items) if item is not None}
+        self._layer.submitted = self._layer.rendered()
         self._sig_resume.emit(self._build_chunk_specs(pcm, sample_rate, duration, self.model.loudness_lufs, self.model.peak_waveform, at=t), chunk)
 
     def _build_chunk_specs(self, pcm: np.ndarray, sample_rate: int, duration: float, loudness_lufs: float, peak: float, *,
@@ -897,7 +920,7 @@ class WaveformView(ViewPlugin):
         for chunk_index in target_chunks:
             if chunk_index < 0 or chunk_index >= self._chunk_count:
                 continue
-            if self._chunk_items[chunk_index] is not None:
+            if self._chunk_items[chunk_index] is not None and chunk_index not in self._layer.stale:
                 continue  # already displayed
             if chunk_index in self._submitted_chunks:
                 continue  # already in worker queue
@@ -951,6 +974,7 @@ class WaveformView(ViewPlugin):
         patch = np.ascontiguousarray(payload.image, dtype=np.uint8)
         if patch.size == 0:
             return
+        layer.stale.discard(chunk_index)
         item = layer.items[chunk_index]
         is_new = item is None
         if is_new:
