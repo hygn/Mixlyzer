@@ -30,6 +30,7 @@ class RekordboxSyncRequest:
     ramp_tolerance_ms: float = 0.0
     comment_tieups: bool = False     # each track's comment with its song's tie-ups after it (core.tieups.domain)
     tieup_language: str = ""         # their titles' language ("": the Tie-up Titles setting's)
+    tieup_parts: tuple = ("role",)   # what else of each (libconfig.export_tieup_parts: the Sync tab's tags' alike)
     full_rebuild: bool = False
     rows: tuple[TrackRow, ...] = ()
     uid: str = ""
@@ -92,7 +93,8 @@ class _RekordboxSyncEngine:
         if not self.request.comment_tieups:
             return row
         if self._suffixes is None:
-            self._suffixes = self.library.call(jobs.comment_suffixes, self.request.tieup_language)
+            self._suffixes = self.library.call(jobs.comment_suffixes, self.request.tieup_language,
+                                              tuple(self.request.tieup_parts))
         suffix = self._suffixes.get(str(row.uid or ""), "")
         return replace(row, comment=tieup.with_suffix(row.comment or "", suffix)) if suffix else row
 

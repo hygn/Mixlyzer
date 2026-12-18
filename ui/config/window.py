@@ -178,10 +178,10 @@ class SettingsDialog(
         self.cb_tieup_work_names.setChecked(bool(cfg.libconfig.tieup_work_names))
         self.cb_tieup_work_names.setEnabled(bool(cfg.libconfig.tieup_lookup))
         for combo, value in ((self.cmb_tieup_language, cfg.libconfig.tieup_language),
-                             (self.cmb_export_tieup_language, cfg.libconfig.export_tieup_language),
-                             (self.cmb_rekordbox_tieup_language, cfg.libconfig.rekordbox_tieup_language)):
+                             (self.cmb_export_tieup_language, cfg.libconfig.export_tieup_language)):
             combo.setCurrentIndex(max(0, combo.findData(value)))
-        self.cmb_rekordbox_tieup_language.setEnabled(bool(cfg.libconfig.rekordbox_comment_tieups))
+        for part, box in self.cb_export_tieup_parts.items():
+            box.setChecked(part in cfg.libconfig.export_tieup_parts)
         self.cb_sync_stored_analysis.setChecked(bool(cfg.libconfig.sync_stored_analysis))
         self.cmb_serato_hot_cues.setCurrentIndex(max(0, self.cmb_serato_hot_cues.findData(cfg.libconfig.serato_hot_cues)))
         self.cb_serato_keep_cues.setChecked(bool(cfg.libconfig.serato_keep_cues))
@@ -331,7 +331,7 @@ class SettingsDialog(
                 tieup_work_names=bool(self.cb_tieup_work_names.isChecked()),
                 tieup_language=str(self.cmb_tieup_language.currentData() or ""),
                 export_tieup_language=str(self.cmb_export_tieup_language.currentData() or ""),
-                rekordbox_tieup_language=str(self.cmb_rekordbox_tieup_language.currentData() or ""),
+                export_tieup_parts=[p for p, box in self.cb_export_tieup_parts.items() if box.isChecked()],
                 sync_stored_analysis=bool(self.cb_sync_stored_analysis.isChecked()),
                 # edited where it is asked (the start's warning), kept as it is here
                 cloud_sync_warning_off=getattr(getattr(self._current_cfg, "libconfig", None),

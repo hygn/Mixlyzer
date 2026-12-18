@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from core.tieups import web as tieup_web
-from core.tieups.domain import TITLE_LANGUAGES
+from core.tieups.domain import EXPORT_PARTS, TITLE_LANGUAGES
 from third_party import rekordbox_phrases
 from ui.config.backups import build_backups_group
 from ui.config.dialogs import LibrarySyncProgressDialog, RekordboxSyncProgressDialog
@@ -178,8 +178,21 @@ def build_library_tab(dialog) -> None:
     f_library.addRow(tr("Tie-up Titles"), dialog.cmb_tieup_language)
     dialog.cmb_export_tieup_language = _tieup_language_combo(tr("As the tie-up titles"))
     dialog.cmb_export_tieup_language.setToolTip(tr(
-        "<p>The language of the tie-ups the Sync tab writes after a file's comment.</p>"))
+        "<p>The language of the tie-ups written after the comment, in the tags and the Rekordbox XML alike.</p>"))
     f_library.addRow(tr("Exported Tie-ups"), dialog.cmb_export_tieup_language)
+    # what else it writes of each tie-up (the work's title always): libconfig.export_tieup_parts, EXPORT_PARTS' order
+    dialog.cb_export_tieup_parts = {}
+    parts_row = QtWidgets.QHBoxLayout()
+    for part, label in zip(EXPORT_PARTS, (tr("Start Date"), tr("Role"), tr("Category"), tr("Detail"))):
+        box = QCheckBox(label)
+        box.setToolTip(tr("<p>Written with each tie-up after the work's title, in the tags and the Rekordbox XML "
+                          "alike: [Title (Anime, 2022) OP2, TV size].</p>") if part != "date" else
+                       tr("<p>The year the work began, written after its title in the tags and the Rekordbox XML "
+                          "alike: [Title (2022) OP].</p>"))
+        dialog.cb_export_tieup_parts[part] = box
+        parts_row.addWidget(box)
+    parts_row.addStretch(1)
+    f_library.addRow("", parts_row)
 
     # library.db and the stored analyses ({uid}.npz) kept in agreement (core.library.jobs.save_edits / sync_index)
     dialog.cb_sync_stored_analysis = QCheckBox(tr("Update the library database when the editor saves"))
@@ -221,11 +234,6 @@ def build_library_tab(dialog) -> None:
     f_rekordbox.addRow(tr("XML Path"), dialog.ed_rekordbox_xml_path)
     f_rekordbox.addRow(tr("Tempo ramp tolerance"), dialog.sp_rekordbox_ramp_tolerance_ms)
     f_rekordbox.addRow(dialog.cb_rekordbox_comment_tieups)
-    dialog.cmb_rekordbox_tieup_language = _tieup_language_combo(tr("As the tie-up titles"))
-    dialog.cmb_rekordbox_tieup_language.setToolTip(tr(
-        "<p>The language of the tie-ups written after each track's comment in the XML.</p>"))
-    dialog.cb_rekordbox_comment_tieups.toggled.connect(dialog.cmb_rekordbox_tieup_language.setEnabled)
-    f_rekordbox.addRow(tr("Tie-up Language"), dialog.cmb_rekordbox_tieup_language)
     f_rekordbox.addRow("", dialog.btn_rekordbox_sync_now)
 
     grp_phrases = QGroupBox(tr("Rekordbox Phrases"))

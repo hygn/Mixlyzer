@@ -295,7 +295,8 @@ class WriteTagsTests(unittest.TestCase):
         for box in self.panel.tag_fields.values():
             box.setChecked(False)
         self.panel.cb_serato.setChecked(True)
-        lib = mock.Mock(serato_hot_cues="both", serato_keep_cues=False, serato_bpm_lock=False)
+        lib = mock.Mock(serato_hot_cues="both", serato_keep_cues=False, serato_bpm_lock=False,
+                        export_tieup_parts=["role"])
         with mock.patch.object(sync_tab.settings_store, "current", return_value=mock.Mock(libconfig=lib)):
             self.write()
         raw = read_tags(self.file)["serato_markers"].encode("latin-1")
@@ -317,7 +318,8 @@ class WriteTagsTests(unittest.TestCase):
         self.panel._library.analysis = stored("ABCD")
         self.write()
         self.panel._library.analysis = stored("ABC")
-        lib = mock.Mock(serato_hot_cues="jumpcues", serato_keep_cues=True, serato_bpm_lock=True)
+        lib = mock.Mock(serato_hot_cues="jumpcues", serato_keep_cues=True, serato_bpm_lock=True,
+                        export_tieup_parts=["role"])
         with mock.patch.object(sync_tab.settings_store, "current", return_value=mock.Mock(libconfig=lib)):
             self.write()
         self.assertIn("The file's hot cues D stay", self.panel.tag_note.text())

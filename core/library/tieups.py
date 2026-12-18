@@ -214,15 +214,16 @@ def track_texts(con: sqlite3.Connection) -> dict[str, TrackTieups]:
     return out
 
 
-def comment_suffixes(con: sqlite3.Connection, lang: str = "") -> dict[str, str]:
-    """Every tagged track's comment suffix: "[Title OP; Other ED]", the titles in ``lang`` (domain.comment_suffix)."""
+def comment_suffixes(con: sqlite3.Connection, lang: str = "", parts: tuple = ("role",)) -> dict[str, str]:
+    """Every tagged track's comment suffix: "[Title OP; Other ED]", the titles in ``lang``, with what ``parts``
+    names (domain.comment_suffix)."""
     names = _names(con)
     works = _works(con, names)
     by_track: dict[str, list[TieUp]] = {}
     for uid, work_id, role, seq, detail in con.execute(
             "SELECT track_uid, work_id, role, seq, detail FROM tieup ORDER BY track_uid, rank;"):
         by_track.setdefault(uid, []).append(TieUp(works.get(work_id) or Work(work_id), role, int(seq), detail))
-    return {uid: comment_suffix(t, lang) for uid, t in by_track.items()}
+    return {uid: comment_suffix(t, lang, parts) for uid, t in by_track.items()}
 
 
 def work_tracks(con: sqlite3.Connection, work_id: str) -> list[str]:

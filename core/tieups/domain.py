@@ -246,10 +246,25 @@ def name_readings(text: str, languages: Optional[list[str]], han_run: int) -> st
     return "\n".join(r for r, _source in reading.readings(text, languages, han_run=han_run))
 
 
-def comment_suffix(tieups: Iterable[TieUp], lang: str = "") -> str:
-    """"[Title OP; Other ED]": the works' titles in ``lang`` (a TITLE_LANGUAGES tag; "": display_language(), the
-    Tie-up Titles setting's)."""
-    shown = [t.short(lang if lang in dict(TITLE_LANGUAGES) else None) for t in tieups]
+# what a tie-up written after a comment may hold besides its work's title (libconfig.export_tieup_parts)
+EXPORT_PARTS = ("date", "role", "category", "detail")
+
+
+def comment_suffix(tieups: Iterable[TieUp], lang: str = "", parts: Iterable[str] = ("role",)) -> str:
+    """"[Title (Anime, 2022) OP2, TV size; Other ED]": the works' titles in ``lang`` (a TITLE_LANGUAGES tag; "":
+    display_language(), the Tie-up Titles setting's), each with what ``parts`` names (EXPORT_PARTS): its category
+    (not "other") and its start's year in brackets, its role, its detail."""
+    want = set(parts)
+    shown = []
+    for t in tieups:
+        text = t.work.title(lang if lang in dict(TITLE_LANGUAGES) else None)
+        about = [tr(_CATEGORY_NAME[t.work.category])] if "category" in want and t.work.category != "other" \
+            and t.work.category in _CATEGORY_NAME else []
+        about += [str(t.work.date.year)] if "date" in want and t.work.date else []
+        text += f" ({', '.join(about)})" if about else ""
+        text = f"{text} {_short(t.role, t.seq)}".strip() if "role" in want else text
+        detail = " ".join(str(t.detail or "").split()) if "detail" in want else ""
+        shown.append(f"{text}, {detail}" if detail else text)
     return f"[{'; '.join(shown)}]" if shown else ""
 
 

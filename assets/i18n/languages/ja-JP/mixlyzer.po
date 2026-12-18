@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 13:00+0900\n"
+"POT-Creation-Date: 2026-12-18 14:22+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ja_JP\n"
@@ -1085,7 +1085,7 @@ msgstr "フォルダー名を空にすることはできません"
 msgid "A playlist named \"{name}\" is already in this folder."
 msgstr "このフォルダーには「{name}」というプレイリストがすでにあります。"
 
-#: core/library/tieups.py:249 ui/library/tabs/tieup_editor.py:344
+#: core/library/tieups.py:250 ui/library/tabs/tieup_editor.py:344
 #: ui/windows/tieup_works.py:276
 #, python-brace-format
 msgid "A language is written as ko-KR (language-REGION): {code}"
@@ -1497,38 +1497,38 @@ msgstr "音楽検索のインデックス作成プロセスが予期せず終了
 msgid "The reading refresh process exited unexpectedly ({code})."
 msgstr "読みの更新プロセスが予期せず終了しました ({code})。"
 
-#: core/workers/rekordbox_sync.py:102 core/workers/rekordbox_sync.py:117
+#: core/workers/rekordbox_sync.py:104 core/workers/rekordbox_sync.py:119
 msgid "Loading Mixlyzer library"
 msgstr "Mixlyzer のライブラリを読み込み中"
 
-#: core/workers/rekordbox_sync.py:119 core/workers/rekordbox_sync.py:125
-#: core/workers/rekordbox_sync.py:154 core/workers/rekordbox_sync.py:168
+#: core/workers/rekordbox_sync.py:121 core/workers/rekordbox_sync.py:127
+#: core/workers/rekordbox_sync.py:156 core/workers/rekordbox_sync.py:170
 msgid "Loading Rekordbox XML"
 msgstr "Rekordbox XML を読み込み中"
 
-#: core/workers/rekordbox_sync.py:146
+#: core/workers/rekordbox_sync.py:148
 #, python-brace-format
 msgid "Syncing tracks {done}/{total}"
 msgstr "トラックを同期中 {done}/{total}"
 
-#: core/workers/rekordbox_sync.py:162
+#: core/workers/rekordbox_sync.py:164
 #, python-brace-format
 msgid "Syncing changed tracks {done}/{total}"
 msgstr "変更されたトラックを同期中 {done}/{total}"
 
-#: core/workers/rekordbox_sync.py:178
+#: core/workers/rekordbox_sync.py:180
 msgid "Building Rekordbox track entry"
 msgstr "Rekordbox のトラック項目を作成中"
 
-#: core/workers/rekordbox_sync.py:197
+#: core/workers/rekordbox_sync.py:199
 msgid "Formatting Rekordbox XML"
 msgstr "Rekordbox XML を整形中"
 
-#: core/workers/rekordbox_sync.py:199
+#: core/workers/rekordbox_sync.py:201
 msgid "Writing Rekordbox XML"
 msgstr "Rekordbox XML を書き込み中"
 
-#: core/workers/rekordbox_sync.py:201
+#: core/workers/rekordbox_sync.py:203
 msgid "Rekordbox XML sync complete"
 msgstr "Rekordbox XML の同期が完了しました"
 
@@ -1868,7 +1868,7 @@ msgstr "相対または絶対の .npz パス"
 msgid "relative or absolute .json path"
 msgstr "相対または絶対の .json パス"
 
-#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:278
+#: ui/config/analysis.py:39 ui/config/analysis.py:148 ui/config/library.py:286
 #: ui/config/view.py:206
 msgid "General"
 msgstr "一般"
@@ -1993,7 +1993,7 @@ msgid "BPM min"
 msgstr "最小 BPM"
 
 #: ui/config/analysis.py:127 ui/config/analysis.py:157
-#: ui/config/analysis.py:171 ui/config/library.py:271 ui/config/library.py:288
+#: ui/config/analysis.py:171 ui/config/library.py:279 ui/config/library.py:296
 #: ui/config/playback.py:112 ui/config/view.py:201
 msgid "Advanced"
 msgstr "詳細設定"
@@ -2566,7 +2566,7 @@ msgstr ""
 msgid "Kind"
 msgstr "種類"
 
-#: ui/config/backups.py:90 ui/config/library.py:214
+#: ui/config/backups.py:90 ui/config/library.py:227
 #: ui/windows/library_backup.py:150
 msgid "Backup"
 msgstr "バックアップ"
@@ -2796,7 +2796,7 @@ msgid ""
 "library's comment stays as it is.</p>"
 msgstr "<p>XML の各トラックのコメントの後に、曲のタイアップを付けます。ライブラリのコメントはそのままです。</p>"
 
-#: ui/config/library.py:104 ui/config/library.py:188
+#: ui/config/library.py:104 ui/config/library.py:201
 msgid "Sync Now"
 msgstr "今すぐ同期"
 
@@ -2934,25 +2934,63 @@ msgstr "<p>タイアップの作品を表示する言語です。作品にその
 msgid "Tie-up Titles"
 msgstr "タイアップのタイトルの言語"
 
-#: ui/config/library.py:179 ui/config/library.py:224
+#: ui/config/library.py:179
 msgid "As the tie-up titles"
 msgstr "タイアップのタイトルの言語と同じ"
 
+# | msgid "" "<p>The language of the tie-ups written after each track's
+# comment
+# | in the " "XML.</p>"
 #: ui/config/library.py:181
 msgid ""
-"<p>The language of the tie-ups the Sync tab writes after a file's "
-"comment.</p>"
-msgstr "<p>同期タブがファイルのコメントの後に付けるタイアップの言語です。</p>"
+"<p>The language of the tie-ups written after the comment, in the tags and"
+" the Rekordbox XML alike.</p>"
+msgstr "<p>タグと Rekordbox XML のどちらでも、コメントの後に書くタイアップの言語です。</p>"
 
 #: ui/config/library.py:182
 msgid "Exported Tie-ups"
 msgstr "書き出すタイアップの言語"
 
-#: ui/config/library.py:185
+# | msgid "One beat later"
+#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:35
+msgid "Start Date"
+msgstr "放送/発売日"
+
+#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:217
+#: ui/windows/tieup_works.py:55 ui/windows/tieup_works.py:102
+msgid "Category"
+msgstr "カテゴリー"
+
+#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:233
+#: ui/library/tabs/tieup_editor.py:424
+msgid "Role"
+msgstr "役割"
+
+# | msgid "Default"
+#: ui/config/library.py:186 ui/library/tabs/tieup_editor.py:234
+#: ui/library/tabs/tieup_editor.py:424
+msgid "Detail"
+msgstr "詳細"
+
+#: ui/config/library.py:188
+msgid ""
+"<p>Written with each tie-up after the work's title, in the tags and the "
+"Rekordbox XML alike: [Title (Anime, 2022) OP2, TV size].</p>"
+msgstr ""
+"<p>タグと Rekordbox XML のどちらでも、各タイアップの作品タイトルの後に書きます: [タイトル (アニメ, 2022) OP2, "
+"TV size]。</p>"
+
+#: ui/config/library.py:190
+msgid ""
+"<p>The year the work began, written after its title in the tags and the "
+"Rekordbox XML alike: [Title (2022) OP].</p>"
+msgstr "<p>作品が始まった年を、タグと Rekordbox XML のどちらでもタイトルの後に書きます: [タイトル (2022) OP]。</p>"
+
+#: ui/config/library.py:198
 msgid "Update the library database when the editor saves"
 msgstr "エディターでの保存時にライブラリデータベースも更新"
 
-#: ui/config/library.py:187
+#: ui/config/library.py:200
 msgid ""
 "<p>The editor's save also writes the track's BPM, key and search tables "
 "into the library database.</p>"
@@ -2964,7 +3002,7 @@ msgstr "<p>エディターで保存するとき、トラックの BPM、キー�
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
 # | them), a BPM " "or key typed in the Edit Track tab replaced too. Titles,
 # | artists, ratings" " and comments are not touched.</p>"
-#: ui/config/library.py:190
+#: ui/config/library.py:203
 msgid ""
 "<p>Every track's BPM, key and search tables in the library database made "
 "again from its stored analysis. A BPM or key typed in the Edit Track tab "
@@ -2975,11 +3013,11 @@ msgstr ""
 "BPM とキーも置き換わります。タイトル、アーティスト、レーティング、コメントは変更しません。</p>"
 
 # | msgid "Library Path"
-#: ui/config/library.py:193
+#: ui/config/library.py:206
 msgid "Library Database"
 msgstr "ライブラリデータベース"
 
-#: ui/config/library.py:199
+#: ui/config/library.py:212
 msgid "Back Up Library…"
 msgstr "ライブラリのバックアップ…"
 
@@ -2988,7 +3026,7 @@ msgstr "ライブラリのバックアップ…"
 # | indexes, the " "settings, your shortcuts, MIDI mapping and retrained
 # models.
 # | The music " "files themselves are not packed.</p>"
-#: ui/config/library.py:201
+#: ui/config/library.py:214
 msgid ""
 "<p>The library packed into one file: its database, every track's stored "
 "analysis, the thumbnails, the search indexes, the settings, your "
@@ -2999,7 +3037,7 @@ msgstr ""
 "つのファイルにまとめます。データベース、全トラックの保存された解析、サムネイル、検索インデックス、設定、ショートカット、MIDI "
 "マッピング、再学習したモデルが入ります。音楽ファイルそのものは含めません。</p>"
 
-#: ui/config/library.py:204
+#: ui/config/library.py:217
 msgid "Restore Library…"
 msgstr "ライブラリの復元…"
 
@@ -3007,7 +3045,7 @@ msgstr "ライブラリの復元…"
 # or
 # | " "another; its music folders joined to this device's, then Mixlyzer "
 # | "restarts on it. The library in use now is kept as it is.</p>"
-#: ui/config/library.py:206
+#: ui/config/library.py:219
 msgid ""
 "<p>A backup unpacked into a new library folder, then Mixlyzer restarts on"
 " it. The library in use now is kept as it is.</p>"
@@ -3015,29 +3053,19 @@ msgstr ""
 "<p>バックアップを新しいライブラリフォルダーに展開し、Mixlyzer "
 "はそのライブラリで再起動します。今使っているライブラリはそのまま残ります。</p>"
 
-#: ui/config/library.py:218
+#: ui/config/library.py:231
 msgid "Rekordbox XML"
 msgstr "Rekordbox XML"
 
-#: ui/config/library.py:221
+#: ui/config/library.py:234
 msgid "XML Path"
 msgstr "XML のパス"
 
-#: ui/config/library.py:222
+#: ui/config/library.py:235
 msgid "Tempo ramp tolerance"
 msgstr "テンポのランプの許容誤差"
 
-#: ui/config/library.py:226
-msgid ""
-"<p>The language of the tie-ups written after each track's comment in the "
-"XML.</p>"
-msgstr "<p>XML で各トラックのコメントの後に付けるタイアップの言語です。</p>"
-
-#: ui/config/library.py:228
-msgid "Tie-up Language"
-msgstr "タイアップの言語"
-
-#: ui/config/library.py:231
+#: ui/config/library.py:239
 msgid "Rekordbox Phrases"
 msgstr "Rekordbox のフレーズ"
 
@@ -3046,48 +3074,48 @@ msgstr "Rekordbox のフレーズ"
 # | " "rekordbox's mood, and the phrase each label becomes. rekordbox's
 # phrases
 # | " "have fixed names per mood.</p>"
-#: ui/config/library.py:233
+#: ui/config/library.py:241
 msgid ""
 "<p>How the Sync tab writes the phrases into rekordbox's analysis: "
 "rekordbox's mood, and the phrase each label becomes.</p>"
 msgstr "<p>同期タブが rekordbox の解析にフレーズを書き込む方法: rekordbox のムードと、各ラベルをどのフレーズにするか。</p>"
 
-#: ui/config/library.py:237
+#: ui/config/library.py:245
 msgid "High (Intro, Up, Down, Chorus, Outro)"
 msgstr "High (Intro, Up, Down, Chorus, Outro)"
 
-#: ui/config/library.py:238
+#: ui/config/library.py:246
 msgid "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 msgstr "Mid (Intro, Verse 1-6, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:239
+#: ui/config/library.py:247
 msgid "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 msgstr "Low (Intro, Verse 1-2, Bridge, Chorus, Outro)"
 
-#: ui/config/library.py:241
+#: ui/config/library.py:249
 msgid "Mood"
 msgstr "ムード"
 
 # | msgid "Min seg"
-#: ui/config/library.py:250 ui/config/library.py:286
+#: ui/config/library.py:258 ui/config/library.py:294
 msgid "Serato"
 msgstr "Serato"
 
-#: ui/config/library.py:253
+#: ui/config/library.py:261
 msgid "JumpCUEs (A-H in their slots)"
 msgstr "JumpCUE (A-H をそのスロットに)"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/config/library.py:254
+#: ui/config/library.py:262
 msgid "CUE points (in time order)"
 msgstr "CUEポイント (時間順)"
 
-#: ui/config/library.py:255
+#: ui/config/library.py:263
 msgid "JumpCUEs, then CUE points in the slots left"
 msgstr "JumpCUE、残りのスロットに CUEポイント"
 
-#: ui/config/library.py:258
+#: ui/config/library.py:266
 msgid ""
 "<p>What the Sync tab's Write Tags makes Serato's 8 hot cues of. Serato "
 "has no memory cues: CUE points written there become hot cues.</p>"
@@ -3095,14 +3123,14 @@ msgstr ""
 "<p>同期タブのタグ書き込みが、Serato の 8 つのホットキューを何で埋めるかを決めます。Serato "
 "にはメモリーキューがないため、ここに書く CUEポイントはホットキューになります。</p>"
 
-#: ui/config/library.py:260
+#: ui/config/library.py:268
 msgid "Keep the file's Serato hot cues in the slots left"
 msgstr "ファイルの Serato ホットキューを残りのスロットに残す"
 
 # | msgid "" "<p>Hot cues set in Serato stay in the slots the written ones
 # | leave, and " "so do those written before (a JumpCUE removed since stays in
 # | Serato); " "off, every hot cue is replaced.</p>"
-#: ui/config/library.py:262
+#: ui/config/library.py:270
 msgid ""
 "<p>Hot cues set in Serato stay in the slots the written ones leave, and "
 "so do those written before; off, every hot cue is replaced.</p>"
@@ -3110,57 +3138,57 @@ msgstr ""
 "<p>Serato "
 "で設定したホットキューは、書き込むホットキューが空けたスロットに残り、以前に書き込んだホットキューも残ります。オフにすると、すべてのホットキューを置き換えます。</p>"
 
-#: ui/config/library.py:264
+#: ui/config/library.py:272
 msgid "Lock the beatgrid"
 msgstr "ビートグリッドをロック"
 
-#: ui/config/library.py:266
+#: ui/config/library.py:274
 msgid ""
 "<p>Serato's BPM lock: its analysis then leaves the written beatgrid as it"
 " is.</p>"
 msgstr "<p>Serato の BPM ロック: Serato の解析は書き込んだビートグリッドをそのままにします。</p>"
 
-#: ui/config/library.py:267
+#: ui/config/library.py:275
 msgid "Hot Cues"
 msgstr "ホットキュー"
 
-#: ui/config/library.py:274
+#: ui/config/library.py:282
 msgid "Log Path"
 msgstr "ログのパス"
 
 # | msgid "Library Path"
 # | msgid "Library Database"
-#: ui/config/library.py:279
+#: ui/config/library.py:287
 msgid "Database"
 msgstr "データベース"
 
-#: ui/config/library.py:281
+#: ui/config/library.py:289
 msgid "Backups"
 msgstr "バックアップ"
 
 # | msgid "Local Folders"
-#: ui/config/library.py:287 ui/config/local_api.py:30
+#: ui/config/library.py:295 ui/config/local_api.py:30
 msgid "Local Apps"
 msgstr "ローカルアプリ"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/library.py:330
+#: ui/config/library.py:338
 #, python-brace-format
 msgid "The cache could not be cleared: {error}"
 msgstr "キャッシュを削除できませんでした: {error}"
 
-#: ui/config/library.py:331
+#: ui/config/library.py:339
 #, python-brace-format
 msgid "{count} answer deleted."
 msgid_plural "{count} answers deleted."
 msgstr[0] "応答を {count} 件削除しました。"
 
-#: ui/config/library.py:342
+#: ui/config/library.py:350
 msgid "Add Local Music Folder"
 msgstr "ローカルの音楽フォルダーを追加"
 
 # | msgid "Library Path"
-#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:405
+#: ui/config/dialogs/library_sync.py:17 ui/config/library.py:413
 msgid "Sync Library Database"
 msgstr "ライブラリデータベースの同期"
 
@@ -3168,7 +3196,7 @@ msgstr "ライブラリデータベースの同期"
 # | database made " "again from its stored analysis (as the editor's save
 # writes
 # | them). " "Titles, artists, ratings and comments are not touched.</p>"
-#: ui/config/library.py:406
+#: ui/config/library.py:414
 msgid ""
 "Every track's BPM, key and search tables in the library database will be "
 "made again from its stored analysis. A BPM or key typed in the Edit Track"
@@ -3181,21 +3209,21 @@ msgstr ""
 "\n"
 "今すぐ同期しますか?"
 
-#: ui/config/library.py:451
+#: ui/config/library.py:459
 msgid "Enable Sync with Rekordbox XML first."
 msgstr "先に「Rekordbox XML と同期」を有効にしてください。"
 
-#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:451
-#: ui/config/library.py:456
+#: ui/config/dialogs/rekordbox.py:15 ui/config/library.py:459
+#: ui/config/library.py:464
 msgid "Sync Rekordbox XML"
 msgstr "Rekordbox XML の同期"
 
-#: ui/config/library.py:456
+#: ui/config/library.py:464
 msgid "Rekordbox XML Path is empty."
 msgstr "Rekordbox XML のパスが空です。"
 
 # | msgid "Writing Rekordbox XML"
-#: ui/config/library.py:490
+#: ui/config/library.py:498
 msgid "Writing the Rekordbox XML…"
 msgstr "Rekordbox XML を書き込み中…"
 
@@ -3505,8 +3533,8 @@ msgid ""
 msgstr "MIDI コントローラーには Native オーディオエンジンが必要です: 環境設定 > オーディオ > エンジン。"
 
 # | msgid "none"
-#: ui/config/midi.py:211 ui/library/tabs/sync.py:1007
-#: ui/library/tabs/sync.py:1074
+#: ui/config/midi.py:211 ui/library/tabs/sync.py:1008
+#: ui/library/tabs/sync.py:1075
 msgid "None"
 msgstr "なし"
 
@@ -3542,7 +3570,7 @@ msgid "rekordbox MIDI mapping (*.csv)"
 msgstr "rekordbox MIDI マッピング (*.csv)"
 
 # | msgid "The file could not be written: {error}"
-#: ui/config/midi.py:315 ui/library/tabs/sync.py:618
+#: ui/config/midi.py:315 ui/library/tabs/sync.py:619
 #, python-brace-format
 msgid "The file could not be read: {error}"
 msgstr "ファイルを読み込めませんでした: {error}"
@@ -5894,7 +5922,7 @@ msgstr "インポート"
 msgid "Now"
 msgstr "現在"
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1092
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1093
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr "ファイル"
@@ -6752,8 +6780,8 @@ msgid "The track has no beatgrid to write."
 msgstr "このトラックには書き出すビートグリッドがありません。"
 
 #: ui/library/tabs/export.py:551 ui/library/tabs/export.py:592
-#: ui/library/tabs/sync.py:736 ui/library/tabs/sync.py:739
-#: ui/library/tabs/sync.py:802 ui/library/tabs/sync.py:805
+#: ui/library/tabs/sync.py:737 ui/library/tabs/sync.py:740
+#: ui/library/tabs/sync.py:803 ui/library/tabs/sync.py:806
 #: ui/windows/diagnostics_dialog.py:59
 #, python-brace-format
 msgid "The file could not be written: {error}"
@@ -6887,7 +6915,7 @@ msgid "Serato's tempo map"
 msgstr "Serato のテンポマップ"
 
 #: ui/library/tabs/sync.py:125 ui/library/tabs/sync.py:550
-#: ui/library/tabs/sync.py:753 ui/library/tabs/sync.py:1091
+#: ui/library/tabs/sync.py:754 ui/library/tabs/sync.py:1092
 msgid "Write Tags"
 msgstr "タグを書き込む"
 
@@ -7029,7 +7057,7 @@ msgstr ""
 msgid "The phrases were written into rekordbox's analysis."
 msgstr "rekordbox の解析にフレーズを書き込みました。"
 
-#: ui/library/tabs/sync.py:420 ui/library/tabs/sync.py:971
+#: ui/library/tabs/sync.py:420 ui/library/tabs/sync.py:972
 msgid "Write Phrases to rekordbox"
 msgstr "rekordbox にフレーズを書き込む"
 
@@ -7038,13 +7066,13 @@ msgid "There is no backup of the track's rekordbox analysis."
 msgstr "このトラックの rekordbox の解析のバックアップはありません。"
 
 #: ui/library/tabs/sync.py:460 ui/library/tabs/sync.py:467
-#: ui/library/tabs/sync.py:497 ui/library/tabs/sync.py:766
-#: ui/library/tabs/sync.py:772 ui/library/tabs/sync.py:779
-#: ui/library/tabs/sync.py:813
+#: ui/library/tabs/sync.py:497 ui/library/tabs/sync.py:767
+#: ui/library/tabs/sync.py:773 ui/library/tabs/sync.py:780
+#: ui/library/tabs/sync.py:814
 msgid "Restore from Backup"
 msgstr "バックアップから復元"
 
-#: ui/library/tabs/sync.py:461 ui/library/tabs/sync.py:772
+#: ui/library/tabs/sync.py:461 ui/library/tabs/sync.py:773
 msgid "The backup to put back:"
 msgstr "戻すバックアップ:"
 
@@ -7079,44 +7107,44 @@ msgstr ""
 msgid "Reading the file's tags..."
 msgstr "ファイルのタグを読み込み中..."
 
-#: ui/library/tabs/sync.py:580
+#: ui/library/tabs/sync.py:581
 msgid "The track is no longer in the library."
 msgstr "このトラックはもうライブラリにありません。"
 
 # | msgid "" "Also written to {place}, the field DJ software (rekordbox ...)
 # | reads. It " "holds now: {value}"
-#: ui/library/tabs/sync.py:678
+#: ui/library/tabs/sync.py:679
 #, python-brace-format
 msgid ""
 "Also written to {place}, the field DJ software reads. It holds now: "
 "{value}"
 msgstr "{place} にも書き込みます。DJ ソフトウェアが読む項目です。現在の値: {value}"
 
-#: ui/library/tabs/sync.py:679 ui/windows/changes_dialog.py:115
+#: ui/library/tabs/sync.py:680 ui/windows/changes_dialog.py:115
 msgid "(empty)"
 msgstr "(空)"
 
-#: ui/library/tabs/sync.py:681
+#: ui/library/tabs/sync.py:682
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
 msgstr "Serato はここに書くホットキューより先にこれを読みます。そのため空にします (ループと名前はホットキューのタグにもあります)。"
 
-#: ui/library/tabs/sync.py:684
+#: ui/library/tabs/sync.py:685
 msgid ""
 "Older Serato versions read the hot cues from here: the first five (A-E), "
 "without names; the file's old loops kept."
 msgstr "以前の Serato はここからホットキューを読み込みます: 最初の 5 つ (A-E)、名前なし。ファイルの既存のループは保持されます。"
 
-#: ui/library/tabs/sync.py:690
+#: ui/library/tabs/sync.py:691
 msgid "The file's tags already hold these values."
 msgstr "ファイルのタグはすでにこの値です。"
 
-#: ui/library/tabs/sync.py:702
+#: ui/library/tabs/sync.py:703
 msgid "Writing the tags..."
 msgstr "タグを書き込み中..."
 
-#: ui/library/tabs/sync.py:733
+#: ui/library/tabs/sync.py:734
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "the tags were not written. Close it there, then write again."
@@ -7124,7 +7152,7 @@ msgstr ""
 "ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
 "ソフト?)。タグは書き込まれていません。そちらで閉じてから、もう一度書き込んでください。"
 
-#: ui/library/tabs/sync.py:748
+#: ui/library/tabs/sync.py:749
 #, python-brace-format
 msgid ""
 "The tags were written to the file.\n"
@@ -7133,24 +7161,24 @@ msgstr ""
 "ファイルにタグを書き込みました。\n"
 "バックアップ: {path}"
 
-#: ui/library/tabs/sync.py:749
+#: ui/library/tabs/sync.py:750
 msgid "The tags were written to the file."
 msgstr "ファイルにタグを書き込みました。"
 
-#: ui/library/tabs/sync.py:769
+#: ui/library/tabs/sync.py:770
 msgid "There is no backup of this file's tags."
 msgstr "このファイルのタグのバックアップはありません。"
 
-#: ui/library/tabs/sync.py:777
+#: ui/library/tabs/sync.py:778
 #, python-brace-format
 msgid "Put '{file}' back as the backup of {when} holds it?"
 msgstr "「{file}」を {when} のバックアップのとおりに戻しますか?"
 
-#: ui/library/tabs/sync.py:787
+#: ui/library/tabs/sync.py:788
 msgid "Putting the file back..."
 msgstr "ファイルを戻しています..."
 
-#: ui/library/tabs/sync.py:799
+#: ui/library/tabs/sync.py:800
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "it was not put back. Close it there, then restore again."
@@ -7158,29 +7186,29 @@ msgstr ""
 "ほかのプログラムがファイルを開いています (トラックを読み込んだ DJ "
 "ソフト?)。元に戻していません。そちらで閉じてから、もう一度復元してください。"
 
-#: ui/library/tabs/sync.py:811
+#: ui/library/tabs/sync.py:812
 msgid "The file was put back as the backup holds it."
 msgstr "ファイルをバックアップの状態に戻しました。"
 
-#: ui/library/tabs/sync.py:825 ui/library/tabs/sync.py:837
+#: ui/library/tabs/sync.py:826 ui/library/tabs/sync.py:838
 msgid "(not read)"
 msgstr "(読み込めません)"
 
-#: ui/library/tabs/sync.py:826
+#: ui/library/tabs/sync.py:827
 #, python-brace-format
 msgid "{count} grid marker from {start}, {bpm} BPM at the end"
 msgid_plural "{count} grid markers from {start}, {bpm} BPM at the end"
 msgstr[0] "グリッドマーカー {count} 個、{start} から、最後は {bpm} BPM"
 
-#: ui/library/tabs/sync.py:832 ui/library/tabs/sync.py:843
+#: ui/library/tabs/sync.py:833 ui/library/tabs/sync.py:844
 msgid "no hot cues"
 msgstr "ホットキューなし"
 
-#: ui/library/tabs/sync.py:833
+#: ui/library/tabs/sync.py:834
 msgid "BPM locked"
 msgstr "BPM ロック"
 
-#: ui/library/tabs/sync.py:838
+#: ui/library/tabs/sync.py:839
 #, python-brace-format
 msgid "{count} tempo segment from {start}, {bpm} BPM at the end"
 msgid_plural "{count} tempo segments from {start}, {bpm} BPM at the end"
@@ -7188,101 +7216,101 @@ msgstr[0] "テンポ区間 {count} 個、{start} から、最後は {bpm} BPM"
 
 # | msgid "" "Serato counts 4-beat bars from the first downbeat: the bars of
 # | another " "length here (a 3-beat bar, 7/4) are not kept."
-#: ui/library/tabs/sync.py:855
+#: ui/library/tabs/sync.py:856
 msgid ""
 "Serato counts 4-beat bars from the first downbeat: bars of another length"
 " are not kept."
 msgstr "Serato は最初のダウンビートから 4 拍の小節で数えます。長さの違う小節は保持されません。"
 
-#: ui/library/tabs/sync.py:858
+#: ui/library/tabs/sync.py:859
 msgid "Serato has 8 hot cues: the JumpCUEs past H are left out."
 msgstr "Serato のホットキューは 8 つです。H より後の JumpCUE は省かれます。"
 
-#: ui/library/tabs/sync.py:860
+#: ui/library/tabs/sync.py:861
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
 msgstr "Serato にはメモリーキューがないため、CUEポイントは省かれます (環境設定 > ライブラリ > Serato でホットキューにできます)。"
 
-#: ui/library/tabs/sync.py:863
+#: ui/library/tabs/sync.py:864
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr "Serato のホットキューは 8 つです。空きスロットのない CUEポイントは省かれます。"
 
-#: ui/library/tabs/sync.py:879 ui/library/tabs/sync.py:1008
+#: ui/library/tabs/sync.py:880 ui/library/tabs/sync.py:1009
 msgid "The analysis file (.EXT)"
 msgstr "解析ファイル (.EXT)"
 
-#: ui/library/tabs/sync.py:879 ui/library/tabs/sync.py:1009
+#: ui/library/tabs/sync.py:880 ui/library/tabs/sync.py:1010
 msgid "The track's analysis folder"
 msgstr "トラックの解析フォルダー全体"
 
-#: ui/library/tabs/sync.py:886 ui/library/tabs/sync.py:1075
+#: ui/library/tabs/sync.py:887 ui/library/tabs/sync.py:1076
 msgid "The tags only"
 msgstr "タグのみ"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: ui/library/tabs/sync.py:886 ui/library/tabs/sync.py:1078
+#: ui/library/tabs/sync.py:887 ui/library/tabs/sync.py:1079
 msgid "The whole file"
 msgstr "ファイル全体"
 
-#: ui/library/tabs/sync.py:897
+#: ui/library/tabs/sync.py:898
 #, python-brace-format
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
 msgstr "{label} は前のフレーズに続けます (環境設定 > ライブラリ > Rekordbox)。"
 
-#: ui/library/tabs/sync.py:899
+#: ui/library/tabs/sync.py:900
 msgid ""
 "The mood has no more verses: the verse runs past its last verse are its "
 "last verse."
 msgstr "このムードにはこれ以上ヴァースがありません。最後のヴァース以降のまとまりは最後のヴァースになります。"
 
-#: ui/library/tabs/sync.py:945 ui/library/tabs/sync.py:996
+#: ui/library/tabs/sync.py:946 ui/library/tabs/sync.py:997
 msgid "(none)"
 msgstr "(なし)"
 
-#: ui/library/tabs/sync.py:976
+#: ui/library/tabs/sync.py:977
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr "「{file}」の rekordbox のフレーズが変わります:"
 
-#: ui/library/tabs/sync.py:980
+#: ui/library/tabs/sync.py:981
 msgid "rekordbox now"
 msgstr "現在の rekordbox"
 
-#: ui/library/tabs/sync.py:981 ui/library/tabs/sync.py:1093
+#: ui/library/tabs/sync.py:982 ui/library/tabs/sync.py:1094
 msgid "Written"
 msgstr "書き込む値"
 
-#: ui/library/tabs/sync.py:1003 ui/library/tabs/sync.py:1070
+#: ui/library/tabs/sync.py:1004 ui/library/tabs/sync.py:1071
 msgid "Backup before writing"
 msgstr "書き込み前のバックアップ"
 
-#: ui/library/tabs/sync.py:1008
+#: ui/library/tabs/sync.py:1009
 msgid "The one file the phrases are written into."
 msgstr "フレーズが書き込まれる 1 つのファイルです。"
 
 # | msgid "Reading rekordbox's analysis of the track..."
-#: ui/library/tabs/sync.py:1010
+#: ui/library/tabs/sync.py:1011
 msgid "All of rekordbox's analysis files of the track."
 msgstr "このトラックの rekordbox の解析ファイルすべて。"
 
-#: ui/library/tabs/sync.py:1019
+#: ui/library/tabs/sync.py:1020
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr "{folder} に保管されます。元に戻すには元の場所にコピーし直してください。"
 
-#: ui/library/tabs/sync.py:1027
+#: ui/library/tabs/sync.py:1028
 msgid "Write Phrases"
 msgstr "フレーズを書き込む"
 
 # | msgid "" "The file's hot cues {slots} stay: Settings > Library > Serato
 # | keeps the " "file's hot cues in the slots left, those written here before
 # | too (a " "JumpCUE removed since). Turn that off to replace them all."
-#: ui/library/tabs/sync.py:1041
+#: ui/library/tabs/sync.py:1042
 #, python-brace-format
 msgid ""
 "The file's hot cues {slots} stay, as Settings > Library > Serato keeps "
@@ -7291,30 +7319,25 @@ msgstr ""
 "ファイルのホットキュー {slots} は残ります: 環境設定 > ライブラリ > Serato "
 "が空いたスロットにファイルのホットキューを残します。すべて置き換えるにはそのオプションをオフにしてください。"
 
-#: ui/library/tabs/sync.py:1068
+#: ui/library/tabs/sync.py:1069
 #, python-brace-format
 msgid "{field}: {warning}"
 msgstr "{field}: {warning}"
 
-#: ui/library/tabs/sync.py:1076
+#: ui/library/tabs/sync.py:1077
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr "書き込みで置き換わる部分のバイト (数 KB、カバー画像があればそれ以上): オーディオがそのままである限り、ファイルを正確に元に戻せます。"
 
-#: ui/library/tabs/sync.py:1078
+#: ui/library/tabs/sync.py:1079
 msgid "A copy of the whole file, as large as it is."
 msgstr "ファイル全体のコピー (ファイルと同じサイズ)。"
 
-#: ui/library/tabs/sync.py:1086
+#: ui/library/tabs/sync.py:1087
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr "{folder} に保存されます。「バックアップから復元」で元に戻せます。"
-
-# | msgid "One beat later"
-#: ui/library/tabs/tieup_editor.py:35
-msgid "Start Date"
-msgstr "放送/発売日"
 
 #: ui/library/tabs/tieup_editor.py:39
 msgid ""
@@ -7408,11 +7431,6 @@ msgstr "作品"
 msgid "Find"
 msgstr "検索"
 
-#: ui/library/tabs/tieup_editor.py:217 ui/windows/tieup_works.py:55
-#: ui/windows/tieup_works.py:102
-msgid "Category"
-msgstr "カテゴリー"
-
 # | msgid "Title"
 #: ui/library/tabs/tieup_editor.py:218 ui/windows/tieup_works.py:103
 msgid "Titles"
@@ -7436,15 +7454,6 @@ msgstr "用途"
 #: ui/library/tabs/tieup_editor.py:231
 msgid "No."
 msgstr "番号"
-
-#: ui/library/tabs/tieup_editor.py:233 ui/library/tabs/tieup_editor.py:424
-msgid "Role"
-msgstr "役割"
-
-# | msgid "Default"
-#: ui/library/tabs/tieup_editor.py:234 ui/library/tabs/tieup_editor.py:424
-msgid "Detail"
-msgstr "詳細"
 
 #: ui/library/tabs/tieup_editor.py:284
 #, python-brace-format
@@ -7734,7 +7743,7 @@ msgstr "トラックがロードされていません"
 msgid "Playback"
 msgstr "再生"
 
-#: ui/config/library.py:127 ui/config/library.py:303 ui/config/view.py:210
+#: ui/config/library.py:127 ui/config/library.py:311 ui/config/view.py:210
 #: ui/library/sources.py:340 ui/shortcuts.py:33
 msgid "Library"
 msgstr "ライブラリ"

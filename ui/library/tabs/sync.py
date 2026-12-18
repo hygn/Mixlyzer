@@ -560,7 +560,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         # the stored values read by the library's owner, the file's tags on a thread of its own, the changes
         # confirmed, then written there
         lang = self._tieup_language() if self._tieup_language is not None else ""
-        self._library.read(jobs.tag_values, uid, with_tieups, lang,
+        parts = tuple(settings_store.current().libconfig.export_tieup_parts)
+        self._library.read(jobs.tag_values, uid, with_tieups, lang, parts,
                            done=lambda found: self._write_stored(uid, fields, *found, marks=marks),
                            failed=lambda exc: self._on_tags_done(uid, str(exc), ""))
 

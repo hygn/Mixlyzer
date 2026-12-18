@@ -96,7 +96,7 @@ class TieupTests(unittest.TestCase):
         self.assertEqual(tieup.with_suffix("c", ""), "c")
 
     def test_comment_suffix_in_a_language_of_its_own(self):
-        # the XML's and the Export tab's comments in their languages (Settings > Library), whatever the shown one's
+        # the tags' and the XML's comments in the export language (Settings > Library), whatever the shown one's
         self._add(self.uids[0])
         try:
             tieup.set_display_language("ko-KR")
@@ -106,6 +106,19 @@ class TieupTests(unittest.TestCase):
                              "[Bocchi the Rock! OP]")
         finally:
             tieup.set_display_language("")
+
+    def test_comment_suffix_parts(self):
+        # what the tags and the Rekordbox XML write of each tie-up besides the title (libconfig.export_tieup_parts)
+        w = tieup.Work("1", "anime", [("ja-JP", "作品")], date=tieup.WorkDate(2022, 10, 9))
+        t = [tieup.TieUp(w, "opening", 2, " TV  size "), tieup.TieUp(tieup.Work("2", "other", [("ja-JP", "他")]),
+                                                                    "ending")]
+        self.assertEqual(tieup.comment_suffix(t, "ja-JP"), "[作品 OP2; 他 ED]")
+        self.assertEqual(tieup.comment_suffix(t, "ja-JP", tieup.EXPORT_PARTS), "[作品 (Anime, 2022) OP2, TV size; 他 ED]")
+        self.assertEqual(tieup.comment_suffix(t, "ja-JP", ()), "[作品; 他]")
+        self.assertEqual(tieup.comment_suffix(t, "ja-JP", ("date",)), "[作品 (2022); 他]")
+        self._add(self.uids[0])
+        self.assertEqual(tieups.comment_suffixes(self.db.conn, "", ("category",))[self.uids[0]],
+                         "[Bocchi the Rock! (Anime)]")
 
     def test_edit_by_its_old_key_and_remove(self):
         t = self._add(self.uids[0], seq=1)
