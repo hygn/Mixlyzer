@@ -444,7 +444,8 @@ class WriteTagsOfTracksTests(unittest.TestCase):
         self.assertEqual([f.read_bytes() for f in self.files], before)
 
     def test_one_track_actions_off(self):
-        self.assertEqual(self.panel.lbl_title.text(), "3 tracks")
+        self.assertEqual(self.panel.lbl_title.text(), "ヴヴヴ and 2 more")       # the first one, how many more
+        self.assertEqual(self.panel.lbl_artist.text(), "vα-liv and 2 more")
         self.assertFalse(self.panel.btn_restore_tags.isEnabled())
         self.assertFalse(self.panel.cb_rekordbox_xml.isEnabled())
         self.assertTrue(self.panel.btn_write_tags.isEnabled())

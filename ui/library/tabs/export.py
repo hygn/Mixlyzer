@@ -66,6 +66,20 @@ class _NoteLabel(QtWidgets.QLabel):
                  + 2 * self.margin())
         return QtCore.QSize(width, super().sizeHint().height())
 
+    def resizeEvent(self, event) -> None:
+        # its row as tall as the lines it wraps into at the width it is given (a form row keeps its fields' height:
+        # a third line was cut)
+        super().resizeEvent(event)
+        height = self.heightForWidth(self.width())
+        if height > 0 and height != self.minimumHeight():
+            self.setMinimumHeight(height)
+
+    def setText(self, text: str) -> None:
+        super().setText(text)
+        height = self.heightForWidth(self.width())
+        if height > 0 and self.width() > 0:
+            self.setMinimumHeight(height)
+
 
 class _ChecksAndButton(QtWidgets.QWidget):
     """A group's check boxes one under the other and its button: at their right, on the last one's line, where the
@@ -454,7 +468,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         return "" if semitones == 0.0 else "_key" + ("+" if semitones > 0 else "") + _number(semitones)
 
     def set_tracks(self, tracks: list[TrackRow]) -> None:
-        """The tracks selected: one shown as set_track does; several named by their count, the tempo and the key
+        """The tracks selected: one shown as set_track does; several by the first one's title, artist and file and how many more, the tempo and the key
         changed by % and semitones for each, a file made per track (the tempo map), the audio's render (one
         track's) off."""
         if len(tracks) <= 1:
@@ -466,9 +480,7 @@ class ExportTrackPanel(QtWidgets.QWidget):
         self._jump_cues, self._analysis = [], None
         self._show_source_bpm()
         self._show_source_key()
-        self.lbl_title.setText(tr_n("{count} track", "{count} tracks", len(tracks)).format(count=len(tracks)))
-        self.lbl_artist.setText("-")
-        self.lbl_source.setText("-")
+        show_first_of(self.lbl_title, self.lbl_artist, self.lbl_source, tracks)
         self.status_label.clear()
         # their folder when they share one, else the first one's (the paths as stored: nothing opened here)
         folders = {os.path.dirname(t.path or "") for t in tracks}
@@ -902,6 +914,16 @@ class ExportTrackPanel(QtWidgets.QWidget):
         cues = self.btn_jump_to.cues()
         if jump_from is not None and self.btn_jump_to.cue() in (None, jump_from) and len(cues) > 1:
             self.btn_jump_to.setCue(cues[(cues.index(jump_from) + 1) % len(cues)])
+
+
+def show_first_of(title: ElidedLabel, artist: ElidedLabel, source: ElidedLabel, tracks: list[TrackRow]) -> None:
+    """Several tracks in a tab's one-track fields: the first one's title, artist and file, each "and N more" after
+    it (only the first one's value cut to the field: the count always shown)."""
+    template = tr_n("{title} and {count} more", "{title} and {count} more", len(tracks) - 1).format(
+        title="{part}", count=len(tracks) - 1)
+    first = tracks[0]
+    for label, value in ((title, first.title), (artist, first.artist), (source, first.path)):
+        label.setTemplate(template, value or "-")
 
 
 def _write_tempo_map(out_path: Path, marks: tuple, title: str, speed: float, semitones: int) -> str:

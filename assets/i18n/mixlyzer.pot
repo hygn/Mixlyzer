@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-18 15:38+0900\n"
+"POT-Creation-Date: 2026-12-18 16:12+0900\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -514,7 +514,7 @@ msgid "Beat jump"
 msgstr ""
 
 #: core/controls/midi.py:52 core/workers/analysis_texts.py:16
-#: ui/library/tabs/export.py:202
+#: ui/library/tabs/export.py:216
 msgid "Tempo"
 msgstr ""
 
@@ -1008,8 +1008,8 @@ msgid "The written tags did not read back as written; the file is unchanged."
 msgstr ""
 
 #: core/tags/writer.py:282 core/tags/writer.py:315 core/tags/writer.py:397
-#: core/tags/writer.py:1566 ui/library/tabs/sync.py:692
-#: ui/library/tabs/sync.py:1006
+#: core/tags/writer.py:1566 ui/library/tabs/sync.py:690
+#: ui/library/tabs/sync.py:1004
 msgid "Tags cannot be written to this file's format."
 msgstr ""
 
@@ -1216,7 +1216,7 @@ msgstr ""
 
 #: core/workers/analysis_texts.py:19 ui/config/analysis.py:268
 #: ui/config/pipeline_map.py:27 ui/config/pipeline_map.py:35
-#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:235
+#: ui/library/tabs/edit_song.py:129 ui/library/tabs/export.py:249
 msgid "Key"
 msgstr ""
 
@@ -3058,8 +3058,8 @@ msgid ""
 "Engine."
 msgstr ""
 
-#: ui/config/midi.py:211 ui/library/tabs/sync.py:1389
-#: ui/library/tabs/sync.py:1546
+#: ui/config/midi.py:211 ui/library/tabs/sync.py:1387
+#: ui/library/tabs/sync.py:1544
 msgid "None"
 msgstr ""
 
@@ -3090,8 +3090,8 @@ msgstr ""
 msgid "rekordbox MIDI mapping (*.csv)"
 msgstr ""
 
-#: ui/config/midi.py:315 ui/library/tabs/sync.py:781
-#: ui/library/tabs/sync.py:1025
+#: ui/config/midi.py:315 ui/library/tabs/sync.py:779
+#: ui/library/tabs/sync.py:1023
 #, python-brace-format
 msgid "The file could not be read: {error}"
 msgstr ""
@@ -4945,10 +4945,10 @@ msgstr[1] ""
 msgid "The library already holds what the files' tags hold."
 msgstr ""
 
-#: ui/library/actions.py:316 ui/library/tabs/export.py:564
-#: ui/library/tabs/export.py:795 ui/library/tabs/export.py:881
-#: ui/library/tabs/sync.py:392 ui/library/tabs/sync.py:508
-#: ui/library/tabs/sync.py:725 ui/library/tabs/sync.py:1017
+#: ui/library/actions.py:316 ui/library/tabs/export.py:576
+#: ui/library/tabs/export.py:807 ui/library/tabs/export.py:893
+#: ui/library/tabs/sync.py:390 ui/library/tabs/sync.py:506
+#: ui/library/tabs/sync.py:723 ui/library/tabs/sync.py:1015
 msgid "The track's analysis could not be read."
 msgstr ""
 
@@ -4971,14 +4971,14 @@ msgid "Artwork"
 msgstr ""
 
 #: ui/library/common.py:23 ui/library/tabs/edit_song.py:125
-#: ui/library/tabs/export.py:166 ui/library/tabs/sync.py:101
+#: ui/library/tabs/export.py:180 ui/library/tabs/sync.py:101
 #: ui/library/tabs/sync.py:114 ui/library/tabs/tieup_editor.py:193
 #: ui/library/tabs/track_search_index.py:70 ui/windows/tieup_works.py:81
 msgid "Title"
 msgstr ""
 
 #: ui/library/common.py:24 ui/library/tabs/edit_song.py:126
-#: ui/library/tabs/export.py:167 ui/library/tabs/sync.py:102
+#: ui/library/tabs/export.py:181 ui/library/tabs/sync.py:102
 #: ui/library/tabs/sync.py:115 ui/library/tabs/track_search_index.py:70
 msgid "Artist"
 msgstr ""
@@ -5103,7 +5103,7 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1564
+#: ui/library/import_analysis.py:180 ui/library/tabs/sync.py:1562
 #: ui/windows/reload_tags_dialog.py:32
 msgid "In the file"
 msgstr ""
@@ -5581,7 +5581,7 @@ msgid ""
 "the analysis, playlists and CUEs stay with the track."
 msgstr ""
 
-#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:154
+#: ui/library/tabs/edit_song.py:119 ui/library/tabs/export.py:168
 msgid "Browse..."
 msgstr ""
 
@@ -5616,259 +5616,251 @@ msgid ""
 "{path}"
 msgstr ""
 
-#: ui/library/tabs/export.py:168 ui/library/tabs/sync.py:103
+#: ui/library/tabs/export.py:182 ui/library/tabs/sync.py:103
 msgid "Source"
 msgstr ""
 
-#: ui/library/tabs/export.py:169
+#: ui/library/tabs/export.py:183
 msgid "Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:172
+#: ui/library/tabs/export.py:186
 msgid "Tempo Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:173
+#: ui/library/tabs/export.py:187
 #, python-format
 msgid ""
 "<p>The tempo for the rendered audio and the tempo map: up to ±100% from "
 "the track's, or a target BPM.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:203
+#: ui/library/tabs/export.py:217
 msgid "Target BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:207
+#: ui/library/tabs/export.py:221
 msgid "Key Change"
 msgstr ""
 
-#: ui/library/tabs/export.py:208
+#: ui/library/tabs/export.py:222
 #, python-brace-format
 msgid ""
 "<p>The key for the rendered audio and the tempo map: up to ±{max} "
 "semitones from the track's, or a target key.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:220
+#: ui/library/tabs/export.py:234
 msgid " semitones"
 msgstr ""
 
-#: ui/library/tabs/export.py:223
+#: ui/library/tabs/export.py:237
 msgid "The key aimed at, in the track's mode: shifted to it the nearest way."
 msgstr ""
 
-#: ui/library/tabs/export.py:236
+#: ui/library/tabs/export.py:250
 msgid "Target Key"
 msgstr ""
 
-#: ui/library/tabs/export.py:239
+#: ui/library/tabs/export.py:253
 msgid "Render Audio"
 msgstr ""
 
-#: ui/library/tabs/export.py:240
+#: ui/library/tabs/export.py:254
 msgid ""
 "<p>The track written as a WAV file: as it is, or with a JumpCUE's jump, "
 "the tempo or the key changed.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:242
+#: ui/library/tabs/export.py:256
 msgid "No jump"
 msgstr ""
 
-#: ui/library/tabs/export.py:244
+#: ui/library/tabs/export.py:258
 msgid "The JumpCUE the audio jumps from (No jump: the whole track)."
 msgstr ""
 
-#: ui/library/tabs/export.py:245
+#: ui/library/tabs/export.py:259
 msgid "The JumpCUE the audio jumps to."
 msgstr ""
 
-#: ui/library/tabs/export.py:247 ui/library/tabs/export.py:271
+#: ui/library/tabs/export.py:261 ui/library/tabs/export.py:285
 msgid "At the changed tempo"
 msgstr ""
 
-#: ui/library/tabs/export.py:249 ui/library/tabs/export.py:275
+#: ui/library/tabs/export.py:263 ui/library/tabs/export.py:289
 msgid "At the changed key"
 msgstr ""
 
-#: ui/library/tabs/export.py:255
+#: ui/library/tabs/export.py:269
 msgid "The tempo is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:257
+#: ui/library/tabs/export.py:271
 msgid "The key is changed by the native audio engine, which is not built."
 msgstr ""
 
-#: ui/library/tabs/export.py:258
+#: ui/library/tabs/export.py:272
 msgid "Render"
 msgstr ""
 
-#: ui/library/tabs/export.py:261
+#: ui/library/tabs/export.py:275
 msgid "Jump from"
 msgstr ""
 
-#: ui/library/tabs/export.py:262
+#: ui/library/tabs/export.py:276
 msgid "Jump to"
 msgstr ""
 
-#: ui/library/tabs/export.py:267
+#: ui/library/tabs/export.py:281
 msgid "DAW Tempo Map"
 msgstr ""
 
-#: ui/library/tabs/export.py:269
+#: ui/library/tabs/export.py:283
 msgid ""
 "<p>A MIDI file of the track's tempo, bars and key changes for a DAW. Put "
 "the audio at the project's start and import the file's tempo map "
 "there.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:273
+#: ui/library/tabs/export.py:287
 msgid ""
 "<p>The tempo map of the audio rendered at the tempo changed; off, of the "
 "track as it is.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:277
+#: ui/library/tabs/export.py:291
 msgid ""
 "<p>The keys of the audio rendered at the key changed (the nearest "
 "semitone); off, the track's own.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:279
+#: ui/library/tabs/export.py:293
 msgid "Export MIDI"
 msgstr ""
 
-#: ui/library/tabs/export.py:285
+#: ui/library/tabs/export.py:299
 msgid ""
 "<p>The track's beats, tempo, keys, phrases and cues as a JAMS file for "
 "music analysis tools.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:289
+#: ui/library/tabs/export.py:303
 msgid "Include file path"
 msgstr ""
 
-#: ui/library/tabs/export.py:291
+#: ui/library/tabs/export.py:305
 msgid ""
 "<p>The audio file's path written into the file; off, the file is named by"
 " its audio's hash alone.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:293
+#: ui/library/tabs/export.py:307
 msgid "Include track UID"
 msgstr ""
 
-#: ui/library/tabs/export.py:295
+#: ui/library/tabs/export.py:309
 msgid "<p>The track's ID in this library written into the file.</p>"
 msgstr ""
 
-#: ui/library/tabs/export.py:380
+#: ui/library/tabs/export.py:394
 #, python-brace-format
 msgid "from {bpm} BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:381
+#: ui/library/tabs/export.py:395
 msgid "from each track's BPM"
 msgstr ""
 
-#: ui/library/tabs/export.py:382
+#: ui/library/tabs/export.py:396
 msgid "The track has no BPM."
 msgstr ""
 
-#: ui/library/tabs/export.py:442
+#: ui/library/tabs/export.py:456
 #, python-brace-format
 msgid "from {key}"
 msgstr ""
 
-#: ui/library/tabs/export.py:443
+#: ui/library/tabs/export.py:457
 msgid "from each track's key"
 msgstr ""
 
-#: ui/library/tabs/export.py:444
+#: ui/library/tabs/export.py:458
 msgid "The track has no key."
 msgstr ""
 
-#: ui/library/tabs/export.py:469 ui/library/tabs/sync.py:256
-#: ui/windows/reanalyze_dialog.py:20
-#, python-brace-format
-msgid "{count} track"
-msgid_plural "{count} tracks"
-msgstr[0] ""
-msgstr[1] ""
-
-#: ui/library/tabs/export.py:503 ui/library/tabs/export.py:614
-#: ui/library/tabs/export.py:644 ui/library/tabs/export.py:746
+#: ui/library/tabs/export.py:515 ui/library/tabs/export.py:626
+#: ui/library/tabs/export.py:656 ui/library/tabs/export.py:758
 msgid "Source file not found at the specified path."
 msgstr ""
 
-#: ui/library/tabs/export.py:506
+#: ui/library/tabs/export.py:518
 msgid "Source path is invalid."
 msgstr ""
 
-#: ui/library/tabs/export.py:515
+#: ui/library/tabs/export.py:527
 msgid "Select Destination Folder"
 msgstr ""
 
-#: ui/library/tabs/export.py:524
+#: ui/library/tabs/export.py:536
 msgid "No track is selected."
 msgstr ""
 
-#: ui/library/tabs/export.py:528
+#: ui/library/tabs/export.py:540
 msgid "Please select a destination folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:534
+#: ui/library/tabs/export.py:546
 #, python-brace-format
 msgid ""
 "Cannot create destination folder:\n"
 "{error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:545
+#: ui/library/tabs/export.py:557
 #, python-brace-format
 msgid ""
 "'{name}' already exists.\n"
 "Overwrite?"
 msgstr ""
 
-#: ui/library/tabs/export.py:651
+#: ui/library/tabs/export.py:663
 msgid "Pick the JumpCUE jumped to, another than the one jumped from."
 msgstr ""
 
-#: ui/library/tabs/export.py:659
+#: ui/library/tabs/export.py:671
 #, python-brace-format
 msgid ""
 "At this tempo the audio would be longer than {minutes} minutes: not "
 "rendered."
 msgstr ""
 
-#: ui/library/tabs/export.py:668
+#: ui/library/tabs/export.py:680
 msgid "The track's own file is not written over."
 msgstr ""
 
-#: ui/library/tabs/export.py:681
+#: ui/library/tabs/export.py:693
 #, python-brace-format
 msgid "The audio could not be rendered: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:693
+#: ui/library/tabs/export.py:705
 msgid "Rendering the audio..."
 msgstr ""
 
-#: ui/library/tabs/export.py:693
+#: ui/library/tabs/export.py:705
 msgid "Writing the tempo map..."
 msgstr ""
 
-#: ui/library/tabs/export.py:694
+#: ui/library/tabs/export.py:706
 msgid "Writing the JAMS file..."
 msgstr ""
 
-#: ui/library/tabs/export.py:723
+#: ui/library/tabs/export.py:735
 msgid "Finding the files..."
 msgstr ""
 
-#: ui/library/tabs/export.py:768
+#: ui/library/tabs/export.py:780
 #, python-brace-format
 msgid ""
 "{count} file is already in the destination folder. Overwrite it? (No: it "
@@ -5879,64 +5871,71 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:816
+#: ui/library/tabs/export.py:828
 #, python-brace-format
 msgid "Writing the tempo maps... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/export.py:817
+#: ui/library/tabs/export.py:829
 #, python-brace-format
 msgid "Writing the JAMS files... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/export.py:835
+#: ui/library/tabs/export.py:847
 #, python-brace-format
 msgid "{count} file was written into {folder}."
 msgid_plural "{count} files were written into {folder}."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:838
+#: ui/library/tabs/export.py:850
 #, python-brace-format
 msgid "{count} file there was skipped."
 msgid_plural "{count} files there were skipped."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/export.py:840 ui/library/tabs/sync.py:599
-#: ui/library/tabs/sync.py:1120
+#: ui/library/tabs/export.py:852 ui/library/tabs/sync.py:597
+#: ui/library/tabs/sync.py:1118
 #, python-brace-format
 msgid "{title}: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:842
+#: ui/library/tabs/export.py:854
 msgid "Nothing was written."
 msgstr ""
 
-#: ui/library/tabs/export.py:852
+#: ui/library/tabs/export.py:864
 #, python-brace-format
 msgid ""
 "Export completed:\n"
 "{files}"
 msgstr ""
 
-#: ui/library/tabs/export.py:915
+#: ui/library/tabs/export.py:922
+#, python-brace-format
+msgid "{title} and {count} more"
+msgid_plural "{title} and {count} more"
+msgstr[0] ""
+msgstr[1] ""
+
+#: ui/library/tabs/export.py:937
 msgid "The track has no beatgrid to write."
 msgstr ""
 
-#: ui/library/tabs/export.py:917 ui/library/tabs/export.py:933
-#: ui/library/tabs/sync.py:933 ui/library/tabs/sync.py:936
-#: ui/library/tabs/sync.py:1166 ui/library/tabs/sync.py:1169
+#: ui/library/tabs/export.py:939 ui/library/tabs/export.py:955
+#: ui/library/tabs/sync.py:931 ui/library/tabs/sync.py:934
+#: ui/library/tabs/sync.py:1164 ui/library/tabs/sync.py:1167
 #: ui/windows/diagnostics_dialog.py:59
 #, python-brace-format
 msgid "The file could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/export.py:927
+#: ui/library/tabs/export.py:949
 msgid "The audio file could not be read."
 msgstr ""
 
-#: ui/library/tabs/export.py:935
+#: ui/library/tabs/export.py:957
 #, python-brace-format
 msgid "The JAMS file could not be made: {error}"
 msgstr ""
@@ -5993,9 +5992,9 @@ msgstr ""
 msgid "Serato's tempo map"
 msgstr ""
 
-#: ui/library/tabs/sync.py:144 ui/library/tabs/sync.py:733
-#: ui/library/tabs/sync.py:950 ui/library/tabs/sync.py:971
-#: ui/library/tabs/sync.py:1119 ui/library/tabs/sync.py:1563
+#: ui/library/tabs/sync.py:144 ui/library/tabs/sync.py:731
+#: ui/library/tabs/sync.py:948 ui/library/tabs/sync.py:969
+#: ui/library/tabs/sync.py:1117 ui/library/tabs/sync.py:1561
 msgid "Write Tags"
 msgstr ""
 
@@ -6041,393 +6040,393 @@ msgid ""
 "were written, from its backup. rekordbox must be closed.</p>"
 msgstr ""
 
-#: ui/library/tabs/sync.py:306
+#: ui/library/tabs/sync.py:304
 msgid ""
 "Sync with Rekordbox XML is off, or has no file: Settings > Library > "
 "Rekordbox."
 msgstr ""
 
-#: ui/library/tabs/sync.py:336
+#: ui/library/tabs/sync.py:334
 msgid "Sync to Rekordbox XML"
 msgstr ""
 
-#: ui/library/tabs/sync.py:337
+#: ui/library/tabs/sync.py:335
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
 "Sync anyway?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:343
+#: ui/library/tabs/sync.py:341
 msgid "Writing the track into the Rekordbox XML..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:357
+#: ui/library/tabs/sync.py:355
 #, python-brace-format
 msgid "Written into {path}."
 msgstr ""
 
-#: ui/library/tabs/sync.py:363
+#: ui/library/tabs/sync.py:361
 #, python-brace-format
 msgid "The Rekordbox XML could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:407 ui/library/tabs/sync.py:609
+#: ui/library/tabs/sync.py:405 ui/library/tabs/sync.py:607
 msgid "Reading rekordbox's analysis of the track..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:433
+#: ui/library/tabs/sync.py:431
 msgid "Writing the phrases..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:447
+#: ui/library/tabs/sync.py:445
 #, python-brace-format
 msgid ""
 "The phrases were written into rekordbox's analysis.\n"
 "Its backup: {path}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:448
+#: ui/library/tabs/sync.py:446
 msgid "The phrases were written into rekordbox's analysis."
 msgstr ""
 
-#: ui/library/tabs/sync.py:451 ui/library/tabs/sync.py:598
-#: ui/library/tabs/sync.py:1351
+#: ui/library/tabs/sync.py:449 ui/library/tabs/sync.py:596
+#: ui/library/tabs/sync.py:1349
 msgid "Write Phrases to rekordbox"
 msgstr ""
 
 #: third_party/rekordbox_phrases.py:274 third_party/rekordbox_phrases.py:351
-#: ui/library/tabs/sync.py:485
+#: ui/library/tabs/sync.py:483
 msgid "rekordbox is running: close it, then write again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:490 ui/library/tabs/sync.py:1004
+#: ui/library/tabs/sync.py:488 ui/library/tabs/sync.py:1002
 msgid "The file is not found."
 msgstr ""
 
-#: ui/library/tabs/sync.py:521
+#: ui/library/tabs/sync.py:519
 #, python-brace-format
 msgid "Writing the phrases... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:522
+#: ui/library/tabs/sync.py:520
 #, python-brace-format
 msgid "Reading rekordbox's analyses of the tracks... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:543 ui/library/tabs/sync.py:1055
+#: ui/library/tabs/sync.py:541 ui/library/tabs/sync.py:1053
 #, python-brace-format
 msgid "Not read: {title}: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:583
+#: ui/library/tabs/sync.py:581
 #, python-brace-format
 msgid "The phrases were written into rekordbox's analysis of {count} track."
 msgid_plural "The phrases were written into rekordbox's analysis of {count} tracks."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:587 ui/library/tabs/sync.py:1109
+#: ui/library/tabs/sync.py:585 ui/library/tabs/sync.py:1107
 #, python-brace-format
 msgid "Their backups: {path}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:589
+#: ui/library/tabs/sync.py:587
 #, python-brace-format
 msgid "rekordbox already holds these phrases for {count} track."
 msgid_plural "rekordbox already holds these phrases for {count} tracks."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:593
+#: ui/library/tabs/sync.py:591
 #, python-brace-format
 msgid "{count} track could not be written."
 msgid_plural "{count} tracks could not be written."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:621 ui/library/tabs/sync.py:1500
+#: ui/library/tabs/sync.py:619 ui/library/tabs/sync.py:1498
 #, python-brace-format
 msgid "rekordbox's analysis file could not be read: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:636
+#: ui/library/tabs/sync.py:634
 msgid "There is no backup of the track's rekordbox analysis."
 msgstr ""
 
-#: ui/library/tabs/sync.py:639 ui/library/tabs/sync.py:646
-#: ui/library/tabs/sync.py:676 ui/library/tabs/sync.py:1130
-#: ui/library/tabs/sync.py:1136 ui/library/tabs/sync.py:1143
-#: ui/library/tabs/sync.py:1177
+#: ui/library/tabs/sync.py:637 ui/library/tabs/sync.py:644
+#: ui/library/tabs/sync.py:674 ui/library/tabs/sync.py:1128
+#: ui/library/tabs/sync.py:1134 ui/library/tabs/sync.py:1141
+#: ui/library/tabs/sync.py:1175
 msgid "Restore from Backup"
 msgstr ""
 
-#: ui/library/tabs/sync.py:640 ui/library/tabs/sync.py:1136
+#: ui/library/tabs/sync.py:638 ui/library/tabs/sync.py:1134
 msgid "The backup to put back:"
 msgstr ""
 
-#: ui/library/tabs/sync.py:647
+#: ui/library/tabs/sync.py:645
 #, python-brace-format
 msgid "Put the track's rekordbox analysis back as the backup of {when} holds it?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:652
+#: ui/library/tabs/sync.py:650
 msgid "Putting the files back..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:660 ui/library/tabs/sync.py:664
-#: ui/library/tabs/sync.py:1499
+#: ui/library/tabs/sync.py:658 ui/library/tabs/sync.py:662
+#: ui/library/tabs/sync.py:1497
 #, python-brace-format
 msgid "rekordbox's analysis file could not be written: {error}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:672
+#: ui/library/tabs/sync.py:670
 #, python-brace-format
 msgid "Put back as the backup holds it: {files}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:716 ui/library/tabs/sync.py:966
+#: ui/library/tabs/sync.py:714 ui/library/tabs/sync.py:964
 msgid "Check the fields to write."
 msgstr ""
 
-#: ui/library/tabs/sync.py:734
+#: ui/library/tabs/sync.py:732
 msgid ""
 "The Edit tab has changes to this track that are not applied: the stored "
 "values are written.\n"
 "Write the tags anyway?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:742
+#: ui/library/tabs/sync.py:740
 msgid "Reading the file's tags..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:764 ui/library/tabs/sync.py:1015
+#: ui/library/tabs/sync.py:762 ui/library/tabs/sync.py:1013
 msgid "The track is no longer in the library."
 msgstr ""
 
-#: ui/library/tabs/sync.py:849
+#: ui/library/tabs/sync.py:847
 msgid "The file's tags already hold these values."
 msgstr ""
 
-#: ui/library/tabs/sync.py:861
+#: ui/library/tabs/sync.py:859
 msgid "Writing the tags..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:889
+#: ui/library/tabs/sync.py:887
 #, python-brace-format
 msgid ""
 "Also written to {place}, the field DJ software reads. It holds now: "
 "{value}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:890 ui/windows/changes_dialog.py:115
+#: ui/library/tabs/sync.py:888 ui/windows/changes_dialog.py:115
 msgid "(empty)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:892
+#: ui/library/tabs/sync.py:890
 msgid ""
 "Serato reads this before the hot cues written here: it is emptied (its "
 "loops and names are in the hot cues' tag too)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:895
+#: ui/library/tabs/sync.py:893
 msgid ""
 "Older Serato versions read the hot cues from here: the first five (A-E), "
 "without names; the file's old loops kept."
 msgstr ""
 
-#: ui/library/tabs/sync.py:930
+#: ui/library/tabs/sync.py:928
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "the tags were not written. Close it there, then write again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:945
+#: ui/library/tabs/sync.py:943
 #, python-brace-format
 msgid ""
 "The tags were written to the file.\n"
 "Its backup: {path}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:946
+#: ui/library/tabs/sync.py:944
 msgid "The tags were written to the file."
 msgstr ""
 
-#: ui/library/tabs/sync.py:972
+#: ui/library/tabs/sync.py:970
 msgid ""
 "The Edit tab has changes to one of these tracks that are not applied: the"
 " stored values are written.\n"
 "Write the tags anyway?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1032
+#: ui/library/tabs/sync.py:1030
 #, python-brace-format
 msgid "Writing the tags... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1033
+#: ui/library/tabs/sync.py:1031
 #, python-brace-format
 msgid "Reading the files' tags... {done} / {total}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1106
+#: ui/library/tabs/sync.py:1104
 #, python-brace-format
 msgid "The tags were written to {count} file."
 msgid_plural "The tags were written to {count} files."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:1111
+#: ui/library/tabs/sync.py:1109
 #, python-brace-format
 msgid "{count} file already holds these values."
 msgid_plural "{count} files already hold these values."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:1114
+#: ui/library/tabs/sync.py:1112
 #, python-brace-format
 msgid "{count} file could not be written."
 msgid_plural "{count} files could not be written."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:1133
+#: ui/library/tabs/sync.py:1131
 msgid "There is no backup of this file's tags."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1141
+#: ui/library/tabs/sync.py:1139
 #, python-brace-format
 msgid "Put '{file}' back as the backup of {when} holds it?"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1151
+#: ui/library/tabs/sync.py:1149
 msgid "Putting the file back..."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1163
+#: ui/library/tabs/sync.py:1161
 msgid ""
 "Another program has the file open (a DJ program with the track loaded?): "
 "it was not put back. Close it there, then restore again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1175
+#: ui/library/tabs/sync.py:1173
 msgid "The file was put back as the backup holds it."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1202 ui/library/tabs/sync.py:1214
+#: ui/library/tabs/sync.py:1200 ui/library/tabs/sync.py:1212
 msgid "(not read)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1203
+#: ui/library/tabs/sync.py:1201
 #, python-brace-format
 msgid "{count} grid marker from {start}, {bpm} BPM at the end"
 msgid_plural "{count} grid markers from {start}, {bpm} BPM at the end"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:1209 ui/library/tabs/sync.py:1220
+#: ui/library/tabs/sync.py:1207 ui/library/tabs/sync.py:1218
 msgid "no hot cues"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1210
+#: ui/library/tabs/sync.py:1208
 msgid "BPM locked"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1215
+#: ui/library/tabs/sync.py:1213
 #, python-brace-format
 msgid "{count} tempo segment from {start}, {bpm} BPM at the end"
 msgid_plural "{count} tempo segments from {start}, {bpm} BPM at the end"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/library/tabs/sync.py:1232
+#: ui/library/tabs/sync.py:1230
 msgid ""
 "Serato counts 4-beat bars from the first downbeat: bars of another length"
 " are not kept."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1235
+#: ui/library/tabs/sync.py:1233
 msgid "Serato has 8 hot cues: the JumpCUEs past H are left out."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1237
+#: ui/library/tabs/sync.py:1235
 msgid ""
 "Serato has no memory cues: the CUE points are left out (Settings > "
 "Library > Serato can make them hot cues)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1240
+#: ui/library/tabs/sync.py:1238
 msgid "Serato has 8 hot cues: the CUE points with no slot left are left out."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1390
+#: ui/library/tabs/sync.py:1254 ui/library/tabs/sync.py:1388
 msgid "The analysis file (.EXT)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1256 ui/library/tabs/sync.py:1391
+#: ui/library/tabs/sync.py:1254 ui/library/tabs/sync.py:1389
 msgid "The track's analysis folder"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1547
+#: ui/library/tabs/sync.py:1261 ui/library/tabs/sync.py:1545
 msgid "The tags only"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1263 ui/library/tabs/sync.py:1550
+#: ui/library/tabs/sync.py:1261 ui/library/tabs/sync.py:1548
 msgid "The whole file"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1274
+#: ui/library/tabs/sync.py:1272
 #, python-brace-format
 msgid ""
 "{label} goes on with the phrase before it (Settings > Library > "
 "Rekordbox)."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1276
+#: ui/library/tabs/sync.py:1274
 msgid ""
 "The mood has no more verses: the verse runs past its last verse are its "
 "last verse."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1322 ui/library/tabs/sync.py:1461
+#: ui/library/tabs/sync.py:1320 ui/library/tabs/sync.py:1459
 msgid "(none)"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1385 ui/library/tabs/sync.py:1542
+#: ui/library/tabs/sync.py:1383 ui/library/tabs/sync.py:1540
 msgid "Backup before writing"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1390
+#: ui/library/tabs/sync.py:1388
 msgid "The one file the phrases are written into."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1392
+#: ui/library/tabs/sync.py:1390
 msgid "All of rekordbox's analysis files of the track."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1401
+#: ui/library/tabs/sync.py:1399
 #, python-brace-format
 msgid "Kept in {folder}; copy it back to undo the write."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1410
+#: ui/library/tabs/sync.py:1408
 msgid "Write Phrases"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1441
+#: ui/library/tabs/sync.py:1439
 #, python-brace-format
 msgid "rekordbox's phrases of '{file}' change:"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1445
+#: ui/library/tabs/sync.py:1443
 msgid "rekordbox now"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1446 ui/library/tabs/sync.py:1565
+#: ui/library/tabs/sync.py:1444 ui/library/tabs/sync.py:1563
 msgid "Written"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1486
+#: ui/library/tabs/sync.py:1484
 #, python-brace-format
 msgid ""
 "The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is "
@@ -6435,34 +6434,34 @@ msgid ""
 " the phrases again."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1506
+#: ui/library/tabs/sync.py:1504
 #, python-brace-format
 msgid ""
 "The file's hot cues {slots} stay, as Settings > Library > Serato keeps "
 "the file's hot cues in the slots left. Turn that off to replace them all."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1538
+#: ui/library/tabs/sync.py:1536
 #, python-brace-format
 msgid "{file}: {field}: {warning}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1539
+#: ui/library/tabs/sync.py:1537
 #, python-brace-format
 msgid "{field}: {warning}"
 msgstr ""
 
-#: ui/library/tabs/sync.py:1548
+#: ui/library/tabs/sync.py:1546
 msgid ""
 "The bytes the write replaces (a few KB, more with a cover picture): the "
 "file is put back exactly, as long as its audio stays as it is."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1550
+#: ui/library/tabs/sync.py:1548
 msgid "A copy of the whole file, as large as it is."
 msgstr ""
 
-#: ui/library/tabs/sync.py:1558
+#: ui/library/tabs/sync.py:1556
 #, python-brace-format
 msgid "Kept in {folder}; Restore from Backup puts one back."
 msgstr ""
@@ -6726,46 +6725,39 @@ msgstr ""
 msgid "Indexing… {percent}%"
 msgstr ""
 
-#: ui/library/track_panel.py:56
+#: ui/library/track_panel.py:46
 msgctxt "track panel tab"
 msgid "Edit"
 msgstr ""
 
-#: ui/library/track_panel.py:57
+#: ui/library/track_panel.py:47
 msgctxt "track panel tab"
 msgid "Index"
 msgstr ""
 
-#: ui/library/track_panel.py:58
+#: ui/library/track_panel.py:48
 msgctxt "track panel tab"
 msgid "Tie-ups"
 msgstr ""
 
-#: ui/library/track_panel.py:59
+#: ui/library/track_panel.py:49
 msgctxt "track panel tab"
 msgid "Export"
 msgstr ""
 
-#: ui/library/track_panel.py:60
+#: ui/library/track_panel.py:50
 msgctxt "track panel tab"
 msgid "Sync"
 msgstr ""
 
-#: ui/library/track_panel.py:62
+#: ui/library/track_panel.py:52
 msgid "The selected track; click the open tab to fold the panel"
 msgstr ""
 
-#: ui/library/track_panel.py:140
+#: ui/library/track_panel.py:131
 #, python-brace-format
 msgid "Apply the changes to \"{title}\"? (No: they are dropped)"
 msgstr ""
-
-#: ui/library/track_panel.py:165
-#, python-brace-format
-msgid "{title} and {count} more"
-msgid_plural "{title} and {count} more"
-msgstr[0] ""
-msgstr[1] ""
 
 #: ui/library/widget.py:399
 msgid "The loaded track is not in the list shown."
@@ -7146,14 +7138,14 @@ msgstr ""
 msgid "The works window: every work the tie-ups name, edited, merged or deleted."
 msgstr ""
 
-#: ui/library/actions.py:64 ui/library/tabs/export.py:524
-#: ui/library/tabs/export.py:528 ui/library/tabs/export.py:534
-#: ui/library/tabs/export.py:544 ui/library/tabs/export.py:564
-#: ui/library/tabs/export.py:614 ui/library/tabs/export.py:644
-#: ui/library/tabs/export.py:650 ui/library/tabs/export.py:658
-#: ui/library/tabs/export.py:668 ui/library/tabs/export.py:767
-#: ui/library/tabs/export.py:842 ui/library/tabs/export.py:849
-#: ui/library/tabs/export.py:851 ui/shortcuts.py:165
+#: ui/library/actions.py:64 ui/library/tabs/export.py:536
+#: ui/library/tabs/export.py:540 ui/library/tabs/export.py:546
+#: ui/library/tabs/export.py:556 ui/library/tabs/export.py:576
+#: ui/library/tabs/export.py:626 ui/library/tabs/export.py:656
+#: ui/library/tabs/export.py:662 ui/library/tabs/export.py:670
+#: ui/library/tabs/export.py:680 ui/library/tabs/export.py:779
+#: ui/library/tabs/export.py:854 ui/library/tabs/export.py:861
+#: ui/library/tabs/export.py:863 ui/shortcuts.py:165
 msgid "Export Track"
 msgstr ""
 
@@ -7205,7 +7197,7 @@ msgid ""
 "tab's folder."
 msgstr ""
 
-#: ui/library/tabs/export.py:298 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:312 ui/shortcuts.py:177
 msgid "Export JAMS"
 msgstr ""
 
@@ -8141,6 +8133,13 @@ msgstr ""
 #: ui/windows/oss_support.py:133
 msgid "Open Link"
 msgstr ""
+
+#: ui/windows/reanalyze_dialog.py:20
+#, python-brace-format
+msgid "{count} track"
+msgid_plural "{count} tracks"
+msgstr[0] ""
+msgstr[1] ""
 
 #: ui/windows/reanalyze_dialog.py:24
 msgid "Its stored analysis and edits are replaced; this cannot be undone."

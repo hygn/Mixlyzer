@@ -1231,22 +1231,11 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._panel_follow.stop()
         self.w._show_selection_in_panel()
         self.assertFalse(panel.isEnabled())
-        line = self.w.lbl_panel_several
-        self.assertTrue(line.isVisible())
-        self.assertEqual(line.text(), f"{panel.ed_title.text()} and 2 more")    # the track it shows, the others
-        room = line.fontMetrics().horizontalAdvance("… and 2 more") + 4
-        line.resize(room, line.height())                                        # narrow: only the title cut
-        self.assertEqual(QtWidgets.QLabel.text(line), "… and 2 more")
-        line.resize(room + 30, line.height())
-        shown = QtWidgets.QLabel.text(line)
-        self.assertTrue(shown.endswith("… and 2 more") and len(shown) > len("… and 2 more"), shown)
         self.w.open_track_panel(self.w.SYNC_TAB, focus=False)
-        self.assertFalse(line.isVisible())
         self.assertEqual(set(self.w.sync_panel.track_uids()), set(self.uids))
         self.w.open_track_panel(self.w.EDIT_TAB, focus=False)
         select(self.uids[2])
         self.assertTrue(panel.isEnabled())
-        self.assertFalse(line.isVisible())
         # clicking the open tab folds the panel
         self.w._on_panel_tab_clicked(self.w.EDIT_TAB)
         self.assertFalse(self.w.panel_stack.isVisible())

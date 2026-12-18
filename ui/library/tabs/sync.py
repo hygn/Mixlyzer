@@ -23,7 +23,7 @@ from core.tags.writer import (SERATO, TEXT_FIELDS, TagWriteError, bpm_text, plan
 from core.track.model import DataModel
 from third_party import rekordbox_phrases, serato
 from ui.config.scroll import scroll_page
-from ui.library.tabs.export import model_holds, track_source
+from ui.library.tabs.export import model_holds, show_first_of, track_source
 from ui.widgets.elided_label import ElidedLabel
 from analyzer.music.key_names import idx_to_labels
 from ui.theme import current_theme
@@ -245,7 +245,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         return len(self._tracks) > 1
 
     def set_tracks(self, tracks: list[TrackRow]) -> None:
-        """The tracks selected: one shown as set_track does; several named by their count, the tags written into
+        """The tracks selected: one shown as set_track does; several by the first one's title, artist and file and how many more, the tags written into
         each one's file, what takes one track only (the XML's track, a backup put back) off."""
         if len(tracks) <= 1:
             if tracks:
@@ -253,9 +253,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             return
         self._tracks = list(tracks)
         self._track, self._source = None, None
-        self.lbl_title.setText(tr_n("{count} track", "{count} tracks", len(tracks)).format(count=len(tracks)))
-        self.lbl_artist.setText("-")
-        self.lbl_source.setText("-")
+        show_first_of(self.lbl_title, self.lbl_artist, self.lbl_source, tracks)
         self._set_tag_note("")
         self._update_tag_controls()
         self._set_rekordbox_note("")

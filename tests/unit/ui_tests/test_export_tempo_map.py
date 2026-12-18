@@ -242,7 +242,8 @@ class ExportTempoMapsTests(unittest.TestCase):
 
     def test_a_tempo_map_each(self):
         panel = self.panel
-        self.assertEqual(panel.lbl_title.text(), "5 tracks")
+        self.assertEqual(panel.lbl_title.text(), "ヴヴヴ and 4 more")            # the first one, how many more
+        self.assertEqual(panel.lbl_source.text(), f"{self.rows[0].path} and 4 more")
         self.assertEqual(panel.dest_edit.text(), self.dir.name)          # their one folder
         self.assertFalse(panel.btn_render.isEnabled())                    # one track's
         self.assertFalse(panel.spn_bpm.isEnabled())                       # a target BPM: one track's
