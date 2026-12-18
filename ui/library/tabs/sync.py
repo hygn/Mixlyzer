@@ -52,6 +52,11 @@ class SyncTrackPanel(QtWidgets.QWidget):
     _sig_batch_progress = QtCore.Signal(int, int, bool)
     _sig_batch_read = QtCore.Signal(object)
     _sig_batch_done = QtCore.Signal(object, object, object)
+    # several tracks' rekordbox phrases: the tracks done of all, while reading (False) or writing (True); what was
+    # planned of each; what was written (the uids, the failures (title, error), the backups)
+    _sig_phrase_progress = QtCore.Signal(int, int, bool)
+    _sig_phrase_batch_planned = QtCore.Signal(object)
+    _sig_phrase_batch_done = QtCore.Signal(object, object, object)
 
     def __init__(self, library: LibraryService, parent: Optional[QtWidgets.QWidget] = None, *,
                  model: Optional[DataModel] = None, bus=None,
@@ -78,11 +83,15 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._sig_batch_progress.connect(self._on_batch_progress)
         self._sig_batch_read.connect(self._confirm_batch)
         self._sig_batch_done.connect(self._on_batch_done)
+        self._sig_phrase_progress.connect(self._on_phrase_progress)
+        self._sig_phrase_batch_planned.connect(self._confirm_phrase_batch)
+        self._sig_phrase_batch_done.connect(self._on_phrase_batch_done)
         self._phrases_writing: Optional[str] = None   # the uid whose rekordbox phrases are being written
         self._phrase_wave = (None, 0.0)                # the overview waveform the preview shows, and its length (s)
         self._track: Optional[TrackRow] = None      # the one track shown (None while several are)
         self._tracks: list[TrackRow] = []            # the tracks selected (set_tracks): one, or several
         self._batch_uids: tuple = ()                 # the tracks of the last several-track write
+        self._phrase_batch_uids: tuple = ()          # the tracks of the last several-track phrase write
         self._source: Optional[Path] = None
 
         self.lbl_title = ElidedLabel("-")
@@ -288,11 +297,12 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _update_rekordbox_controls(self) -> None:
         ready = self._rekordbox_ready() and not self._several()
         self.cb_rekordbox_xml.setEnabled(ready)
-        phrases = (self.cb_rekordbox_phrases.isChecked() and self._source is not None and self._source.is_file()
-                   and self._phrases_writing is None)
+        # several tracks: each file found on the batch's thread (never here: a file looked up)
+        phrases = (self.cb_rekordbox_phrases.isChecked() and self._phrases_writing is None
+                   and (self._several() or (self._source is not None and self._source.is_file())))
         self.btn_rekordbox_sync.setEnabled((self.cb_rekordbox_xml.isChecked() and self._xml_ready()) or phrases)
         self.btn_rekordbox_restore.setEnabled(self._source is not None and self._source.is_file()
-                                              and self._phrases_writing is None)
+                                              and self._phrases_writing is None and not self._several())
         off = tr("Sync with Rekordbox XML is off, or has no file: Settings > Library > Rekordbox.")
         if not self._rekordbox_ready():
             self._set_rekordbox_note(off)
@@ -353,7 +363,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._set_rekordbox_note(tr("The Rekordbox XML could not be written: {error}").format(error=message),
                                      error=True)
 
-    # rekordbox's phrases (third_party.rekordbox_phrases): one track, from this button only
+    # rekordbox's phrases (third_party.rekordbox_phrases): from this button only
     def _set_phrase_note(self, text: str, *, error: bool = False) -> None:
         self.phrase_note.setText(text)
         theme = current_theme()
@@ -363,7 +373,11 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def write_phrases(self, analysis: Optional[StoredAnalysis] = None) -> None:
         """The track's phrases (the deck's when it holds the track, else the stored ones, read now) written into
         rekordbox's analysis of it, in the mood and names Settings > Library > Rekordbox says: what changes read on
-        a thread, previewed (PhraseWriteDialog: over the track's overview waveform), then written there."""
+        a thread, previewed (PhraseWriteDialog: over the track's overview waveform), then written there. Several
+        tracks: write_phrases_of_tracks."""
+        if self._several():
+            self.write_phrases_of_tracks()
+            return
         if self._track is None or not self._track.uid or self._source is None or self._phrases_writing:
             return
         uid = self._track.uid
@@ -397,15 +411,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
     def _plan_phrases_job(self, uid: str, path: str, phrases: list, mood: int, mapping: dict) -> None:
         try:
             self._sig_phrases_planned.emit(uid, rekordbox_phrases.plan(path, phrases, mood, mapping), "")
-        except rekordbox_phrases.RekordboxError as exc:
-            self._sig_phrases_planned.emit(uid, None, str(exc))
-        except OSError as exc:
-            self._sig_phrases_planned.emit(uid, None, tr("rekordbox's analysis file could not be read: {error}").format(
-                error=exc.strerror or exc))
-        except Exception as exc:   # any other (a file it cannot parse): said, Write and Restore usable again
-            traceback.print_exc()
-            self._sig_phrases_planned.emit(uid, None, tr("rekordbox's analysis file could not be read: {error}").format(
-                error=exc))
+        except Exception as exc:   # said; Write and Restore usable again
+            self._sig_phrases_planned.emit(uid, None, _phrase_error(exc, writing=False))
 
     def _confirm_phrases(self, uid: str, plan, error: str) -> None:
         if error or plan is None:
@@ -413,13 +420,9 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._update_rekordbox_controls()
             self._set_phrase_note(error, error=True)
             return
-        notes = [_phrase_loss(loss) for loss in plan.losses]
-        if plan.off_grid > OFF_GRID_SEC:
-            notes.insert(0, tr("The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is not the "
-                               "track's. Import the XML's beatgrid in rekordbox first, then write the phrases again."
-                               ).format(ms=int(round(plan.off_grid * 1000))))
         wave, duration = getattr(self, "_phrase_wave", (None, 0.0))
-        dialog = PhraseWriteDialog(self._source.name if self._source else "", plan, wave, duration, notes,
+        dialog = PhraseWriteDialog([(uid, self._source.name if self._source else "", plan, wave, duration,
+                                     _phrase_notes(plan))],
                                    str(getattr(settings_store.current().deckconfig, "phrase_backup", "ext")), self)
         if dialog.exec() != QtWidgets.QDialog.Accepted:
             self._phrases_writing = None
@@ -434,15 +437,8 @@ class SyncTrackPanel(QtWidgets.QWidget):
         try:
             made = rekordbox_phrases.write(plan, backup)
             self._sig_phrases_written.emit(uid, str(made) if made is not None else "", "")
-        except rekordbox_phrases.RekordboxError as exc:
-            self._sig_phrases_written.emit(uid, "", str(exc))
-        except OSError as exc:
-            self._sig_phrases_written.emit(uid, "", tr("rekordbox's analysis file could not be written: {error}").format(
-                error=exc.strerror or exc))
         except Exception as exc:
-            traceback.print_exc()
-            self._sig_phrases_written.emit(uid, "", tr("rekordbox's analysis file could not be written: {error}").format(
-                error=exc))
+            self._sig_phrases_written.emit(uid, "", _phrase_error(exc, writing=True))
 
     def _on_phrases_written(self, uid: str, backup: str, error: str) -> None:
         self._phrases_writing = None
@@ -453,6 +449,154 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._set_phrase_note(note, error=bool(error))
         elif error:
             QtWidgets.QMessageBox.warning(self, tr("Write Phrases to rekordbox"), error)
+
+    # several tracks' phrases: planned on one thread (rekordbox's library walked once), previewed in one dialog, the
+    # ones checked written on a thread
+    def write_phrases_of_tracks(self) -> None:
+        """Each selected track's phrases written into rekordbox's analysis of it as write_phrases writes one: the
+        stored ones (the deck's for the track it holds), every track planned on a thread, the changes previewed in
+        one dialog (a track a row, its preview beside the list), the tracks checked written on a thread with the
+        backup asked for; the progress and the outcome under the button, the failures listed."""
+        if self._phrases_writing is not None or not self._several():
+            return
+        rows = list(self._tracks)
+        held = {}
+        for row in rows:
+            if model_holds(self._model, row):
+                m = self._model
+                held[row.uid] = (list(m.phrases), m.analysis.wave, float(m.analysis.duration_sec or 0.0))
+        lib = settings_store.current().libconfig
+        mood = rekordbox_phrases.MOODS.get(str(getattr(lib, "rekordbox_phrase_mood", "mid")),
+                                           rekordbox_phrases.MOOD_MID)
+        mapping = rekordbox_phrases.phrase_map(mood, str(getattr(lib, "rekordbox_phrase_map", "")))
+        self._phrases_writing = "several"
+        self._phrase_batch_uids = tuple(r.uid for r in rows)
+        self._update_rekordbox_controls()
+        self._on_phrase_progress(0, len(rows), False)
+        threading.Thread(target=self._batch_plan_phrases_job, args=(rows, held, mood, mapping), daemon=True).start()
+
+    def _batch_plan_phrases_job(self, rows: list, held: dict, mood: int, mapping: dict) -> None:
+        """A worker thread: every track's file found, rekordbox's library walked once for their analysis folders,
+        each track's phrases (its stored analysis asked of the library's owner here) planned; a track that cannot
+        be carries its error."""
+        out = [{"uid": row.uid, "title": row.title or Path(row.path or "").name or row.uid} for row in rows]
+        try:
+            if rekordbox_phrases.running():
+                raise rekordbox_phrases.RekordboxError(tr("rekordbox is running: close it, then write again."))
+            sources = {}
+            for row, entry in zip(rows, out):
+                source = track_source(row, None)
+                if source is None or not source.is_file():
+                    entry["error"] = tr("The file is not found.")
+                else:
+                    sources[row.uid] = str(source)
+            folders = rekordbox_phrases.analysis_folders(list(sources.values())) if sources else {}
+        except Exception as exc:       # rekordbox running, its library not opened: every track said so
+            error = _phrase_error(exc, writing=False)
+            self._sig_phrase_batch_planned.emit([{**entry, "error": entry.get("error") or error} for entry in out])
+            return
+        for i, (row, entry) in enumerate(zip(rows, out)):
+            self._sig_phrase_progress.emit(i, len(rows), False)
+            path = sources.get(row.uid)
+            if path is None:
+                continue
+            try:
+                marks = held.get(row.uid)
+                if marks is None:
+                    a = self._library.call(analysis_jobs.analysis, row.uid)
+                    if a is None:
+                        entry["error"] = tr("The track's analysis could not be read.")
+                        continue
+                    marks = (list(a.phrases), a.wave, float(a.duration_sec or 0.0))
+                phrases, wave, duration = marks
+                plan = rekordbox_phrases.plan(path, phrases, mood, mapping, folder=folders.get(path))
+                entry.update(file=path, plan=plan, wave=wave, duration=duration)
+            except Exception as exc:
+                entry["error"] = _phrase_error(exc, writing=False)
+        self._sig_phrase_batch_planned.emit(out)
+
+    def _on_phrase_progress(self, done: int, total: int, writing: bool) -> None:
+        if self.track_uids() != self._phrase_batch_uids:     # another selection shown now: its own notes kept
+            return
+        text = (tr("Writing the phrases... {done} / {total}") if writing else
+                tr("Reading rekordbox's analyses of the tracks... {done} / {total}"))
+        self._set_phrase_note(text.format(done=done, total=total))
+
+    def _confirm_phrase_batch(self, entries: list) -> None:
+        """Every planned track's change in one preview (a track whose rekordbox phrases already are these left out
+        and counted, one not planned listed over them); the ones checked written on a thread."""
+        items, plans, failed, unchanged = [], {}, [], 0
+        for e in entries:
+            if e.get("error"):
+                failed.append((e["title"], e["error"]))
+            elif e["plan"].new == e["plan"].data:
+                unchanged += 1
+            else:
+                items.append((e["uid"], Path(e["file"]).name, e["plan"], e["wave"], e["duration"],
+                              _phrase_notes(e["plan"])))
+                plans[e["uid"]] = (e["title"], e["plan"])
+        if not items:
+            self._phrases_writing = None
+            self._update_rekordbox_controls()
+            self._phrase_batch_outcome([], failed, [], unchanged)
+            return
+        notes = [tr("Not read: {title}: {error}").format(title=title, error=error) for title, error in failed]
+        dialog = PhraseWriteDialog(items, str(getattr(settings_store.current().deckconfig, "phrase_backup", "ext")),
+                                   self, notes=notes)
+        if dialog.exec() != QtWidgets.QDialog.Accepted:
+            self._phrases_writing = None
+            self._update_rekordbox_controls()
+            self._set_phrase_note("")
+            return
+        self._keep_backup("phrase_backup", dialog.backup())
+        chosen = [(uid, *plans[uid]) for uid in dialog.chosen()]
+        threading.Thread(target=self._batch_write_phrases_job, args=(chosen, dialog.backup(), failed, unchanged),
+                         daemon=True).start()
+
+    def _batch_write_phrases_job(self, chosen: list, backup: str, failed: list, unchanged: int) -> None:
+        """A worker thread: each track's plan written as write_phrases writes one, the next after it whatever it
+        gave."""
+        written, backups, failed = [], [], list(failed)
+        for i, (uid, title, plan) in enumerate(chosen):
+            self._sig_phrase_progress.emit(i, len(chosen), True)
+            try:
+                made = rekordbox_phrases.write(plan, backup)
+            except Exception as exc:
+                failed.append((title, _phrase_error(exc, writing=True)))
+                continue
+            written.append(uid)
+            if made is not None:
+                backups.append(str(made))
+        self._sig_phrase_batch_done.emit(written, failed, (backups, unchanged))
+
+    def _on_phrase_batch_done(self, written: list, failed: list, more: tuple) -> None:
+        backups, unchanged = more
+        self._phrases_writing = None
+        self._update_rekordbox_controls()
+        self._phrase_batch_outcome(written, failed, backups, unchanged)
+
+    def _phrase_batch_outcome(self, written: list, failed: list, backups: list, unchanged: int) -> None:
+        """Under the button: how many tracks were written, already held the phrases, failed; the failures listed
+        in a box."""
+        lines = []
+        if written:
+            lines.append(tr_n("The phrases were written into rekordbox's analysis of {count} track.",
+                              "The phrases were written into rekordbox's analysis of {count} tracks.",
+                              len(written)).format(count=len(written)))
+        if backups:
+            lines.append(tr("Their backups: {path}").format(path=breakable_path(str(Path(backups[0]).parent))))
+        if unchanged:
+            lines.append(tr_n("rekordbox already holds these phrases for {count} track.",
+                              "rekordbox already holds these phrases for {count} tracks.",
+                              unchanged).format(count=unchanged))
+        if failed:
+            lines.append(tr_n("{count} track could not be written.", "{count} tracks could not be written.",
+                              len(failed)).format(count=len(failed)))
+        if self.track_uids() == self._phrase_batch_uids:
+            self._set_phrase_note("\n".join(lines), error=bool(failed) and not written)
+        if failed:
+            QtWidgets.QMessageBox.warning(self, tr("Write Phrases to rekordbox"), "\n".join(
+                tr("{title}: {error}").format(title=title, error=error) for title, error in failed))
 
     def restore_rekordbox(self) -> None:
         """One of the track's rekordbox backups (third_party.rekordbox_phrases.backups_of) chosen and put back after a
@@ -1196,16 +1340,104 @@ class PhraseWriteDialog(QtWidgets.QDialog):
     """Write Phrases to rekordbox's preview: the waveform with rekordbox's phrases now, an arrow, the waveform with
     the phrases written (third_party.rekordbox_phrases.PhrasePlan), the notes (what rekordbox cannot hold, a
     beatgrid that is not the track's) and the backup made first (none, the .EXT, the track's analysis folder);
-    written when accepted."""
+    written when accepted. Several tracks: their list beside the preview, each checked (unchecked: left as it is),
+    the one picked previewed."""
 
-    def __init__(self, file_name: str, plan, wave, duration: float, notes: list[str], backup: str = "ext",
-                 parent: Optional[QtWidgets.QWidget] = None) -> None:
+    def __init__(self, items: list[tuple], backup: str = "ext", parent: Optional[QtWidgets.QWidget] = None,
+                 notes: Optional[list[str]] = None) -> None:
+        """``items``: (the track's key, its file's name, its plan, its overview wave, its duration (s), its notes);
+        ``notes``: lines over them (the tracks not planned)."""
         super().__init__(parent)
         self.setWindowTitle(tr("Write Phrases to rekordbox"))
+        self.items = items
+        theme = current_theme()
+        layout = QtWidgets.QVBoxLayout(self)
+        for text in notes or []:
+            layout.addWidget(self._note(text, theme))
+        self._preview = QtWidgets.QWidget()
+        self._preview_layout = QtWidgets.QVBoxLayout(self._preview)
+        self._preview_layout.setContentsMargins(0, 0, 0, 0)
+        self.list: Optional[QtWidgets.QTreeWidget] = None
+        if len(items) > 1:
+            row = QtWidgets.QHBoxLayout()
+            # one column cut in its middle to the list's width (a file's name never scrolls it sideways)
+            self.list = QtWidgets.QTreeWidget()
+            self.list.setHeaderHidden(True)
+            self.list.setRootIsDecorated(False)
+            self.list.setTextElideMode(QtCore.Qt.ElideMiddle)
+            self.list.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+            self.list.setFixedWidth(240)
+            for key, name, *_rest in items:
+                item = QtWidgets.QTreeWidgetItem([name])
+                item.setFlags(item.flags() | QtCore.Qt.ItemIsUserCheckable)
+                item.setCheckState(0, QtCore.Qt.Checked)
+                item.setData(0, QtCore.Qt.UserRole, key)
+                item.setToolTip(0, tooltips.plain(name))
+                self.list.addTopLevelItem(item)
+            self.list.currentItemChanged.connect(
+                lambda item, _before: self._show(self.list.indexOfTopLevelItem(item) if item is not None else -1))
+            self.list.itemChanged.connect(lambda _item, _column: self._update_button())
+            row.addWidget(self.list)
+            row.addWidget(self._preview, 1)
+            layout.addLayout(row, 1)
+        else:
+            layout.addWidget(self._preview)
+        box = QtWidgets.QGroupBox(tr("Backup before writing"))
+        column = QtWidgets.QVBoxLayout(box)
+        self._choices: dict[str, QtWidgets.QRadioButton] = {}
+        for kind, text, tip in (
+            ("", tr("None"), ""),
+            ("ext", tr("The analysis file (.EXT)"), tr("The one file the phrases are written into.")),
+            ("folder", tr("The track's analysis folder"),
+             tr("All of rekordbox's analysis files of the track."))):
+            radio = QtWidgets.QRadioButton(text)
+            radio.setToolTip(tip)
+            radio.setChecked(kind == backup)
+            column.addWidget(radio)
+            self._choices[kind] = radio
+        if not any(r.isChecked() for r in self._choices.values()):
+            self._choices["ext"].setChecked(True)
+        folder = rekordbox_phrases.backup_folder()
+        where = QtWidgets.QLabel(tr("Kept in {folder}; copy it back to undo the write.").format(
+            folder=breakable_path(str(folder))))
+        where.setWordWrap(True)
+        where.setToolTip(tooltips.plain(folder))
+        column.addWidget(where)
+        layout.addWidget(box)
+        if self.list is None:
+            layout.addStretch(1)
+        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Cancel)
+        self._write = buttons.addButton(tr("Write Phrases"), QtWidgets.QDialogButtonBox.AcceptRole)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        if self.list is not None:
+            self.list.setCurrentItem(self.list.topLevelItem(0))
+            self.resize(980, 600)
+        else:
+            self._show(0)
+            self.resize(760, 520)
+
+    @staticmethod
+    def _note(text: str, theme) -> QtWidgets.QLabel:
+        note = QtWidgets.QLabel(text)
+        note.setWordWrap(True)
+        note.setStyleSheet(f"color: {theme.warning};")
+        return note
+
+    def _show(self, index: int) -> None:
+        """The track ``index``'s preview, in place of the one shown."""
+        while self._preview_layout.count():
+            child = self._preview_layout.takeAt(0)
+            if child.widget() is not None:
+                child.widget().deleteLater()
+        if not 0 <= index < len(self.items):
+            return
+        _key, file_name, plan, wave, duration, notes = self.items[index]
         theme = current_theme()
         image = _wave_image(wave, duration)
         span = duration if image is not None else plan.length
-        layout = QtWidgets.QVBoxLayout(self)
+        layout = self._preview_layout
         intro = QtWidgets.QLabel(tr("rekordbox's phrases of '{file}' change:").format(file=file_name))
         intro.setWordWrap(True)
         layout.addWidget(intro)
@@ -1229,43 +1461,43 @@ class PhraseWriteDialog(QtWidgets.QDialog):
                              if rows else tr("(none)"))
             layout.addWidget(strip)
         for text in notes:
-            note = QtWidgets.QLabel(text)
-            note.setWordWrap(True)
-            note.setStyleSheet(f"color: {theme.warning};")
-            layout.addWidget(note)
-        box = QtWidgets.QGroupBox(tr("Backup before writing"))
-        column = QtWidgets.QVBoxLayout(box)
-        self._choices: dict[str, QtWidgets.QRadioButton] = {}
-        for kind, text, tip in (
-            ("", tr("None"), ""),
-            ("ext", tr("The analysis file (.EXT)"), tr("The one file the phrases are written into.")),
-            ("folder", tr("The track's analysis folder"),
-             tr("All of rekordbox's analysis files of the track."))):
-            radio = QtWidgets.QRadioButton(text)
-            radio.setToolTip(tip)
-            radio.setChecked(kind == backup)
-            column.addWidget(radio)
-            self._choices[kind] = radio
-        if not any(r.isChecked() for r in self._choices.values()):
-            self._choices["ext"].setChecked(True)
-        folder = rekordbox_phrases.backup_folder()
-        where = QtWidgets.QLabel(tr("Kept in {folder}; copy it back to undo the write.").format(
-            folder=breakable_path(str(folder))))
-        where.setWordWrap(True)
-        where.setToolTip(tooltips.plain(folder))
-        column.addWidget(where)
-        layout.addWidget(box)
+            layout.addWidget(self._note(text, theme))
         layout.addStretch(1)
-        buttons = QtWidgets.QDialogButtonBox(QtWidgets.QDialogButtonBox.Cancel)
-        buttons.addButton(tr("Write Phrases"), QtWidgets.QDialogButtonBox.AcceptRole)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
-        self.resize(760, 520)
+
+    def _update_button(self) -> None:
+        self._write.setEnabled(bool(self.chosen()))
+
+    def chosen(self) -> list[str]:
+        """The keys of the tracks checked (one track: its own)."""
+        if self.list is None:
+            return [key for key, *_rest in self.items]
+        items = [self.list.topLevelItem(i) for i in range(self.list.topLevelItemCount())]
+        return [item.data(0, QtCore.Qt.UserRole) for item in items if item.checkState(0) == QtCore.Qt.Checked]
 
     def backup(self) -> str:
         """The backup asked for (rekordbox_phrases.BACKUP_KINDS)."""
         return next(kind for kind, radio in self._choices.items() if radio.isChecked())
+
+
+def _phrase_notes(plan) -> list[str]:
+    """A plan's notes in its preview: a beatgrid that is not the track's, then what rekordbox cannot hold."""
+    notes = [_phrase_loss(loss) for loss in plan.losses]
+    if plan.off_grid > OFF_GRID_SEC:
+        notes.insert(0, tr("The phrases are {ms} ms off rekordbox's beats at most: its beatgrid is not the "
+                           "track's. Import the XML's beatgrid in rekordbox first, then write the phrases again."
+                           ).format(ms=int(round(plan.off_grid * 1000))))
+    return notes
+
+
+def _phrase_error(exc: Exception, *, writing: bool) -> str:
+    """What a phrase plan's (``writing`` False) or write's failure says: rekordbox's own message, else the file's."""
+    if isinstance(exc, rekordbox_phrases.RekordboxError):
+        return str(exc)
+    if not isinstance(exc, OSError):    # a file it cannot parse: its trace kept for a report
+        traceback.print_exception(exc)
+    error = exc.strerror or exc if isinstance(exc, OSError) else exc
+    return (tr("rekordbox's analysis file could not be written: {error}") if writing else
+            tr("rekordbox's analysis file could not be read: {error}")).format(error=error)
 
 
 def _kept_note(slots: str) -> str:

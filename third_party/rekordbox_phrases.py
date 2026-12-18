@@ -227,24 +227,38 @@ def running() -> bool:
     return bool(get_rekordbox_pid())
 
 
-def _analysis_files(audio_path: str) -> tuple[Path, Path]:
-    """The track's .DAT and .EXT in rekordbox's library (master.db only read); RekordboxError when it has none."""
+def analysis_folders(audio_paths: list[str]) -> dict[str, Path | RekordboxError]:
+    """Each track's analysis folder in rekordbox's library, or the RekordboxError saying why it has none, by its
+    path as given: master.db opened once (only read), its collection walked once. RekordboxError when the library
+    cannot be opened."""
     try:
         from pyrekordbox import MasterDatabase
         db = MasterDatabase()
     except Exception as exc:        # not installed, no library, the database not opened
         raise RekordboxError(tr("rekordbox's library could not be opened: {error}").format(error=exc)) from exc
     try:
-        key = path_key(audio_path)
-        content = next((c for c in db.get_content()
-                        if not c.rb_local_deleted and c.FolderPath and path_key(c.FolderPath) == key), None)
-        if content is None:
-            raise RekordboxError(tr("The track is not in rekordbox's collection."))
-        if not content.AnalysisDataPath:
-            raise RekordboxError(tr("rekordbox has not analyzed the track."))
-        folder = Path(db.get_anlz_dir(content))
+        wanted = {path_key(path): path for path in audio_paths}
+        found: dict[str, Path | RekordboxError] = {}
+        for c in db.get_content():
+            path = wanted.get(path_key(c.FolderPath)) if not c.rb_local_deleted and c.FolderPath else None
+            if path is None or path in found:
+                continue
+            found[path] = (Path(db.get_anlz_dir(c)) if c.AnalysisDataPath else
+                           RekordboxError(tr("rekordbox has not analyzed the track.")))
     finally:
         db.close()
+    for path in audio_paths:
+        found.setdefault(path, RekordboxError(tr("The track is not in rekordbox's collection.")))
+    return found
+
+
+def _analysis_files(audio_path: str, folder: Path | RekordboxError | None = None) -> tuple[Path, Path]:
+    """The track's .DAT and .EXT in rekordbox's library (``folder``: analysis_folders' answer for it, else found
+    now; master.db only read); RekordboxError when it has none."""
+    if folder is None:
+        folder = analysis_folders([audio_path])[audio_path]
+    if isinstance(folder, RekordboxError):
+        raise folder
     dat, ext = folder / "ANLZ0000.DAT", folder / "ANLZ0000.EXT"
     if not dat.is_file() or not ext.is_file():
         raise RekordboxError(tr("rekordbox's analysis files of the track are missing; analyze it in rekordbox."))
@@ -252,12 +266,13 @@ def _analysis_files(audio_path: str) -> tuple[Path, Path]:
 
 
 def plan(audio_path: str, phrases: list[Phrase], mood: int = MOOD_MID,
-         mapping: dict[str, str] | None = None) -> PhrasePlan:
+         mapping: dict[str, str] | None = None, folder: Path | RekordboxError | None = None) -> PhrasePlan:
     """What writing ``phrases`` (in ``mood``, as ``mapping`` says) into the track's rekordbox analysis changes (read
-    only); RekordboxError when it cannot be written."""
+    only; ``folder``: analysis_folders' answer for the track, several tracks' planned after one walk of the
+    collection); RekordboxError when it cannot be written."""
     if running():
         raise RekordboxError(tr("rekordbox is running: close it, then write again."))
-    dat_path, ext_path = _analysis_files(audio_path)
+    dat_path, ext_path = _analysis_files(audio_path, folder)
     beats = beat_times(dat_path.read_bytes())
     if beats.size == 0:
         raise RekordboxError(tr("rekordbox's analysis of the track has no beatgrid."))

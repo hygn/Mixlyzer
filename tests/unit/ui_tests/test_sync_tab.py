@@ -450,6 +450,97 @@ class WriteTagsOfTracksTests(unittest.TestCase):
         self.assertTrue(self.panel.btn_write_tags.isEnabled())
 
 
+class PhrasesOfTracksTests(unittest.TestCase):
+    """Several tracks' rekordbox phrases: rekordbox's library walked once, every track planned on a worker thread,
+    one preview (a track a row, the one picked previewed), the ones checked written; rekordbox's side patched."""
+
+    def setUp(self):
+        from analyzer.music.marks import Phrase
+        from third_party import rekordbox_phrases
+        self.rp = rekordbox_phrases
+        self.dir = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.lib = mock.Mock(rekordbox_sync_enabled=True, rekordbox_xml_path="rekordbox.xml",
+                             rekordbox_phrase_mood="mid", rekordbox_phrase_map="")
+        patcher = mock.patch.object(sync_tab.settings_store, "current",
+                                    return_value=mock.Mock(libconfig=self.lib, deckconfig=default_cfg().deckconfig))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        rows = []
+        for i in range(4):
+            path = self.dir / f"{i}.flac"
+            path.write_bytes(b"")
+            rows.append(TrackRow(uid=f"{UID[:-1]}{i}", path=str(path), title=f"T{i}"))
+        self.rows = rows
+        self.analysis = StoredAnalysis(phrases=(Phrase(0.0, 8.0, "INTRO"), Phrase(8.0, 40.0, "VERSE")))
+        library = mock.Mock()
+        library.call.side_effect = lambda job, uid, *a: self.analysis if job is analysis_jobs.analysis else None
+        library.read.side_effect = AssertionError("several tracks are read on the batch's thread")
+        self.panel = SyncTrackPanel(library, bus=mock.Mock())
+        self.panel.set_tracks(rows)
+        self.panel.cb_rekordbox_phrases.setChecked(True)
+
+    def plan(self, changes: bool = True):
+        return mock.Mock(now=[("Intro", 0.0)], after=[("Intro", 0.0), ("Up", 8.0)], now_end=40.0, after_end=40.0,
+                         length=40.0, losses=[], off_grid=0.0, data=b"a", new=b"b" if changes else b"a")
+
+    def test_planned_once_previewed_together_and_the_checked_written(self):
+        rp, rows = self.rp, self.rows
+        folders = {rows[0].path: self.dir / "a", rows[1].path: self.dir / "b",
+                   rows[2].path: self.dir / "c", rows[3].path: rp.RekordboxError("not in rekordbox")}
+        plans = {rows[0].path: self.plan(), rows[1].path: self.plan(), rows[2].path: self.plan(changes=False)}
+
+        def plan(path, phrases, mood, mapping, folder=None):
+            if isinstance(folder, Exception):
+                raise folder
+            return plans[path]
+
+        shown, warned, written = [], [], []
+
+        def preview(dialog):
+            shown.append(dialog)
+            self.assertEqual(len(dialog.findChildren(sync_tab.PhraseStrip)), 2)     # the first one's preview
+            dialog.list.topLevelItem(1).setCheckState(0, QtCore.Qt.Unchecked)                  # the second left as it is
+            return QtWidgets.QDialog.Accepted
+
+        with mock.patch.object(rp, "running", return_value=False), \
+                mock.patch.object(rp, "analysis_folders", return_value=folders) as walked, \
+                mock.patch.object(rp, "plan", side_effect=plan), \
+                mock.patch.object(rp, "write", side_effect=lambda p, b: written.append((p, b)) or None), \
+                mock.patch.object(sync_tab.PhraseWriteDialog, "exec", preview), \
+                mock.patch.object(QtWidgets.QMessageBox, "warning", lambda _p, _t, text: warned.append(text)):
+            self.assertTrue(self.panel.btn_rekordbox_sync.isEnabled())
+            self.panel.btn_rekordbox_sync.click()
+            self.assertEqual(self.panel._phrases_writing, "several")      # the GUI thread back at once
+            wait_until(lambda: self.panel._phrases_writing is None)
+        walked.assert_called_once()
+        (dialog,) = shown
+        self.assertEqual([item[1] for item in dialog.items], ["0.flac", "1.flac"])
+        self.assertIn("T3", dialog.findChildren(QtWidgets.QLabel)[0].text())     # not planned: said over them
+        self.assertEqual(written, [(plans[rows[0].path], "ext")])
+        note = self.panel.phrase_note.text()
+        self.assertIn("rekordbox's analysis of 1 track.", note)
+        self.assertIn("already holds these phrases for 1 track.", note)
+        self.assertIn("1 track could not be written.", note)
+        (box,) = warned
+        self.assertIn("T3: not in rekordbox", box)
+
+    def test_refused_while_rekordbox_runs(self):
+        warned = []
+        with mock.patch.object(self.rp, "running", return_value=True), \
+                mock.patch.object(self.rp, "analysis_folders") as walked, \
+                mock.patch.object(QtWidgets.QMessageBox, "warning", lambda _p, _t, text: warned.append(text)):
+            self.panel.write_phrases()
+            wait_until(lambda: self.panel._phrases_writing is None)
+        walked.assert_not_called()
+        self.assertIn("4 tracks could not be written.", self.panel.phrase_note.text())
+        self.assertIn("rekordbox is running", warned[0])
+
+    def test_one_track_actions_off(self):
+        self.assertFalse(self.panel.btn_rekordbox_restore.isEnabled())
+        self.assertFalse(self.panel.cb_rekordbox_xml.isEnabled())
+
+
 class RekordboxSyncTests(unittest.TestCase):
     """Sync to Rekordbox XML: the request an edit's save sends, its outcome shown; off without the setting."""
 

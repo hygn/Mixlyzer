@@ -85,6 +85,28 @@ class PhraseTests(unittest.TestCase):
         with self.assertRaises(rp.RekordboxError):
             rp.with_phrases(b"not an analysis file", old)
 
+    def test_several_tracks_folders_found_in_one_walk(self):
+        # master.db faked: opened once, walked once; a track not analyzed, one not in the collection, a deleted row
+        row = lambda path, anlz, deleted=False: mock.Mock(FolderPath=path, AnalysisDataPath=anlz,  # noqa: E731
+                                                         rb_local_deleted=deleted)
+        db = mock.Mock()
+        db.get_content.return_value = [row("C:/m/a.flac", "/PIONEER/USBANLZ/a/ANLZ0000.DAT"),
+                                       row("C:/m/b.flac", ""),
+                                       row("C:/m/c.flac", "/x", deleted=True)]
+        db.get_anlz_dir.side_effect = lambda c: Path("anlz") / Path(c.FolderPath).stem
+        with mock.patch("pyrekordbox.MasterDatabase", return_value=db) as opened:
+            found = rp.analysis_folders(["C:/m/a.flac", "C:/m/b.flac", "C:/m/c.flac"])
+        opened.assert_called_once_with()
+        db.get_content.assert_called_once_with()
+        db.close.assert_called_once_with()
+        self.assertEqual(found["C:/m/a.flac"], Path("anlz") / "a")
+        self.assertIn("not analyzed", str(found["C:/m/b.flac"]))
+        self.assertIn("not in rekordbox's collection", str(found["C:/m/c.flac"]))
+        # a plan given its folder's answer: the error raised as it is, nothing opened
+        with mock.patch.object(rp, "running", return_value=False):
+            with self.assertRaises(rp.RekordboxError):
+                rp.plan("C:/m/b.flac", [Phrase(0.0, 8.0, "INTRO")], folder=found["C:/m/b.flac"])
+
     def test_written_with_a_backup_and_refused_while_rekordbox_runs_or_after_a_change(self):
         with tempfile.TemporaryDirectory() as folder:
             share = Path(folder) / "USBANLZ" / "abc"
