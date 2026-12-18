@@ -190,7 +190,7 @@ class LibraryDB:
         # Settings > Search's Sort Names; written with its readings, again when ``rules``
         # (reading.NAME_KEYS_RULES) is not the current one (refresh_name_keys, the library opened).
         # Each track's artist keys (core.search.related.artist_keys: the artists it credits, as two are compared;
-        # one a line): written with its readings, again when ``rules`` (related.ARTIST_KEYS_RULES) is not the
+        # one a line): written with its readings, again when ``rules`` (related.artist_keys_rules()) is not the
         # current one (refresh_artist_keys, the library opened), so the snapshot never parses every track's names
         self._create_table("""
         CREATE TABLE IF NOT EXISTS track_artist_keys (
@@ -430,15 +430,15 @@ class LibraryDB:
     def _write_artist_keys(self, uid: str, title: Optional[str], artist: Optional[str]) -> None:
         keys = related.artist_keys(title or "", artist or "")
         self.conn.execute("INSERT OR REPLACE INTO track_artist_keys(track_uid, rules, keys) VALUES(?, ?, ?);",
-                          (uid, related.ARTIST_KEYS_RULES, "\n".join(sorted(keys))))
+                          (uid, related.artist_keys_rules(), "\n".join(sorted(keys))))
 
     def refresh_artist_keys(self) -> int:
-        """The tracks whose artist keys are missing or were made by other rules (related.ARTIST_KEYS_RULES) given
+        """The tracks whose artist keys are missing or were made by other rules (related.artist_keys_rules()) given
         them again (the library opened: a library of an earlier commit, the rules changed). Returns the tracks
         made."""
         stale = self.conn.execute(
             "SELECT t.uid, t.title, t.artist FROM tracks t LEFT JOIN track_artist_keys k ON k.track_uid = t.uid "
-            "WHERE k.rules IS NULL OR k.rules != ?;", (related.ARTIST_KEYS_RULES,)).fetchall()
+            "WHERE k.rules IS NULL OR k.rules != ?;", (related.artist_keys_rules(),)).fetchall()
         if stale:
             with self.tx():
                 for uid, title, artist in stale:

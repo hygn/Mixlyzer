@@ -92,6 +92,19 @@ class ArtistKeysTests(unittest.TestCase):
         self.db.delete_tracks([UID])
         self.assertEqual(self.db.artist_keys(), {})
 
+    def test_made_again_when_the_names_kept_whole_change(self):
+        """The list of names kept whole (the user's artist_names.tsv) is part of the rules: an edit of it makes the
+        keys again at the next start."""
+        from unittest import mock
+        from core.search import related
+        self.db.upsert(TrackRow(uid=UID, path="a.flac", title="Song", artist="Singer A & Singer B", added_ts=1))
+        self.assertEqual(self.db.refresh_artist_keys(), 0)
+        related.artist_keys_rules.cache_clear()
+        self.addCleanup(related.artist_keys_rules.cache_clear)
+        with mock.patch.object(related, "kept_names", return_value=("Singer A & Singer B",)):
+            self.assertEqual(self.db.refresh_artist_keys(), 1)                  # the list changed: made again
+            self.assertEqual(self.db.refresh_artist_keys(), 0)
+
 
 class LoudnessTests(unittest.TestCase):
     """Each track's loudness in library.db (the library's Loudness column): unknown until written, kept by a row's
