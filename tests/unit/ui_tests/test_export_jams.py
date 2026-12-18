@@ -24,6 +24,7 @@ from core.settings.config import default_cfg
 from third_party.jams import FORMAT
 from ui.library.tabs import export as export_tab
 from ui.library.tabs.export import ExportTrackPanel
+from ui.widgets import ask
 from unit.ui_tests.test_export_tempo_map import UID, _Library, finish
 
 _ISOLATION = None
@@ -44,9 +45,12 @@ class ExportJamsTests(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         boxes = mock.patch.multiple(QtWidgets.QMessageBox, information=mock.DEFAULT, warning=mock.DEFAULT,
-                                    critical=mock.DEFAULT, question=mock.DEFAULT)
+                                    critical=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        asked = mock.patch.multiple(ask, confirm=mock.DEFAULT, choose=mock.DEFAULT)
+        self.asked = asked.start()       # the questions (each button named by what it does)
+        self.addCleanup(asked.stop)
         self.outcomes = []      # a batch's outcome box: its text, its details
         outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
                                     lambda box: self.outcomes.append((box.text(), box.detailedText())))
@@ -105,7 +109,7 @@ class ExportJamsTests(unittest.TestCase):
         self.assertEqual(mx["uid"], UID)
         panel.chk_jams_path.setChecked(True)
         panel.chk_jams_uid.setChecked(False)
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.StandardButton.Yes
+        self.asked["confirm"].return_value = True
         panel.export_jams()
         finish(panel)
         mx = json.loads(self.out.read_text(encoding="ascii"))["sandbox"]["mixlyzer"]
@@ -184,10 +188,10 @@ class ExportJamsTests(unittest.TestCase):
         panel, library = self.panel()
         library.answer()
         self.out.write_bytes(b"kept")
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.StandardButton.No
+        self.asked["confirm"].return_value = False
         panel.export_jams()
         self.assertEqual(self.out.read_bytes(), b"kept")
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.StandardButton.Yes
+        self.asked["confirm"].return_value = True
         panel.export_jams()
         finish(panel)
         self.assertTrue(self.out.read_text(encoding="ascii").startswith("{"))

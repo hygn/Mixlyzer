@@ -22,7 +22,7 @@ from core.library.service import LibraryService
 from ui.library.tabs.tieup_editor import (
     FIND_PAUSE_MS, LANG, DateEdit, _TextTable, category_row, date_error, date_name,
 )
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 
 ALL = ""    # the category filter's "all"
 
@@ -206,11 +206,11 @@ class WorksWindow(QDialog):
         if work_id is None or (self._current is not None and work_id == self._current.id):
             return      # the one in the editor (picked again after the list was refilled): its edits kept
         if self._current is not None and self._changed():
-            answer = QMessageBox.question(
+            save = ask.choose(
                 self, tr("Tie-up Works"),
-                tr('Save the changes to "{title}"? (No: they are dropped)').format(title=self._current.title()),
-                QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes)
-            if answer == QMessageBox.Yes and not self._save(reselect=False):
+                tr('Save the changes to "{title}"?').format(title=self._current.title()),
+                [(tr("Save"), True), (tr("Don't Save"), False)], default=0, cancel=False, escape=1)
+            if save and not self._save(reselect=False):
                 return
         self._show(self._works.get(work_id) if work_id else None)
 
@@ -301,6 +301,7 @@ class WorksWindow(QDialog):
         for w in others:
             pick.addItem(w.title(), w.id)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Merge…"))
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout = QVBoxLayout(dialog)
@@ -311,13 +312,12 @@ class WorksWindow(QDialog):
             return
         keep = str(pick.currentData())
         n = self._uses.get(self._current.id, 0)
-        answer = QMessageBox.question(
-            self, tr("Merge Into…"),
-            tr_n('Merge "{title}" into "{into}"? Its {n} track\'s tie-up moves there and "{title}" is deleted.',
-                 'Merge "{title}" into "{into}"? Its {n} tracks\' tie-ups move there and "{title}" is deleted.',
-                 n).format(title=self._current.title(), into=self._works[keep].title(), n=n),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer != QMessageBox.Yes:
+        if not ask.confirm(
+                self, tr("Merge Into…"),
+                tr_n('Merge "{title}" into "{into}"? Its {n} track\'s tie-up moves there and "{title}" is deleted.',
+                     'Merge "{title}" into "{into}"? Its {n} tracks\' tie-ups move there and "{title}" is deleted.',
+                     n).format(title=self._current.title(), into=self._works[keep].title(), n=n),
+                tr("Merge")):
             return
         drop = self._current.id
         self._current = None
@@ -327,13 +327,12 @@ class WorksWindow(QDialog):
         if self._current is None:
             return
         n = self._uses.get(self._current.id, 0)
-        answer = QMessageBox.question(
-            self, tr("Delete Work"),
-            tr_n('Delete "{title}"? Its tie-up on {n} track is deleted too.',
-                 'Delete "{title}"? Its tie-ups on {n} tracks are deleted too.', n).format(
-                title=self._current.title(), n=n),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer != QMessageBox.Yes:
+        if not ask.confirm(
+                self, tr("Delete Work"),
+                tr_n('Delete "{title}"? Its tie-up on {n} track is deleted too.',
+                     'Delete "{title}"? Its tie-ups on {n} tracks are deleted too.', n).format(
+                    title=self._current.title(), n=n),
+                tr("Delete")):
             return
         work_id = self._current.id
         self._current = None
@@ -344,11 +343,11 @@ class WorksWindow(QDialog):
 
     def closeEvent(self, event) -> None:
         if self._changed():
-            answer = QMessageBox.question(
+            save = ask.choose(
                 self, tr("Tie-up Works"),
-                tr('Save the changes to "{title}"? (No: they are dropped)').format(title=self._current.title()),
-                QMessageBox.Yes | QMessageBox.No | QMessageBox.Cancel, QMessageBox.Yes)
-            if answer == QMessageBox.Cancel or (answer == QMessageBox.Yes and not self._save()):
+                tr('Save the changes to "{title}"?').format(title=self._current.title()),
+                [(tr("Save"), True), (tr("Don't Save"), False)], default=0)
+            if save is None or (save and not self._save()):
                 event.ignore()
                 return
         self._show(None)

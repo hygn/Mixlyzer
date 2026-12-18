@@ -12,7 +12,7 @@ from unittest import mock
 from unit.ui_tests.qt_env import APP, drain, isolated
 
 from PySide6 import QtGui
-from PySide6.QtWidgets import QDialogButtonBox, QMessageBox
+from PySide6.QtWidgets import QDialogButtonBox
 
 from core.controls import midi, shortcuts
 from core.settings.config import cuepointrule, default_cfg
@@ -20,6 +20,7 @@ from core.workflows.event_bus import EventBus
 from system import os_support
 from ui.config.audio_overview import AudioOverview
 from ui.config.window import SettingsDialog
+from ui.widgets import ask
 
 _ISOLATION = None
 
@@ -296,14 +297,15 @@ class ShortcutPageTests(unittest.TestCase):
 
     def test_a_key_in_use_taken_only_once_agreed(self):
         owner, key = "library.edit_track", self.defaults["library.edit_track"][0]
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No) as asked:
+        with mock.patch.object(ask, "confirm", return_value=False) as asked:
             self.press("library.reveal", key)
         self.assertTrue(asked.called)
+        self.assertEqual(asked.call_args.args[3], "Move Here")     # the button says what it does
         self.assertEqual(self.d._shortcut_keys["library.reveal"], self.defaults["library.reveal"])
         self.assertEqual(self.d._shortcut_keys[owner], self.defaults[owner])
         self.assertEqual(self.d.kse_shortcut_main.keySequence().toString(QtGui.QKeySequence.PortableText),
                          self.defaults["library.reveal"][0])                # the field shows the keys kept
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.press("library.reveal", key)
         self.assertEqual(self.d._shortcut_keys["library.reveal"][0], key)
         self.assertNotIn(key, self.d._shortcut_keys[owner])
@@ -311,7 +313,7 @@ class ShortcutPageTests(unittest.TestCase):
     def test_a_key_another_program_holds_asked_about(self):
         key = "Ctrl+Alt+Shift+F8"
         with mock.patch.object(os_support, "hotkey_taken", lambda k: k == key), \
-                mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No) as asked:
+                mock.patch.object(ask, "confirm", return_value=False) as asked:
             self.press("library.reveal", key)
         self.assertIn("Another program", asked.call_args.args[2])
         self.assertNotIn(key, self.d._shortcut_keys["library.reveal"])
@@ -426,11 +428,11 @@ class MidiPageTests(unittest.TestCase):
 
     def test_a_message_in_use_taken_once_agreed(self):
         self.native()
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+        with mock.patch.object(ask, "confirm", return_value=False):
             self.learn("deck1.cue", (0x90, 0x0B, 127))
         self.assertEqual(self.d._midi_map["deck1.cue"], [])
         self.assertEqual(self.d._midi_map["deck1.play_pause"], ["900B"])
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.learn("deck1.cue", (0x90, 0x0B, 127))
         self.assertEqual(self.d._midi_map["deck1.cue"], ["900B"])
         self.assertEqual(self.d._midi_map["deck1.play_pause"], [])

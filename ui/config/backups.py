@@ -15,7 +15,7 @@ from core.tags import backup as tag_backup
 from system.i18n import tr, tr_n
 from system.os_support import path_key
 from third_party import rekordbox_phrases
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 
 
 def _roots() -> list[tuple[str, Path]]:
@@ -120,12 +120,11 @@ def build_backups_group(dialog) -> QtWidgets.QGroupBox:
         paths = [Path(item.data(0, QtCore.Qt.UserRole)) for item in tree.selectedItems()]
         if not paths:
             return
-        answer = QtWidgets.QMessageBox.question(
-            dialog, tr("Delete Backups"),
-            tr_n("Delete {count} backup? This cannot be undone.",
-                 "Delete {count} backups? This cannot be undone.", len(paths)).format(count=len(paths)),
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-        if answer != QtWidgets.QMessageBox.Yes:
+        if not ask.confirm(
+                dialog, tr("Delete Backups"),
+                tr_n("Delete {count} backup? This cannot be undone.",
+                     "Delete {count} backups? This cannot be undone.", len(paths)).format(count=len(paths)),
+                tr("Delete")):
             return
         failed = []
         for path in paths:

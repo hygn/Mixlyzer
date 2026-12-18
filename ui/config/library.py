@@ -24,7 +24,7 @@ from ui.config.backups import build_backups_group
 from ui.config.dialogs import LibrarySyncProgressDialog, RekordboxSyncProgressDialog
 from ui.config.local_api import build_local_apps_page
 from ui.config.scroll import groups_page
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 from system.i18n import tr, tr_n
 from system.os_support import path_key
 
@@ -406,16 +406,15 @@ class LibrarySettingsMixin:
 
     def _sync_library_now(self) -> None:
         """Sync Now: library.db made to agree with the stored analyses (core.workflows.library_sync), shown as it
-        runs; the settings on the page play no part in it, so nothing is saved first. Asked first (No by default):
-        it replaces every BPM and key typed in the Edit Track tab too."""
+        runs; the settings on the page play no part in it, so nothing is saved first. Asked first (Cancel by
+        default): it replaces every BPM and key typed in the Edit Track tab too."""
         if self._bus is None:
             return
-        answer = QMessageBox.warning(
-            self, tr("Sync Library Database"),
-            tr("Every track's BPM, key and search tables are rebuilt from its stored analysis, those typed in the "
-               "Edit Track tab included. This cannot be undone.\n\nSync now?"),
-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
-        if answer != QMessageBox.Yes:
+        if not ask.confirm(
+                self, tr("Sync Library Database"),
+                tr("Every track's BPM, key and search tables are rebuilt from its stored analysis, those typed in the "
+                   "Edit Track tab included. This cannot be undone.\n\nSync now?"),
+                tr("Sync"), icon=QMessageBox.Warning):
             return
         if self._library_sync_dialog is not None:
             self._library_sync_dialog.deleteLater()

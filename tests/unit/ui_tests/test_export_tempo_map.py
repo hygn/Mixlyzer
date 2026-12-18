@@ -18,6 +18,7 @@ from PySide6 import QtCore, QtWidgets
 from core.analysis_library.stored import StoredAnalysis
 from core.library.records import TrackRow
 from ui.library.tabs.export import ExportTrackPanel
+from ui.widgets import ask
 
 _ISOLATION = None
 UID = "0f8fad5b-d9cb-469f-a165-70867728950e"
@@ -76,9 +77,12 @@ class ExportTempoMapTests(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         boxes = mock.patch.multiple(QtWidgets.QMessageBox, information=mock.DEFAULT, warning=mock.DEFAULT,
-                                    critical=mock.DEFAULT, question=mock.DEFAULT)
+                                    critical=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        asked = mock.patch.multiple(ask, confirm=mock.DEFAULT, choose=mock.DEFAULT)
+        self.asked = asked.start()       # the questions (each button named by what it does)
+        self.addCleanup(asked.stop)
         self.outcomes = []      # a batch's outcome box: its text, its details
         outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
                                     lambda box: self.outcomes.append((box.text(), box.detailedText())))
@@ -197,10 +201,10 @@ class ExportTempoMapTests(unittest.TestCase):
         library.answer()
         out = Path(self.dir.name) / "ヴヴヴ_tempo_map.mid"
         out.write_bytes(b"kept")
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.StandardButton.No
+        self.asked["confirm"].return_value = False
         panel.export_tempo_map()
         self.assertEqual(out.read_bytes(), b"kept")
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.StandardButton.Yes
+        self.asked["confirm"].return_value = True
         panel.export_tempo_map()
         finish(panel)
         self.assertTrue(out.read_bytes().startswith(b"MThd"))
@@ -232,9 +236,12 @@ class ExportTempoMapsTests(unittest.TestCase):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         boxes = mock.patch.multiple(QtWidgets.QMessageBox, information=mock.DEFAULT, warning=mock.DEFAULT,
-                                    critical=mock.DEFAULT, question=mock.DEFAULT)
+                                    critical=mock.DEFAULT)
         self.boxes = boxes.start()
         self.addCleanup(boxes.stop)
+        asked = mock.patch.multiple(ask, confirm=mock.DEFAULT, choose=mock.DEFAULT)
+        self.asked = asked.start()       # the questions (each button named by what it does)
+        self.addCleanup(asked.stop)
         self.outcomes = []      # a batch's outcome box: its text, its details
         outcome = mock.patch.object(QtWidgets.QMessageBox, "exec",
                                     lambda box: self.outcomes.append((box.text(), box.detailedText())))
@@ -277,19 +284,19 @@ class ExportTempoMapsTests(unittest.TestCase):
         folder = Path(self.dir.name)
         for name in ("ヴヴヴ_tempo_map.mid", "Other_tempo_map.mid"):
             (folder / name).write_bytes(b"kept")
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.No       # skipped
+        self.asked["choose"].return_value = "skip"                 # skipped
         self.panel.export_tempo_map()
         finish(self.panel)
-        self.boxes["question"].assert_called_once()
+        self.asked["choose"].assert_called_once()
         self.assertEqual((folder / "ヴヴヴ_tempo_map.mid").read_bytes(), b"kept")
         self.assertTrue((folder / "ヴヴヴ_tempo_map_2.mid").read_bytes().startswith(b"MThd"))
         self.assertIn("Skipped (already there): 2", self.outcomes[-1][0])
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.Cancel   # nothing written
+        self.asked["choose"].return_value = None                   # Cancel: nothing written
         (folder / "ヴヴヴ_tempo_map_2.mid").unlink()
         self.panel.export_tempo_map()
         finish(self.panel)
         self.assertFalse((folder / "ヴヴヴ_tempo_map_2.mid").exists())
-        self.boxes["question"].return_value = QtWidgets.QMessageBox.Yes      # overwritten
+        self.asked["choose"].return_value = "overwrite"            # overwritten
         self.panel.export_tempo_map()
         finish(self.panel)
         self.assertTrue((folder / "Other_tempo_map.mid").read_bytes().startswith(b"MThd"))

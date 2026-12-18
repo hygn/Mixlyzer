@@ -15,6 +15,7 @@ from migration import process
 from migration.chain import BACKUP_FOLDER, MigrationSummary, Reading
 from migration.status import LibraryStatus, State, inspect
 from system.i18n import tr, tr_n
+from ui.widgets import ask
 
 
 def _refusal(status: LibraryStatus) -> str:
@@ -80,8 +81,8 @@ def check_at_start(cfg, splash: StartupSplash) -> Optional[int]:
     if status.state is not State.MIGRATE:
         QtWidgets.QMessageBox.critical(None, tr("Incompatible Library Version"), _refusal(status))
         return 1
-    answer = QtWidgets.QMessageBox.question(None, tr("Migrate the Library"), _migrate_question(status, True))
-    if answer != QtWidgets.QMessageBox.Yes:
+    if not ask.choose(None, tr("Migrate the Library"), _migrate_question(status, True),
+                      [(tr("Migrate"), True), (tr("Quit Mixlyzer"), False)], default=0, cancel=False, escape=1):
         return 0
     splash.show()
     try:
@@ -113,5 +114,7 @@ def check_new_path(lib_path: str, parent: QtWidgets.QWidget) -> tuple[bool, bool
     if status.state is not State.MIGRATE:
         QtWidgets.QMessageBox.warning(parent, tr("Incompatible Library Version"), _refusal(status))
         return False, False
-    answer = QtWidgets.QMessageBox.question(parent, tr("Migrate the Library"), _migrate_question(status, False))
-    return (True, True) if answer == QtWidgets.QMessageBox.Yes else (False, False)
+    if ask.confirm(parent, tr("Migrate the Library"), _migrate_question(status, False), tr("Restart and Migrate"),
+                   default=True):
+        return True, True
+    return False, False

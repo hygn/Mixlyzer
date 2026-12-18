@@ -31,7 +31,7 @@ from ui.widgets.live_label import LiveLabel
 from ui.widgets.pager import PAGE_SIZE, Pager
 from analyzer.music.key_names import idx_to_labels
 from ui.theme import current_theme
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 from ui.windows.changes_dialog import ChangesDialog, check_room, note_area
 from system.i18n import tr, tr_n
 
@@ -443,11 +443,10 @@ class SyncTrackPanel(QtWidgets.QWidget):
             return
         uid = self._track.uid
         if self._unapplied_edits is not None and self._unapplied_edits(uid):
-            answer = QtWidgets.QMessageBox.question(
-                self, tr("Sync to Rekordbox XML"),
-                tr("The Edit tab has unapplied changes; the stored values are written.\nSync anyway?"),
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-            if answer != QtWidgets.QMessageBox.Yes:
+            if not ask.confirm(
+                    self, tr("Sync to Rekordbox XML"),
+                    tr("The Edit tab has unapplied changes; the stored values are written.\nSync anyway?"),
+                    tr("Sync Anyway")):
                 return
         self._rekordbox_asked.add(uid)
         self._set_rekordbox_note(tr("Writing the track into the Rekordbox XML..."))
@@ -841,17 +840,14 @@ class SyncTrackPanel(QtWidgets.QWidget):
             done(tr("There is no backup of the track's rekordbox analysis."))
             return
         names = [_rekordbox_backup_name(b) for b in backups]
-        chosen, ok = QtWidgets.QInputDialog.getItem(self, tr("Restore from Backup"),
-                                                    tr("The backup to put back:"), names, 0, False)
-        if not ok:
+        chosen = ask.item(self, tr("Restore from Backup"), tr("Backup:"), names, tr("Restore…"))
+        if chosen is None:
             done()
             return
         backup = backups[names.index(chosen)]
-        answer = QtWidgets.QMessageBox.question(
-            self, tr("Restore from Backup"),
-            tr("Restore rekordbox's analysis from the backup of {when}?").format(when=chosen),
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-        if answer != QtWidgets.QMessageBox.Yes:
+        if not ask.confirm(self, tr("Restore from Backup"),
+                           tr("Restore rekordbox's analysis from the backup of {when}?").format(when=chosen),
+                           tr("Restore")):
             done()
             return
         self._set_phrase_note(tr("Putting the files back..."))
@@ -934,11 +930,10 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._library.read(analysis_jobs.analysis, uid, done=came)
             return
         if self._unapplied_edits is not None and self._unapplied_edits(uid):
-            answer = QtWidgets.QMessageBox.question(
-                self, tr("Write Tags"),
-                tr("The Edit tab has unapplied changes; the stored values are written.\nWrite the tags anyway?"),
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-            if answer != QtWidgets.QMessageBox.Yes:
+            if not ask.confirm(
+                    self, tr("Write Tags"),
+                    tr("The Edit tab has unapplied changes; the stored values are written.\nWrite the tags anyway?"),
+                    tr("Write Anyway")):
                 return
         with_tieups = self.cb_comment_tieups.isChecked()
         self._tags_writing = uid
@@ -1172,12 +1167,11 @@ class SyncTrackPanel(QtWidgets.QWidget):
             return
         rows = list(self._tracks)
         if self._unapplied_edits is not None and any(self._unapplied_edits(r.uid) for r in rows):
-            answer = QtWidgets.QMessageBox.question(
-                self, tr("Write Tags"),
-                tr("The Edit tab has unapplied changes to one of these tracks; the stored values are written.\n"
-                   "Write the tags anyway?"),
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-            if answer != QtWidgets.QMessageBox.Yes:
+            if not ask.confirm(
+                    self, tr("Write Tags"),
+                    tr("The Edit tab has unapplied changes to one of these tracks; the stored values are written.\n"
+                       "Write the tags anyway?"),
+                    tr("Write Anyway")):
                 return
         # the deck's marks as edited, for the track it holds (read here: the model is the GUI thread's)
         held = {}
@@ -1188,7 +1182,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
                     held[row.uid] = (m.beats, m.tempo_segments, list(m.jump_cues), list(m.cue_points))
         lang = self._tieup_language() if self._tieup_language is not None else ""
         lib = settings_store.current().libconfig
-        ask = (fields, self.cb_comment_tieups.isChecked(), lang, tuple(lib.export_tieup_parts), with_serato, held, lib)
+        asked = (fields, self.cb_comment_tieups.isChecked(), lang, tuple(lib.export_tieup_parts), with_serato, held, lib)
         self._tags_writing = "several"
         self._batch_uids = tuple(r.uid for r in rows)
         self._update_tag_controls()
@@ -1203,7 +1197,7 @@ class SyncTrackPanel(QtWidgets.QWidget):
         self._batch_read, self._batch_dialog, self._batch_entries = read, dialog, {}
         self._batch_started, self._batch_stop = False, None
         for _ in range(min(BATCH_READERS, len(rows))):
-            threading.Thread(target=self._batch_read_job, args=(read, rows, ask), daemon=True).start()
+            threading.Thread(target=self._batch_read_job, args=(read, rows, asked), daemon=True).start()
         dialog.exec()
         read.stop()     # the readers end after the file each is on; what they hand in after it is dropped
         self._batch_apply.stop()
@@ -1388,17 +1382,13 @@ class SyncTrackPanel(QtWidgets.QWidget):
             self._set_tag_note(tr("There is no backup of this file's tags."))
             return
         names = [_tag_backup_name(b) for b in backups]
-        chosen, ok = QtWidgets.QInputDialog.getItem(self, tr("Restore from Backup"), tr("The backup to put back:"),
-                                                    names, 0, False)
-        if not ok:
+        chosen = ask.item(self, tr("Restore from Backup"), tr("Backup:"), names, tr("Restore…"))
+        if chosen is None:
             return
         path = str(backups[names.index(chosen)])
         question = tr("Restore '{file}' from the backup of {when}?").format(file=self._source.name,
                                                                                     when=chosen)
-        answer = QtWidgets.QMessageBox.question(self, tr("Restore from Backup"), question,
-                                                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No,
-                                                QtWidgets.QMessageBox.No)
-        if answer != QtWidgets.QMessageBox.Yes:
+        if not ask.confirm(self, tr("Restore from Backup"), question, tr("Restore")):
             return
         uid = self._track.uid
         self._tags_writing = uid

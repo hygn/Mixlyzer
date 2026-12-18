@@ -10,7 +10,7 @@ from PySide6 import QtCore, QtGui, QtWidgets
 from core.local_api.pairings import Phase, Verdict
 from core.local_api.tokens import READ, WRITE
 from system.i18n import tr, tr_mark, tr_n
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 
 SCOPE_NAMES = {READ: tr_mark("Analyze and read"), WRITE: tr_mark("Save to the library")}
 REFRESH_MS = 500
@@ -247,11 +247,7 @@ class LocalApiSettingsMixin:
             return
         token_ids = [self.tbl_paired_apps.item(r, 0).data(QtCore.Qt.UserRole) for r in rows]
         names = ", ".join(self.tbl_paired_apps.item(r, 0).text() for r in rows)
-        answer = QtWidgets.QMessageBox.question(
-            self, tr("Unpair"),
-            tr("Unpair {names}?").format(names=names),
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-        if answer != QtWidgets.QMessageBox.Yes:
+        if not ask.confirm(self, tr("Unpair"), tr("Unpair {names}?").format(names=names), tr("Unpair")):
             return
         for token_id in token_ids:
             api.store.unpair(token_id)

@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
 
 from core.controls import midi
 from system.i18n import tr
+from ui.widgets import ask
 
 _ACTION_ROLE = QtCore.Qt.UserRole
 # Learn: a fader's CC waits this long for its LSB (data 1 + 32: 14 bits); a button's CC sending 127 for its 0 (let
@@ -282,10 +283,8 @@ class MidiSettingsMixin:
                  if other != action_id and t in other_texts]
         if taken:
             names = "\n".join(f"{midi.Message.parse(t).label()}: {self._action_name(o)}" for t, o in taken)
-            answer = QMessageBox.question(
-                self, "MIDI",
-                tr("Already used:\n{uses}\n\nMove them here?").format(uses=names))
-            if answer != QMessageBox.Yes:
+            if not ask.confirm(self, "MIDI", tr("Already used:\n{uses}\n\nMove them here?").format(uses=names),
+                               tr("Move Here")):
                 return
             for t, other in taken:
                 self._midi_map[other] = [x for x in self._midi_map[other] if x != t]

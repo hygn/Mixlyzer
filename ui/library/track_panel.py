@@ -9,6 +9,7 @@ from ui.library.tabs.sync import SyncTrackPanel
 from ui.library.tabs.tieup_editor import TieupPanel
 from ui.library.tabs.track_search_index import SearchIndexPanel
 from ui.theme import current_theme
+from ui.widgets import ask
 from system.i18n import tr, tr_ctx
 
 
@@ -126,11 +127,11 @@ class TrackPanelMixin:
         if unapplied:
             title = next((t.title for t in self._all_tracks if t.uid == panel.track_uid()), "") or panel.track_uid()
             title = QtGui.QFontMetrics(self.font()).elidedText(title or "", QtCore.Qt.ElideMiddle, 420)
-            answer = QtWidgets.QMessageBox.question(
+            apply = ask.choose(
                 self, self.panel_tabs.tabText(self.panel_stack.currentIndex()),
-                tr('Apply the changes to "{title}"? (No: they are dropped)').format(title=title),
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.Yes)
-            if answer == QtWidgets.QMessageBox.Yes and not panel.apply():
+                tr('Apply the changes to "{title}"?').format(title=title),
+                [(tr("Apply"), True), (tr("Discard Changes"), False)], default=0, cancel=False, escape=1)
+            if apply and not panel.apply():
                 return  # not saved (said why): the panel keeps them
         if several:
             rows = [row for row in map(self.library.snapshot.track, uids) if row is not None]

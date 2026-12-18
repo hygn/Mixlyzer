@@ -9,7 +9,7 @@ from uuid import uuid4
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication
 
 from core.tieups import domain as tieup
 from core.settings.config import default_cfg
@@ -22,6 +22,7 @@ from core.library.service import LibraryService
 from ui.library.tabs.tieup_editor import TieupPanel
 from ui.windows.tieup_works import WorksWindow
 from ui.library.tabs.track_search_index import SearchIndexPanel
+from ui.widgets import ask
 
 APP = QApplication.instance() or QApplication([])
 
@@ -113,7 +114,7 @@ class TrackPanelTabTests(unittest.TestCase):
         self.assertEqual(window.list_tracks.count(), 1)     # its track, read by the owner
         # the other entry deleted (asked: yes)
         window._fill(other.id)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             window._delete()
         self.settle()
         self.assertIsNone(tieups.work(self.db.conn, other.id))

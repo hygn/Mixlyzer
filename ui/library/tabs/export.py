@@ -25,6 +25,7 @@ from third_party.rekordbox import sanitize_filename
 from core.marks.colors import jump_cue_colors
 from ui.config.scroll import scroll_page
 from ui.edit_panel.key_picker import KeyPickButton
+from ui.widgets import ask
 from ui.widgets.elided_label import ElidedLabel
 from ui.widgets.jumpcue_picker import JumpCuePickButton
 from analyzer.music.marks import JumpCue, JumpCueGroup
@@ -552,13 +553,8 @@ class ExportTrackPanel(QtWidgets.QWidget):
         """``path`` may be written: it does not exist, or the user said to overwrite it."""
         if not path.exists():
             return True
-        reply = QtWidgets.QMessageBox.question(
-            self,
-            tr("Export Track"),
-            tr("'{name}' already exists.\nOverwrite?").format(name=path.name),
-            QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No,
-        )
-        return reply == QtWidgets.QMessageBox.StandardButton.Yes
+        return ask.confirm(self, tr("Export Track"), tr("'{name}' already exists.\nOverwrite?").format(name=path.name),
+                           tr("Overwrite"))
 
     def _marks(self, then):
         """What holds the track's marks (beats, tempo_segments, key_segments, phrases, cue_points, jump_cues,
@@ -776,15 +772,14 @@ class ExportTrackPanel(QtWidgets.QWidget):
         there = [p for p in planned if p[3]]
         skip = False
         if there:
-            answer = QtWidgets.QMessageBox.question(
+            answer = ask.choose(
                 self, tr("Export Track"),
-                tr("Already in the destination folder: {count}\nOverwrite? (No: skip them)").format(count=len(there)),
-                QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No | QtWidgets.QMessageBox.Cancel,
-                QtWidgets.QMessageBox.No)
-            if answer not in (QtWidgets.QMessageBox.Yes, QtWidgets.QMessageBox.No):
+                tr("Already in the destination folder: {count}").format(count=len(there)),
+                [(tr("Overwrite"), "overwrite"), (tr("Skip Existing Files"), "skip")], default=1)
+            if answer is None:
                 self._end_batch(kind)
                 return
-            skip = answer == QtWidgets.QMessageBox.No
+            skip = answer == "skip"
         _dest, options, held = self._batch[kind]
         items = [p for p in planned if not (skip and p[3])]
         threading.Thread(target=self._batch_write_job, args=(kind, items, options, held, len(planned) - len(items)),

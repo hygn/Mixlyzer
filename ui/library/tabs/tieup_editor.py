@@ -169,8 +169,10 @@ class _TextTable(QTableWidget):
 class TieupDialog(QDialog):
     """One tie-up: its work (found by a name in any script, or a new one) and its role in it."""
 
-    def __init__(self, catalog: tieup.Catalog, t: tieup.TieUp, settings: searchconfig, parent=None):
-        """``catalog``: the library's works (read on the library thread before the dialog opens)."""
+    def __init__(self, catalog: tieup.Catalog, t: tieup.TieUp, settings: searchconfig, parent=None, *,
+                 adding: bool = False):
+        """``catalog``: the library's works (read on the library thread before the dialog opens); ``adding``: a new
+        tie-up (its button Add, else Save)."""
         super().__init__(parent)
         self.setWindowTitle(tr("Tie-up"))
         self._tieup = t
@@ -234,6 +236,7 @@ class TieupDialog(QDialog):
         uf.addRow(tr("Detail"), self.ed_detail)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Add") if adding else tr("Save"))
         buttons.accepted.connect(self._accept)
         buttons.rejected.connect(self.reject)
         root = QVBoxLayout(self)
@@ -380,6 +383,7 @@ class WebCandidatesDialog(QDialog):
         note = QLabel(tr("From Japanese Wikipedia and Wikidata. The checked ones are added."))
         note.setWordWrap(True)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("Add Checked"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
@@ -514,7 +518,7 @@ class TieupBox(QGroupBox):
     def _edit_in(self, uid: str, catalog: tieup.Catalog, t: tieup.TieUp, old: Optional[tuple]) -> None:
         if uid != self._uid:
             return
-        dialog = TieupDialog(catalog, t, self._settings(), self)
+        dialog = TieupDialog(catalog, t, self._settings(), self, adding=old is None)
         if dialog.exec() != QDialog.Accepted or uid != self._uid:
             return
         edited = dialog.tieup()

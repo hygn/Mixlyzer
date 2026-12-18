@@ -17,7 +17,7 @@ import numpy as np
 from unit.ui_tests.qt_env import APP, isolated
 
 from PySide6 import QtCore, QtGui, QtWidgets
-from PySide6.QtWidgets import QDialog, QInputDialog, QMessageBox, QTreeWidgetItemIterator
+from PySide6.QtWidgets import QDialog, QMessageBox, QTreeWidgetItemIterator
 
 from analyzer.audio.wave_overview import WaveOverview
 from analyzer.music.key_names import idx_to_labels
@@ -41,6 +41,7 @@ from ui.library.widget import LibraryWidget
 from ui.windows.reanalyze_dialog import ReanalyzeDialog
 from ui.windows.reload_tags_dialog import ReloadTagsDialog
 from ui.theme import current_theme
+from ui.widgets import ask
 
 _ISOLATION = None
 TITLE, ARTIST, ALBUM, BPM, KEY, DURATION, RATING, PATH, INDEX = (
@@ -489,13 +490,14 @@ class LibraryWidgetTests(unittest.TestCase):
         self.w._select_row(self.row_of(self.uids[1]))
         synced = []
         self.bus.sig_rekordbox_sync_track_requested.connect(synced.append)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No) as asked:
+        with mock.patch.object(ask, "confirm", return_value=False) as asked:
             self.w._on_remove_selected()
         self.assertIn("Hello World", asked.call_args.args[2])
-        self.assertEqual(asked.call_args.args[4], QMessageBox.No)       # the default answer
+        self.assertEqual(asked.call_args.args[3], "Remove")             # the button says what it does
+        self.assertFalse(asked.call_args.kwargs.get("default", False))   # Cancel by default
         self.apply_update()
         self.assertEqual(len(self.library.snapshot.tracks), 3)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.w._on_remove_selected()
         self.apply_update()
         self.assertIsNone(self.library.snapshot.track(self.uids[1]))
@@ -507,12 +509,12 @@ class LibraryWidgetTests(unittest.TestCase):
         self.bus.sig_unload_track_requested.connect(lambda: unloaded.append(True))
         self.w._loaded_uid = self.uids[0]                 # the deck holds the first track
         self.w._select_row(self.row_of(self.uids[1]))
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.w._on_remove_selected()
         self.apply_update()
         self.assertEqual(unloaded, [])                    # another track removed: the deck keeps its own
         self.w._select_row(self.row_of(self.uids[0]))
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.w._on_remove_selected()
         self.apply_update()
         self.assertEqual(unloaded, [True])
@@ -539,13 +541,13 @@ class LibraryWidgetTests(unittest.TestCase):
 
     def test_removing_several_says_how_many(self):
         self.w.table.selectAll()
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No) as asked:
+        with mock.patch.object(ask, "confirm", return_value=False) as asked:
             self.w._on_remove_selected()
         self.assertIn("3", asked.call_args.args[2])
 
     # ---- playlists ----
     def _new_playlist(self, name: str) -> str:
-        with mock.patch.object(QInputDialog, "getText", return_value=(name, True)):
+        with mock.patch.object(ask, "text", return_value=name):
             self.w._create_playlist()
         self.settle()
         return next(p.uid for p in self.library.snapshot.playlists if p.name == name)
@@ -575,17 +577,17 @@ class LibraryWidgetTests(unittest.TestCase):
     def test_playlist_renamed_moved_and_deleted_when_agreed(self):
         a = self._new_playlist("A")
         b = self._new_playlist("B")
-        with mock.patch.object(QInputDialog, "getText", return_value=("Peak", True)):
+        with mock.patch.object(ask, "text", return_value="Peak"):
             self.w._rename_playlist(self.source("playlist", a))
         self.settle()
         self.w._move_playlist(self.source("playlist", b), -1)
         self.settle()
         self.assertEqual([p.name for p in self.library.snapshot.playlists], ["B", "Peak"])
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+        with mock.patch.object(ask, "confirm", return_value=False):
             self.w._delete_playlist(self.source("playlist", b))
         self.settle()
         self.assertEqual(len(self.library.snapshot.playlists), 2)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.w._delete_playlist(self.source("playlist", b))
         self.settle()
         self.assertEqual([p.name for p in self.library.snapshot.playlists], ["Peak"])
@@ -593,13 +595,13 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(len(self.column(TITLE)), 3)
 
     def test_folders_nest_playlists_and_move_them(self):
-        with mock.patch.object(QInputDialog, "getText", return_value=("Events", True)):
+        with mock.patch.object(ask, "text", return_value="Events"):
             self.w._create_folder()
         self.settle()
         events = self.library.snapshot.folders[0].uid
         self.assertEqual(self.w._source, Source(SourceKind.PLAYLIST_FOLDER, events))
         self.assertEqual(self.w._shown_folder(), events)
-        with mock.patch.object(QInputDialog, "getText", return_value=("Peak", True)):
+        with mock.patch.object(ask, "text", return_value="Peak"):
             self.w.shortcut_handlers()["library.new_playlist"]()       # into the folder shown
         self.settle()
         peak = next(p for p in self.library.snapshot.playlists if p.name == "Peak")
@@ -616,23 +618,23 @@ class LibraryWidgetTests(unittest.TestCase):
         folder_item.setExpanded(False)
         self.w._rebuild_source_tree()
         self.assertFalse(self.source("playlist_folder", events).isExpanded())
-        # deleted with what is in it when agreed (No by default)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+        # deleted with what is in it when agreed (Cancel by default)
+        with mock.patch.object(ask, "confirm", return_value=False):
             self.w._delete_folder(self.source("playlist_folder", events))
         self.settle()
         self.assertEqual(len(self.library.snapshot.playlists), 2)
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.w._delete_folder(self.source("playlist_folder", events))
         self.settle()
         self.assertEqual((self.library.snapshot.playlists, self.library.snapshot.folders), ((), ()))
         self.assertEqual(self.w._source, LIBRARY_SOURCE)
 
     def test_a_drop_under_an_open_folder_and_the_add_menu_follow_the_tree(self):
-        with mock.patch.object(QInputDialog, "getText", return_value=("Events", True)):
+        with mock.patch.object(ask, "text", return_value="Events"):
             self.w._create_folder()
         self.settle()
         events = self.library.snapshot.folders[0].uid
-        with mock.patch.object(QInputDialog, "getText", return_value=("Peak", True)):
+        with mock.patch.object(ask, "text", return_value="Peak"):
             self.w._create_playlist(events)
         self.settle()
         peak = next(p.uid for p in self.library.snapshot.playlists if p.name == "Peak")
@@ -666,7 +668,7 @@ class LibraryWidgetTests(unittest.TestCase):
         self.assertEqual(tree._playlist_insertion_at(under, ("playlist", top))[1:3], (None, ("playlist", top)))
 
     def test_an_empty_name_makes_no_playlist(self):
-        with mock.patch.object(QInputDialog, "getText", return_value=("  ", True)):
+        with mock.patch.object(ask, "text", return_value="  "):
             self.w._create_playlist()
         self.settle()
         self.assertEqual(self.library.snapshot.playlists, ())
@@ -1214,13 +1216,13 @@ class LibraryWidgetTests(unittest.TestCase):
             self.w._panel_follow.stop()
             self.w._show_selection_in_panel()
 
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.No):
+        with mock.patch.object(ask, "choose", return_value=False):
             select(self.uids[1])                       # dropped
         self.assertEqual(panel.ed_title.text(), "Hello World")
         self.settle()
         self.assertEqual(self.library.snapshot.track(self.uids[0]).title, "あのね")
         panel.ed_title.setText("Hello Edited")
-        with mock.patch.object(QMessageBox, "question", return_value=QMessageBox.Yes):
+        with mock.patch.object(ask, "choose", return_value=True):
             select(self.uids[2])                       # applied
         self.assertEqual(panel.ed_title.text(), "Third Song")
         self.apply_update()

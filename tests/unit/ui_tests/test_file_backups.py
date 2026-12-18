@@ -14,6 +14,7 @@ from PySide6 import QtWidgets
 from core.tags import backup as tag_backup
 from third_party import rekordbox_phrases
 from ui.config import backups
+from ui.widgets import ask
 
 _ISOLATION = None
 
@@ -70,7 +71,7 @@ class FileBackupTests(unittest.TestCase):
         self.assertEqual(tree.topLevelItemCount(), 3)
         self.assertIn("3 backups", group.findChildren(QtWidgets.QLabel)[0].text())
         tree.topLevelItem(0).setSelected(True)
-        with mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             next(b for b in group.findChildren(QtWidgets.QPushButton) if b.text().startswith("Delete")).click()
         self.assertEqual(tree.topLevelItemCount(), 2)
 

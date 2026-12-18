@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QKeySequenceEdit,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPushButton,
     QTreeWidget,
     QTreeWidgetItem,
@@ -24,6 +23,7 @@ from system import os_support
 from system.i18n import tr
 from ui.shortcuts import ACTIONS, GROUPS
 from ui.theme import current_theme
+from ui.widgets import ask
 
 _ACTION_ROLE = QtCore.Qt.UserRole
 _BY_ID = {action.id: action for action in ACTIONS}
@@ -204,20 +204,19 @@ class ShortcutSettingsMixin:
         new = [k for k in keys if k not in self._shortcut_keys.get(action_id, [])]
         held = [k for k in new if os_support.hotkey_taken(k)]
         if held:
-            answer = QMessageBox.question(
-                self, tr("Shortcuts"),
-                tr("Another program takes {keys}; Mixlyzer never receives it.\n\nUse it anyway?").format(keys=_native(held)))
-            if answer != QMessageBox.Yes:
+            if not ask.confirm(
+                    self, tr("Shortcuts"),
+                    tr("Another program takes {keys}; Mixlyzer never receives it.\n\nUse it anyway?").format(
+                        keys=_native(held)),
+                    tr("Use Anyway")):
                 self._show_selected_shortcut()
                 return
         taken = [(k, other) for k in new
                  for other, other_keys in self._shortcut_keys.items() if other != action_id and k in other_keys]
         if taken:
             names = "\n".join(f"{_native([k])}: {_BY_ID[other].label()}" for k, other in taken)
-            answer = QMessageBox.question(
-                self, tr("Shortcuts"),
-                tr("Already used:\n{uses}\n\nMove them here?").format(uses=names))
-            if answer != QMessageBox.Yes:
+            if not ask.confirm(self, tr("Shortcuts"), tr("Already used:\n{uses}\n\nMove them here?").format(uses=names),
+                               tr("Move Here")):
                 self._show_selected_shortcut()
                 return
             for k, other in taken:

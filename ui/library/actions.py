@@ -19,6 +19,7 @@ from ui.windows.reanalyze_dialog import ReanalyzeDialog
 from ui.windows.reload_tags_dialog import ReloadTagsDialog
 from ui.edit_panel.flash import flash
 from ui.edit_panel.icons import folder_icon
+from ui.widgets import ask
 from system.i18n import tr, tr_n
 
 
@@ -120,7 +121,7 @@ class ActionsMixin:
         self.library.write(jobs.remove_tracks, list(uids), done=removed)
 
     def _confirm_remove(self, uids: list[str]) -> bool:
-        """Asked before tracks leave the library (their analysis and edits deleted; No by default)."""
+        """Asked before tracks leave the library (their analysis and edits deleted; Cancel by default)."""
         if len(uids) == 1:
             title = next((t.title for t in self._all_tracks if t.uid == uids[0]), "") or uids[0]
             # a long title cut, so the message box keeps its width
@@ -132,10 +133,7 @@ class ActionsMixin:
                         "file stays.",
                         "Remove {count} tracks from the library?\nTheir analysis and edits are deleted; the audio "
                         "files stay.", len(uids)).format(count=len(uids))
-        answer = QtWidgets.QMessageBox.question(
-            self, tr("Remove from Library"), text,
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-        return answer == QtWidgets.QMessageBox.Yes
+        return ask.confirm(self, tr("Remove from Library"), text, tr("Remove"))
 
     # the system's file manager
     def _reveal_selected(self):

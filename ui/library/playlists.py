@@ -8,6 +8,7 @@ from core.library import jobs
 from ui.library import files
 from core.library.records import FOLDER_NODE, PLAYLIST_NODE
 from system.i18n import tr
+from ui.widgets import ask
 from ui.library.common import LIBRARY_SOURCE, Source, SourceKind, _SOURCE_VALUE_ROLE, kind_of
 
 PLAYLIST_ADD_MS = 200      # the tracks told for playlists written together, this long after the first
@@ -18,8 +19,8 @@ class PlaylistsMixin:
 
     def _create_playlist(self, folder_uid: str | None = None) -> None:
         """A playlist at the end of ``folder_uid`` (None: the top)."""
-        name, accepted = QtWidgets.QInputDialog.getText(self, tr("New Playlist"), tr("Name"))
-        if not accepted or not name.strip():
+        name = ask.text(self, tr("New Playlist"), tr("Name:"), tr("Create"))
+        if not name or not name.strip():
             return
         self.library.write(jobs.create_playlist, name, folder_uid,
                            done=lambda playlist: self._show_playlist(playlist.uid),
@@ -27,8 +28,8 @@ class PlaylistsMixin:
 
     def _create_folder(self, parent_uid: str | None = None) -> None:
         """A playlist folder at the end of ``parent_uid`` (None: the top)."""
-        name, accepted = QtWidgets.QInputDialog.getText(self, tr("New Folder"), tr("Name"))
-        if not accepted or not name.strip():
+        name = ask.text(self, tr("New Folder"), tr("Name:"), tr("Create"))
+        if not name or not name.strip():
             return
         self.library.write(jobs.create_playlist_folder, name, parent_uid,
                            done=lambda folder: self._show_source(Source(SourceKind.PLAYLIST_FOLDER, folder.uid)),
@@ -56,41 +57,35 @@ class PlaylistsMixin:
 
     def _rename_playlist(self, item: QtWidgets.QTreeWidgetItem) -> None:
         playlist_uid = str(item.data(0, _SOURCE_VALUE_ROLE))
-        name, accepted = QtWidgets.QInputDialog.getText(
-            self, tr("Rename Playlist"), tr("Name"), text=item.text(0)
-        )
-        if not accepted or not name.strip():
+        name = ask.text(self, tr("Rename Playlist"), tr("Name:"), tr("Rename"), item.text(0))
+        if not name or not name.strip():
             return
         self.library.write(jobs.rename_playlist, playlist_uid, name, done=lambda _r: self._show_playlist(playlist_uid),
                            failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Rename Playlist"), str(exc)))
 
     def _rename_folder(self, item: QtWidgets.QTreeWidgetItem) -> None:
         folder_uid = str(item.data(0, _SOURCE_VALUE_ROLE))
-        name, accepted = QtWidgets.QInputDialog.getText(self, tr("Rename Folder"), tr("Name"), text=item.text(0))
-        if not accepted or not name.strip():
+        name = ask.text(self, tr("Rename Folder"), tr("Name:"), tr("Rename"), item.text(0))
+        if not name or not name.strip():
             return
         self.library.write(jobs.rename_playlist_folder, folder_uid, name,
                            done=lambda _r: self._show_source(Source(SourceKind.PLAYLIST_FOLDER, folder_uid)),
                            failed=lambda exc: QtWidgets.QMessageBox.warning(self, tr("Rename Folder"), str(exc)))
 
     def _delete_playlist(self, item: QtWidgets.QTreeWidgetItem) -> None:
-        answer = QtWidgets.QMessageBox.question(
-            self,
-            tr("Delete Playlist"),
-            tr('Delete playlist "{name}"?\nTracks remain in the Library.').format(name=item.text(0)),
-        )
-        if answer != QtWidgets.QMessageBox.Yes:
+        if not ask.confirm(self, tr("Delete Playlist"),
+                           tr('Delete playlist "{name}"?\nTracks remain in the Library.').format(name=item.text(0)),
+                           tr("Delete")):
             return
         self.library.write(jobs.delete_playlist, str(item.data(0, _SOURCE_VALUE_ROLE)), done=self._show_library)
 
     def _delete_folder(self, item: QtWidgets.QTreeWidgetItem) -> None:
-        """The folder deleted with every folder and playlist in it, asked first (No by default)."""
-        answer = QtWidgets.QMessageBox.question(
-            self, tr("Delete Folder"),
-            tr('Delete folder "{name}" and everything in it?\nTracks remain in the Library.').format(
-                name=item.text(0)),
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, QtWidgets.QMessageBox.No)
-        if answer != QtWidgets.QMessageBox.Yes:
+        """The folder deleted with every folder and playlist in it, asked first (Cancel by default)."""
+        if not ask.confirm(
+                self, tr("Delete Folder"),
+                tr('Delete folder "{name}" and everything in it?\nTracks remain in the Library.').format(
+                    name=item.text(0)),
+                tr("Delete")):
             return
         self.library.write(jobs.delete_playlist_folder, str(item.data(0, _SOURCE_VALUE_ROLE)),
                            done=self._show_library)

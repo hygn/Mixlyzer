@@ -41,7 +41,7 @@ from core.workflows.music_index import LibraryMusicIndex
 from core.workflows.tieup_web import TieupWebLookup
 from .metronome import MetronomeController
 from ui.window_visibility import is_window_fully_hidden
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 from ui.widgets.analysis_progress import AnalysisProgress
 from audioengine.volume import slider_percent_to_linear, trim_dbfs_to_linear, trim_knob_to_db
 from core.marks.phrases import set_phrase_label_names
@@ -682,23 +682,18 @@ class AppWindow(QtWidgets.QMainWindow):
         if not self.model.unsaved:
             then()
             return
-        box = QtWidgets.QMessageBox(QtWidgets.QMessageBox.Warning, tr("Unsaved Edits"),
-                                    tr("The loaded track has edits not saved."), parent=self)
-        box.setInformativeText(tr("Save them?"))
-        box.setStandardButtons(QtWidgets.QMessageBox.Save | QtWidgets.QMessageBox.Discard
-                               | QtWidgets.QMessageBox.Cancel)
-        box.setDefaultButton(QtWidgets.QMessageBox.Save)
-        box.setEscapeButton(QtWidgets.QMessageBox.Cancel)
         self._edits = _Edits.ASKING
         try:
-            answer = box.exec()
+            save = ask.choose(self, tr("Unsaved Edits"), tr("The loaded track has edits not saved."),
+                              [(tr("Save"), True), (tr("Don't Save"), False)], default=0,
+                              informative=tr("Save them?"), icon=QtWidgets.QMessageBox.Warning)
         finally:
             self._edits = _Edits.IDLE
-        if answer == QtWidgets.QMessageBox.Save:
+        if save:
             if self.pane.track_edit.save_then(then):
                 return
             self.statusBar().showMessage(tr("The edits could not be saved now: nothing was done."))
-        elif answer == QtWidgets.QMessageBox.Discard:
+        elif save is False:
             then()
 
     def load_track(self, path: str) -> None:
@@ -823,19 +818,18 @@ class AppWindow(QtWidgets.QMainWindow):
     def _ask_new_path(self, track, *, more: int) -> str | None:
         """The track's file's new path as the user picks it ("" skipped, None skip the rest too)."""
         name = track.title or os.path.basename(track.path)
-        box = QtWidgets.QMessageBox(
-            QtWidgets.QMessageBox.Question, tr("Track File Not Found"),
-            tr('File not found: "{name}"\n{path}\n\nLocate it?').format(
-                name=name, path=track.path),
-            QtWidgets.QMessageBox.Yes | QtWidgets.QMessageBox.No, self)
+        actions = [(tr("Locate…"), "locate"), (tr("Skip"), "skip")]
         if more:
-            box.setInformativeText(tr_n("{n} more track's file is missing.", "{n} more tracks' files are missing.",
-                                        more).format(n=more))
-            box.addButton(QtWidgets.QMessageBox.NoToAll)
-        answer = box.exec()
-        if answer == QtWidgets.QMessageBox.NoToAll:
+            actions.append((tr("Skip All"), "skip_all"))
+        answer = ask.choose(
+            self, tr("Track File Not Found"),
+            tr('File not found: "{name}"\n{path}\n\nLocate it?').format(name=name, path=track.path),
+            actions, default=0, cancel=False, escape=1,
+            informative=tr_n("{n} more track's file is missing.", "{n} more tracks' files are missing.",
+                             more).format(n=more) if more else "")
+        if answer == "skip_all":
             return None
-        if answer != QtWidgets.QMessageBox.Yes:
+        if answer != "locate":
             return ""
         folder = os.path.dirname(track.path)
         new_path, _ = QtWidgets.QFileDialog.getOpenFileName(

@@ -33,7 +33,7 @@ from ui.library.tabs import sync as sync_tab
 from ui.library.tabs.sync import SyncTrackPanel
 from ui.windows import changes_dialog
 from ui.theme import current_theme
-from ui.widgets import tooltips
+from ui.widgets import ask, tooltips
 
 _ISOLATION = None
 UID = "0f8fad5b-d9cb-469f-a165-70867728950e"
@@ -136,10 +136,9 @@ class WriteTagsTests(unittest.TestCase):
 
         def choose(_parent, _title, _label, names, *_rest):     # the file's backups, newest first: the first
             listed.extend(names)
-            return names[0], True
+            return names[0]
 
-        with mock.patch.object(QtWidgets.QInputDialog, "getItem", choose), \
-                mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+        with mock.patch.object(ask, "item", choose), mock.patch.object(ask, "confirm", return_value=True):
             self.panel.restore_tags()
             wait_until(lambda: self.panel._tags_writing is None)
         self.assertEqual(len(listed), 1)
@@ -154,10 +153,9 @@ class WriteTagsTests(unittest.TestCase):
         # the file's backups only: another file's copy beside it not listed
         (saved.parent / "ヴヴヴヴ 120000.flac").write_bytes(b"another file's")
         self.assertEqual(tag_backup.backups_of(self.file), [saved])
-        with mock.patch.object(QtWidgets.QInputDialog, "getItem",
-                               side_effect=lambda *a: (a[3][0], True) if a[3][0].endswith("The whole file") else
-                               (None, False)), \
-                mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+        with mock.patch.object(ask, "item",
+                               side_effect=lambda *a: a[3][0] if a[3][0].endswith("The whole file") else None), \
+                mock.patch.object(ask, "confirm", return_value=True):
             self.panel.restore_tags()
             wait_until(lambda: self.panel._tags_writing is None)
         self.assertEqual(self.file.read_bytes(), self.original)
@@ -730,14 +728,13 @@ class RekordboxSyncTests(unittest.TestCase):
 
             def choose(_parent, _title, _label, names, *_rest):
                 listed.extend(names)
-                return names[1], True
+                return names[1]
 
             with mock.patch.object(rekordbox_phrases, "analysis_folder", return_value=Path(folder) / "97db3"), \
                     mock.patch.object(rekordbox_phrases, "backups_of", return_value=[ext, day / "97db3 012715"]), \
                     mock.patch.object(rekordbox_phrases, "restore",
                                       side_effect=lambda b, f: put.append(b) or ["ANLZ0000.DAT", "ANLZ0000.EXT"]), \
-                    mock.patch.object(QtWidgets.QInputDialog, "getItem", choose), \
-                    mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+                    mock.patch.object(ask, "item", choose), mock.patch.object(ask, "confirm", return_value=True):
                 self.panel.btn_rekordbox_restore.click()
                 wait_until(lambda: self.panel._phrases_writing is None)
             self.assertEqual(listed[0].split(" · ")[0], "2026-10-31 01:30:00")

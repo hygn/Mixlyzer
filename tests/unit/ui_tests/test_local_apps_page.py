@@ -9,12 +9,13 @@ from unittest import mock
 
 from unit.ui_tests.qt_env import APP, drain, isolated
 
-from PySide6 import QtCore, QtWidgets
+from PySide6 import QtCore
 
 from core.local_api.pairings import PairingStore, Phase, Verdict
 from core.workflows.event_bus import EventBus
 from ui.config.local_api import PairingDialog
 from ui.config.window import SettingsDialog
+from ui.widgets import ask
 
 _ISOLATION = None
 
@@ -95,10 +96,10 @@ class LocalAppsPageTests(unittest.TestCase):
         self.assertEqual(self.dialog.tbl_paired_apps.item(0, 0).text(), "Tool")
         # unpaired after a confirmation
         self.dialog.tbl_paired_apps.selectRow(0)
-        with mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.No):
+        with mock.patch.object(ask, "confirm", return_value=False):
             self.dialog._unpair_apps()
         self.assertEqual(len(self.store.pairings()), 1)
-        with mock.patch.object(QtWidgets.QMessageBox, "question", return_value=QtWidgets.QMessageBox.Yes):
+        with mock.patch.object(ask, "confirm", return_value=True):
             self.dialog._unpair_apps()
         drain()
         self.assertEqual(self.store.pairings(), [])
