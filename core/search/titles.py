@@ -12,6 +12,6 @@ INSTRUMENTAL_WORDS = (r"(?<![A-Za-z])(?:instrumentals?|inst|off[\s_-]?vocal|kara
                       r"オフボーカル|カラオケ|インスト|반주|인스트|伴奏|纯音乐|純音樂")
 # a version's words besides
 NOTE_WORDS = (rf"{INSTRUMENTAL_WORDS}|(?<![A-Za-z])(?:TV|short|full|size|ver|version|remix|mix|edit|arrange|cover|"
-              r"bootleg|flip|rework|refix|remaster(?:ed)?)(?![A-Za-z])|テレビ|バージョン|ば[ー～〜~]じょん|사이즈|버전|版")
+              r"bootleg|flip|rework|refix|remaster(?:ed)?|edition)(?![A-Za-z])|テレビ|サイズ|バージョン|ば[ー～〜~]じょん|사이즈|버전|版")
 INSTRUMENTAL = re.compile(INSTRUMENTAL_WORDS, re.IGNORECASE)
 NOTE = re.compile(NOTE_WORDS, re.IGNORECASE)

@@ -65,7 +65,7 @@ MAXLAG_TRIES = 3        # a refused request asked again after the wait it names,
 MAXLAG_WAIT_SEC = (5.0, 30.0)   # the wait between, at least and at most
 CACHE_DAYS = 30
 CACHE_NAME = os.path.join("cache", "tieup_web.db")
-RULES = 28         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
+RULES = 29         # how pages are read and a tie-up picked: raise it when they change (the answers kept asked again)
 # Wikidata's language codes -> ll-RR tags (others are not taken)
 WIKIDATA_LANGS = {"ja": "ja-JP", "ko": "ko-KR", "en": "en-US", "zh-cn": "zh-CN", "zh-hans": "zh-CN", "zh": "zh-CN",
                   "zh-tw": "zh-TW", "zh-hant": "zh-TW", "zh-hk": "zh-HK"}
@@ -351,16 +351,36 @@ _VERSION_NOTE = re.compile(rf"\s*[\(（\[【][^)）\]】]*?(?:{_NOTE_WORDS})[^)�
                            re.IGNORECASE)
 # a title's own words on its tie-up at its end: "(アニメ幼女社長R EDテーマ)", " - TV애니메이션 『유루캠프』 ED테마", and
 # the work a cover album names a song's origin by, "(from 侵略!イカ娘)", "(『作品』より)"
-_TIEUP_WORDS = r"テーマ|主題歌|挿入歌|(?<![A-Za-z])(?:OP|ED)(?![A-Za-z])|오프닝|엔딩|테마|삽입곡|주제가"
+_TIEUP_WORDS = r"テーマ|主題歌|挿入歌|(?<![A-Za-z])(?:OP|ED)(?![A-Za-z])|오프닝|엔딩|테마|삽입곡|주제가|주제곡"
 _TIEUP_NOTE = re.compile(rf"\s*[\(（][^)）]*?(?:{_TIEUP_WORDS})[^)）]*[\)）]\s*$|\s+-\s+[^-]*?(?:{_TIEUP_WORDS})[^-]*$|"
                          r"\s*[\(（\[【]\s*(?i:from)\s+[^)）\]】]+[\)）\]】]\s*$|"
                          r"\s*[\(（\[【][^)）\]】]*[「『][^」』]+[」』]\s*より\s*[\)）\]】]\s*$")
-# a version made of another's song, whose artist field is not the song's artists: a remix, a DJ's bootleg, a cover
+# a version made of another's song, whose artist field is not the song's artists: a remix, a DJ's bootleg, a cover;
+# an album of covers, its singers not the songs' (歌ってみた, a tribute)
 _REMIX = re.compile(r"(?<![A-Za-z])(?:remix|mix|bootleg|flip|rework|refix|edit|cover|arrange)(?![A-Za-z])",
                     re.IGNORECASE)
-# its Korean translation in a parenthesis at its end, after a title in another script: "ツナグ、ソラモヨウ (이어진 하늘 모양)"
-_TRANSLATION = re.compile(r"\s*[\(（][^)）]*[가-힣][^)）]*[\)）]\s*$")
-_FEAT = re.compile(r"(?:\s+|\s*[\(（]\s*)(?:feat\.|ft\.|feat\s|featuring\s)\s*(?P<who>[^)）]+)[\)）]?\s*$",
+_COVER_ALBUM = re.compile(r"歌ってみた|トリビュート|カバー|(?<![A-Za-z])(?:tribute|covers?)(?![A-Za-z])|커버|트리뷰트",
+                          re.IGNORECASE)
+
+
+def credit_untold(title: str, artists: list[str], album: str = "") -> bool:
+    """The track's credit cannot name the song's singers: it names no one (Various Artists), or the track is a remix's,
+    a DJ's bootleg's or a cover's ("曲 (DJ Bootleg)", a cover album's): its remixer or its singer, whom the original's
+    sources do not name. Where none of them names the credit, the song is taken by its name alone (the web's pages,
+    the table's rows)."""
+    return (not artists or bool(_REMIX.search(title or "") and not _REMIX.search(song_title(title or "")[0]))
+            or bool(_COVER_ALBUM.search(album or "")))
+# its Korean translation in a parenthesis at its end, after a title in another script: "ツナグ、ソラモヨウ (이어진 하늘 모양)",
+# "最高(さあ行こう！) (최고(자, 가자)!)"; its romanization after a Japanese title: "ちょちょちょ!… (Cho Cho Cho! …)"
+_HANGUL = re.compile(r"[가-힣]")
+_JAPANESE = re.compile(r"[぀-ヿ㐀-鿿]")
+_ROMAN = re.compile(r"[A-Za-z][A-Za-z\s!?.,'’&\-]*")
+# a mark a title is decorated with (♥, ☆, ♪), not a letter of it
+_MARK = re.compile(r"[\u2600-\u27bf\u2b50\u2661-\u2667]")
+# an instrumental's word after the title with no bracket: "… Inst", "… off vocal"
+_BARE_INSTRUMENTAL = re.compile(rf"\s+(?:{titles.INSTRUMENTAL_WORDS})\s*$", re.IGNORECASE)
+_CREDIT_WORD = re.compile(r"(?:feat\.|ft\.|feat\s|featuring\s|prod\.|prod\s)\s*", re.IGNORECASE)
+_FEAT = re.compile(r"(?:\s+|\s*[\(（]\s*)(?:feat\.|ft\.|feat\s|featuring\s|prod\.|prod\s)\s*(?P<who>[^)）]+)[\)）]?\s*$",
                    re.IGNORECASE)
 _ARTIST_SPLIT = re.compile(r"\s+from\s+|\s+meets\s+|\s+\+\s+|\s*(?:featuring|feat\.?|ft\.|&|＆|×|/|／|,|、)\s*",
                            re.IGNORECASE)
@@ -405,14 +425,38 @@ def song_title(title: str) -> tuple[str, list[str]]:
         previous = title
         title = _VERSION_NOTE.sub("", title)
         title = _TIEUP_NOTE.sub("", title)
-        m = _TRANSLATION.search(title)
-        if m and not re.search(r"[가-힣]", title[:m.start()]):
-            title = title[:m.start()]
+        title = _BARE_INSTRUMENTAL.sub("", title) if _BARE_INSTRUMENTAL.sub("", title).strip() else title
+        start = _last_parenthesis(title)
+        if start is not None and start > 0:
+            inside, before = title[start + 1:-1].strip(), title[:start].rstrip()
+            credit = _CREDIT_WORD.match(inside)     # "(feat. キャラ (CV:声優))", a parenthesis of its own inside
+            if credit:
+                featured.append(inside[credit.end():].strip())
+                title = before
+                continue
+            if ((_HANGUL.search(inside) and not _HANGUL.search(before))
+                    or (_ROMAN.fullmatch(inside) and _JAPANESE.search(before))):
+                title = before
         m = _FEAT.search(title)
-        if m and m.start() > 0:
-            featured.append(m.group("who").strip())
+        if m and m.start() > 0:     # unbracketed, the credit runs to the end: "feat.キャラ(CV:声優)"
+            bracketed = re.match(r"\s*[\(（]", m.group(0))
+            featured.append((m.group("who") if bracketed else title[m.start("who"):]).strip())
             title = title[:m.start()]
     return title.strip(), featured
+
+
+def _last_parenthesis(title: str) -> Optional[int]:
+    """Where the parenthesis closing the title opens, the ones inside it counted: "a (b (c))" -> 2; None for none."""
+    title = title.rstrip()
+    if not title.endswith((")", "）")):
+        return None
+    depth = 0
+    for i in range(len(title) - 1, -1, -1):
+        depth += title[i] in ")）"
+        depth -= title[i] in "(（"
+        if depth == 0:
+            return i if i > 0 else None
+    return None
 
 
 def artist_names(artist: str, featured: list[str] = ()) -> list[str]:
@@ -1404,14 +1448,14 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
     # giving the same first pages as the one before reads on, みらくりえーしょん's work page its fourth)
     for query in searches if not own else ():
         hits = search_pages(api, query)
-        for title, wikitext in [h for h in hits if h[0] not in read.read][:PAGES_READ]:
+        for page_title, wikitext in [h for h in hits if h[0] not in read.read][:PAGES_READ]:
             if len(read.read) < PAGES_MAX:
-                read.page(api, title, songs, artists, wikitext=wikitext)
+                read.page(api, page_title, songs, artists, wikitext=wikitext)
         if _agreed(read, read.works_pages(api), make=False, agreed=True) is not None or len(read.read) >= PAGES_MAX:
             break
-    # a remix's, a bootleg's or a cover's artist field names its remixer or its singer, whom the original's pages do
-    # not: where none of the search's pages said anything, the ones naming no artist are read all the same
-    if not read.found and _REMIX.search(title) and not _REMIX.search(songs[0]):
+    # a credit not naming the song's singers (credit_untold: a remix's, a bootleg's, a cover's, none): where none of
+    # the search's pages said anything, the ones naming no artist are read all the same
+    if not read.found and credit_untold(title, artists, album):
         for page in read.skipped:
             read.read.discard(page)
             read.page(api, page, songs, [])
@@ -1479,17 +1523,38 @@ def search(api: Wikimedia, title: str, artist: str = "", album: str = "") -> lis
     return first + sorted(out, key=lambda c: (not c.sure, -c.mentions))
 
 
-def queries(title: str, artist: str = "", album: str = "") -> tuple[list[str], list[str], list[str]]:
-    """What a song is looked up by: (its names as an article may write them: the title, without a "feat. …" or a
-    version note, without a subtitle after 〜 / ~ / -; the artists the fields credit; the searches, in turn: each name
-    quoted alone, with each artist, then the album's name when it is not the song's)."""
-    cleaned, featured = song_title(title.strip())
-    songs = [cleaned, title.strip()]
+def song_names(title: str) -> list[str]:
+    """The names a song's title gives, as an article or the theme song table may write it (the lookup's and the
+    table's one reading of a title): the title without a "feat. …" or a version note, the title as it is, without a
+    subtitle after 〜 / ~ / -; each of a title and its translation or romanization side by side ("ヒトリゴト /
+    Hitorigoto"; a double A-side written without the spaces, "曲A/曲B", is one title); the original after a Korean
+    title ("사랑은 심술꾸러기네요 (恋はあまのじゃくですわ)") or the name in letters after a Japanese one ("チャオチャオ (Ciao
+    Ciao)"); each without the marks it is decorated with, which a tag may leave out (Honey♥Come!!)."""
+    title = title.strip()
+    cleaned = song_title(title)[0]
+    names = [cleaned, title]
     sub = re.split(r"\s*[〜～~]|\s+-\s+", cleaned)[0]
     if sub.count("(") + sub.count("（") <= sub.count(")") + sub.count("）"):     # not cut inside a note
-        songs.append(sub)
-    songs = [s for s in dict.fromkeys(s.strip() for s in songs) if len(reading.fine_key(s)) >= 2]
-    artists = artist_names(artist, featured)
+        names.append(sub)
+    parts = re.split(r"\s+[/／]\s+", cleaned)
+    if len(parts) > 1:
+        names += [song_title(part)[0] for part in parts]
+    start = _last_parenthesis(title)
+    if start is not None:
+        inside, before = title[start + 1:-1].strip(), title[:start]
+        credit = _CREDIT_WORD.match(inside) or titles.NOTE.search(inside)       # "(Prod. X)", "(TV size)": no name
+        if not credit and ((_HANGUL.search(before) and _JAPANESE.search(inside))
+                           or (_ROMAN.fullmatch(inside) and _JAPANESE.search(before))):
+            names.append(song_title(inside)[0])
+    names += [_MARK.sub(" ", n) for n in names if _MARK.search(n)]
+    return [n for n in dict.fromkeys(re.sub(r"\s+", " ", n).strip() for n in names) if len(reading.fine_key(n)) >= 2]
+
+
+def queries(title: str, artist: str = "", album: str = "") -> tuple[list[str], list[str], list[str]]:
+    """What a song is looked up by: (its names, song_names; the artists the fields credit; the searches, in turn:
+    each name quoted alone, with each artist, then the album's name when it is not the song's)."""
+    songs = song_names(title)
+    artists = artist_names(artist, song_title(title.strip())[1])
     searches = [f'"{s}"' for s in songs[:2]] + [f'"{songs[0]}" {a}' for a in artists[:2]] if songs else []
     album_name, _ = song_title(album.strip())
     if album_name and reading.fine_key(album_name) not in {reading.fine_key(s) for s in songs}:

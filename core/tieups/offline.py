@@ -33,7 +33,10 @@ CHARACTER = re.compile(r"[(（]\s*CV|CV\s*[.:：]")
 QUOTED = re.compile(r"[「『｢“\"]([^」』｣”\"]{2,80})[」』｣”\"]")
 PART = re.compile(r"\s*[(（][^)）]*[)）]")
 RHYTHM_GAME_ROWS = 5   # a rhythm game's songs are mostly outside artists': its own unit has more rows than one of them
-FILM = re.compile(r"^(?:映画|劇場版|劇場短編|劇場アニメ)\s*")      # 映画 X, 劇場版 X: a film of the series X
+FILM = re.compile(r"^(?:映画|劇場版|劇場短編|劇場アニメ|劇場総集編)\s*")      # 映画 X, 劇場版 X, 劇場総集編 X: a film of the series X
+JAPANESE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")      # kana or kanji
+LETTERS = re.compile(r"[A-Za-z가-힣]")
+HANGUL = re.compile(r"[가-힣]")
 SPLIT = re.compile(r"\s*(?:,|、|，|&|＆|×|/|／|・| feat\.? | with )\s*")
 _lock = threading.Lock()
 _table: Optional["_Table"] = None
@@ -46,14 +49,11 @@ class _Table:
         self.by_work: dict[str, dict] = {}
         with open(path, encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_MINIMAL):
-                song = reading.fine_key(r["song"])
-                self.by_song[song].append(r)
-                # a version's row by its title without the note too (The Last Chance（莉央＆葵ver.）), as a query is
-                # read without it (web.queries)
-                cleaned = web.song_title(r["song"])[0]
-                bare = reading.fine_key(cleaned) if cleaned != r["song"] else song
-                if bare and bare != song:
-                    self.by_song[bare].append(r)
+                # by each name its title gives, read as a query's (web.song_names): a version's without its note
+                # too (The Last Chance（莉央＆葵ver.）)
+                for k in dict.fromkeys(reading.fine_key(n) for n in [r["song"], *web.song_names(r["song"])]):
+                    if k:
+                        self.by_song[k].append(r)
                 for k in set(singers(r["artist"])):
                     self.by_singer[k].append(r)
                 for name in (r["work"], r["page"]):
@@ -98,22 +98,63 @@ def _distinct(rows: list[dict]) -> list[dict]:
     return out
 
 
-def by_table(title: str, artist: str) -> list[dict]:
+def by_table(title: str, artist: str, album: str = "") -> list[dict]:
     """The table's rows for the song: one per work."""
     songs, artists, _q = web.queries(title or "", artist or "", "")
+    return _rows(title, songs, artists, album)[0]
+
+
+def _rows(title: str, songs: list[str], artists: list[str], album: str) -> tuple[list[dict], bool]:
+    """The table's rows for the song (one per work), and whether they were taken by its name alone (unknown_credit)."""
     t = table()
-    named = [r for s in songs for r in t.by_song.get(reading.fine_key(s), [])]
-    hits = [r for r in named if r["artist"] and any(web.found_in(a, [r["artist"]], similar=False)
-                                                    or web.found_in(r["artist"], [a], similar=False) for a in artists)]
+    named = list({id(r): r for s in songs for r in t.by_song.get(reading.fine_key(s), [])}.values())
+    hits = [r for r in named if r["artist"] and _names(r, artists)]
     # a row naming no singer: the song of any singer, where none names the singer; beside a singer's row of the same
-    # family (けいおん!'s song by no singer, its game's by the band: either may be the tie-up)
+    # family (けいおん!'s song by no singer, its game's by the band: either may be the tie-up); where neither, a credit
+    # telling none of the rows apart takes them by the song's name
     bare = [r for r in named if not r["artist"]]
+    by_name = not hits and not bare and bool(named) and unknown_credit(title, artists, album, named)
+    if by_name:
+        hits = _one_family(named, songs)
     hits = hits + [r for r in bare if any(same(r, h) for h in hits)] if hits else bare
     # one family's rows: the ones naming the song's use (a film's ending) over the franchise's list of its songs
     used = [r for r in hits if r["role"]]
     if used and len(used) < len(hits) and all(same(r, used[0]) for r in hits):
         hits = used
-    return _distinct(hits)
+    return _distinct(hits), by_name
+
+
+def _names(row: dict, artists: list[str]) -> bool:
+    """The row's singer is one of the credit's (web.found_in either way, no sound off)."""
+    return any(web.found_in(a, [row["artist"]], similar=False) or web.found_in(row["artist"], [a], similar=False)
+               for a in artists)
+
+
+def unknown_credit(title: str, artists: list[str], album: str, named: list[dict]) -> bool:
+    """The song's credit cannot tell the table's rows of its name apart: as the web's lookup reads it
+    (web.credit_untold: none, a remix's, a bootleg's, a cover's), or a translated or romanized credit: in Hangul (the
+    table writes no singer so), or in letters alone where every row writes its singers in Japanese, their (CV: …)
+    aside (Sasaki Eri for 佐々木恵梨)."""
+    if web.credit_untold(title, artists, album):
+        return True
+    if any(JAPANESE.search(a) for a in artists):
+        return False
+    if all(HANGUL.search(a) for a in artists):
+        return True
+    singers_named = [PART.sub("", r["artist"]) for r in named if r["artist"]]
+    return bool(singers_named) and all(JAPANESE.search(s) and not LETTERS.search(s) for s in singers_named)
+
+
+def _one_family(rows: list[dict], songs: list[str]) -> list[dict]:
+    """Of a name's rows, a credit telling none apart: all of them where they are one work family, else the ones
+    spelled as the title is (Jumping!! is not Jumping!) where those are; else all, none sure."""
+    if all(same(r, rows[0]) for r in rows):
+        return rows
+    spelled = {unicodedata.normalize("NFKC", s).casefold().replace(" ", "") for s in songs}
+    exact = [r for r in rows if unicodedata.normalize("NFKC", r["song"]).casefold().replace(" ", "") in spelled]
+    if exact and all(same(r, exact[0]) for r in exact):
+        return exact
+    return rows
 
 
 def by_album(album: str, songs: list[str] = ()) -> Optional[dict]:
@@ -167,23 +208,26 @@ def _date(text) -> Optional[tieup.WorkDate]:
         return None
 
 
-def _sure_alone(row: dict, artist: str) -> bool:
+def _sure_alone(row: dict, artist: str, artists: list[str]) -> bool:
     """The table's one row for the song is its tie-up: it names the singer, or the title is a name of its own, or the
     singer sings for the row's work family. A row naming no singer takes any singer's song of the name, and a word of
-    the dictionaries is the name of many songs (reading.common_word: ありがとう, another singer's is no film's)."""
-    if row["artist"] or not reading.common_word(row["song"]):
+    the dictionaries is the name of many songs (reading.common_word: ありがとう, another singer's is no film's); so is
+    a row taken by its name alone, its singer not the credit's (unknown_credit: Memories by a DJ's bootleg)."""
+    if (row["artist"] and _names(row, artists)) or not reading.common_word(row["song"]):
         return True
     return any(same(r, row) for k in singers(artist) for r in table().by_singer.get(k, []))
 
 
 def candidates(title: str, artist: str = "", album: str = "") -> list[web.Candidate]:
-    """The song's tie-ups the table gives, the sure one first (marked) where there is one."""
-    rows = by_table(title, artist)
-    alone = len(rows) == 1 and _sure_alone(rows[0], artist)
+    """The song's tie-ups the table gives, the sure one first (marked) where there is one; a row taken by the song's
+    name alone gives way to the work the album names."""
+    songs, artists, _q = web.queries(title or "", artist or "", "")
+    rows, by_name = _rows(title, songs, artists, album)
+    alone = len(rows) == 1 and _sure_alone(rows[0], artist, artists)
+    a = by_album(album, songs) if not alone or by_name else None
+    alone = alone and a is None
     out = [_candidate(r, r["role"], alone, "theme_songs") for r in rows]
     if not alone:
-        songs, _artists, _q = web.queries(title or "", artist or "", "")
-        a = by_album(album, songs)
         if a is not None:
             out.insert(0, _candidate(a, web.album_role(album, songs), True, "album"))
         else:

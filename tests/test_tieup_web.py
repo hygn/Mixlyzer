@@ -171,6 +171,16 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual(tw.song_title("Song (feat. Someone)"), ("Song", ["Someone"]))
         self.assertEqual(tw.song_title("紅蓮華 (TV size)"), ("紅蓮華", []))
         self.assertEqual(tw.song_title("Defeat the Beast"), ("Defeat the Beast", []))   # not a feat.
+        # a credit with a parenthesis of its own, bracketed or running to the end
+        self.assertEqual(tw.song_title("夜の歌 (feat. キャラ (CV:声優))"), ("夜の歌", ["キャラ (CV:声優)"]))
+        self.assertEqual(tw.song_title("夜の歌 feat.キャラ(CV:声優)"), ("夜の歌", ["キャラ(CV:声優)"]))
+        # the other names a title holds: a Korean title's Japanese original, a romanization, each part of a pair,
+        # the title without its marks; a producer's credit is no name
+        self.assertIn("夜の歌", tw.song_names("밤의 노래 (夜の歌)"))
+        self.assertEqual(tw.song_names("夜の歌 (Yoru no Uta)"), ["夜の歌", "夜の歌 (Yoru no Uta)", "Yoru no Uta"])
+        self.assertEqual(tw.song_names("夜の歌 / 朝の歌"), ["夜の歌 / 朝の歌", "夜の歌", "朝の歌"])
+        self.assertEqual(tw.song_names("夜の歌☆"), ["夜の歌☆", "夜の歌"])
+        self.assertNotIn("Prod.Someone", tw.song_names("夜の歌(Prod.Someone)"))
         songs, artists, searches = tw.queries("恋の歌 〜Ver.2〜 feat.Singer", "MARUMOCHI from HoneyWorks",
                                               "TVアニメ「X」OP")
         self.assertEqual(songs, ["恋の歌", "恋の歌 〜Ver.2〜 feat.Singer"])     # a version note between wave dashes
@@ -515,6 +525,12 @@ class TieupWebTests(unittest.TestCase):
             api._http(tw.WIKIDATA, {"action": "wbgetentities"})
         self.assertIn("maxlag=5", urls[0])
         self.assertNotIn("maxlag", urls[1])
+
+    def test_a_credit_that_tells_no_tie_up(self):
+        self.assertTrue(tw.credit_untold("夜の歌", []))                                  # no singer
+        self.assertTrue(tw.credit_untold("夜の歌 (DJ Remix)", ["DJ"]))                   # a remixer's
+        self.assertTrue(tw.credit_untold("夜の歌", ["誰か"], "架空トリビュート"))          # a cover album's
+        self.assertFalse(tw.credit_untold("夜の歌", ["誰か"], "夜の歌"))
 
     def test_a_release_code_left_out(self):
         self.assertEqual(tw.song_title("M@STERPIECE [ORT]")[0], "M@STERPIECE")

@@ -24,6 +24,9 @@ ROWS = [
     ("さくら", "", "ending", "シリーズ辛 第2期", "シリーズ辛 第2期", "anime"),
     ("音ゲー曲甲", "作曲家壬", "", "リズムゲーム壬", "リズムゲーム壬", "rhythm_game"),    # an outside artist's songs
     ("音ゲー曲乙", "作曲家壬", "", "リズムゲーム壬", "リズムゲーム壬", "rhythm_game"),
+    ("夜の歌", "キャラ癸（声優癸）", "ending", "作品癸", "作品癸", "anime"),      # one family by its name
+    ("昼の歌", "歌手子", "opening", "作品子", "作品子", "anime"),           # two works' songs of one name
+    ("昼の歌", "歌手丑", "theme", "製品丑", "", "commercial"),
     ("挿入曲", "誰か", "insert", "ぼっち・ざ・ろっく!", "ぼっち・ざ・ろっく! (アニメ)", "anime"),    # tests.test_tieup_web's Fake has it
 ]
 
@@ -82,6 +85,19 @@ class OfflineLookupTests(unittest.TestCase):
     def test_an_outside_artist_of_a_rhythm_game_is_not_its_singer(self):
         self.assertIsNone(offline.sure_of(("新曲", "作曲家壬", "")))        # two songs in the game: not the game's
         self.assertEqual(offline.sure_of(("新曲", "歌手辛", "")).work.titles[0][1], "シリーズ辛")   # an anime's singer
+
+    def test_a_credit_telling_no_row_apart_takes_the_name(self):
+        for song in (("夜の歌", "캐릭터", ""),                                  # a translated credit
+                     ("夜の歌", "Kyara", ""),                                   # romanized, the row's in Japanese
+                     ("夜の歌", "別の歌手", "架空トリビュート"),                 # a cover
+                     ("夜の歌 (DJ Remix)", "DJ", "")):                          # a remix
+            self.assertEqual(offline.sure_of(song).work.titles[0][1], "作品癸", song)
+        self.assertIsNone(offline.sure_of(("夜の歌", "別の歌手", "")))           # another singer's song of the name
+        found = offline.candidates("昼の歌", "캐릭터", "")                      # two works: none sure
+        self.assertEqual(sorted(c.work.titles[0][1] for c in found), ["作品子", "製品丑"])
+        self.assertFalse(any(c.sure for c in found))
+        sure = offline.sure_of(("夜の歌", "캐릭터", "TVアニメ「作品丁」挿入歌"))    # the album's work first
+        self.assertEqual((sure.work.titles[0][1], sure.source), ("作品丁", "album"))
 
     def test_the_works_other_titles_from_wikidata_where_allowed(self):
         from core.tieups import lookup_process, web
