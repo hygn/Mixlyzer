@@ -44,7 +44,14 @@ class _Table:
         self.by_work: dict[str, dict] = {}
         with open(path, encoding="utf-8", newline="") as f:
             for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_MINIMAL):
-                self.by_song[reading.fine_key(r["song"])].append(r)
+                song = reading.fine_key(r["song"])
+                self.by_song[song].append(r)
+                # a version's row by its title without the note too (The Last Chance（莉央＆葵ver.）), as a query is
+                # read without it (web.queries)
+                cleaned = web.song_title(r["song"])[0]
+                bare = reading.fine_key(cleaned) if cleaned != r["song"] else song
+                if bare and bare != song:
+                    self.by_song[bare].append(r)
                 for k in set(singers(r["artist"])):
                     self.by_singer[k].append(r)
                 for name in (r["work"], r["page"]):
@@ -96,8 +103,10 @@ def by_table(title: str, artist: str) -> list[dict]:
     named = [r for s in songs for r in t.by_song.get(reading.fine_key(s), [])]
     hits = [r for r in named if r["artist"] and any(web.found_in(a, [r["artist"]], similar=False)
                                                     or web.found_in(r["artist"], [a], similar=False) for a in artists)]
-    if not hits and named and not any(r["artist"] for r in named):
-        hits = named
+    # a row naming no singer: the song of any singer, where none names the singer; beside a singer's row of the same
+    # family (けいおん!'s song by no singer, its game's by the band: either may be the tie-up)
+    bare = [r for r in named if not r["artist"]]
+    hits = hits + [r for r in bare if any(same(r, h) for h in hits)] if hits else bare
     return _distinct(hits)
 
 

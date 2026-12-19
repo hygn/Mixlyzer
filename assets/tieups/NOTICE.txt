@@ -12,10 +12,20 @@ giving appropriate credit (this notice), and sharing what you make from them und
 Credits:
   - Japanese Wikipedia (https://ja.wikipedia.org/), its contributors: the table is made from its articles and the
     model was trained on them (the dump jawiki-latest-pages-articles of December 2026). Changed: the theme songs
-    listed in its works' articles extracted into a table; the articles' text used to train the model. Wikipedia's
-    text is under CC BY-SA 4.0.
+    its works', songs', artists', discographies' and song lists' articles name extracted into a table; the
+    articles' text used to train the model. Wikipedia's text is under CC BY-SA 4.0.
   - 出典：文化庁「MADB Lab」（https://mediag.bunka.go.jp/madb_lab/）を加工して作成. The model was pretrained on records of
     the Media Arts Database (メディア芸術データベース, the dataset https://github.com/mediaarts-db/dataset, version 1.2.21),
     whose data is free for secondary use (自由な二次利用が可能); its terms (政府標準利用規約 第2.0版) are compatible with
     CC BY 4.0. Changed: the records' titles and names read as text for pretraining.
+  - MusicBrainz (https://musicbrainz.org/), its editors: the table's rows of the media mixes' own records (the songs of
+    their units and characters, their credits) are read from its core data (the dump of 2026-12-16), which is in the
+    public domain (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/). Changed: the tracks of the
+    franchises' records selected, their titles' version notes removed.
+  - SEGA's official song lists of maimai でらっくす, CHUNITHM and オンゲキ (https://maimai.sega.jp/,
+    https://chunithm.sega.jp/, https://ongeki.sega.jp/): the titles and artists of the games' own original songs.
+  - The official site of Princess Letter(s)! フロムアイドル (松竹, https://www.shochiku.co.jp/fromidol/princess-letters/):
+    the titles and singers of its songs.
+  - Mixlyzer's developer's own list of the songs of the まんがタイムきらら works' anime and of the works like them
+    (their records' track lists).
   - Mixlyzer (https://github.com/hygn/Mixlyzer): the table's extraction and the model's training.

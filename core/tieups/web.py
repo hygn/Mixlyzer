@@ -85,8 +85,15 @@ _FICTION = re.compile(r"作中|劇中劇|劇中アニメ|劇中ゲーム|劇中�
 # own category (アイドルマスター) on a page that is no person's, group's or record's. Only such a work is tagged by
 # itself (a singer, an album or an article's plain words never are).
 _WORK_CATEGORY = re.compile(r"^(?:アニメ作品|漫画作品) |^\d{4}年の(?:テレビアニメ|アニメ映画|Webアニメ|OVA|漫画|小説|"
-                            r"コンピュータゲーム|映画|テレビドラマ|ゲーム)$|ゲームソフト$|オンラインゲーム$|"
-                            r"の(?:アニメ|漫画|映画)作品$|^メディアミックス作品$|"
+                            r"コンピュータゲーム|アーケードゲーム|アダルトゲーム|映画|テレビドラマ|ゲーム)$|ゲームソフト$|"
+                            r"オンラインゲーム$|"
+                            # a game by its genre or its kind (青い涙: 美少女ゲーム, 恋愛アドベンチャーゲーム; テニスの
+                            # 王子様's game: アニメのキャラクターゲーム)
+                            r"^美少女ゲーム$|アドベンチャーゲーム$|キャラクターゲーム$|"
+                            r"の(?:アニメ|漫画|映画)作品$|メディアミックス作品$|"
+                            # a series of a medium (最遊記シリーズ: アニメ番組のシリーズ), a decade's card game
+                            # (カードファイト!! ヴァンガード: 2010年代のトレーディングカードゲーム)
+                            r"^アニメ番組のシリーズ$|^\d{4}年代のトレーディングカードゲーム$|"
                             # a work by its subject or setting (アイドルを題材とした作品: イキヅライブ! LOVELIVE!
                             # BLUEBIRD has no category of a medium)
                             r"を(?:題材|舞台)とした作品$|"
@@ -1045,6 +1052,8 @@ def page_category(api, page: str) -> Optional[str]:
                         if _WORK_CATEGORY.search(c) and not _SUBJECT_CATEGORY.search(c))):
         return None
     title = re.sub(r"\s*\([^)]*\)$", "", info.get("title", page))
+    if info.get("title", page) in cats:     # its own category named with its note (ポケットモンスター (アニメ))
+        title = info.get("title", page)
     works = [c for c in cats if _WORK_CATEGORY.search(c)]
     not_work = any(_NOT_WORK_CATEGORY.search(c) for c in cats)
     if not_work:      # a song's, a record's or a group's page is no work by its subject or setting (アポロ (曲))
@@ -1067,7 +1076,11 @@ def page_category(api, page: str) -> Optional[str]:
         return None
     if idols or fictional_idols:
         return "idol_2d"
-    words = " ".join(works)
+    # a character game's medium is the game (アニメのキャラクターゲーム); a franchise's own page with no work category
+    # of its own takes its category's (ポケットモンスター (アニメ): Category:ポケットモンスター (アニメ) is an anime's)
+    named = works or ([p for p in parents if _WORK_CATEGORY.search(p) and not _FRANCHISE_PARENT.search(p)]
+                      if franchise else [])
+    words = re.sub(r"\S*キャラクターゲーム", "ゲーム", " ".join(named))
     return next((c for w, c in CATEGORY_WORDS if w in words), "media_mix" if not works else "other")
 
 
