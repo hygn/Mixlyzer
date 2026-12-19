@@ -733,6 +733,18 @@ def _other_songs_mention(window: str, at: int, song: str) -> bool:
     return m is not None and not (found_in(song, [m.group(1)]) or found_in(m.group(1), [song]))
 
 
+def _other_song_after(window: str, end: int, song: str) -> bool:
+    """A tie-up stated of another song: the role is followed by that song's quoted name (a song's page:
+    『作品』第2期…オープニングテーマ「前の曲」以来, the earlier song's). A name a role follows is another work's (a track
+    list's lines run together: …エンディングテーマ「催し」テーマソング)."""
+    m = re.match(r"\s*[「『]([^」』\n]{1,80})[」』]", window[end:])
+    return (m is not None and not _WORK_ROLE.match(window, end + m.end())
+            and not (found_in(song, [m.group(1)]) or found_in(m.group(1), [song])))
+
+
+_WORK_ROLE = re.compile(r"\s*(?:の)?\s*\w{0,4}(?:テーマ|主題歌|挿入歌|イメージソング|CMソング|応援ソング|タイアップ)")
+
+
 def _without_other_tracks(lines: list[str], song: str) -> list[str]:
     """A song's own page without its other tracks' items in its track lists (# ミライボタン, #: …エンディングテーマ):
     a single's coupling song's tie-up is its own."""
@@ -799,7 +811,7 @@ def mentions(wikitext: str, song: str, whole: bool, page: str = "") -> list[tupl
                 continue                                          # the song itself, quoted
             if _FICTION.search(window[max(0, m.start("work") - 8):m.start("work")]):
                 continue
-            if _other_songs_mention(window, m.start(), song):
+            if _other_songs_mention(window, m.start(), song) or _other_song_after(window, m.end(), song):
                 continue
             seq = int(m.group("seq").translate(str.maketrans("０１２３４５６７８９", "0123456789")) or 0)
             role = _role(m.group("role"))
@@ -1246,6 +1258,7 @@ def album_work(album: str) -> str:
 _LEAD_END = re.compile(r"\s+|(?<=[^\w\sー・･])(?=\w)|(?<=[A-Za-z0-9])(?=[^\x00-\x7f\s])|"
                        r"(?<=[^\x00-\x7f\s])(?=[A-Za-z0-9])|(?<=[ァ-ヺー])(?=[一-龯])|(?<=[一-龯])(?=[ァ-ヺ])|(?=の)")
 LEADS_MAX = 12
+VOLUME = re.compile(r"\s*(?:vol(?:ume)?\.?\s*|no\.?\s*|#)?(?:\d+|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ]+|[IVX]+)\s*", re.I)
 
 
 def album_leads(album: str, songs: list[str]) -> list[str]:
@@ -1254,7 +1267,8 @@ def album_leads(album: str, songs: list[str]) -> list[str]:
     start before a quote or bracket, cut where a name may end (_LEAD_END), the longest first (the work's whole name
     before a shorter one inside it), LEADS_MAX of them; none from a single's name, the song's own (one starting the other: 曲名甲!〇!曲名甲!
     for its ～Ver.～; 曲名甲 is the song's start, no work's); not a name of under 3 letters (風: a word), nor a
-    lone capitalised word (Bootleg!: a word, not a title)."""
+    lone capitalised word (Bootleg!: a word, not a title), nor one followed by a volume's number alone (colors 5:
+    a record series' own name; a work's records say what they are, 作品名 CHARACTER SONG CD Lv.1)."""
     album = (album or "").strip()
     keys = {reading.fine_key(s) for s in songs}
     quoted = re.match(r"[「『]([^」』]+)[」』]", album)
@@ -1271,7 +1285,7 @@ def album_leads(album: str, songs: list[str]) -> list[str]:
     for end in ends:
         name = head[:end].strip(" -‐－:：/／~〜～")
         if len(re.sub(r"\W", "", name)) < 3 or len(reading.fine_key(name)) < 3 or name in out \
-                or re.fullmatch(r"[A-Z][a-z]+[!?.]?", name):
+                or re.fullmatch(r"[A-Z][a-z]+[!?.]?", name) or VOLUME.fullmatch(head[end:]):
             continue
         out.append(name)
     return out[:LEADS_MAX]

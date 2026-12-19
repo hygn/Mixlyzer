@@ -118,6 +118,16 @@ class TieupWebTests(unittest.TestCase):
                                                                 page="Poppin'Partyのディスコグラフィ")}
         # the page's own work listed, no role (the search then drops it: Poppin'Party's page is a group's)
         self.assertEqual(got, {("Poppin'Party", "unspecified")})
+        # a song's page naming the singer's earlier tie-up: the role followed by that song's name is that song's
+        page = ("「歌甲」は、歌手乙の楽曲。テレビアニメ『作品丙』のオープニングテーマとして書き下ろされた。\n"
+                "歌手乙がアニメ主題歌を担当するのは、『作品丁』のオープニングテーマ「歌戊」以来となった。\n")
+        got = {(w, r) for w, _p, r, _s, _d, _c in tw.mentions(page, "歌甲", whole=True)}
+        self.assertEqual(got, {("作品丙", "opening")})
+        # a track list's lines run together: the name after the role is another work's, which a role follows
+        page = ("「歌己」は、歌手庚の楽曲。\n== 収録曲 ==\n#'''歌己'''<br />テレビ東京系『番組辛』8月度エンディングテーマ<br />"
+                "「催し壬」テーマソング\n")
+        got = {(w, r) for w, _p, r, _s, _d, _c in tw.mentions(page, "歌己", whole=True)}
+        self.assertIn(("番組辛", "ending"), got)
 
     @unittest.expectedFailure
     def test_a_franchise_pages_anime_section(self):
@@ -630,9 +640,10 @@ class TieupWebTests(unittest.TestCase):
         self.assertEqual(tw.album_leads("GAMENAME ALL STAR COLLECTION episode II 2", ["曲"])[-3:],
                          ["GAMENAME ALL STAR", "GAMENAME ALL", "GAMENAME"])
         self.assertEqual(tw.album_leads("作品名 うた♪ソロ!06「曲名」", ["曲名"]),
-                         ["作品名 うた♪ソロ!06", "作品名 うた♪ソロ!", "作品名 うた♪", "作品名"])
+                         ["作品名 うた♪ソロ!06", "作品名 うた♪", "作品名"])      # うた♪ソロ! 06: a series' volume
         self.assertEqual(tw.album_leads("オンゲキ「曲名」", ["曲名"]), ["オンゲキ"])
-        self.assertEqual(tw.album_leads("Bootleg! Abc Abc Vol.2", ["曲"])[-2:], ["Bootleg! Abc Abc", "Bootleg! Abc"])
+        self.assertEqual(tw.album_leads("Bootleg! Abc Abc Vol.2", ["曲"]), ["Bootleg! Abc Abc Vol.2", "Bootleg! Abc"])
+        self.assertEqual(tw.album_leads("words 5", ["曲"]), ["words 5"])       # a record series' name and volume
         # unspaced: the work's name ends at a mark before a letter, where the script changes, before の
         self.assertEqual(tw.album_leads("サクヒン音楽集『曲集』", ["曲"]), ["サクヒン音楽集", "サクヒン"])
         self.assertEqual(tw.album_leads("サクヒン△8bit アレンジ", ["曲"]),

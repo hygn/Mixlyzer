@@ -32,6 +32,7 @@ SINGER_ROWS = 2                  # the rows naming a singer before the singer is
 CHARACTER = re.compile(r"[(（]\s*CV|CV\s*[.:：]")
 QUOTED = re.compile(r"[「『｢“\"]([^」』｣”\"]{2,80})[」』｣”\"]")
 PART = re.compile(r"\s*[(（][^)）]*[)）]")
+RHYTHM_GAME_ROWS = 5   # a rhythm game's songs are mostly outside artists': its own unit has more rows than one of them
 FILM = re.compile(r"^(?:映画|劇場版|劇場短編|劇場アニメ)\s*")      # 映画 X, 劇場版 X: a film of the series X
 SPLIT = re.compile(r"\s*(?:,|、|，|&|＆|×|/|／|・| feat\.? | with )\s*")
 _lock = threading.Lock()
@@ -129,7 +130,8 @@ def by_album(album: str, songs: list[str] = ()) -> Optional[dict]:
 
 
 def by_singer(artist: str) -> Optional[dict]:
-    """The one work family the song's singers sing for in the table, its root work (the family's shortest name)."""
+    """The one work family the song's singers sing for in the table, its root work (the family's shortest name);
+    a rhythm game's only for a character's credit or its own unit (RHYTHM_GAME_ROWS)."""
     rows = [r for k in singers(artist) for r in table().by_singer.get(k, [])]
     if not rows:
         return None
@@ -143,7 +145,10 @@ def by_singer(artist: str) -> Optional[dict]:
             families.append([r])
     if len(families) != 1 or len(rows) < (1 if CHARACTER.search(artist or "") else SINGER_ROWS):
         return None
-    return min(families[0], key=lambda r: len(r["work"]))
+    root = min(families[0], key=lambda r: len(r["work"]))
+    if root["category"] == "rhythm_game" and not CHARACTER.search(artist or "") and len(rows) < RHYTHM_GAME_ROWS:
+        return None         # an outside artist's few songs in a rhythm game: their other songs are not the game's
+    return root
 
 
 def _candidate(row: dict, role: str, sure: bool, source: str) -> web.Candidate:
@@ -162,11 +167,21 @@ def _date(text) -> Optional[tieup.WorkDate]:
         return None
 
 
+def _sure_alone(row: dict, artist: str) -> bool:
+    """The table's one row for the song is its tie-up: it names the singer, or the title is a name of its own, or the
+    singer sings for the row's work family. A row naming no singer takes any singer's song of the name, and a word of
+    the dictionaries is the name of many songs (reading.common_word: ありがとう, another singer's is no film's)."""
+    if row["artist"] or not reading.common_word(row["song"]):
+        return True
+    return any(same(r, row) for k in singers(artist) for r in table().by_singer.get(k, []))
+
+
 def candidates(title: str, artist: str = "", album: str = "") -> list[web.Candidate]:
     """The song's tie-ups the table gives, the sure one first (marked) where there is one."""
     rows = by_table(title, artist)
-    out = [_candidate(r, r["role"], len(rows) == 1, "theme_songs") for r in rows]
-    if len(rows) != 1:
+    alone = len(rows) == 1 and _sure_alone(rows[0], artist)
+    out = [_candidate(r, r["role"], alone, "theme_songs") for r in rows]
+    if not alone:
         songs, _artists, _q = web.queries(title or "", artist or "", "")
         a = by_album(album, songs)
         if a is not None:

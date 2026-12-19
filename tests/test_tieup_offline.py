@@ -18,6 +18,12 @@ ROWS = [
     ("四曲目", "キャラ戊 (CV.声優戊)", "insert", "作品戊", "作品戊", "game"),
     ("約束の歌", "ユニット己", "", "シリーズ己", "シリーズ己", "anime"),       # the franchise's list of its songs
     ("約束の歌", "", "ending", "映画 シリーズ己 完結編", "映画 シリーズ己 完結編", "anime"),     # its use: the film's ending
+    ("ありがとう", "", "theme", "映画庚", "映画庚", "movie"),       # a word many songs are named, its singer unnamed
+    ("ありがとう", "歌手辛", "", "シリーズ辛", "シリーズ辛", "anime"),
+    ("別の歌", "歌手辛", "", "シリーズ辛", "シリーズ辛", "anime"),
+    ("さくら", "", "ending", "シリーズ辛 第2期", "シリーズ辛 第2期", "anime"),
+    ("音ゲー曲甲", "作曲家壬", "", "リズムゲーム壬", "リズムゲーム壬", "rhythm_game"),    # an outside artist's songs
+    ("音ゲー曲乙", "作曲家壬", "", "リズムゲーム壬", "リズムゲーム壬", "rhythm_game"),
     ("挿入曲", "誰か", "insert", "ぼっち・ざ・ろっく!", "ぼっち・ざ・ろっく! (アニメ)", "anime"),    # tests.test_tieup_web's Fake has it
 ]
 
@@ -66,6 +72,16 @@ class OfflineLookupTests(unittest.TestCase):
     def test_a_films_ending_over_the_franchises_list(self):
         sure = offline.sure_of(("約束の歌", "ユニット己", ""))         # 映画 X is X's family; its use is the tie-up
         self.assertEqual((sure.work.titles[0][1], sure.role), ("映画 シリーズ己 完結編", "ending"))
+
+    def test_a_common_words_singerless_row_is_not_sure_alone(self):
+        self.assertIsNone(offline.sure_of(("ありがとう", "知らない人", "")))       # anyone's ありがとう: no film's
+        self.assertEqual([c.work.titles[0][1] for c in offline.candidates("ありがとう", "知らない人", "")], ["映画庚"])
+        sure = offline.sure_of(("さくら", "歌手辛", ""))          # the singer sings for the row's work family
+        self.assertEqual((sure.work.titles[0][1], sure.source), ("シリーズ辛 第2期", "theme_songs"))
+
+    def test_an_outside_artist_of_a_rhythm_game_is_not_its_singer(self):
+        self.assertIsNone(offline.sure_of(("新曲", "作曲家壬", "")))        # two songs in the game: not the game's
+        self.assertEqual(offline.sure_of(("新曲", "歌手辛", "")).work.titles[0][1], "シリーズ辛")   # an anime's singer
 
     def test_the_works_other_titles_from_wikidata_where_allowed(self):
         from core.tieups import lookup_process, web

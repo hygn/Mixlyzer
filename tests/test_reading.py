@@ -553,6 +553,12 @@ class NameSortTests(unittest.TestCase):
         self.assertEqual(reading.japanese_to_hangul("tsukimi"), "츠키미")
         self.assertEqual(reading.japanese_to_hangul("watashi"), "와타시")
 
+    def test_a_word_of_the_dictionaries(self):
+        for word in ("ありがとう", "あのね", "Hello", "Don't"):
+            self.assertTrue(reading.common_word(word), word)
+        for name in ("ぽぷぽぷリン", "雨はやまない", "A&Z", "Dogs know...", ""):
+            self.assertFalse(reading.common_word(name), name)
+
     def test_places_as_the_loanword_rule_spells_them(self):
         # a place's name (Sudachi: 固有名詞 地名) as Korean knows it; the words beside it as fans write them
         self.assertEqual(reading.place_names("東京ラブストーリー"), {"toukyou"})

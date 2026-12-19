@@ -1188,6 +1188,26 @@ _JAMO_MEDIAL = {j: k for k, j in enumerate("ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚ
 _KO_PLACE_INITIAL = {"k": "ㄱ", "ky": "ㄱ", "kw": "ㄱ", "t": "ㄷ", "ty": "ㄷ", "ch": "ㅈ"}
 
 
+_CONTENT = {"名詞", "動詞", "形容詞", "形状詞", "副詞", "感動詞", "代名詞", "接尾辞", "接頭辞"}
+
+
+def common_word(text: str) -> bool:
+    """The text is a word of the dictionaries, as many songs are named: one English word (the CMU Pronouncing
+    Dictionary's: Hello, Thanks), or Japanese the dictionary knows all of with one content word at most (ありがとう,
+    さくら, あのね: あの + ね); not a coined name (ぽぷぽぷリン, 雨はやまない: two, A&Z: a letter it does not know)."""
+    text = unicodedata.normalize("NFKC", str(text or "")).strip()
+    letters = re.sub(r"\s+", " ", re.sub(r"[^\w\s']", " ", text)).strip()     # A&Z: two letters, no word
+    if not letters:
+        return False
+    if letters.isascii():
+        words = letters.lower().split()
+        return len(words) == 1 and words[0] in _english_table()
+    words = [m for m in _japanese_tokenizer().tokenize(letters) if m.part_of_speech()[0] not in ("補助記号", "空白")]
+    if not words or any(m.is_oov() for m in words):
+        return False
+    return sum(m.part_of_speech()[0] in _CONTENT for m in words) <= 1
+
+
 def place_names(text: str) -> frozenset[str]:
     """The words of a Japanese text that are places' names (Sudachi: 固有名詞 地名), as its reading writes them
     (kana_to_romaji: toukyou)."""
