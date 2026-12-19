@@ -25,6 +25,7 @@ from ui.library.tabs.tieup_editor import (
 from ui.widgets import ask, tooltips
 
 ALL = ""    # the category filter's "all"
+FITTED = (1, 2, 3)      # the list's columns as wide as their contents (Category, Start Date, Tracks)
 
 
 class WorksWindow(QDialog):
@@ -54,7 +55,7 @@ class WorksWindow(QDialog):
         self.table = QTableWidget(0, 4)
         self.table.setHorizontalHeaderLabels([tr("Work"), tr("Category"), tr("Start Date"), tr("Tracks")])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
-        for c in (1, 2, 3):
+        for c in FITTED:
             self.table.horizontalHeader().setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.verticalHeader().setVisible(False)
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
@@ -179,6 +180,11 @@ class WorksWindow(QDialog):
         self.table.blockSignals(True)
         self.table.clearSelection()     # rows refilled under a selection would keep it on another work, unsaid
         self.table.setSortingEnabled(False)
+        # the fitted columns measured once, after: fitted while filled, a shown list measured every row's text again
+        # for each item set (176 works: 2.4 s, the window frozen)
+        header = self.table.horizontalHeader()
+        for c in FITTED:
+            header.setSectionResizeMode(c, QHeaderView.Interactive)
         self.table.setRowCount(len(shown))
         for r, w in enumerate(shown):
             title = QTableWidgetItem(w.title())
@@ -189,6 +195,8 @@ class WorksWindow(QDialog):
             date = QTableWidgetItem(w.date.text() if w.date else "")    # YYYY/MM/DD: sorted as text, in time
             for c, item in enumerate((title, QTableWidgetItem(tr(names.get(w.category, "Other"))), date, uses)):
                 self.table.setItem(r, c, item)
+        for c in FITTED:
+            header.setSectionResizeMode(c, QHeaderView.ResizeToContents)
         self.table.setSortingEnabled(True)
         self.table.blockSignals(False)
         self.lbl_count.setText(tr_n("{n} work", "{n} works", len(shown)).format(n=len(shown)))
