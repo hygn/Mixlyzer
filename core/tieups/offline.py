@@ -32,6 +32,7 @@ SINGER_ROWS = 2                  # the rows naming a singer before the singer is
 CHARACTER = re.compile(r"[(（]\s*CV|CV\s*[.:：]")
 QUOTED = re.compile(r"[「『｢“\"]([^」』｣”\"]{2,80})[」』｣”\"]")
 PART = re.compile(r"\s*[(（][^)）]*[)）]")
+FILM = re.compile(r"^(?:映画|劇場版|劇場短編|劇場アニメ)\s*")      # 映画 X, 劇場版 X: a film of the series X
 SPLIT = re.compile(r"\s*(?:,|、|，|&|＆|×|/|／|・| feat\.? | with )\s*")
 _lock = threading.Lock()
 _table: Optional["_Table"] = None
@@ -72,9 +73,9 @@ def key(name: str) -> str:
 
 def same(a: dict, b: dict) -> bool:
     """One work, or one of a family: the names (the work's, its page's) equal, or one starting the other at 4
-    letters or more (a season, a film of the series)."""
-    ka = {key(a["work"]), key(a["page"])} - {""}
-    kb = {key(b["work"]), key(b["page"])} - {""}
+    letters or more (a season, a film of the series: 映画 X with X)."""
+    ka = {key(FILM.sub("", a[f])) for f in ("work", "page")} - {""}
+    kb = {key(FILM.sub("", b[f])) for f in ("work", "page")} - {""}
     return any(x == y or (min(len(x), len(y)) >= 4 and (x.startswith(y) or y.startswith(x))) for x in ka for y in kb)
 
 
@@ -107,6 +108,10 @@ def by_table(title: str, artist: str) -> list[dict]:
     # family (けいおん!'s song by no singer, its game's by the band: either may be the tie-up)
     bare = [r for r in named if not r["artist"]]
     hits = hits + [r for r in bare if any(same(r, h) for h in hits)] if hits else bare
+    # one family's rows: the ones naming the song's use (a film's ending) over the franchise's list of its songs
+    used = [r for r in hits if r["role"]]
+    if used and len(used) < len(hits) and all(same(r, used[0]) for r in hits):
+        hits = used
     return _distinct(hits)
 
 

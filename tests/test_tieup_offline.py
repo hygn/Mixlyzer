@@ -16,6 +16,8 @@ ROWS = [
     ("二曲目", "ユニット丙", "ending", "シリーズ丙 第2期", "シリーズ丙 第2期", "anime"),
     ("三曲目", "ひとり歌手", "ending", "作品丁", "作品丁", "anime"),
     ("四曲目", "キャラ戊 (CV.声優戊)", "insert", "作品戊", "作品戊", "game"),
+    ("約束の歌", "ユニット己", "", "シリーズ己", "シリーズ己", "anime"),       # the franchise's list of its songs
+    ("約束の歌", "", "ending", "映画 シリーズ己 完結編", "映画 シリーズ己 完結編", "anime"),     # its use: the film's ending
     ("挿入曲", "誰か", "insert", "ぼっち・ざ・ろっく!", "ぼっち・ざ・ろっく! (アニメ)", "anime"),    # tests.test_tieup_web's Fake has it
 ]
 
@@ -60,6 +62,10 @@ class OfflineLookupTests(unittest.TestCase):
         self.assertIsNone(offline.sure_of(("新曲", "ひとり歌手", "")))        # one row: no sign
         sure = offline.sure_of(("新曲", "キャラ戊 (CV.声優戊)", ""))           # a character's credit: one row is
         self.assertEqual(sure.work.titles[0][1], "作品戊")
+
+    def test_a_films_ending_over_the_franchises_list(self):
+        sure = offline.sure_of(("約束の歌", "ユニット己", ""))         # 映画 X is X's family; its use is the tie-up
+        self.assertEqual((sure.work.titles[0][1], sure.role), ("映画 シリーズ己 完結編", "ending"))
 
     def test_the_works_other_titles_from_wikidata_where_allowed(self):
         from core.tieups import lookup_process, web
