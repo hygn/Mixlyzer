@@ -122,6 +122,21 @@ class SettingsDialogTests(unittest.TestCase):
         cfg.deckconfig.master_level = 0.7                             # a controller, as AppWindow._keep_switches
         self.assertEqual(self.d.get_config().deckconfig.master_level, 0.7)
 
+    def test_cancel_drops_the_edits(self):
+        """Cancel, Esc or the close button: the dialog, made once and only hidden, shows the kept settings again."""
+        cfg = edited_cfg()
+        self.d.set_config(cfg)
+        for leave in (lambda: self.d.btn_box.button(QDialogButtonBox.Cancel).click(), self.d.reject, self.d.close):
+            self.d.show()
+            self.d.cb_keystrip.setChecked(True)
+            self.d.cb_tieup_lookup.setChecked(True)
+            self.d.sp_bpm_min.setValue(70)
+            self.d.sp_metronome_offset_msec.setValue(-20.0)
+            leave()
+            self.assertFalse(self.d.isVisible())
+            self.assertEqual(self.d.get_config(), cfg)
+        self.assertEqual(self.saved, [])
+
     def test_jumpcue_rules_follow_the_jumpcue_analysis(self):
         self.d.set_config(edited_cfg())                              # off
         self.assertFalse(self.d.cmb_jumpcue_earlier.isEnabled())

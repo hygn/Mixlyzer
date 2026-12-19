@@ -422,6 +422,13 @@ class SettingsDialog(
     def _on_cancel(self):
         self.reject()
 
+    def reject(self) -> None:
+        # Cancel, Esc, the close button: the edits not kept dropped, the pages showing the kept settings when opened
+        # again (the dialog is made once and only hidden)
+        super().reject()
+        if self._current_cfg is not None:
+            self.set_config(self._current_cfg)
+
     def hideEvent(self, event: QtGui.QHideEvent) -> None:
         # however the window goes (OK, Cancel, Esc, its close button): MIDI Learn left on would take the next control
         # touched while playing
