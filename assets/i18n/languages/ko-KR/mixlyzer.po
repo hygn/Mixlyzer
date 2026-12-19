@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 01:04+0900\n"
+"POT-Creation-Date: 2026-12-19 14:08+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -356,7 +356,7 @@ msgid ""
 msgstr "덱에 로드할 수 있는 오디오 파일이 아닙니다. 분석 파일을 가져오려면 아래 라이브러리의 트랙에 드롭하십시오."
 
 # | msgid "Unload track"
-#: app/window.py:544 ui/pane.py:142
+#: app/window.py:544 ui/pane.py:144
 msgid "Load to Deck"
 msgstr "덱에 로드"
 
@@ -1276,147 +1276,159 @@ msgid "Game"
 msgstr "게임"
 
 #: core/tieups/domain.py:44
+msgid "Rhythm game"
+msgstr "리듬 게임"
+
+#: core/tieups/domain.py:45
+msgid "Bishōjo game"
+msgstr "미소녀 게임"
+
+#: core/tieups/domain.py:46
+msgid "Women-oriented game"
+msgstr "여성향 게임"
+
+#: core/tieups/domain.py:47
 msgid "Drama"
 msgstr "드라마"
 
 # | msgid "Remove"
-#: core/tieups/domain.py:45
+#: core/tieups/domain.py:48
 msgid "Movie"
 msgstr "영화"
 
-#: core/tieups/domain.py:46
+#: core/tieups/domain.py:49
 msgid "Media mix"
 msgstr "미디어믹스"
 
-#: core/tieups/domain.py:47
+#: core/tieups/domain.py:50
 msgid "2D idol"
 msgstr "2차원 아이돌"
 
-#: core/tieups/domain.py:48
+#: core/tieups/domain.py:51
 msgid "Commercial"
 msgstr "광고"
 
 # | msgid "About"
 # | msgid "Booth"
 # | msgid "Booth EQ"
-#: core/tieups/domain.py:49 core/tieups/domain.py:66
+#: core/tieups/domain.py:52 core/tieups/domain.py:69
 msgid "Other"
 msgstr "기타"
 
-#: core/tieups/domain.py:54
+#: core/tieups/domain.py:57
 msgid "Not specified"
 msgstr "지정 안 함"
 
 # | msgid "Open."
 # | msgid "Opening..."
 # | msgid "opening..."
-#: core/tieups/domain.py:55
+#: core/tieups/domain.py:58
 msgid "Opening"
 msgstr "오프닝"
 
 # | msgid "Stop"
-#: core/tieups/domain.py:55
+#: core/tieups/domain.py:58
 msgid "OP"
 msgstr "OP"
 
 # | msgid "Readings"
-#: core/tieups/domain.py:56
+#: core/tieups/domain.py:59
 msgid "Ending"
 msgstr "엔딩"
 
-#: core/tieups/domain.py:56
+#: core/tieups/domain.py:59
 msgid "ED"
 msgstr "ED"
 
-#: core/tieups/domain.py:57
+#: core/tieups/domain.py:60
 msgid "Insert song"
 msgstr "삽입곡"
 
 # | msgid "Min seg"
-#: core/tieups/domain.py:57
+#: core/tieups/domain.py:60
 msgid "Insert"
 msgstr "삽입곡"
 
-#: core/tieups/domain.py:58
+#: core/tieups/domain.py:61
 msgid "Theme song"
 msgstr "주제가"
 
 # | msgid "Tempo"
-#: core/tieups/domain.py:58
+#: core/tieups/domain.py:61
 msgid "Theme"
 msgstr "주제가"
 
 # | msgid " characters"
-#: core/tieups/domain.py:59
+#: core/tieups/domain.py:62
 msgid "Character song"
 msgstr "캐릭터송"
 
 # | msgid " characters"
-#: core/tieups/domain.py:59
+#: core/tieups/domain.py:62
 msgid "Chara"
 msgstr "캐릭터송"
 
-#: core/tieups/domain.py:60
+#: core/tieups/domain.py:63
 msgid "Unit song"
 msgstr "유닛곡"
 
 # | msgid "Untitled"
-#: core/tieups/domain.py:60
+#: core/tieups/domain.py:63
 msgid "Unit"
 msgstr "유닛곡"
 
-#: core/tieups/domain.py:61
+#: core/tieups/domain.py:64
 msgid "Image song"
 msgstr "이미지송"
 
 # | msgid "Page"
-#: core/tieups/domain.py:61
+#: core/tieups/domain.py:64
 msgid "Image"
 msgstr "이미지송"
 
-#: core/tieups/domain.py:62
+#: core/tieups/domain.py:65
 msgid "Title / login screen"
 msgstr "타이틀·로그인 화면"
 
 # | msgid "Title / login screen"
-#: core/tieups/domain.py:62
+#: core/tieups/domain.py:65
 msgid "Title screen"
 msgstr "타이틀 화면"
 
 # | msgid "Min seg"
-#: core/tieups/domain.py:63
+#: core/tieups/domain.py:66
 msgid "Main screen"
 msgstr "메인 화면"
 
-#: core/tieups/domain.py:63
+#: core/tieups/domain.py:66
 msgid "Menu"
 msgstr "메인 화면"
 
-#: core/tieups/domain.py:64
+#: core/tieups/domain.py:67
 msgid "Event song"
 msgstr "이벤트곡"
 
 # | msgid "Remove"
 # | msgid "Revert"
-#: core/tieups/domain.py:64
+#: core/tieups/domain.py:67
 msgid "Event"
 msgstr "이벤트곡"
 
-#: core/tieups/domain.py:65
+#: core/tieups/domain.py:68
 msgid "BGM"
 msgstr "BGM"
 
-#: core/tieups/domain.py:71
+#: core/tieups/domain.py:74
 msgid "Synonym"
 msgstr "통칭"
 
 # | msgid "Shortcut"
-#: core/tieups/domain.py:72
+#: core/tieups/domain.py:75
 msgid "Short"
 msgstr "줄임말"
 
 # | msgid "Search"
-#: core/tieups/domain.py:73
+#: core/tieups/domain.py:76
 msgid "Search hint"
 msgstr "검색 힌트"
 
@@ -3893,12 +3905,12 @@ msgstr ""
 "평평하게 잘립니다(왜곡으로 들림). 소프트 클립 (tanh): -1.9 dBFS 위를 둥글게 깎습니다. 리미터: 넘기 직전에 레벨을"
 " 부드럽게 낮추고, 0 dBFS 아래는 그대로입니다. 출력이 {ms:g} ms 늦게 들립니다.</p>"
 
-#: ui/config/path_field.py:29 ui/library/tabs/edit_song.py:133
+#: ui/config/path_field.py:31 ui/library/tabs/edit_song.py:133
 #: ui/library/tabs/export.py:169 ui/windows/library_backup.py:162
 msgid "Browse…"
 msgstr "찾기…"
 
-#: ui/config/path_field.py:30
+#: ui/config/path_field.py:32
 msgid ""
 "Opens a dialog to choose the path. The path can also be typed in the "
 "field."
@@ -8093,12 +8105,12 @@ msgstr "로드한 트랙이 지금 보이는 목록에 없습니다."
 
 # | msgid "Tempo range: ±6% / ±10% / ±16% / WIDE (0%-200%); click for the
 # next"
-#: ui/pane.py:342
+#: ui/pane.py:347
 msgid "Tempo range: ±6% / ±10% / ±16% / WIDE. Click for the next one."
 msgstr "템포 범위입니다: ±6% / ±10% / ±16% / WIDE. 누를 때마다 다음 범위로 바뀝니다."
 
 # | msgid "Tempo (0%-200%, 0 stops)"
-#: ui/pane.py:362
+#: ui/pane.py:367
 #, python-format
 msgid "Tempo. WIDE: 0%-200%; 0 stops the track."
 msgstr "템포입니다. WIDE는 0%-200%이고, 0이면 정지합니다."
@@ -8107,7 +8119,7 @@ msgstr "템포입니다. WIDE는 0%-200%이고, 0이면 정지합니다."
 # held
 # | on the" " cue point, plays until let go (PLAY while held: plays on);
 # | playing, back" " to the cue point and stop"
-#: ui/pane.py:426
+#: ui/pane.py:431
 msgid ""
 "CUE: when stopped, sets the cue point here; when held on the cue point, "
 "plays until released; when playing, returns to the cue point and stops."
@@ -8115,15 +8127,15 @@ msgstr ""
 "CUE: 정지 중이면 여기에 큐 포인트를 설정합니다. 큐 포인트에서 누르고 있으면 뗄 때까지 재생합니다. 재생 중이면 큐 포인트로 "
 "돌아가 정지합니다."
 
-#: ui/pane.py:430
+#: ui/pane.py:435
 msgid "Reset the tempo to 100%."
 msgstr "템포를 100%로 되돌립니다."
 
-#: ui/pane.py:432
+#: ui/pane.py:437
 msgid "Master tempo: time stretch keeps the pitch."
 msgstr "마스터 템포: 타임 스트레치로 피치를 유지합니다."
 
-#: ui/pane.py:858
+#: ui/pane.py:863
 msgid "Not loaded"
 msgstr "불러온 트랙 없음"
 

@@ -28,12 +28,15 @@ _TV = {"基礎情報 テレビ番組": ("放送期間", "放送期間1", "放送
 _ANIME = {**_TV_ANIME, **_OVA, **_ANIME_FILM}
 _ANY = {**_ANIME, **_FILM, **_GAME, **_TV}
 MEDIA = {"anime": (_ANIME, {**_FILM, **_TV}), "movie": ({**_FILM, **_ANIME_FILM}, {}), "game": (_GAME, {}),
-         "drama": (_TV, {}), "idol_2d": (_ANY, {}), "media_mix": (_ANY, {}), "commercial": (_ANY, {}),
-         "other": (_ANY, {})}
+         "rhythm_game": (_GAME, {}), "bishoujo_game": (_GAME, {}), "womens_game": (_GAME, {}), "drama": (_TV, {}),
+         "idol_2d": (_ANY, {}), "media_mix": (_ANY, {}), "commercial": (_ANY, {}), "other": (_ANY, {})}
 # the year categories of each medium (Category:2009年のテレビアニメ): Wikipedia's editors file a work under each year of
 # its medium it aired or came out in
 _YEAR_WORDS = {"anime": "テレビアニメ|OVA|アニメ映画|ウェブアニメ", "movie": "映画|アニメ映画",
                "game": "コンピュータゲーム|アーケードゲーム|パソコンゲーム|アダルトゲーム", "drama": "テレビドラマ"}
+# a game's kinds (core.tieups.web.page_category) read as games
+_GAME_KINDS = ("rhythm_game", "bishoujo_game", "womens_game")
+_YEAR_WORDS.update({kind: _YEAR_WORDS["game"] for kind in _GAME_KINDS})
 YEAR_CATEGORY = {c: re.compile(rf"^(\d{{4}})年の(?:{w})$") for c, w in _YEAR_WORDS.items()}
 YEAR_CATEGORY_ANY = re.compile(rf"^(\d{{4}})年の(?:{'|'.join(_YEAR_WORDS.values())})$")
 _DATE = re.compile(r"(\d{4})\s*年\s*(?:(\d{1,2})\s*月\s*(?:(\d{1,2})\s*日)?)?|(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})")
@@ -109,6 +112,7 @@ def dates_in(value: str) -> list[WorkDate]:
 # (ぼっち・ざ・ろっく! (アニメ), ラブライブ! (テレビアニメ)); read with the work's own page
 _COMPANIONS = {"anime": ("アニメ", "テレビアニメ", "アニメ映画", "OVA"), "movie": ("映画", "アニメ映画"),
                "game": ("ゲーム", "コンピュータゲーム"), "drama": ("テレビドラマ", "ドラマ")}
+_COMPANIONS.update({kind: _COMPANIONS["game"] for kind in _GAME_KINDS})
 _COMPANIONS_ANY = tuple(dict.fromkeys(m for ms in _COMPANIONS.values() for m in ms))
 _SOURCE_BRACKETS = ("漫画", "小説", "ライトノベル")      # a source's page sharing the work's name with its adaptations
 

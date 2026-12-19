@@ -41,6 +41,9 @@ def display_language() -> str:
 CATEGORIES = (
     ("anime", tr_mark("Anime")),
     ("game", tr_mark("Game")),
+    ("rhythm_game", tr_mark("Rhythm game")),
+    ("bishoujo_game", tr_mark("Bishōjo game")),
+    ("womens_game", tr_mark("Women-oriented game")),
     ("drama", tr_mark("Drama")),
     ("movie", tr_mark("Movie")),
     ("media_mix", tr_mark("Media mix")),

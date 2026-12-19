@@ -542,6 +542,39 @@ class TieupWebTests(unittest.TestCase):
         self.assertIsNone(tw.page_category(api, "作家2"))
         self.assertEqual(tw.page_category(api, "小説"), "anime")
 
+    def test_an_adult_game_is_a_bishoujo_game_but_its_anime_stays_an_anime(self):
+        """An adult game's, a bishōjo game's or an all-ages gal game's page is a bishōjo game; one with its anime on
+        the page an anime; a game for women (an otome game, a BL game, adult or not) a women-oriented game; a rhythm
+        game of its own a rhythm game, not a media mix's or a character's, nor one in another series."""
+        cats = {"成人": ["2005年のアダルトゲーム", "2006年のコンピュータゲーム"], "美少女": ["美少女ゲーム"],
+                "アニメ化": ["2004年のアダルトゲーム", "2006年のテレビアニメ"], "一般": ["2010年のコンピュータゲーム"],
+                "ギャルゲー": ["2003年のコンピュータゲーム", "恋愛シミュレーションゲーム"],
+                "ADV": ["2002年のコンピュータゲーム", "ギャルゲー", "アドベンチャーゲーム"],
+                "RPG": ["2021年のコンピュータゲーム", "ギャルゲー", "シミュレーションRPG"],
+                "乙女": ["2010年のコンピュータゲーム", "恋愛アドベンチャーゲーム", "乙女ゲーム"],
+                "成人乙女": ["2009年のアダルトゲーム", "乙女ゲーム"], "BL": ["2006年のアダルトゲーム", "ボーイズラブゲーム"],
+                "女性向け": ["2016年のコンピュータゲーム", "女性向けゲーム"],
+                "音ゲー": ["2018年のアーケードゲーム", "音楽ゲーム"], "成人音ゲー": ["2018年のアダルトゲーム", "音楽ゲーム"],
+                "シリーズ": ["コナミのゲームソフト", "BEMANIシリーズ"],
+                "キャラゲー": ["2017年のコンピュータゲーム", "音楽ゲーム", "アニメのキャラクターゲーム"],
+                "外伝": ["2015年のコンピュータゲーム", "音楽ゲーム", "ペルソナシリーズ"]}
+        above = {"Category:BEMANIシリーズ": ["音楽ゲーム"], "Category:ペルソナシリーズ": ["ロールプレイングゲームのシリーズ"]}
+
+        def fetch(_url, params):
+            titles = params["titles"]
+            listed = above if titles.startswith("Category:") else cats
+            return {"query": {"pages": [{"title": titles.split("|")[0], "categories": [
+                {"title": f"Category:{c}"} for t in titles.split("|") for c in listed.get(t, [])]}]}}
+
+        api = tw.Wikimedia(fetch)
+        self.assertEqual({p: tw.page_category(api, p) for p in cats},
+                         {"成人": "bishoujo_game", "美少女": "bishoujo_game", "アニメ化": "anime", "一般": "game",
+                          "ギャルゲー": "bishoujo_game", "ADV": "bishoujo_game", "RPG": "game",
+                          "乙女": "womens_game", "成人乙女": "womens_game",
+                          "BL": "womens_game", "女性向け": "womens_game",
+                          "音ゲー": "rhythm_game", "成人音ゲー": "bishoujo_game", "シリーズ": "rhythm_game",
+                          "キャラゲー": "game", "外伝": "game"})
+
     def test_a_songs_page_is_no_work_but_for_its_screen_adaptations(self):
         cats = {"歌": ["楽曲 く", "2020年のシングル", "楽曲を原作とする漫画作品", "漫画作品 く", "宮殿を舞台とした作品"],
                 "アニメ化": ["楽曲 ち", "2015年の楽曲", "楽曲を原作とする小説", "アニメ作品 ち", "2019年のテレビアニメ"],

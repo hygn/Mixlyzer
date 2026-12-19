@@ -124,6 +124,22 @@ _NOT_PROJECT = re.compile(r"コンサート|ライブ|イベント|ツアー|公
 # its categories' words -> the work's category (the first found; a manga's or a novel's songs are its anime's)
 CATEGORY_WORDS = (("アニメ", "anime"), ("ゲーム", "game"), ("映画", "movie"), ("ドラマ", "drama"), ("漫画", "anime"),
                   ("小説", "anime"), ("ライトノベル", "anime"), ("メディアミックス", "media_mix"))
+# a game for women (女性向けゲーム: an otome game, a BL game, adult or not, or a character game for women): a
+# women-oriented game; else one of the bishōjo game's kind, adult or all-ages (an eroge, a romance adventure or
+# simulation, a gal game of the kind: an adventure, a novel, a raising simulation): a bishōjo game; a gal game of
+# another genre is a game (ブルーアーカイブ, a simulation RPG; 駅メモ!, a location game; Wikipedia files both under
+# ギャルゲー for their girls), and a novel game alone is none (a horror or a suspense novel game is one)
+# a rhythm game (音楽ゲーム, its series, a dance game) where it is the work itself: not a media mix's, a character's
+# or another series' game (バンドリ! ガールズバンドパーティ!: アニメのキャラクターゲーム; ペルソナ4 ダンシング・オールナイト
+# in ペルソナシリーズ), nor a fan game (東方Projectの二次創作ゲーム)
+_RHYTHM_CATEGORY = re.compile(r"^音楽ゲーム(?:のシリーズ)?$|^リズムゲーム$|^ダンスゲーム$")
+_NOT_MAIN_GAME = re.compile(r"キャラクターゲーム$|スピンオフ作品$|^メディアミックス作品$|二次創作ゲーム$")
+_SERIES_CATEGORY = re.compile(r"シリーズ$|のゲーム$")
+_WOMENS_CATEGORY = re.compile(r"^(?:女性向けゲーム|乙女ゲーム|ボーイズラブゲーム)$|^BLゲーム")
+_BISHOUJO_CATEGORY = re.compile(r"アダルトゲーム$|^美少女ゲーム$|^恋愛(?:アドベンチャー|シミュレーション)ゲーム$")
+_GAL_GAME_CATEGORY = re.compile(r"^ギャルゲー$")
+_OTHER_GENRE_CATEGORY = re.compile(r"RPG|ロールプレイング|アクションゲーム|シューティングゲーム|ソーシャルゲーム|位置情報ゲーム|"
+                                   r"カードバトルゲーム|格闘ゲーム|ウォー・シミュレーションゲーム")
 # a Korean Wikipedia page's categories as the Japanese ones above (an OST album's Korean work: _album_work)
 _KO_WORK_CATEGORY = re.compile(r"^\d{4}년\s*(?:텔레비전 애니메이션|애니메이션|만화|웹툰|소설|비디오 게임|게임|영화|"
                                r"텔레비전 드라마|드라마)$|라이트 노벨$|웹툰$|비디오 게임$|모바일 게임$|"
@@ -177,7 +193,8 @@ WIKIDATA_CLASSES = {"Q63952888": "anime", "Q1107": "anime", "Q220898": "anime", 
                     "Q11424": "movie", "Q5398426": "drama", "Q196600": "media_mix"}
 _EPISODES = re.compile(r"第\s*\d+\s*話\s*[-–〜～]\s*第?\s*\d+\s*話")   # a range only: 第1話 alone may be "from"
 # a sure candidate's order: categories of works a song is made for first, roles as a work credits them
-CATEGORY_ORDER = ("anime", "game", "idol_2d", "drama", "movie", "media_mix", "other", "commercial")
+CATEGORY_ORDER = ("anime", "game", "rhythm_game", "bishoujo_game", "womens_game", "idol_2d", "drama", "movie",
+                  "media_mix", "other", "commercial")
 ROLE_ORDER = ("opening", "ending", "theme", "insert", "character_song", "unit_song", "image_song")
 # the role words found in a text: a Latin abbreviation only as a word of its own (OP, not POP's)
 _ROLE_FIND = re.compile("|".join(
@@ -1081,7 +1098,37 @@ def page_category(api, page: str) -> Optional[str]:
     named = works or ([p for p in parents if _WORK_CATEGORY.search(p) and not _FRANCHISE_PARENT.search(p)]
                       if franchise else [])
     words = re.sub(r"\S*キャラクターゲーム", "ゲーム", " ".join(named))
-    return next((c for w, c in CATEGORY_WORDS if w in words), "media_mix" if not works else "other")
+    category = next((c for w, c in CATEGORY_WORDS if w in words), "media_mix" if not works else "other")
+    # a game's page only: one with its anime on the page stays an anime; a franchise's by its category's (Rance)
+    kinds = cats + (named if not works else [])
+    if category != "game":
+        return category
+    if any(_WOMENS_CATEGORY.search(c) for c in kinds):
+        return "womens_game"
+    if any(_BISHOUJO_CATEGORY.search(c) for c in kinds) or (
+            any(_GAL_GAME_CATEGORY.search(c) for c in kinds) and not any(_OTHER_GENRE_CATEGORY.search(c) for c in kinds)):
+        return "bishoujo_game"
+    # a rhythm game by its own category or its series' (SOUND VOLTEX in BEMANIシリーズ, under 音楽ゲーム)
+    if any(_RHYTHM_CATEGORY.search(c) for c in kinds + parents) and _main_game(api, kinds):
+        return "rhythm_game"
+    return category
+
+
+def _main_game(api, cats: list[str]) -> bool:
+    """Whether a game is a work of its own: no character's, spin-off's, media mix's or fan game's, nor in a series
+    whose own category is no rhythm game's (_NOT_MAIN_GAME, _SERIES_CATEGORY)."""
+    if any(_NOT_MAIN_GAME.search(c) for c in cats):
+        return False
+    try:
+        for c in cats:
+            if _SERIES_CATEGORY.search(c) and not _RHYTHM_CATEGORY.search(c) and not any(
+                    _RHYTHM_CATEGORY.search(p) for p in _categories(api, [f"Category:{c}"])[1]):
+                return False
+    except Busy:
+        raise
+    except Exception:       # its series not known: a game (page_category's own reads failing are no work)
+        return False
+    return True
 
 
 def _work_class(entity: dict) -> Optional[str]:
