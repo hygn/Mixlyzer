@@ -29,6 +29,16 @@ def sure_of(song: tuple[str, str, str], web_allowed: bool, names_allowed: bool =
     return sure
 
 
+def local_candidates(song: tuple[str, str, str]) -> list:
+    """Find Locally: the theme song table's candidates alone (nothing sent), the sure one marked."""
+    return offline.candidates(*song)
+
+
+def local_sure(songs: list) -> list:
+    """Find Locally over several tracks: each song's ((title, artist, album)) sure tie-up in the table, or None."""
+    return [offline.sure_of(song) for song in songs]
+
+
 def candidates(song: tuple[str, str, str]) -> list:
     """Find on the Web: the table's candidates (their works' titles in other languages from Wikidata: the web is
     asked anyway), then the web's of the other works (by their Wikipedia page); the table's sure one the sure one

@@ -61,6 +61,7 @@ class ActionsMixin:
             tr("Reanalyze Track") if all_analyzed else tr("Analyze Track")
         )
         act_reload_tags = menu.addAction(tr("Reload Tags"))
+        act_find_tieups = menu.addAction(tr("Find Tie-ups Locally"))
         act_export = menu.addAction(tr("Export Track"))
         menu.addSeparator()
         add_menu = menu.addMenu(tr("Add to Playlist"))
@@ -90,6 +91,7 @@ class ActionsMixin:
         act_remove.setEnabled(all_analyzed)
         act_edit.setEnabled(all_analyzed and self._one_selected())
         act_reload_tags.setEnabled(all_analyzed)
+        act_find_tieups.setEnabled(all_analyzed)
         act_export.setEnabled(all_analyzed)
         act = menu.exec_(self.table.viewport().mapToGlobal(pos))
         if act == act_remove:
@@ -102,6 +104,8 @@ class ActionsMixin:
             self._edit_selected()
         elif act == act_reload_tags:
             self._reload_tags_selected()
+        elif act == act_find_tieups:
+            self._find_tieups_locally_selected()
         elif act == act_export:
             self._export_selected()
         elif act == act_remove_playlist:
@@ -383,6 +387,33 @@ class ActionsMixin:
             self.open_track_panel(self.TIEUPS_TAB, focus=False)
             flash(self.tieup_panel.box.btn_web)
             self.tieup_panel.box.btn_web.click()
+
+    def _find_tieups_locally_selected(self) -> None:
+        """Find Locally: one track in the Tie-ups tab, its candidates offered; several, each without tie-ups given the
+        theme song list's sure one, else its album's work, on the lookup's thread (core.workflows.tieup_web
+        tag_locally), what came of it said."""
+        uids = self._selected_uids()
+        if len(uids) == 1 and self._one_selected():
+            self.open_track_panel(self.TIEUPS_TAB, focus=False)
+            flash(self.tieup_panel.box.btn_local)
+            self.tieup_panel.box.btn_local.click()
+        elif uids:
+            self.bus.sig_request_tieup_local_batch.emit(uids, self._tieups_found_locally)
+
+    def _tieups_found_locally(self, outcome) -> None:
+        """Find Locally over several tracks done (core.workflows.tieup_web.Tagged): its counts."""
+        lines = [tr("Added: {count}").format(count=outcome.added)]
+        if outcome.by_album:
+            lines.append(tr("Album's work added: {count}").format(count=outcome.by_album))
+        lines.append(tr("Not found: {count}").format(count=outcome.none))
+        if outcome.already:
+            lines.append(tr("Left as they were (tie-ups already, no title): {count}").format(count=outcome.already))
+        if outcome.error:
+            lines.append(tr("Not looked up: {count}").format(count=outcome.failed))
+            lines.append(tr("Error: {error}").format(error=outcome.error))
+            QtWidgets.QMessageBox.warning(self, tr("Find Tie-ups Locally"), "\n".join(lines))
+        else:
+            QtWidgets.QMessageBox.information(self, tr("Find Tie-ups Locally"), "\n".join(lines))
 
     def open_works(self) -> None:
         """The tie-ups' works window (non-modal; one)."""

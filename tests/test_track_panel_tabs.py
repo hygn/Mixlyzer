@@ -129,7 +129,7 @@ class TrackPanelTabTests(unittest.TestCase):
         from core.workflows.tieup_web import Found
         from ui.library.tabs import tieup_editor
         asked, said = [], []
-        self.bus.sig_request_tieup_lookup.connect(lambda uid, then: asked.append((uid, then)))
+        self.bus.sig_request_tieup_lookup.connect(lambda uid, then, web: asked.append((uid, then, web)))
         self.bus.sig_status_message.connect(said.append)
         panel = TieupPanel(bus=self.bus, library=self.library, settings=lambda: self.cfg.searchconfig)
         box = panel.box
@@ -137,8 +137,9 @@ class TrackPanelTabTests(unittest.TestCase):
         panel.set_track(self.db.get_by_uid(first))
         self.settle()
         box.btn_web.click()
-        self.assertEqual([uid for uid, _ in asked], [first])
+        self.assertEqual([(uid, web) for uid, _, web in asked], [(first, True)])
         self.assertFalse(box.btn_web.isEnabled())
+        self.assertFalse(box.btn_local.isEnabled())         # one lookup at a time per track
         panel.set_track(self.db.get_by_uid(second))
         self.settle()
         self.assertTrue(box.btn_web.isEnabled())
@@ -153,7 +154,7 @@ class TrackPanelTabTests(unittest.TestCase):
         self.assertFalse(box.btn_web.isEnabled())           # the shown track's still looked up
 
         class Picked:                                        # the user's pick: the unsure one
-            def __init__(self, candidates, _parent):
+            def __init__(self, candidates, _parent, _web=True):
                 self.candidates = candidates
 
             def exec(self):
@@ -168,6 +169,26 @@ class TrackPanelTabTests(unittest.TestCase):
         self.assertEqual([t.work.title("ja-JP") for t in tieups.track_tieups(self.db.conn, second)], ["別作品"])
         self.assertTrue(box.btn_web.isEnabled())
         self.assertEqual(box.table.rowCount(), 1)
+
+    def test_find_locally_per_track(self):
+        """Find Locally asks the table alone (the web not asked); while it looks, both lookups wait; nothing found:
+        the box says the theme song list has none."""
+        from core.workflows.tieup_web import Found
+        from ui.library.tabs import tieup_editor
+        asked = []
+        self.bus.sig_request_tieup_lookup.connect(lambda uid, then, web: asked.append((uid, then, web)))
+        panel = TieupPanel(bus=self.bus, library=self.library, settings=lambda: self.cfg.searchconfig)
+        box = panel.box
+        panel.set_track(self.db.get_by_uid(self.uids[0]))
+        self.settle()
+        box.btn_local.click()
+        self.assertEqual([(uid, web) for uid, _, web in asked], [(self.uids[0], False)])
+        self.assertEqual((box.btn_local.isEnabled(), box.btn_web.isEnabled()), (False, False))
+        self.assertNotEqual(box.btn_local.text(), box.btn_web.text())     # the one asked says it looks
+        with mock.patch.object(tieup_editor.QMessageBox, "information") as said:
+            asked[0][1](Found(self.uids[0], []))
+        self.assertIn(tieup_editor.tr("The theme song list has no tie-up for this track."), said.call_args.args)
+        self.assertEqual((box.btn_local.isEnabled(), box.btn_web.isEnabled()), (True, True))
 
 
 if __name__ == "__main__":

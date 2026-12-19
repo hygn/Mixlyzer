@@ -8,8 +8,8 @@ import urllib.parse
 from PySide6.QtCore import QRegularExpression, QTimer, Qt, Signal
 from PySide6.QtGui import QRegularExpressionValidator
 from PySide6.QtWidgets import (
-    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QHeaderView,
-    QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTableWidget,
+    QAbstractItemView, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout,
+    QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSpinBox, QTableWidget,
     QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -367,11 +367,12 @@ class TieupDialog(QDialog):
 
 
 class WebCandidatesDialog(QDialog):
-    """The tie-ups Wikimedia gave for the track (core.tieups.web), each to be added or not (a sure one checked)."""
+    """The tie-ups found for the track, each to be added or not (a sure one checked): Wikimedia's with the theme song
+    table's (core.tieups.web), or (not ``web``) the table's alone (core.tieups.offline)."""
 
-    def __init__(self, candidates: list, parent=None):
+    def __init__(self, candidates: list, parent=None, web: bool = True):
         super().__init__(parent)
-        self.setWindowTitle(tr("Tie-ups on the Web"))
+        self.setWindowTitle(found_title(web))
         self._candidates = candidates
         roles = {code: name for code, name, _short in tieup.ROLES}
         self.list = QListWidget()
@@ -381,9 +382,11 @@ class WebCandidatesDialog(QDialog):
             item = QListWidgetItem(text)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
             item.setCheckState(Qt.Checked if c.sure else Qt.Unchecked)
-            item.setToolTip(tr("Read on {page}").format(page=urllib.parse.unquote(c.source)))
+            if web:
+                item.setToolTip(tr("Read on {page}").format(page=urllib.parse.unquote(c.source)))
             self.list.addItem(item)
-        note = QLabel(tr("From Japanese Wikipedia and Wikidata. The checked ones are added."))
+        note = QLabel(tr("From Japanese Wikipedia and Wikidata. The checked ones are added.") if web else
+                      tr("From the theme song list that comes with the app. The checked ones are added."))
         note.setWordWrap(True)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Ok).setText(tr("Add Checked"))
@@ -399,20 +402,26 @@ class WebCandidatesDialog(QDialog):
         return [c for i, c in enumerate(self._candidates) if self.list.item(i).checkState() == Qt.Checked]
 
 
+def found_title(web: bool) -> str:
+    """A lookup's windows' title: Find on the Web's, or Find Locally's."""
+    return tr("Tie-ups on the Web") if web else tr("Tie-ups in the Theme Song List")
+
+
 class TieupBox(QGroupBox):
-    """The track's tie-ups: listed, added, edited, removed (written at once), found on the web: the track shown when
-    the candidates come, the user picks; another track, its sure one added as a new track's lookup adds it (none:
-    its album's work, core.library.tieups.tag_by_album), the status bar told."""
+    """The track's tie-ups: listed, added, edited, removed (written at once), found in the theme song table alone
+    (Find Locally) or on the web too (Find on the Web): the track shown when the candidates come, the user picks;
+    another track, its sure one added as a new track's lookup adds it (none: its album's work,
+    core.library.tieups.tag_by_album), the status bar told."""
 
     changed = Signal(list)   # the tracks whose tie-ups changed
 
     def __init__(self, library: Optional[LibraryService], settings: Callable[[], searchconfig],
                  to_versions: Callable[[], bool], parent=None,
-                 lookup: Optional[Callable[[str, Callable[[Found], None]], None]] = None,
+                 lookup: Optional[Callable[[str, Callable[[Found], None], bool], None]] = None,
                  status: Callable[[str], None] = lambda _text: None):
-        """``library``: where the tie-ups are read and written (core.library.service); ``lookup``: a track's web
-        lookup asked (its uid, what follows: core.workflows.tieup_web's request; None: no lookup); ``status``: a
-        line for the status bar."""
+        """``library``: where the tie-ups are read and written (core.library.service); ``lookup``: a track's lookup
+        asked (its uid, what follows, whether on the web: core.workflows.tieup_web's request; None: no lookup);
+        ``status``: a line for the status bar."""
         super().__init__(tr("Tie-ups"), parent)
         self.setToolTip(tr("<p>The works this track is used in.</p>"))
         self._library = library
@@ -423,7 +432,7 @@ class TieupBox(QGroupBox):
         self._versions: set[str] = set()
         self._lookup = lookup
         self._status = status
-        self._looking_up: set[str] = set()   # the tracks being looked up on the web
+        self._looking_up: dict[str, bool] = {}   # the tracks being looked up -> whether on the web
 
         self.lbl_versions = QLabel()
         self.lbl_versions.setWordWrap(True)
@@ -441,6 +450,9 @@ class TieupBox(QGroupBox):
         self.btn_add = QPushButton(tr("Add…"))
         self.btn_edit = QPushButton(tr("Edit…"))
         self.btn_remove = QPushButton(tr("Remove"))
+        self.btn_local = QPushButton(tr("Find Locally"))
+        self.btn_local.setToolTip(tr("<p>Look the track up in the theme song list that comes with the app (nothing is "
+                                     "sent), and pick the tie-ups to add.</p>"))
         self.btn_web = QPushButton(tr("Find on the Web"))
         self.btn_web.setToolTip(tr("<p>Look the track up in the theme song list that comes with the app and on Japanese "
                                    "Wikipedia and Wikidata (its title and artist are sent there), and pick the tie-ups "
@@ -448,14 +460,18 @@ class TieupBox(QGroupBox):
         self.btn_add.clicked.connect(self._add)
         self.btn_edit.clicked.connect(self._edit)
         self.btn_remove.clicked.connect(self._remove)
-        self.btn_web.clicked.connect(self._find_on_web)
-        buttons = QHBoxLayout()   # the list's buttons; Find on the Web on the row below (the panel is narrow)
+        self.btn_local.clicked.connect(lambda: self._find(False))
+        self.btn_web.clicked.connect(lambda: self._find(True))
+        # the list's buttons; the lookups below them, one over the other, as wide as each other (the panel is
+        # narrow: side by side they are wider than its least width in English)
+        buttons = QHBoxLayout()
         for b in (self.btn_add, self.btn_edit, self.btn_remove):
             buttons.addWidget(b)
         buttons.addStretch(1)
-        web_row = QHBoxLayout()
-        web_row.addWidget(self.btn_web)
-        web_row.addStretch(1)
+        web_row = QGridLayout()
+        web_row.addWidget(self.btn_local, 0, 0)
+        web_row.addWidget(self.btn_web, 1, 0)
+        web_row.setColumnStretch(1, 1)
         layout = QVBoxLayout(self)
         layout.addWidget(self.table)
         layout.addLayout(buttons)
@@ -498,14 +514,16 @@ class TieupBox(QGroupBox):
         self.btn_add.setEnabled(enabled)
         self.btn_edit.setEnabled(enabled and bool(self._tieups))
         self.btn_remove.setEnabled(enabled and bool(self._tieups))
-        self._show_web_button()
+        self._show_find_buttons()
 
-    def _show_web_button(self) -> None:
-        """Find on the Web: usable on any track but one being looked up."""
-        looking = self._uid is not None and self._uid in self._looking_up
+    def _show_find_buttons(self) -> None:
+        """Find Locally, Find on the Web: usable on any track but one being looked up (the one asked saying so)."""
+        looking = self._looking_up.get(self._uid) if self._uid is not None else None
+        self.btn_local.setText(tr("Looking up…") if looking is False else tr("Find Locally"))
         self.btn_web.setText(tr("Looking up…") if looking else tr("Find on the Web"))
-        self.btn_web.setEnabled(self._uid is not None and self._library is not None and self._lookup is not None
-                                and not looking)
+        usable = self._uid is not None and self._library is not None and self._lookup is not None and looking is None
+        self.btn_local.setEnabled(usable)
+        self.btn_web.setEnabled(usable)
 
     def _selected(self) -> Optional[tieup.TieUp]:
         r = self.table.currentRow()
@@ -541,36 +559,37 @@ class TieupBox(QGroupBox):
         if t is not None:
             self._open(t, t.key())
 
-    def _find_on_web(self) -> None:
-        if self._uid is None or self._lookup is None:
+    def _find(self, web: bool) -> None:
+        """The track shown looked up: in the theme song table alone, or (``web``) on the web too."""
+        if self._uid is None or self._lookup is None or self._uid in self._looking_up:
             return
-        self._looking_up.add(self._uid)
-        self._show_web_button()
-        self._lookup(self._uid, self._on_found)
+        self._looking_up[self._uid] = web
+        self._show_find_buttons()
+        self._lookup(self._uid, lambda found: self._on_found(found, web), web)
 
-    def _on_found(self, found: Found) -> None:
+    def _on_found(self, found: Found, web: bool = True) -> None:
         """A lookup's answer: the track shown, the user picks; another, added unasked (_add_sure)."""
-        self._looking_up.discard(found.uid)
-        self._show_web_button()
+        self._looking_up.pop(found.uid, None)
+        self._show_find_buttons()
         if found.uid != self._uid:
-            self._add_sure(found)
+            self._add_sure(found, web)
             return
         if found.error:
-            QMessageBox.warning(self, tr("Tie-ups on the Web"),
-                                tr("The lookup failed:\n{error}").format(error=found.error))
+            QMessageBox.warning(self, found_title(web), tr("The lookup failed:\n{error}").format(error=found.error))
             return
         if not found.candidates:
-            QMessageBox.information(self, tr("Tie-ups on the Web"), tr("Wikipedia has no tie-up for this track."))
+            QMessageBox.information(self, found_title(web), tr("Wikipedia has no tie-up for this track.") if web else
+                                    tr("The theme song list has no tie-up for this track."))
             return
-        dialog = WebCandidatesDialog(found.candidates, self)
+        dialog = WebCandidatesDialog(found.candidates, self, web)
         if dialog.exec() != QDialog.Accepted or not dialog.chosen() or self._library is None:
             return
         tracks = [found.uid] + (sorted(self._versions) if self._to_versions() else [])
         chosen = [c.as_tieup() for c in dialog.chosen()]
         self._library.write(jobs.add_found_tieups, tracks, chosen, done=self._written)
 
-    def _add_sure(self, found: Found) -> None:
-        """A track no longer shown: its sure candidate added (to its versions too, as Find on the Web adds), else its
+    def _add_sure(self, found: Found, web: bool = True) -> None:
+        """A track no longer shown: its sure candidate added (to its versions too, as the shown track's are), else its
         album's work; the status bar told what came of it."""
         if self._library is None:
             return
@@ -586,7 +605,8 @@ class TieupBox(QGroupBox):
                     self._written(tagged)
                     self._status(tr("{title}: the tie-up of its album's other tracks added.").format(title=title))
                 else:
-                    self._status(tr("{title}: no sure tie-up found on the web.").format(title=title))
+                    self._status(tr("{title}: no sure tie-up found on the web.").format(title=title) if web else
+                                 tr("{title}: no sure tie-up found in the theme song list.").format(title=title))
 
             self._library.write(jobs.tag_by_album, [found.uid], done=by_album)
             return
@@ -595,7 +615,8 @@ class TieupBox(QGroupBox):
 
         def added(tracks: list) -> None:
             self._written(tracks)
-            self._status(tr("{title}: tie-up {work} added from the web.").format(title=title, work=work))
+            self._status(tr("{title}: tie-up {work} added from the web.").format(title=title, work=work) if web else
+                         tr("{title}: tie-up {work} added from the theme song list.").format(title=title, work=work))
 
         self._library.write(jobs.add_found_tieups, [found.uid, *sorted(versions)], [sure.as_tieup()], done=added)
 

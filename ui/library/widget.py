@@ -371,6 +371,7 @@ class LibraryWidget(SourcesMixin, SearchMixin, MusicMixin, MixMixin, PlaylistsMi
             "library.search_index_track": self._for_one(lambda: self._open_tab_selected(self.INDEX_TAB)),
             "library.tieups_track": self._for_one(lambda: self._open_tab_selected(self.TIEUPS_TAB)),
             "library.rebuild_fingerprints": self._for_one(self._rebuild_fingerprints_selected),
+            "library.find_tieups_locally": self._find_tieups_locally_selected,
             "library.find_tieups_on_web": self._for_one(self._find_tieups_selected),
             "library.tieup_works": self.open_works,
             "library.export_track": self._export_selected,

@@ -158,6 +158,9 @@ ACTIONS: tuple[Action, ...] = (
            tip=tr_mark("Rebuilds the selected track's Variants fingerprint and Search by Music index.")),
     Action("library.tieups_track", LIBRARY, tr_mark("Tie-ups"),
            tip=tr_mark("Opens the track panel's Tie-ups tab with the selected track.")),
+    Action("library.find_tieups_locally", LIBRARY, tr_mark("Find Tie-ups Locally"),
+           tip=tr_mark("Looks the selected tracks up in the theme song list that comes with the app: one track's "
+                       "tie-ups offered, several tracks' sure ones added.")),
     Action("library.find_tieups_on_web", LIBRARY, tr_mark("Find Tie-ups on the Web"),
            tip=tr_mark("Looks the selected track up on Japanese Wikipedia and Wikidata and offers the tie-ups found.")),
     Action("library.tieup_works", LIBRARY, tr_mark("Tie-up Works"),

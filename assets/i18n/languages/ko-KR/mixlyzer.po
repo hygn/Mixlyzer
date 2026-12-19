@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Mixlyzer VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-19 14:08+0900\n"
+"POT-Creation-Date: 2026-12-19 14:44+0900\n"
 "PO-Revision-Date: 2026-10-20 23:51+0900\n"
 "Last-Translator: Mixlyzer\n"
 "Language: ko_KR\n"
@@ -268,7 +268,7 @@ msgstr "핵심 객체와 재생"
 msgid "Main view, editor and library"
 msgstr "메인 뷰, 편집기, 라이브러리"
 
-#: app/window.py:132 app/window.py:308 ui/config/window.py:63
+#: app/window.py:132 app/window.py:314 ui/config/window.py:63
 msgid "Settings"
 msgstr "설정"
 
@@ -311,52 +311,52 @@ msgstr ""
 msgid "Don't show this again for this folder"
 msgstr "이 폴더에 대해 다시 표시하지 않음"
 
-#: app/window.py:309 ui/windows/workers.py:32
+#: app/window.py:315 ui/windows/workers.py:32
 msgid "Workers"
 msgstr "작업"
 
 # | msgid "Tie-ups"
-#: app/window.py:310 ui/shortcuts.py:163 ui/windows/tieup_works.py:36
+#: app/window.py:316 ui/shortcuts.py:166 ui/windows/tieup_works.py:36
 #: ui/windows/tieup_works.py:213 ui/windows/tieup_works.py:270
 #: ui/windows/tieup_works.py:274 ui/windows/tieup_works.py:279
 #: ui/windows/tieup_works.py:288 ui/windows/tieup_works.py:350
 msgid "Tie-up Works"
 msgstr "타이업 작품"
 
-#: app/window.py:311
+#: app/window.py:317
 msgid "Open Source"
 msgstr "오픈 소스"
 
-#: app/window.py:312 ui/windows/diagnostics_dialog.py:21
+#: app/window.py:318 ui/windows/diagnostics_dialog.py:21
 msgid "Diagnostics"
 msgstr "진단 정보"
 
-#: app/window.py:313
+#: app/window.py:319
 msgid "About"
 msgstr "정보"
 
-#: app/window.py:330 core/controls/midi.py:56
+#: app/window.py:336 core/controls/midi.py:56
 msgid "Mixer"
 msgstr "믹서"
 
-#: app/window.py:370
+#: app/window.py:376
 msgid "Deck Monitor: show another DJ program's decks beside Mixlyzer's analysis."
 msgstr "덱 모니터: 다른 DJ 프로그램의 덱을 Mixlyzer의 분석과 함께 봅니다."
 
-#: app/window.py:511
+#: app/window.py:518
 msgid ""
 "The deck loads one track at a time. To add several files, drop them on "
 "the library below."
 msgstr "덱에는 한 번에 한 곡만 로드합니다. 여러 파일을 추가하려면 아래 라이브러리에 드롭하십시오."
 
-#: app/window.py:513
+#: app/window.py:520
 msgid ""
 "This is not an audio file the deck can load. To import an analysis file, "
 "drop it on a track in the library below."
 msgstr "덱에 로드할 수 있는 오디오 파일이 아닙니다. 분석 파일을 가져오려면 아래 라이브러리의 트랙에 드롭하십시오."
 
 # | msgid "Unload track"
-#: app/window.py:544 ui/pane.py:144
+#: app/window.py:551 ui/pane.py:144
 msgid "Load to Deck"
 msgstr "덱에 로드"
 
@@ -364,82 +364,82 @@ msgstr "덱에 로드"
 # | Playback > " "Audio engine)."
 # Audio
 # | > " "Engine)."
-#: app/window.py:559
+#: app/window.py:566
 msgid "MIDI needs the native audio engine (Settings > Audio > Engine)."
 msgstr "MIDI는 Native 오디오 엔진에서만 동작합니다(설정 > 오디오 > 엔진)."
 
 # | msgid "MIDI input"
-#: app/window.py:566
+#: app/window.py:573
 msgid "MIDI input on."
 msgstr "MIDI 입력 켬."
 
 # | msgid "MIDI input"
-#: app/window.py:566
+#: app/window.py:573
 msgid "MIDI input off."
 msgstr "MIDI 입력 끔."
 
-#: app/window.py:618
+#: app/window.py:625
 msgid "The Python audio engine plays: there is no native engine to restart."
 msgstr "Python 오디오 엔진으로 재생 중입니다. 재시작할 Native 엔진이 없습니다."
 
 # | msgid "Starting the reading worker"
-#: app/window.py:620
+#: app/window.py:627
 msgid "Restarting the audio engine..."
 msgstr "오디오 엔진 재시작 중..."
 
 # | msgid "Audio engine"
-#: app/window.py:624
+#: app/window.py:631
 msgid "Audio engine restarted."
 msgstr "오디오 엔진을 재시작했습니다."
 
-#: app/window.py:625
+#: app/window.py:632
 msgid "The audio engine did not start; it is tried again every 2 seconds."
 msgstr "오디오 엔진이 시작되지 않았습니다. 2초마다 다시 시도합니다."
 
 # | msgid "Save Edits"
-#: app/window.py:687
+#: app/window.py:694
 msgid "Unsaved Edits"
 msgstr "저장하지 않은 편집"
 
 # | msgid "The loaded track is not in the list shown."
-#: app/window.py:687
+#: app/window.py:694
 msgid "The loaded track has edits not saved."
 msgstr "로드된 트랙에 저장하지 않은 편집이 있습니다."
 
 # | msgid "Shared"
-#: app/window.py:688 ui/edit_panel/panel.py:615
+#: app/window.py:695 ui/edit_panel/panel.py:615
 #: ui/library/tabs/tieup_editor.py:242 ui/windows/tieup_works.py:93
 #: ui/windows/tieup_works.py:215 ui/windows/tieup_works.py:352
 msgid "Save"
 msgstr "저장"
 
-#: app/window.py:688 ui/windows/tieup_works.py:215
+#: app/window.py:695 ui/windows/tieup_works.py:215
 #: ui/windows/tieup_works.py:352
 msgid "Don't Save"
 msgstr "저장 안 함"
 
 # | msgid "Save Edits"
-#: app/window.py:689
+#: app/window.py:696
 msgid "Save them?"
 msgstr "저장하시겠습니까?"
 
 # | msgid "The file could not be written: {error}"
 # | msgid "" "The edits could not be saved:\n" "{error}"
-#: app/window.py:695
+#: app/window.py:702
 msgid "The edits could not be saved now: nothing was done."
 msgstr "지금은 편집을 저장할 수 없어 아무것도 하지 않았습니다."
 
-#: app/window.py:714 app/window.py:776
+#: app/window.py:721 app/window.py:783
 msgid "Segment reanalysis canceled (track changed)"
 msgstr "구간 재분석 취소됨 (트랙이 바뀜)"
 
 # | msgid "Phrase reanalysis completed"
-#: app/window.py:757
+#: app/window.py:764
 #, python-brace-format
 msgid "The track's analysis could not be read: {file}"
 msgstr "트랙의 분석을 읽을 수 없습니다: {file}"
 
-#: app/window.py:761
+#: app/window.py:768
 #, python-brace-format
 msgid ""
 "{n} JumpCUE past slot Z is not shown ({file}); it stays stored until the "
@@ -449,29 +449,29 @@ msgid_plural ""
 "the JumpCUEs are edited."
 msgstr[0] "슬롯 Z를 넘는 JumpCUE {n}개는 표시되지 않습니다({file}). JumpCUE를 편집하기 전까지는 저장된 그대로 남습니다."
 
-#: app/window.py:779
+#: app/window.py:786
 msgid "Track unloaded."
 msgstr "트랙을 내렸습니다."
 
 # | msgid "Locate {name}"
-#: app/window.py:821
+#: app/window.py:828
 msgid "Locate…"
 msgstr "파일 찾기…"
 
-#: app/window.py:821
+#: app/window.py:828
 msgid "Skip"
 msgstr "건너뛰기"
 
-#: app/window.py:823
+#: app/window.py:830
 msgid "Skip All"
 msgstr "모두 건너뛰기"
 
-#: app/window.py:825 app/window.py:846 app/window.py:868
+#: app/window.py:832 app/window.py:853 app/window.py:875
 msgid "Track File Not Found"
 msgstr "트랙 파일을 찾을 수 없음"
 
 # | msgid "File not found: {path}"
-#: app/window.py:826
+#: app/window.py:833
 #, python-brace-format
 msgid ""
 "File not found: \"{name}\"\n"
@@ -484,87 +484,105 @@ msgstr ""
 "\n"
 "파일 위치를 지정하시겠습니까?"
 
-#: app/window.py:828
+#: app/window.py:835
 #, python-brace-format
 msgid "{n} more track's file is missing."
 msgid_plural "{n} more tracks' files are missing."
 msgstr[0] "파일이 없는 곡이 {n}곡 더 있습니다."
 
-#: app/window.py:836
+#: app/window.py:843
 #, python-brace-format
 msgid "Locate {name}"
 msgstr "{name} 찾기"
 
-#: app/window.py:878 app/window.py:896
+#: app/window.py:885 app/window.py:903
 msgid "Analysis saved to library."
 msgstr "분석을 라이브러리에 저장했습니다."
 
-#: app/window.py:881
+#: app/window.py:888
 msgid "Finished"
 msgstr "완료"
 
-#: app/window.py:892
+#: app/window.py:899
 msgid ""
 "Analysis saved to library. The editor keeps your edits not saved: load "
 "the track again to see the new analysis."
 msgstr "분석을 라이브러리에 저장했습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 새 분석을 보려면 트랙을 다시 로드하십시오."
 
-#: app/window.py:904
+#: app/window.py:911
 msgid ""
 "Analysis imported to library. The editor keeps your edits not saved: load"
 " the track again to see the imported analysis."
 msgstr "분석을 라이브러리로 가져왔습니다. 편집기에는 저장하지 않은 편집이 그대로 있습니다. 가져온 분석을 보려면 트랙을 다시 로드하십시오."
 
-#: app/window.py:910
+#: app/window.py:917
 msgid "Analysis imported to library."
 msgstr "분석을 라이브러리로 가져왔습니다."
 
-#: app/window.py:926
+#: app/window.py:940
 msgid "Waiting to be looked up on Wikipedia"
 msgstr "위키백과 조사 대기 중"
 
-#: app/window.py:932
+# | msgid "Waiting to be looked up on Wikipedia"
+#: app/window.py:941 app/window.py:959
+msgid "Waiting to be looked up in the theme song list"
+msgstr "주제가 목록 조회 대기 중"
+
+#: app/window.py:948
 msgid "Looking up on Wikipedia and Wikidata…"
 msgstr "위키백과와 Wikidata에서 찾는 중…"
+
+#: app/window.py:949 app/window.py:963
+msgid "Looking up in the theme song list…"
+msgstr "주제가 목록에서 찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
-#: app/window.py:937
+#: app/window.py:954
 msgid "The lookup failed."
 msgstr "조사하지 못했습니다."
 
-#: app/window.py:979
+# | msgid "Loading Track"
+# | msgid "Indexing {n} track"
+# | msgid_plural "Indexing {n} tracks"
+#: app/window.py:957
+#, python-brace-format
+msgid "Find Locally: {n} track"
+msgid_plural "Find Locally: {n} tracks"
+msgstr[0] "로컬에서 찾기: 트랙 {n}개"
+
+#: app/window.py:1011
 msgid "Rebuilding the sort index..."
 msgstr "정렬 색인 다시 만드는 중..."
 
-#: app/window.py:981
+#: app/window.py:1013
 #, python-brace-format
 msgid "Sort index rebuilt: {count} names."
 msgstr "정렬 색인을 다시 만들었습니다: 이름 {count}개."
 
-#: app/window.py:989 ui/windows/library_backup.py:57
+#: app/window.py:1021 ui/windows/library_backup.py:57
 msgid "Back Up Library"
 msgstr "라이브러리 백업"
 
-#: app/window.py:990 app/window.py:1006
+#: app/window.py:1022 app/window.py:1038
 #, python-brace-format
 msgid "Mixlyzer library backup (*{suffix})"
 msgstr "Mixlyzer 라이브러리 백업 (*{suffix})"
 
-#: app/window.py:1000
+#: app/window.py:1032
 msgid ""
 "The editor has edits not saved. Save or undo them first: Mixlyzer "
 "restarts after a restore."
 msgstr "편집기에 저장하지 않은 편집이 있습니다. 먼저 저장하거나 되돌리십시오. 복원하면 Mixlyzer가 재시작됩니다."
 
-#: app/window.py:1002 app/window.py:1005 app/window.py:1012 app/window.py:1019
-#: app/window.py:1061 ui/windows/library_backup.py:137
+#: app/window.py:1034 app/window.py:1037 app/window.py:1044 app/window.py:1051
+#: app/window.py:1093 ui/windows/library_backup.py:137
 #: ui/windows/library_backup.py:299 ui/windows/library_backup.py:304
 msgid "Restore Library"
 msgstr "라이브러리 복원"
 
-#: app/window.py:1042
+#: app/window.py:1074
 #, python-brace-format
 msgid ""
 "Restored {n} track into:\n"
@@ -576,29 +594,29 @@ msgstr[0] ""
 "트랙 {n}개를 다음 폴더에 복원했습니다:\n"
 "{folder}"
 
-#: app/window.py:1045
+#: app/window.py:1077
 #, python-brace-format
 msgid "{n} track's file path was joined to this device's folders."
 msgid_plural "{n} tracks' file paths were joined to this device's folders."
 msgstr[0] "트랙 {n}개의 파일 경로를 이 기기의 폴더로 이었습니다."
 
-#: app/window.py:1049
+#: app/window.py:1081
 #, python-brace-format
 msgid "{n} path was left as it was: another track already had the new one."
 msgid_plural "{n} paths were left as they were: other tracks already had the new ones."
 msgstr[0] "경로 {n}개는 그대로 두었습니다. 다른 트랙이 이미 새 경로를 쓰고 있습니다."
 
-#: app/window.py:1053
+#: app/window.py:1085
 #, python-brace-format
 msgid "{n} track had no stored analysis in the backup."
 msgid_plural "{n} tracks had no stored analysis in the backup."
 msgstr[0] "트랙 {n}개는 백업에 저장된 분석이 없었습니다."
 
-#: app/window.py:1057
+#: app/window.py:1089
 msgid "Files replaced by the backup's were kept beside them:"
 msgstr "백업의 파일로 바뀐 파일은 옆에 남겨 두었습니다:"
 
-#: app/window.py:1059
+#: app/window.py:1091
 msgid "Mixlyzer now restarts to open the restored library."
 msgstr "복원한 라이브러리를 열기 위해 Mixlyzer를 재시작합니다."
 
@@ -1668,7 +1686,7 @@ msgstr "Windows에서 열기에는 경로가 너무 깁니다({count}자). Windo
 msgid "{file} is kept online only: it is downloaded before it is read."
 msgstr "{file}은(는) 온라인 전용 파일입니다. 내려받은 뒤에 읽습니다."
 
-#: core/workflows/analysis.py:306 ui/library/actions.py:322
+#: core/workflows/analysis.py:306 ui/library/actions.py:326
 #, python-brace-format
 msgid "File not found: {path}"
 msgstr "파일을 찾을 수 없습니다: {path}"
@@ -1737,7 +1755,7 @@ msgstr "분석 결과를 저장할 수 없습니다: {error}"
 msgid "Not imported: {file} could not be analyzed."
 msgstr "가져오지 않았습니다: {file}을(를) 분석하지 못했습니다."
 
-#: core/workflows/analysis_import.py:46 ui/library/actions.py:352
+#: core/workflows/analysis_import.py:46 ui/library/actions.py:356
 #, python-brace-format
 msgid "The file could not be imported: {error}"
 msgstr "파일을 가져올 수 없습니다: {error}"
@@ -2848,8 +2866,8 @@ msgstr "앞 프레이즈에 이어 붙임"
 msgid "Add Folder…"
 msgstr "폴더 추가…"
 
-#: ui/config/library.py:83 ui/library/actions.py:141
-#: ui/library/tabs/tieup_editor.py:443
+#: ui/config/library.py:83 ui/library/actions.py:145
+#: ui/library/tabs/tieup_editor.py:452
 msgid "Remove"
 msgstr "제거"
 
@@ -3054,13 +3072,13 @@ msgid "Category"
 msgstr "분류"
 
 #: ui/config/library.py:188 ui/library/tabs/tieup_editor.py:238
-#: ui/library/tabs/tieup_editor.py:431
+#: ui/library/tabs/tieup_editor.py:440
 msgid "Role"
 msgstr "역할"
 
 # | msgid "Default"
 #: ui/config/library.py:188 ui/library/tabs/tieup_editor.py:239
-#: ui/library/tabs/tieup_editor.py:431
+#: ui/library/tabs/tieup_editor.py:440
 msgid "Detail"
 msgstr "세부 사항"
 
@@ -5907,11 +5925,11 @@ msgstr "{label} | 구간 {index} | +{beats}박 | 남음: {left}"
 msgid "Analyze Track"
 msgstr "트랙 분석"
 
-#: ui/library/actions.py:66
+#: ui/library/actions.py:67
 msgid "Add to Playlist"
 msgstr "플레이리스트에 추가"
 
-#: ui/library/actions.py:134
+#: ui/library/actions.py:138
 #, python-brace-format
 msgid ""
 "Remove \"{title}\" from the library?\n"
@@ -5920,7 +5938,7 @@ msgstr ""
 "\"{title}\"을(를) 라이브러리에서 제거하시겠습니까?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:137
+#: ui/library/actions.py:141
 #, python-brace-format
 msgid ""
 "Remove {count} track from the library?\n"
@@ -5932,19 +5950,19 @@ msgstr[0] ""
 "트랙 {count}개를 라이브러리에서 제거하시겠습니까?\n"
 "분석과 편집 내용이 삭제됩니다. 오디오 파일은 그대로 남습니다."
 
-#: ui/library/actions.py:262
+#: ui/library/actions.py:266
 #, python-brace-format
 msgid "Unreadable (left as they were): {count}"
 msgstr "읽기 실패 (그대로 둠): {count}"
 
 # | msgid "Reading the library"
 # | msgid "Already in the library: {file}"
-#: ui/library/actions.py:268 ui/library/tabs/sync.py:1983
+#: ui/library/actions.py:272 ui/library/tabs/sync.py:1983
 #, python-brace-format
 msgid "Already the same: {count}"
 msgstr "변경 없음: {count}"
 
-#: ui/library/actions.py:317 ui/library/tabs/export.py:573
+#: ui/library/actions.py:321 ui/library/tabs/export.py:573
 #: ui/library/tabs/export.py:802 ui/library/tabs/export.py:886
 #: ui/library/tabs/sync.py:501 ui/library/tabs/sync.py:666
 #: ui/library/tabs/sync.py:755 ui/library/tabs/sync.py:926
@@ -5954,15 +5972,57 @@ msgstr "트랙의 분석을 읽을 수 없습니다."
 
 # | msgid "Loading the library"
 # | msgid "Loaded from the library: {file}"
-#: ui/library/actions.py:320
+#: ui/library/actions.py:324
 #, python-brace-format
 msgid "Not an audio file the library takes: {file}"
 msgstr "라이브러리에 넣을 수 있는 오디오 파일이 아닙니다: {file}"
 
-#: ui/library/actions.py:351 ui/library/actions.py:371
+#: ui/library/actions.py:355 ui/library/actions.py:375
 #: ui/library/import_analysis.py:179 ui/library/import_analysis.py:217
 msgid "Import Analysis"
 msgstr "분석 가져오기"
+
+# | msgid "{title} and {count} more"
+# | msgid_plural "{title} and {count} more"
+# | msgid "Failed: {count}"
+#: ui/library/actions.py:405
+#, python-brace-format
+msgid "Added: {count}"
+msgstr "추가: {count}"
+
+# | msgid "{title} and {count} more"
+# | msgid_plural "{title} and {count} more"
+# | msgid "Failed: {count}"
+#: ui/library/actions.py:407
+#, python-brace-format
+msgid "Album's work added: {count}"
+msgstr "앨범의 작품 추가: {count}"
+
+# | msgid "Not listening."
+# | msgid "Not listed: {count}"
+#: ui/library/actions.py:408
+#, python-brace-format
+msgid "Not found: {count}"
+msgstr "찾지 못함: {count}"
+
+#: ui/library/actions.py:410
+#, python-brace-format
+msgid "Left as they were (tie-ups already, no title): {count}"
+msgstr "그대로 둠(타이업 있음, 제목 없음): {count}"
+
+# | msgid "Not listening."
+# | msgid "Not listed: {count}"
+#: ui/library/actions.py:412
+#, python-brace-format
+msgid "Not looked up: {count}"
+msgstr "조회 안 됨: {count}"
+
+# | msgid "{title}: {relation}"
+# | msgid "{title}: {error}"
+#: ui/library/actions.py:413
+#, python-brace-format
+msgid "Error: {error}"
+msgstr "오류: {error}"
 
 #: ui/library/common.py:23
 msgid "All"
@@ -7736,7 +7796,7 @@ msgid "Where and how the song is used: the episodes, the version of the song."
 msgstr "어디에 어떻게 쓰였는지 씁니다: 사용 화수, 곡의 버전."
 
 # | msgid "Workers"
-#: ui/library/tabs/tieup_editor.py:218 ui/library/tabs/tieup_editor.py:431
+#: ui/library/tabs/tieup_editor.py:218 ui/library/tabs/tieup_editor.py:440
 #: ui/windows/tieup_works.py:55
 msgid "Work"
 msgstr "작품"
@@ -7796,52 +7856,83 @@ msgstr[0] "작품을 고치면 이 작품을 쓰는 트랙 {n}개에 모두 적�
 msgid "Give the work a title."
 msgstr "작품 제목을 입력하십시오."
 
-# | msgid "Tie-ups after the comment"
-#: ui/library/tabs/tieup_editor.py:374 ui/library/tabs/tieup_editor.py:559
-#: ui/library/tabs/tieup_editor.py:563
-msgid "Tie-ups on the Web"
-msgstr "웹의 타이업"
-
 # | msgid "Redo Changes"
-#: ui/library/tabs/tieup_editor.py:384
+#: ui/library/tabs/tieup_editor.py:386
 #, python-brace-format
 msgid "Read on {page}"
 msgstr "출처: {page}"
 
 # | msgid "" "The selected track looked up on Japanese Wikipedia and Wikidata,
 # | the tie-" "ups found offered to add."
-#: ui/library/tabs/tieup_editor.py:386
+#: ui/library/tabs/tieup_editor.py:388
 msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 msgstr "일본어 위키백과와 Wikidata에서 찾았습니다. 체크한 타이업을 추가합니다."
 
-# | msgid "Added"
+# | msgid "" "The selected track looked up on Japanese Wikipedia and Wikidata,
+# | the tie-" "ups found offered to add."
+# | msgid "From Japanese Wikipedia and Wikidata. The checked ones are added."
 #: ui/library/tabs/tieup_editor.py:389
+msgid ""
+"From the theme song list that comes with the app. The checked ones are "
+"added."
+msgstr "앱에 들어 있는 주제가 목록에서 찾았습니다. 체크한 타이업을 추가합니다."
+
+# | msgid "Added"
+#: ui/library/tabs/tieup_editor.py:392
 msgid "Add Checked"
 msgstr "체크한 항목 추가"
 
-#: ui/library/tabs/tieup_editor.py:417
+# | msgid "Tie-ups after the comment"
+#: ui/library/tabs/tieup_editor.py:407
+msgid "Tie-ups on the Web"
+msgstr "웹의 타이업"
+
+# | msgid "Tie-ups after the comment"
+# | msgid "Tie-ups on the Web"
+#: ui/library/tabs/tieup_editor.py:407
+msgid "Tie-ups in the Theme Song List"
+msgstr "주제가 목록의 타이업"
+
+#: ui/library/tabs/tieup_editor.py:426
 msgid "<p>The works this track is used in.</p>"
 msgstr "<p>이 트랙이 쓰인 작품입니다.</p>"
 
 # | msgid "Added"
-#: ui/library/tabs/tieup_editor.py:441
+#: ui/library/tabs/tieup_editor.py:450
 msgid "Add…"
 msgstr "추가…"
 
 # | msgid "Edit Track"
 # | msgid "Editor"
-#: ui/library/tabs/tieup_editor.py:442
+#: ui/library/tabs/tieup_editor.py:451
 msgid "Edit…"
 msgstr "편집…"
 
-#: ui/library/tabs/tieup_editor.py:444 ui/library/tabs/tieup_editor.py:506
+#: ui/library/tabs/tieup_editor.py:453 ui/library/tabs/tieup_editor.py:520
+msgid "Find Locally"
+msgstr "로컬에서 찾기"
+
+# | msgid "" "<p>Look the track up on Japanese Wikipedia and Wikidata (its
+# title
+# | and " "artist are sent there) and pick the tie-ups to add.</p>"
+# | msgid "" "<p>Look the track up in the theme song list that comes with the
+# | app and " "on Japanese Wikipedia and Wikidata (its title and artist are
+# sent
+# | there)," " and pick the tie-ups to add.</p>"
+#: ui/library/tabs/tieup_editor.py:454
+msgid ""
+"<p>Look the track up in the theme song list that comes with the app "
+"(nothing is sent), and pick the tie-ups to add.</p>"
+msgstr "<p>앱에 들어 있는 주제가 목록에서 이 트랙을 찾아(아무것도 전송되지 않음) 추가할 타이업을 고릅니다.</p>"
+
+#: ui/library/tabs/tieup_editor.py:456 ui/library/tabs/tieup_editor.py:521
 msgid "Find on the Web"
 msgstr "웹에서 찾기"
 
 # | msgid "" "<p>Look the track up on Japanese Wikipedia and Wikidata (its
 # title
 # | and " "artist are sent there) and pick the tie-ups to add.</p>"
-#: ui/library/tabs/tieup_editor.py:445
+#: ui/library/tabs/tieup_editor.py:457
 msgid ""
 "<p>Look the track up in the theme song list that comes with the app and "
 "on Japanese Wikipedia and Wikidata (its title and artist are sent there),"
@@ -7850,7 +7941,7 @@ msgstr ""
 "<p>앱에 들어 있는 주제가 목록과 일본어 위키백과, Wikidata에서 이 트랙을 찾아(제목과 아티스트가 전송됨) 추가할 타이업을"
 " 고릅니다.</p>"
 
-#: ui/library/tabs/tieup_editor.py:492
+#: ui/library/tabs/tieup_editor.py:506
 #, python-brace-format
 msgid ""
 "A tie-up added here is added to its {n} other version too (Settings > "
@@ -7862,19 +7953,19 @@ msgstr[0] "여기서 추가한 타이업은 이 트랙의 다른 버전 {n}개�
 
 # | msgid "Shared with {n} other version of this song."
 # | msgid_plural "Shared with {n} other versions of this song."
-#: ui/library/tabs/tieup_editor.py:495
+#: ui/library/tabs/tieup_editor.py:509
 #, python-brace-format
 msgid "{n} other version of this track (Variants)."
 msgid_plural "{n} other versions of this track (Variants)."
 msgstr[0] "이 트랙의 다른 버전 {n}개(Variants)."
 
-#: ui/library/tabs/tieup_editor.py:506
+#: ui/library/tabs/tieup_editor.py:520 ui/library/tabs/tieup_editor.py:521
 msgid "Looking up…"
 msgstr "찾는 중…"
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
-#: ui/library/tabs/tieup_editor.py:560
+#: ui/library/tabs/tieup_editor.py:576
 #, python-brace-format
 msgid ""
 "The lookup failed:\n"
@@ -7883,20 +7974,25 @@ msgstr ""
 "찾지 못했습니다:\n"
 "{error}"
 
-#: ui/library/tabs/tieup_editor.py:563
+#: ui/library/tabs/tieup_editor.py:579
 msgid "Wikipedia has no tie-up for this track."
 msgstr "위키백과에 이 트랙의 타이업이 없습니다."
+
+# | msgid "Wikipedia has no tie-up for this track."
+#: ui/library/tabs/tieup_editor.py:580
+msgid "The theme song list has no tie-up for this track."
+msgstr "주제가 목록에 이 트랙의 타이업이 없습니다."
 
 # | msgid "Reading the analysis failed: {error}"
 # | msgid "The search failed: {error}"
 # | msgid "" "The lookup failed:\n" "{error}"
 # | msgid "The lookup failed."
-#: ui/library/tabs/tieup_editor.py:580
+#: ui/library/tabs/tieup_editor.py:597
 #, python-brace-format
 msgid "{title}: the tie-up lookup failed."
 msgstr "{title}: 타이업을 조사하지 못했습니다."
 
-#: ui/library/tabs/tieup_editor.py:587
+#: ui/library/tabs/tieup_editor.py:604
 #, python-brace-format
 msgid "{title}: the tie-up of its album's other tracks added."
 msgstr "{title}: 같은 앨범의 다른 트랙의 타이업을 추가했습니다."
@@ -7904,15 +8000,30 @@ msgstr "{title}: 같은 앨범의 다른 트랙의 타이업을 추가했습니�
 # | msgid "Tie-ups after the comment"
 # | msgid "Tie-ups on the Web"
 # | msgid "Find Tie-ups on the Web"
-#: ui/library/tabs/tieup_editor.py:589
+#: ui/library/tabs/tieup_editor.py:606
 #, python-brace-format
 msgid "{title}: no sure tie-up found on the web."
 msgstr "{title}: 웹에서 확실한 타이업을 찾지 못했습니다."
 
-#: ui/library/tabs/tieup_editor.py:598
+# | msgid "Tie-ups after the comment"
+# | msgid "Tie-ups on the Web"
+# | msgid "Find Tie-ups on the Web"
+# | msgid "{title}: no sure tie-up found on the web."
+#: ui/library/tabs/tieup_editor.py:607
+#, python-brace-format
+msgid "{title}: no sure tie-up found in the theme song list."
+msgstr "{title}: 주제가 목록에서 확실한 타이업을 찾지 못했습니다."
+
+#: ui/library/tabs/tieup_editor.py:616
 #, python-brace-format
 msgid "{title}: tie-up {work} added from the web."
 msgstr "{title}: 웹에서 찾은 타이업 {work}을(를) 추가했습니다."
+
+# | msgid "{title}: tie-up {work} added from the web."
+#: ui/library/tabs/tieup_editor.py:617
+#, python-brace-format
+msgid "{title}: tie-up {work} added from the theme song list."
+msgstr "{title}: 주제가 목록에서 찾은 타이업 {work}을(를) 추가했습니다."
 
 #: ui/library/tabs/track_search_index.py:67
 msgid "Readings"
@@ -8099,7 +8210,7 @@ msgstr "다른 버전이 있는 트랙이 없습니다."
 msgid "The playlist has no tracks."
 msgstr "플레이리스트에 트랙이 없습니다."
 
-#: ui/library/widget.py:422
+#: ui/library/widget.py:423
 msgid "The loaded track is not in the list shown."
 msgstr "로드한 트랙이 지금 보이는 목록에 없습니다."
 
@@ -8552,7 +8663,7 @@ msgid ""
 "index."
 msgstr "선택한 트랙의 다른 버전 핑거프린트와 음악으로 검색 색인을 다시 만듭니다."
 
-#: ui/library/tabs/tieup_editor.py:416 ui/shortcuts.py:159
+#: ui/library/tabs/tieup_editor.py:425 ui/shortcuts.py:159
 msgid "Tie-ups"
 msgstr "타이업"
 
@@ -8563,49 +8674,65 @@ msgstr "선택한 트랙을 트랙 패널의 타이업 탭에서 엽니다."
 
 # | msgid "Tie-ups after the comment"
 # | msgid "Tie-ups on the Web"
+# | msgid "Find Tie-ups on the Web"
+#: ui/library/actions.py:64 ui/library/actions.py:414 ui/library/actions.py:416
 #: ui/shortcuts.py:161
+msgid "Find Tie-ups Locally"
+msgstr "로컬에서 타이업 찾기"
+
+#: ui/shortcuts.py:162
+msgid ""
+"Looks the selected tracks up in the theme song list that comes with the "
+"app: one track's tie-ups offered, several tracks' sure ones added."
+msgstr ""
+"선택한 트랙을 앱에 들어 있는 주제가 목록에서 찾습니다. 트랙이 하나면 찾은 타이업을 추가할지 묻고, 여러 개면 확실한 타이업을 "
+"추가합니다."
+
+# | msgid "Tie-ups after the comment"
+# | msgid "Tie-ups on the Web"
+#: ui/shortcuts.py:164
 msgid "Find Tie-ups on the Web"
 msgstr "웹에서 타이업 찾기"
 
-#: ui/shortcuts.py:162
+#: ui/shortcuts.py:165
 msgid ""
 "Looks the selected track up on Japanese Wikipedia and Wikidata and offers"
 " the tie-ups found."
 msgstr "선택한 트랙을 일본어 위키백과와 Wikidata에서 찾아, 찾은 타이업을 추가할지 묻습니다."
 
-#: ui/shortcuts.py:164
+#: ui/shortcuts.py:167
 msgid ""
 "Opens the works window to edit, merge or delete every work the tie-ups "
 "name."
 msgstr "작품 창을 열어 타이업에 쓰인 모든 작품을 편집하거나 합치거나 삭제합니다."
 
-#: ui/library/actions.py:64 ui/library/tabs/export.py:538
+#: ui/library/actions.py:65 ui/library/tabs/export.py:538
 #: ui/library/tabs/export.py:542 ui/library/tabs/export.py:548
 #: ui/library/tabs/export.py:556 ui/library/tabs/export.py:573
 #: ui/library/tabs/export.py:623 ui/library/tabs/export.py:653
 #: ui/library/tabs/export.py:659 ui/library/tabs/export.py:667
 #: ui/library/tabs/export.py:677 ui/library/tabs/export.py:776
 #: ui/library/tabs/export.py:847 ui/library/tabs/export.py:854
-#: ui/library/tabs/export.py:856 ui/shortcuts.py:165
+#: ui/library/tabs/export.py:856 ui/shortcuts.py:168
 msgid "Export Track"
 msgstr "트랙 내보내기"
 
 # | msgid "The track panel's Export tab with the selected track, focused."
 # | msgid "The track panel's Export tab with the selected track."
-#: ui/shortcuts.py:166
+#: ui/shortcuts.py:169
 msgid "Opens the track panel's Export tab with the selected tracks."
 msgstr "선택한 트랙으로 트랙 패널의 내보내기 탭을 엽니다."
 
-#: ui/shortcuts.py:167
+#: ui/shortcuts.py:170
 msgid "Sync Track"
 msgstr "트랙 동기화"
 
 # | msgid "The track panel's Sync tab with the selected track."
-#: ui/shortcuts.py:168
+#: ui/shortcuts.py:171
 msgid "Opens the track panel's Sync tab with the selected tracks."
 msgstr "선택한 트랙으로 트랙 패널의 동기화 탭을 엽니다."
 
-#: ui/shortcuts.py:169
+#: ui/shortcuts.py:172
 msgid "Write Tags to File"
 msgstr "파일에 태그 쓰기"
 
@@ -8613,193 +8740,193 @@ msgstr "파일에 태그 쓰기"
 # | tags: " "the fields checked in the track panel's Export tab."
 # | msgid "The selected track's stored values written into its audio file's
 # | tags."
-#: ui/shortcuts.py:170
+#: ui/shortcuts.py:173
 msgid "Writes the selected tracks' stored values into their audio files' tags."
 msgstr "선택한 트랙의 저장된 값을 오디오 파일 태그에 씁니다."
 
-#: ui/library/actions.py:63 ui/library/actions.py:261 ui/library/actions.py:267
-#: ui/library/actions.py:286 ui/shortcuts.py:171
+#: ui/library/actions.py:63 ui/library/actions.py:265 ui/library/actions.py:271
+#: ui/library/actions.py:290 ui/shortcuts.py:174
 #: ui/windows/reload_tags_dialog.py:30
 msgid "Reload Tags"
 msgstr "태그 다시 읽기"
 
-#: ui/shortcuts.py:172
+#: ui/shortcuts.py:175
 msgid "Reads the fields you choose again from the selected tracks' files."
 msgstr "고른 항목을 선택한 트랙의 파일에서 다시 읽습니다."
 
-#: ui/shortcuts.py:173
+#: ui/shortcuts.py:176
 msgid "Sync Track to Rekordbox XML"
 msgstr "트랙을 Rekordbox XML에 동기화"
 
 # | msgid "" "The selected track written into the Rekordbox XML again, as
 # saving
 # | an " "edit does."
-#: ui/shortcuts.py:174
+#: ui/shortcuts.py:177
 msgid "Writes the selected track into the Rekordbox XML again."
 msgstr "선택한 트랙을 Rekordbox XML에 다시 씁니다."
 
-#: ui/shortcuts.py:175
+#: ui/shortcuts.py:178
 msgid "Export DAW Tempo Map"
 msgstr "DAW 템포 맵 내보내기"
 
 # | msgid "" "The selected track's beatgrid written as a MIDI file into the
 # | Export " "tab's folder."
-#: ui/shortcuts.py:176
+#: ui/shortcuts.py:179
 msgid ""
 "Writes the selected tracks' beatgrids as MIDI files into the Export tab's"
 " folder."
 msgstr "선택한 트랙의 비트그리드를 내보내기 탭의 폴더에 MIDI 파일로 씁니다."
 
-#: ui/library/tabs/export.py:314 ui/shortcuts.py:177
+#: ui/library/tabs/export.py:314 ui/shortcuts.py:180
 msgid "Export JAMS"
 msgstr "JAMS 내보내기"
 
 # | msgid "" "The selected track's marks written as a JAMS file into the
 # Export
 # | tab's " "folder."
-#: ui/shortcuts.py:178
+#: ui/shortcuts.py:181
 msgid ""
 "Writes the selected tracks' marks as JAMS files into the Export tab's "
 "folder."
 msgstr "선택한 트랙의 마크를 내보내기 탭의 폴더에 JAMS 파일로 씁니다."
 
 # | msgid "Prerender JumpCUE Audio"
-#: ui/shortcuts.py:179
+#: ui/shortcuts.py:182
 msgid "Render Track Audio"
 msgstr "트랙 오디오 렌더링"
 
 # | msgid "" "The selected track's audio rendered as the Export tab is set (a
 # | JumpCUE's" " jump, the tempo changed) into its folder."
-#: ui/shortcuts.py:180
+#: ui/shortcuts.py:183
 msgid ""
 "Renders the selected track's audio as the Export tab is set, into its "
 "folder."
 msgstr "선택한 트랙의 오디오를 내보내기 탭의 설정대로 그 폴더에 렌더링합니다."
 
-#: ui/library/actions.py:71 ui/shortcuts.py:181
+#: ui/library/actions.py:72 ui/shortcuts.py:184
 msgid "Show in Explorer"
 msgstr "탐색기에서 보기"
 
-#: ui/library/actions.py:72 ui/shortcuts.py:182
+#: ui/library/actions.py:73 ui/shortcuts.py:185
 msgid "Show in Finder"
 msgstr "Finder에서 보기"
 
-#: ui/library/actions.py:72 ui/shortcuts.py:182
+#: ui/library/actions.py:73 ui/shortcuts.py:185
 msgid "Show in File Manager"
 msgstr "파일 관리자에서 보기"
 
 #: ui/library/playlists.py:22 ui/library/playlists.py:27
-#: ui/library/sources.py:671 ui/shortcuts.py:183
+#: ui/library/sources.py:671 ui/shortcuts.py:186
 msgid "New Playlist"
 msgstr "새 플레이리스트"
 
 # | msgid "New Playlist Folder"
-#: ui/shortcuts.py:184
+#: ui/shortcuts.py:187
 msgid "Creates a playlist in the folder shown."
 msgstr "표시 중인 폴더에 새 플레이리스트를 만듭니다."
 
-#: ui/shortcuts.py:185
+#: ui/shortcuts.py:188
 msgid "New Playlist Folder"
 msgstr "새 플레이리스트 폴더"
 
 # | msgid "" "A new playlist folder in the folder shown (or the shown
 # playlist's
 # | " "folder), else at the top."
-#: ui/shortcuts.py:186
+#: ui/shortcuts.py:189
 msgid "Creates a playlist folder in the folder shown."
 msgstr "표시 중인 폴더에 새 플레이리스트 폴더를 만듭니다."
 
-#: ui/library/actions.py:61 ui/shortcuts.py:187
+#: ui/library/actions.py:61 ui/shortcuts.py:190
 #: ui/windows/reanalyze_dialog.py:16
 msgid "Reanalyze Track"
 msgstr "트랙 재분석"
 
-#: ui/shortcuts.py:188
+#: ui/shortcuts.py:191
 msgid ""
 "Analyzes the selected tracks in full. Their stored analysis and edits are"
 " replaced."
 msgstr "선택한 트랙을 전체 분석합니다. 저장된 분석과 편집은 새 분석으로 대체됩니다."
 
-#: ui/library/actions.py:74 ui/library/actions.py:141 ui/shortcuts.py:189
+#: ui/library/actions.py:75 ui/library/actions.py:145 ui/shortcuts.py:192
 msgid "Remove from Library"
 msgstr "라이브러리에서 제거"
 
-#: ui/library/actions.py:69 ui/shortcuts.py:190
+#: ui/library/actions.py:70 ui/shortcuts.py:193
 msgid "Remove from Playlist"
 msgstr "플레이리스트에서 제거"
 
 # | msgid "Page {page} of {pages}"
-#: ui/shortcuts.py:192
+#: ui/shortcuts.py:195
 #, python-brace-format
 msgid "Show the {page} page"
 msgstr "{page} 페이지 보기"
 
-#: ui/edit_panel/panel.py:226 ui/shortcuts.py:194
+#: ui/edit_panel/panel.py:226 ui/shortcuts.py:197
 msgid "Undo Changes"
 msgstr "변경 실행 취소"
 
-#: ui/edit_panel/panel.py:230 ui/shortcuts.py:195
+#: ui/edit_panel/panel.py:230 ui/shortcuts.py:198
 msgid "Redo Changes"
 msgstr "변경 다시 실행"
 
-#: ui/edit_panel/panel.py:234 ui/shortcuts.py:196
+#: ui/edit_panel/panel.py:234 ui/shortcuts.py:199
 msgid "Save Edits"
 msgstr "편집 저장"
 
 # | msgid "One beat earlier"
-#: ui/shortcuts.py:199
+#: ui/shortcuts.py:202
 msgid "Start earlier"
 msgstr "시작 앞당기기"
 
-#: ui/shortcuts.py:200 ui/shortcuts.py:203
+#: ui/shortcuts.py:203 ui/shortcuts.py:206
 msgid ""
 "Key and Phrase pages: moves the current segment's start by a beat or a "
 "bar (the boundary step)."
 msgstr "Key, 프레이즈 페이지: 현재 구간의 시작을 한 박이나 한 마디씩 옮깁니다(경계 단위)."
 
 # | msgid "One beat later"
-#: ui/shortcuts.py:202
+#: ui/shortcuts.py:205
 msgid "Start later"
 msgstr "시작 늦추기"
 
 # | msgid "One beat earlier"
-#: ui/shortcuts.py:205
+#: ui/shortcuts.py:208
 msgid "End earlier"
 msgstr "끝 앞당기기"
 
-#: ui/shortcuts.py:206 ui/shortcuts.py:209
+#: ui/shortcuts.py:209 ui/shortcuts.py:212
 msgid ""
 "Key and Phrase pages: moves the current segment's end by a beat or a bar "
 "(the boundary step)."
 msgstr "Key, 프레이즈 페이지: 현재 구간의 끝을 한 박이나 한 마디씩 옮깁니다(경계 단위)."
 
 # | msgid "One beat later"
-#: ui/shortcuts.py:208
+#: ui/shortcuts.py:211
 msgid "End later"
 msgstr "끝 늦추기"
 
 # | msgid "Split the current segment at the playhead"
-#: ui/shortcuts.py:211
+#: ui/shortcuts.py:214
 msgid "Split at the playhead"
 msgstr "플레이헤드에서 나누기"
 
 # | msgid "Set the current segment to {meter}"
 # | msgid "Key scope: the current segment"
-#: ui/shortcuts.py:212
+#: ui/shortcuts.py:215
 msgid "Beatgrid, Key and Phrase pages: splits the current segment."
 msgstr "비트그리드, Key, 프레이즈 페이지에서 현재 구간을 나눕니다."
 
 # | msgid "" "Merge the previous key segment into the current one (keeps the
 # | current " "key)"
 # | msgid "Merge the previous segment into the current one"
-#: ui/shortcuts.py:213
+#: ui/shortcuts.py:216
 msgid "Merge the previous segment"
 msgstr "이전 구간 합치기"
 
 # | msgid "" "Merge the previous key segment into the current one (keeps the
 # | current " "key)"
 # | msgid "Merge the previous segment into the current one"
-#: ui/shortcuts.py:214
+#: ui/shortcuts.py:217
 msgid ""
 "Beatgrid, Key and Phrase pages: merges the previous segment into the "
 "current one."
@@ -8808,120 +8935,120 @@ msgstr "비트그리드, Key, 프레이즈 페이지에서 이전 구간을 현�
 # | msgid "Merge the next key segment into the current one (keeps the current
 # | key)"
 # | msgid "Merge the next segment into the current one"
-#: ui/shortcuts.py:215
+#: ui/shortcuts.py:218
 msgid "Merge the next segment"
 msgstr "다음 구간 합치기"
 
 # | msgid "Merge the next key segment into the current one (keeps the current
 # | key)"
 # | msgid "Merge the next segment into the current one"
-#: ui/shortcuts.py:216
+#: ui/shortcuts.py:219
 msgid ""
 "Beatgrid, Key and Phrase pages: merges the next segment into the current "
 "one."
 msgstr "비트그리드, Key, 프레이즈 페이지에서 다음 구간을 현재 구간에 합칩니다."
 
 # | msgid "Reanalyze the current key segment's key from the audio"
-#: ui/shortcuts.py:217
+#: ui/shortcuts.py:220
 msgid "Reanalyze the current segment"
 msgstr "현재 구간 재분석"
 
 # | msgid "Beatgrid"
-#: ui/shortcuts.py:218 ui/shortcuts.py:221 ui/shortcuts.py:225
+#: ui/shortcuts.py:221 ui/shortcuts.py:224 ui/shortcuts.py:228
 msgid "Works on the Beatgrid and Key pages."
 msgstr "비트그리드, Key 페이지에서 동작합니다."
 
 # | msgid "Reanalyze Track"
-#: ui/shortcuts.py:219
+#: ui/shortcuts.py:222
 msgid "Reanalyze the whole track"
 msgstr "트랙 전체 재분석"
 
-#: ui/shortcuts.py:220
+#: ui/shortcuts.py:223
 msgid ""
 "Works on the Key and Phrase pages; on the CUE page, reanalyzes the "
 "JumpCUEs."
 msgstr "Key, 프레이즈 페이지에서 동작합니다. CUE 페이지에서는 JumpCUE를 다시 분석합니다."
 
 # | msgid "Key scope: the whole track"
-#: ui/shortcuts.py:221
+#: ui/shortcuts.py:224
 msgid "Edit scope: the whole track"
 msgstr "편집 범위: 트랙 전체"
 
 # | msgid "Set the current segment to {meter}"
-#: ui/shortcuts.py:224
+#: ui/shortcuts.py:227
 msgid "Edit scope: the current segment"
 msgstr "편집 범위: 현재 구간"
 
 # | msgid "Boundaries move by one beat"
-#: ui/shortcuts.py:226
+#: ui/shortcuts.py:229
 msgid "Boundary step: one beat"
 msgstr "경계 단위: 한 박"
 
 # | msgid "Phrase"
-#: ui/shortcuts.py:226 ui/shortcuts.py:228
+#: ui/shortcuts.py:229 ui/shortcuts.py:231
 msgid "Works on the Key and Phrase pages."
 msgstr "Key, 프레이즈 페이지에서 동작합니다."
 
 # | msgid "Boundaries move by one beat"
 # | msgid "Boundaries move by one bar"
-#: ui/shortcuts.py:228
+#: ui/shortcuts.py:231
 msgid "Boundary step: one bar"
 msgstr "경계 단위: 한 마디"
 
 # | msgid "Shift the current segment half a beat earlier"
-#: ui/shortcuts.py:231
+#: ui/shortcuts.py:234
 msgid "Shift half a beat earlier"
 msgstr "반 박 앞당기기"
 
 # | msgid "Shift the current segment 10 ms earlier"
-#: ui/shortcuts.py:232
+#: ui/shortcuts.py:235
 msgid "Shift 10 ms earlier"
 msgstr "10 ms 앞당기기"
 
 # | msgid "Shift the current segment 1 ms earlier"
-#: ui/shortcuts.py:233
+#: ui/shortcuts.py:236
 msgid "Shift 1 ms earlier"
 msgstr "1 ms 앞당기기"
 
 # | msgid "Shift the current segment 1 ms later"
-#: ui/shortcuts.py:234
+#: ui/shortcuts.py:237
 msgid "Shift 1 ms later"
 msgstr "1 ms 늦추기"
 
 # | msgid "Shift the current segment 10 ms later"
-#: ui/shortcuts.py:235
+#: ui/shortcuts.py:238
 msgid "Shift 10 ms later"
 msgstr "10 ms 늦추기"
 
 # | msgid "Shift the current segment half a beat later"
-#: ui/shortcuts.py:236
+#: ui/shortcuts.py:239
 msgid "Shift half a beat later"
 msgstr "반 박 늦추기"
 
 # | msgid "Error"
-#: ui/shortcuts.py:237
+#: ui/shortcuts.py:240
 msgid "ZERO"
 msgstr "ZERO"
 
-#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:237
+#: ui/edit_panel/beatgrid.py:80 ui/shortcuts.py:240
 msgid "Clear the reference BPM and the tap history."
 msgstr "기준 BPM과 탭 기록을 지웁니다."
 
-#: ui/shortcuts.py:238
+#: ui/shortcuts.py:241
 msgid "TAP"
 msgstr "TAP"
 
-#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:238
+#: ui/edit_panel/beatgrid.py:86 ui/shortcuts.py:241
 msgid "Tap the beat to set the reference BPM."
 msgstr "박에 맞춰 탭해 기준 BPM을 정합니다."
 
 # | msgid "Tap to set reference BPM"
 # | msgid "TAP: the reference BPM"
-#: ui/shortcuts.py:239
+#: ui/shortcuts.py:242
 msgid "Assign the reference BPM"
 msgstr "기준 BPM 지정"
 
-#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:240
+#: ui/edit_panel/beatgrid.py:105 ui/shortcuts.py:243
 msgid ""
 "Assign the reference BPM to the current segment, with the downbeat at its"
 " start."
@@ -8929,71 +9056,71 @@ msgstr "기준 BPM을 현재 구간에 지정합니다. 다운비트는 구간 �
 
 # | msgid "Clear the reference BPM and the tap history"
 # | msgid "The reference BPM as the starting tempo (ramp)"
-#: ui/shortcuts.py:241
+#: ui/shortcuts.py:244
 msgid "Ramp: the starting tempo"
 msgstr "램프: 시작 템포"
 
-#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:242
+#: ui/edit_panel/beatgrid.py:107 ui/shortcuts.py:245
 msgid ""
 "Make the reference BPM the current segment's starting tempo, ramping to "
 "its end tempo. The first beat stays."
 msgstr "기준 BPM을 현재 구간의 시작 템포로 합니다. 끝 템포까지 램프로 이어지고, 첫 박은 그대로입니다."
 
-#: ui/shortcuts.py:244
+#: ui/shortcuts.py:247
 msgid "Ramp: the ending tempo"
 msgstr "램프: 끝 템포"
 
-#: ui/edit_panel/beatgrid.py:109 ui/shortcuts.py:245
+#: ui/edit_panel/beatgrid.py:109 ui/shortcuts.py:248
 msgid ""
 "Make the reference BPM the current segment's ending tempo, ramping from "
 "its start tempo. The first beat stays."
 msgstr "기준 BPM을 현재 구간의 끝 템포로 합니다. 시작 템포에서 램프로 이어지고, 첫 박은 그대로입니다."
 
 # | msgid "Hold to count beats passing under the playhead"
-#: ui/shortcuts.py:247
+#: ui/shortcuts.py:250
 msgid "Downbeat at the playhead"
 msgstr "플레이헤드에 다운비트"
 
-#: ui/edit_panel/beatgrid.py:117 ui/shortcuts.py:248
+#: ui/edit_panel/beatgrid.py:117 ui/shortcuts.py:251
 msgid "Make the beat nearest the playhead the current segment's downbeat."
 msgstr "플레이헤드에 가장 가까운 박을 현재 구간의 다운비트로 합니다."
 
-#: ui/shortcuts.py:249
+#: ui/shortcuts.py:252
 msgid "BPM x1/2"
 msgstr "BPM x1/2"
 
 # | msgid "BPM min"
-#: ui/shortcuts.py:250
+#: ui/shortcuts.py:253
 msgid "BPM x2"
 msgstr "BPM x2"
 
-#: ui/shortcuts.py:251
+#: ui/shortcuts.py:254
 #, python-brace-format
 msgid "Time signature {meter}"
 msgstr "박자 {meter}"
 
 # | msgid "Edit the key"
-#: ui/edit_panel/key.py:98 ui/shortcuts.py:254
+#: ui/edit_panel/key.py:98 ui/shortcuts.py:257
 msgid "Pick the key"
 msgstr "키 선택"
 
 # | msgid "Pick the key (Camelot wheel)"
-#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:254
+#: ui/edit_panel/key_picker.py:86 ui/shortcuts.py:257
 msgid "Pick the key (Alphanumeric wheel)"
 msgstr "키 선택 (Alphanumeric 휠)"
 
 # | msgid "Move Down"
-#: ui/shortcuts.py:256
+#: ui/shortcuts.py:259
 msgid "A semitone down"
 msgstr "반음 내림"
 
 # | msgid "Move Up"
-#: ui/shortcuts.py:257
+#: ui/shortcuts.py:260
 msgid "A semitone up"
 msgstr "반음 올림"
 
 # | msgid "Circle of fifths -1"
-#: ui/shortcuts.py:258
+#: ui/shortcuts.py:261
 msgid "Circle of fifths −1"
 msgstr "5도권 −1"
 
@@ -9003,79 +9130,79 @@ msgstr "5도권 −1"
 # segment's
 # | key"
 # | msgid "One step down the circle of fifths (Alphanumeric -1)"
-#: ui/shortcuts.py:259
+#: ui/shortcuts.py:262
 msgid "One step down the circle of fifths (Alphanumeric −1)"
 msgstr "5도권에서 한 칸 내림 (Alphanumeric −1)"
 
-#: ui/shortcuts.py:260
+#: ui/shortcuts.py:263
 msgid "Circle of fifths +1"
 msgstr "5도권 +1"
 
 # | msgid "One step up the circle of fifths (Camelot +1): every segment's key"
 # | msgid "One step up the circle of fifths (Alphanumeric +1): every segment's
 # | key"
-#: ui/shortcuts.py:261
+#: ui/shortcuts.py:264
 msgid "One step up the circle of fifths (Alphanumeric +1)"
 msgstr "5도권에서 한 칸 올림 (Alphanumeric +1)"
 
 # | msgid "Relative major / minor (C <-> Am): every segment's key"
 # | msgid "Relative major / minor (C <-> Am)"
-#: ui/shortcuts.py:262
+#: ui/shortcuts.py:265
 msgid "Relative major / minor"
 msgstr "나란한조로 바꾸기"
 
-#: ui/shortcuts.py:263
+#: ui/shortcuts.py:266
 msgid "Merge the same keys"
 msgstr "같은 키 합치기"
 
-#: ui/edit_panel/key.py:82 ui/shortcuts.py:264
+#: ui/edit_panel/key.py:82 ui/shortcuts.py:267
 msgid "Merge every run of neighboring segments with the same key."
 msgstr "키가 같은 이웃 구간들을 모두 하나로 합칩니다."
 
-#: ui/shortcuts.py:265
+#: ui/shortcuts.py:268
 msgid "Listening aid: root"
 msgstr "듣기 보조: 근음"
 
-#: ui/shortcuts.py:266
+#: ui/shortcuts.py:269
 msgid "Listening aid: root and fifth"
 msgstr "듣기 보조: 근음과 5도"
 
-#: ui/shortcuts.py:267
+#: ui/shortcuts.py:270
 msgid "Listening aid: tonic chord"
 msgstr "듣기 보조: 으뜸화음"
 
 # | msgid "CUE points (set by the analysis from the phrases)"
 # | msgid "CUE points from the phrases (CUE rules)"
-#: ui/shortcuts.py:269
+#: ui/shortcuts.py:272
 msgid "CUE points from the phrases"
 msgstr "프레이즈로 CUE 포인트 만들기"
 
 # | msgid "" "Replace the CUE points with the ones the CUE rules give the
 # | current " "phrases\n" "(Settings > Analysis > CUE, as the full analysis
 # | makes them)"
-#: ui/shortcuts.py:270
+#: ui/shortcuts.py:273
 msgid ""
 "Replace the CUE points with the ones the CUE rules give the current "
 "phrases."
 msgstr "CUE 포인트를 현재 프레이즈에 CUE 규칙을 적용한 결과로 바꿉니다."
 
-#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:271
+#: ui/edit_panel/phrase.py:77 ui/shortcuts.py:274
 msgid "Unassign the current phrase (UNASSIGNED)"
 msgstr "현재 프레이즈의 라벨을 해제합니다 (UNASSIGNED)"
 
-#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:272
+#: ui/edit_panel/phrase.py:162 ui/shortcuts.py:275
 #, python-brace-format
 msgid "Label the current phrase {label}"
 msgstr "현재 프레이즈를 {label}(으)로 지정"
 
-#: ui/shortcuts.py:346
+#: ui/shortcuts.py:349
 #, python-brace-format
 msgid ""
 "Another program on this computer takes {keys}: these shortcuts do not "
 "work (Settings > Shortcuts)."
 msgstr "이 컴퓨터의 다른 프로그램이 {keys}를 가져가서 이 단축키는 동작하지 않습니다 (설정 > 단축키)."
 
-#: ui/shortcuts.py:389
+#: ui/shortcuts.py:392
 #, python-brace-format
 msgid "{keys} is used by more than one action (Settings > Shortcuts)."
 msgstr "{keys}가 여러 동작에 지정되어 있습니다 (설정 > 단축키)."

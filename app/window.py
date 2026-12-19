@@ -282,10 +282,16 @@ class AppWindow(QtWidgets.QMainWindow):
                                         names=lambda: bool(self.cfg.libconfig.tieup_lookup
                                                            and self.cfg.libconfig.tieup_work_names), parent=self)
         self.tieup_web.tagged.connect(self._on_tieups_tagged)
-        self._tieup_tasks: dict[str, int] = {}      # a track looked up in the background -> its task
+        # a track looked up in the background -> its task, whether it asks the web; Find Locally over several
+        # tracks: its id -> its task
+        self._tieup_tasks: dict[str, tuple[int, bool]] = {}
+        self._tieup_batches: dict[int, int] = {}
         self.tieup_web.queued.connect(self._on_tieup_lookup_queued)
         self.tieup_web.started.connect(self._on_tieup_lookup_started)
         self.tieup_web.done.connect(self._on_tieup_lookup_done)
+        self.tieup_web.batch_queued.connect(self._on_tieup_batch_queued)
+        self.tieup_web.batch_progress.connect(self._on_tieup_batch_progress)
+        self.tieup_web.batch_done.connect(self._on_tieup_batch_done)
         self.music_index.started.connect(self.bus.sig_music_index_started)
         self.music_index.progress.connect(self.bus.sig_music_index_progress)
         self.music_index.finished.connect(self.bus.sig_music_index_finished)
@@ -409,6 +415,7 @@ class AppWindow(QtWidgets.QMainWindow):
         self.bus.sig_request_load_track.connect(self.load_track)
         self.bus.sig_request_analyze_files.connect(self.analyze_files)
         self.bus.sig_request_tieup_lookup.connect(self._find_tieups)
+        self.bus.sig_request_tieup_local_batch.connect(self._find_tieups_locally)
         self.bus.sig_status_message.connect(lambda text: self.statusBar().showMessage(text, 8000))
         self.bus.sig_duration_changed.connect(self._on_duration)
         self.bus.sig_unload_track_requested.connect(self.unload_track)
@@ -910,31 +917,56 @@ class AppWindow(QtWidgets.QMainWindow):
         self.statusBar().showMessage(tr("Analysis imported to library."))
 
     def _on_tieups_tagged(self, uids: list) -> None:
-        """Tracks given a tie-up from the web (written by the library's owner, which shows them): the Rekordbox XML's
-        comments."""
-        for uid in uids:
-            self._sync_rekordbox_track(uid)
+        """Tracks given a tie-up by a lookup (written by the library's owner, which shows them): the Rekordbox XML's
+        comments (several: one sync of the library, as Reload Tags')."""
+        if len(uids) == 1:
+            self._sync_rekordbox_track(uids[0])
+        elif uids:
+            self.bus.sig_rekordbox_sync_requested.emit(False)
 
-    def _find_tieups(self, uid: str, then) -> None:
-        """A track's "Find on the Web", its title the Workers window's."""
+    def _find_tieups(self, uid: str, then, web: bool = True) -> None:
+        """A track's "Find Locally" / "Find on the Web", its title the Workers window's."""
         row = self.library.snapshot.track(uid)
-        self.tieup_web.find(uid, then, title=row.title if row is not None else "")
+        self.tieup_web.find(uid, then, title=row.title if row is not None else "", web=web)
+
+    def _find_tieups_locally(self, uids: list, then) -> None:
+        """Find Locally over several tracks, their versions too where Settings > Library says so."""
+        pairs = self.library.snapshot.variant_pairs if self.cfg.libconfig.tieup_to_versions else ()
+        self.tieup_web.tag_locally(list(uids), then, pairs)
 
     # each lookup as a task of the Workers window's Tie-up Lookup tab
-    def _on_tieup_lookup_queued(self, uid: str, title: str) -> None:
+    def _on_tieup_lookup_queued(self, uid: str, title: str, web: bool) -> None:
         if uid not in self._tieup_tasks:
-            task = self.taskmanager.addtask(title or uid, tr("Waiting to be looked up on Wikipedia"), 0.0,
+            task = self.taskmanager.addtask(title or uid, tr("Waiting to be looked up on Wikipedia") if web else
+                                            tr("Waiting to be looked up in the theme song list"), 0.0,
                                             kind=TIEUP_LOOKUP)
-            self._tieup_tasks[uid] = task.taskid
+            self._tieup_tasks[uid] = (task.taskid, web)
 
     def _on_tieup_lookup_started(self, uid: str) -> None:
         if uid in self._tieup_tasks:
-            self.taskmanager.updatetask(self._tieup_tasks[uid], tr("Looking up on Wikipedia and Wikidata…"), 0.5)
+            tid, web = self._tieup_tasks[uid]
+            self.taskmanager.updatetask(tid, tr("Looking up on Wikipedia and Wikidata…") if web else
+                                        tr("Looking up in the theme song list…"), 0.5)
 
     def _on_tieup_lookup_done(self, uid: str, outcome: str) -> None:
-        tid = self._tieup_tasks.pop(uid, None)
+        tid, _web = self._tieup_tasks.pop(uid, (None, False))
         if tid is not None:
             self.taskmanager.rmtask(tid, tr("The lookup failed.") if outcome == "failed" else None)
+
+    def _on_tieup_batch_queued(self, batch: int, count: int) -> None:
+        name = tr_n("Find Locally: {n} track", "Find Locally: {n} tracks", count).format(n=count)
+        self._tieup_batches[batch] = self.taskmanager.addtask(
+            name, tr("Waiting to be looked up in the theme song list"), 0.0, kind=TIEUP_LOOKUP).taskid
+
+    def _on_tieup_batch_progress(self, batch: int, percent: int) -> None:
+        if batch in self._tieup_batches:
+            self.taskmanager.updatetask(self._tieup_batches[batch], tr("Looking up in the theme song list…"),
+                                        percent / 100.0)
+
+    def _on_tieup_batch_done(self, batch: int) -> None:
+        tid = self._tieup_batches.pop(batch, None)
+        if tid is not None:
+            self.taskmanager.rmtask(tid)
 
     def _sync_rekordbox_track(self, uid: object) -> None:
         track_uid = str(uid or "").strip()

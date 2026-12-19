@@ -100,7 +100,7 @@ class WorkersTabTests(unittest.TestCase):
 
         lookup = TieupWebLookup(library=Owner(), enabled=lambda: True, web=lambda: True, run=HERE)
         events = []
-        lookup.queued.connect(lambda uid, title: events.append(("queued", uid, title)))
+        lookup.queued.connect(lambda uid, title, web: events.append(("queued", uid, title, web)))
         lookup.started.connect(lambda uid: events.append(("started", uid)))
         lookup.done.connect(lambda uid, outcome: events.append(("done", uid, outcome)))
         with mock.patch.object(tieup_offline, "sure_of", return_value=None), \
@@ -110,7 +110,7 @@ class WorkersTabTests(unittest.TestCase):
             while len(events) < 3 and time.monotonic() < deadline:
                 APP.processEvents()
                 time.sleep(0.01)
-        self.assertEqual(events, [("queued", "u1", "曲"), ("started", "u1"), ("done", "u1", "tagged")])
+        self.assertEqual(events, [("queued", "u1", "曲", True), ("started", "u1"), ("done", "u1", "tagged")])
         self.assertEqual(Owner.writes, 1)        # written by the owner, not the lookup's thread
 
     def test_the_web_asked_only_where_the_table_has_none_and_it_is_allowed(self):
@@ -174,7 +174,7 @@ class WorkersTabTests(unittest.TestCase):
 
         lookup = TieupWebLookup(library=Owner(), run=HERE)
         events, told = [], []
-        lookup.queued.connect(lambda uid, title: events.append(("queued", uid, title)))
+        lookup.queued.connect(lambda uid, title, web: events.append(("queued", uid, title, web)))
         lookup.done.connect(lambda uid, outcome: events.append(("done", uid, outcome)))
         main = threading.current_thread()
 
@@ -194,8 +194,69 @@ class WorkersTabTests(unittest.TestCase):
             lookup.find("u2", then)
             wait(2)
         self.assertEqual(told, [("u1", ["c"], "", True), ("u2", [], "offline", True)])
-        self.assertEqual(events, [("queued", "u1", "曲"), ("done", "u1", "found"), ("queued", "u2", ""),
+        self.assertEqual(events, [("queued", "u1", "曲", True), ("done", "u1", "found"), ("queued", "u2", "", True),
                                   ("done", "u2", "failed")])
+
+    def test_find_locally_asks_the_table_alone(self):
+        """Find Locally: the table's candidates, the web's lookup never run; its task said not to be the web's."""
+        class Owner:
+            def call(self, _job, *_args, write=False):
+                return ("曲", "歌手", "")
+
+        lookup = TieupWebLookup(library=Owner(), run=HERE)
+        events, told = [], []
+        lookup.queued.connect(lambda uid, title, web: events.append((uid, web)))
+        with mock.patch.object(tieup_offline, "candidates", return_value=["c"]) as table, \
+                mock.patch.object(lookup_process, "candidates") as web:
+            lookup.find("u1", told.append, title="曲", web=False)
+            deadline = time.monotonic() + 5
+            while not told and time.monotonic() < deadline:
+                APP.processEvents()
+                time.sleep(0.01)
+        self.assertEqual([(f.uid, f.candidates) for f in told], [("u1", ["c"])])
+        self.assertEqual((events, table.call_args.args, web.called), ([("u1", False)], ("曲", "歌手", ""), False))
+
+    def test_find_locally_over_several_tracks(self):
+        """Several tracks: the ones with tie-ups left, each other's sure one written with its versions', the rest
+        given their album's work after; one task by percent; what came of it told once."""
+        written, album = [], []
+
+        class Owner:
+            def call(self, job, *args, write=False):
+                if job is jobs.songs_of:
+                    uids = args[0]
+                    return {u: (f"曲{u}", "", "") for u in uids if u not in ("tagged", "untitled")}, \
+                        [u for u in uids if u == "tagged"]
+                if job is jobs.add_tieups_by_track:
+                    written.extend(args[0])
+                    return [u for tracks, _t in args[0] for u in tracks]
+                if job is jobs.tag_by_album:
+                    album.append(list(args[0]))
+                    return args[0][:1]
+                raise AssertionError(job)
+
+        def sure(song):
+            return SimpleNamespace(as_tieup=lambda: song[0]) if song[0] in ("曲a", "曲b") else None
+
+        pairs = (SimpleNamespace(a="a", b="a2"),)
+        uids = ["a", "tagged", "b", "untitled", "c", "d"]
+        lookup = TieupWebLookup(library=Owner(), run=HERE)
+        told, progress, tagged = [], [], []
+        lookup.batch_progress.connect(lambda batch, percent: progress.append(percent))
+        lookup.tagged.connect(tagged.append)
+        with mock.patch.object(tieup_web_lookup, "BATCH", 4), mock.patch.object(tieup_offline, "sure_of", sure):
+            lookup.tag_locally(uids, told.append, pairs)
+            deadline = time.monotonic() + 5
+            while not told and time.monotonic() < deadline:
+                APP.processEvents()
+                time.sleep(0.01)
+            APP.processEvents()
+        self.assertEqual(written, [(["a", "a2"], "曲a"), (["b"], "曲b")])
+        self.assertEqual(album, [["c", "d"]])
+        self.assertEqual(progress, [66, 100])
+        self.assertEqual(tagged, [["a", "a2", "b", "c"]])
+        o = told[0]
+        self.assertEqual((o.added, o.by_album, o.none, o.already, o.failed, o.error), (2, 1, 1, 2, 0, ""))
 
 
 if __name__ == "__main__":

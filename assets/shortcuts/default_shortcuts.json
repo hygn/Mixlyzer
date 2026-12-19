@@ -195,6 +195,9 @@
   "library.tieups_track": [
     "Shift+T"
   ],
+  "library.find_tieups_locally": [
+    "Alt+Shift+T"
+  ],
   "library.find_tieups_on_web": [
     "Alt+T"
   ],

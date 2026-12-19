@@ -578,6 +578,25 @@ class LibraryWidgetTests(unittest.TestCase):
             activate.assert_called_once()
             self.assertEqual(opened.call_count, 2)
 
+    def test_find_tieups_locally_takes_the_selection(self):
+        """Several tracks: one request of them all (nothing opened); one track: the Tie-ups tab's Find Locally."""
+        asked = []
+        self.w.bus.sig_request_tieup_local_batch.connect(lambda uids, then: asked.append(sorted(uids)))
+        handlers = self.w.shortcut_handlers()
+        self.w.table.selectAll()
+        with mock.patch.object(self.w, "open_track_panel") as opened:
+            handlers["library.find_tieups_locally"]()
+            opened.assert_not_called()
+        self.assertEqual(asked, [sorted(self.uids)])
+        self.w.table.clearSelection()
+        self.w._select_row(self.row_of(self.uids[1]))
+        with mock.patch.object(self.w, "open_track_panel") as opened, \
+                mock.patch.object(self.w.tieup_panel.box.btn_local, "click") as clicked:
+            handlers["library.find_tieups_locally"]()
+        opened.assert_called_once()
+        clicked.assert_called_once()
+        self.assertEqual(len(asked), 1)
+
     def test_removing_several_says_how_many(self):
         self.w.table.selectAll()
         with mock.patch.object(ask, "confirm", return_value=False) as asked:

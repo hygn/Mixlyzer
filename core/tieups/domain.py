@@ -279,13 +279,11 @@ def with_suffix(comment: str, suffix: str) -> str:
     return f"{comment} {suffix}" if comment else suffix
 
 
-def versions_of(uid: str, pairs) -> set[str]:
+def versions_of(uid: str, pairs, neighbours: Optional[dict] = None) -> set[str]:
     """The track's versions: the tracks its Variants relations (core.search.variants.Pair) join it to, directly or
-    through others."""
-    neighbours: dict[str, set[str]] = {}
-    for p in pairs:
-        neighbours.setdefault(p.a, set()).add(p.b)
-        neighbours.setdefault(p.b, set()).add(p.a)
+    through others (``neighbours``: the pairs' as version_neighbours gives them, made once for many tracks)."""
+    if neighbours is None:
+        neighbours = version_neighbours(pairs)
     group, todo = {uid}, [uid]
     while todo:
         for v in neighbours.get(todo.pop(), ()):
@@ -293,3 +291,12 @@ def versions_of(uid: str, pairs) -> set[str]:
                 group.add(v)
                 todo.append(v)
     return group - {uid}
+
+
+def version_neighbours(pairs) -> dict[str, set[str]]:
+    """Each track's direct versions by its Variants relations."""
+    neighbours: dict[str, set[str]] = {}
+    for p in pairs:
+        neighbours.setdefault(p.a, set()).add(p.b)
+        neighbours.setdefault(p.b, set()).add(p.a)
+    return neighbours

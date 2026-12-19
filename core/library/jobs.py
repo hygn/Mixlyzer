@@ -235,6 +235,21 @@ def song_of(lib, uid: str, untagged: bool = False) -> Optional[tuple[str, str, s
     return (row.title, row.artist or "", row.album or "") if row is not None and row.title else None
 
 
+def songs_of(lib, uids: list[str]) -> tuple[dict, list[str]]:
+    """Several tracks' songs as song_of gives them, for the tracks without tie-ups ({uid: (title, artist, album)}; a
+    track with no title left out), and the tracks with tie-ups already."""
+    songs: dict = {}
+    tagged: list[str] = []
+    for uid in uids:
+        if tieups.has_tieups(lib.db.conn, uid):
+            tagged.append(uid)
+            continue
+        row = lib.db.get_by_uid(uid)
+        if row is not None and row.title:
+            songs[uid] = (row.title, row.artist or "", row.album or "")
+    return songs, tagged
+
+
 # ---- readings (the search's: core.search.reading) ----
 
 def readings(lib, uid: str) -> tuple[dict, dict]:
@@ -410,6 +425,17 @@ def add_found_tieups(lib, tracks: list[str], found: list[TieUp]) -> list[str]:
         for uid in tracks:
             tieups.add_found(lib.db.conn, uid, t, lib.db.reading_languages, lib.db.han_run)
     return list(tracks)
+
+
+@changes(TIEUPS)
+def add_tieups_by_track(lib, found: list[tuple[list[str], TieUp]]) -> list[str]:
+    """Each tie-up added to its tracks ((tracks, tie-up) pairs: core.library.tieups.add_found). The tracks."""
+    written: list[str] = []
+    for tracks, t in found:
+        for uid in tracks:
+            tieups.add_found(lib.db.conn, uid, t, lib.db.reading_languages, lib.db.han_run)
+        written.extend(tracks)
+    return list(dict.fromkeys(written))
 
 
 def tag_by_album(lib, tracks: list[str]) -> list[str]:

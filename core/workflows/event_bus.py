@@ -38,9 +38,13 @@ class EventBus(QtCore.QObject):
     # and what follows each once in the library (its uid, None when not analyzed; None: nothing)
     sig_request_analyze_files = QtCore.Signal(list, object)
     sig_unload_track_requested = QtCore.Signal()
-    # a track's tie-ups looked up on the web ("Find on the Web"): its uid and what follows, told the candidates
-    # (core.workflows.tieup_web.Found) on the GUI thread
-    sig_request_tieup_lookup = QtCore.Signal(str, object)
+    # a track's tie-ups looked up ("Find on the Web"; not on the web: "Find Locally", the theme song table alone): its
+    # uid, what follows, told the candidates (core.workflows.tieup_web.Found) on the GUI thread, and whether the web
+    # is asked
+    sig_request_tieup_lookup = QtCore.Signal(str, object, bool)
+    # Find Locally over several tracks (the library's selection): their uids and what follows, told what came of it
+    # (core.workflows.tieup_web.Tagged) on the GUI thread
+    sig_request_tieup_local_batch = QtCore.Signal(list, object)
     # a line for the window's status bar (what came of work the user is not looking at)
     sig_status_message = QtCore.Signal(str)
     # a track's stored marks replaced outside the editor (Import Analysis): its uid, its StoredAnalysis as stored now
