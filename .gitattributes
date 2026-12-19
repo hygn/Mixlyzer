@@ -1,0 +1,6 @@
+# large files in Git LFS (git lfs install before a clone; the CI's checkout fetches them)
+assets/fonts/*.ttf filter=lfs diff=lfs merge=lfs -text
+assets/weights/default_*.npz filter=lfs diff=lfs merge=lfs -text
+assets/tieups/theme_songs.tsv filter=lfs diff=lfs merge=lfs -text
+assets/images/*.psd filter=lfs diff=lfs merge=lfs -text
+assets/images/mixlyzer_large.png filter=lfs diff=lfs merge=lfs -text

@@ -56,6 +56,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true      # the fonts, models and the theme song table (.gitattributes)
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       # an FFmpeg that encodes, for the tests' made files and the decoder (tests/README.md); Qt's offscreen libraries
       - name: FFmpeg and Qt's libraries (Linux)
@@ -89,6 +91,8 @@ jobs:
       MACOSX_DEPLOYMENT_TARGET: "13.0"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          lfs: true      # the fonts, models and the theme song table (.gitattributes)
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
       # what build/ffmpeg.py and build/audio_engine.py need besides the runner's compilers, git and rustup;
       # Qt's libraries, which PyInstaller's hooks need to import pyqtgraph; libpulse0, Qt Multimedia's sound client,
