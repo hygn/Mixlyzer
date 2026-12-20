@@ -16,7 +16,7 @@
 
 ### macOS
 
-macOS 13 이상에서 실행됩니다.
+macOS 15 이상에서 실행됩니다.
 
 1. [Releases](https://github.com/hygn/Mixlyzer/releases)에서 Apple 실리콘(M1 이후) Mac은 `Mixlyzer-macOS-ARM64.tar.gz`를, Intel Mac은 `Mixlyzer-macOS-X64.tar.gz`를 받습니다.
 2. 파일을 더블 클릭해 `Mixlyzer.app`을 풀고, **응용 프로그램** 폴더로 옮깁니다.

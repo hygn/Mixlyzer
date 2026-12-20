@@ -42,6 +42,8 @@ class QtMessagesTests(unittest.TestCase):
                 ("qt.core.qobject.connect", "QObject::connect(QStyleHints, QStyleHints): unique connections require "
                                             "a pointer to member function of a QObject subclass"),
                 ("qt.multimedia.ffmpeg", "Using Qt multimedia with FFmpeg version 7.1.1 LGPL version 2.1 or later"),
+                ("default", "No QtMultimedia backends found. Only QMediaDevices, QAudioDevice, QSoundEffect, "
+                            "QAudioSink, and QAudioSource are available."),
                 ("qt.text.font.db", "OpenType support missing for \"Noto Sans JP\", script 11")):
             self.assertTrue(qt_messages.quiet(category, message), message)
         self.assertFalse(qt_messages.quiet("qt.multimedia.ffmpeg", "Could not open the audio input"))

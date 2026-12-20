@@ -115,6 +115,19 @@ def own_binaries(binaries):
     return out
 
 
+QT_FFMPEG = re.compile(r'^(?:lib)?(?:avcodec|avformat|avutil|avfilter|avdevice|swresample|swscale|postproc)(?:-|\.so\.|\.)\d')
+
+
+def no_media_backends(binaries):
+    """Qt Multimedia's media backends left out (its FFmpeg plugin with the FFmpeg libraries Qt ships, the system's
+    backend: Windows Media Foundation's, AVFoundation's, GStreamer's): the app uses only the audio devices, QAudioSink
+    and QAudioSource, which Qt Multimedia runs without a backend; the decoder is the root's FFmpeg."""
+    def media(dest):
+        parts = re.split(r'[\\/]', dest)
+        return parts[0] == 'PySide6' and ('multimedia' in parts[:-1] or QT_FFMPEG.match(parts[-1]))
+    return [b for b in binaries if not media(b[0])]
+
+
 a = Analysis(
     ['../app/main.py'],
     pathex=['.'],
@@ -163,7 +176,7 @@ a = Analysis(
                     | set(development_modules())),
     noarchive=False,
 )
-a.binaries = own_binaries(a.binaries)
+a.binaries = no_media_backends(own_binaries(a.binaries))
 
 # Include assets/ recursively
 #from PyInstaller.building.datastruct import Tree
@@ -239,7 +252,9 @@ if os_support.IS_MACOS:
         version=APP_VERSION,
         info_plist={
             'CFBundleShortVersionString': APP_VERSION,
-            'LSMinimumSystemVersion': '13.0',
+            # macOS 15 on: the macOS 14 builds of numpy and scipy, PySide6's modules built for 15 (the CI builds
+            # for 13 still)
+            'LSMinimumSystemVersion': '15.0',
             'NSHighResolutionCapable': True,
             'NSMicrophoneUsageDescription': 'Search by Music listens to the music playing near you to find it in '
                                             'your library.',

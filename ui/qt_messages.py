@@ -15,6 +15,9 @@ QUIET = (
     ("qt.core.qobject.connect", "QObject::connect(QStyleHints, QStyleHints): unique connections require"),
     # the media backend's version, said when the audio inputs are first listed (Search by Music)
     ("qt.multimedia.ffmpeg", "Using Qt multimedia with FFmpeg version"),
+    # the package carries no media backend (build/mixlyzer.spec no_media_backends): the audio devices, sinks and
+    # sources the app uses work without one
+    ("default", "No QtMultimedia backends found."),
 )
 _previous_handler = None
 

@@ -16,7 +16,7 @@ The steps you need the first time, from installing to taking your tracks to reko
 
 ### macOS
 
-Mixlyzer runs on macOS 13 or later.
+Mixlyzer runs on macOS 15 or later.
 
 1. From [Releases](https://github.com/hygn/Mixlyzer/releases), download `Mixlyzer-macOS-ARM64.tar.gz` for a Mac with Apple silicon (M1 or later), or `Mixlyzer-macOS-X64.tar.gz` for an Intel Mac.
 2. Double-click the file to extract `Mixlyzer.app`, and move it to **Applications**.
