@@ -70,7 +70,7 @@ def is_elevated() -> bool:
     return bool(geteuid is not None and geteuid() == 0)
 
 
-APP_ID = "org.hygn.mixylzer"        # the app's taskbar identity (as it has always been spelled: kept)
+APP_ID = "org.hygn.mixlyzer"        # the app's taskbar identity (Windows AppUserModelID)
 
 
 def set_taskbar_identity(app_id: str = APP_ID) -> None:
