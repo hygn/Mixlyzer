@@ -20,13 +20,24 @@ macOS 15 이상에서 실행됩니다.
 
 1. [Releases](https://github.com/hygn/Mixlyzer/releases)에서 Apple 실리콘(M1 이후) Mac은 `Mixlyzer-macOS-ARM64.tar.gz`를, Intel Mac은 `Mixlyzer-macOS-X64.tar.gz`를 받습니다.
 2. 파일을 더블 클릭해 `Mixlyzer.app`을 풀고, **응용 프로그램** 폴더로 옮깁니다.
-3. Mixlyzer는 Apple의 서명을 받지 않아서 처음 실행할 때 macOS가 막습니다. **터미널**을 열고 아래 명령을 한 번 실행합니다.
+3. Mixlyzer는 Apple의 서명을 받지 않아서 처음 실행할 때 macOS가 막습니다. 다음 두 방법 중 하나로 한 번 허용합니다.
+
+   **시스템 설정에서 허용하기**
+
+   1. **응용 프로그램**에서 Mixlyzer를 엽니다. "Mixlyzer"이(가) 열리지 않았다는 창이 뜨면 **완료**를 누릅니다.
+   2. **시스템 설정** → **개인정보 보호 및 보안**을 열고 아래쪽 **보안** 항목으로 내려갑니다.
+   3. "Mixlyzer"이(가) 차단되었다는 문구 옆의 **확인 없이 열기**를 누르고, 암호나 Touch ID로 확인합니다.
+   4. 다시 뜨는 창에서 **확인 없이 열기**를 누릅니다.
+
+   **터미널에서 허용하기**
+
+   **터미널**을 열고 아래 명령을 한 번 실행합니다.
 
    ```
    xattr -dr com.apple.quarantine /Applications/Mixlyzer.app
    ```
 
-4. **응용 프로그램**에서 Mixlyzer를 엽니다.
+4. 다음부터는 **응용 프로그램**에서 Mixlyzer를 바로 엽니다.
 
 > macOS에서는 라이브러리와 설정이 `~/Library/Application Support/Mixlyzer`에 저장됩니다. 이 설명서에서 "앱 폴더"라고 하는 곳이 이 폴더입니다.
 >

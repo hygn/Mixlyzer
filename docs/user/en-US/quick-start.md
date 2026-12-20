@@ -20,13 +20,24 @@ Mixlyzer runs on macOS 15 or later.
 
 1. From [Releases](https://github.com/hygn/Mixlyzer/releases), download `Mixlyzer-macOS-ARM64.tar.gz` for a Mac with Apple silicon (M1 or later), or `Mixlyzer-macOS-X64.tar.gz` for an Intel Mac.
 2. Double-click the file to extract `Mixlyzer.app`, and move it to **Applications**.
-3. Mixlyzer is not signed by Apple, so macOS blocks it the first time. Open **Terminal** and run this once:
+3. Mixlyzer is not signed by Apple, so macOS blocks it the first time. Allow it once in one of these two ways.
+
+   **Allow it in System Settings**
+
+   1. Open Mixlyzer from **Applications**. When a window says "Mixlyzer" was not opened, click **Done**.
+   2. Open **System Settings** → **Privacy & Security**, and scroll down to **Security**.
+   3. Next to the message that "Mixlyzer" was blocked, click **Open Anyway**, and confirm with your password or Touch ID.
+   4. In the window that appears again, click **Open Anyway**.
+
+   **Allow it in Terminal**
+
+   Open **Terminal** and run this once:
 
    ```
    xattr -dr com.apple.quarantine /Applications/Mixlyzer.app
    ```
 
-4. Open Mixlyzer from **Applications**.
+4. From then on, open Mixlyzer from **Applications**.
 
 > On macOS, your library and settings are saved in `~/Library/Application Support/Mixlyzer`. Where this guide says "the app folder", it means that folder.
 >
