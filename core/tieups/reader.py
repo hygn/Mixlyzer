@@ -17,6 +17,7 @@ import threading
 from typing import Optional
 
 import numpy as np
+from scipy.special import erf as _scipy_erf
 
 from system.model_files import resolve_model
 
@@ -24,6 +25,8 @@ MODEL = "assets/weights/tieup_span.npz"
 SONG_MAX, HEAD_MAX, TEXT_MAX = 30, 30, 220
 _lock = threading.Lock()
 _reader: Optional["Reader"] = None
+
+_SQRT2 = np.float32(math.sqrt(2.0))
 
 
 def _layer_norm(x: np.ndarray, w: np.ndarray, b: np.ndarray, eps: float = 1e-5) -> np.ndarray:
@@ -33,19 +36,13 @@ def _layer_norm(x: np.ndarray, w: np.ndarray, b: np.ndarray, eps: float = 1e-5) 
 
 
 def _erf(x: np.ndarray) -> np.ndarray:
-    """erf by Abramowitz and Stegun 7.1.26 (error under 1.5e-7, float32's own precision), in float64."""
-    s = np.sign(x)
-    a = np.abs(x)
-    t = 1.0 / (1.0 + 0.3275911 * a)
-    y = 1.0 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t \
-        * np.exp(-a * a)
-    return s * y
+    """erf via scipy's vectorized C implementation, float32 in/out."""
+    return _scipy_erf(x).astype(np.float32)
 
 
 def _gelu(x: np.ndarray) -> np.ndarray:
-    """The exact GELU (PyTorch's default): x * Phi(x)."""
-    x64 = x.astype(np.float64)
-    return (0.5 * x64 * (1.0 + _erf(x64 / math.sqrt(2.0)))).astype(np.float32)
+    """The exact GELU (PyTorch's default): x * Phi(x), float32 throughout."""
+    return (np.float32(0.5) * x * (np.float32(1.0) + _erf(x / _SQRT2))).astype(np.float32)
 
 
 def encode_ids(idx: dict[str, int], mask: bool, ctx: list[str], song: str, heading: str, text: str,
@@ -118,7 +115,7 @@ class Reader:
                           for s, e in spans])
         h = _gelu(feats @ w["head1_w"].T + w["head1_b"])
         z = (h @ w["head2_w"].T + w["head2_b"])[:, 0]
-        return [float(v) for v in 1.0 / (1.0 + np.exp(-z.astype(np.float64)))]
+        return [float(v) for v in 1.0 / (1.0 + np.exp(-z))]
 
 
 def reader() -> Reader:
